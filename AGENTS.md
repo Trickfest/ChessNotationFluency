@@ -1,0 +1,59 @@
+# Chess Notation Fluency Guidance
+
+This file applies to the independent repository at
+`/Users/markharris/src/chess-workspace/ChessNotationFluency`. Also read the
+parent workspace `AGENTS.md`, `ChessNotationFluencyNextSteps.md`, and
+`ChessNotationFluencyImplementationPlan.md`. This child guidance overrides the
+workspace guidance when it is more specific.
+
+## Repository Status And Visibility
+
+This is a private product repository. Keep the local repository independent
+from the metadata-only parent workspace repo, use `origin` as the canonical
+GitHub remote, and keep the GitHub repository private throughout development
+and through the first App Store release.
+
+Phase 2, Step 2 establishes documentation and Git/GitHub provenance only. Do
+not treat this baseline as an app implementation or a successful build.
+
+## Design-First Product Gate
+
+After the universal app skeleton is created, build the complete fixture-driven
+UI layout before implementing business or game logic. The user must approve
+the iPhone, iPad, and Mac design and interaction flow before implementation of:
+
+- training-session sequencing or scoring
+- SAN grading or plausible answer generation
+- PGN catalog loading and phase selection
+- persistence, file coordination, or iCloud behavior
+- purchase or content-unlock behavior
+
+Placeholder navigation and fixture data are appropriate during the design
+milestone. Clearly label controls whose behavior is intentionally deferred.
+
+## Architecture Boundary
+
+- Use native Swift and SwiftUI for the product experience.
+- Plan to consume `ChessCore` and `ChessUI` from sibling
+  `../SwiftChessTools`.
+- Keep app-specific presentation, session, grading, catalog, storage, and
+  product behavior here.
+- Move code into `SwiftChessTools` only when it is genuinely reusable across
+  chess applications. Follow that repo's `AGENTS.md` and documentation/testing
+  requirements when doing so.
+- Do not add Stockfish, Arasan, or another chess engine. Version 1 is an
+  offline, curated-PGN training tool.
+- Preserve the sibling dependency during local development unless the user
+  explicitly requests a remote package dependency.
+
+## Validation
+
+For the current documentation-only repository baseline, follow
+`Docs/Validation.md`. Add focused build and test commands to this file and the
+README when the Xcode project is created. Local validation is required;
+GitHub-hosted workflows are optional diagnostics and must not become a release
+gate.
+
+Keep generated products, DerivedData, SwiftPM caches, signing material, and
+Xcode user state untracked. Update product and validation documentation when
+the project structure or required checks change.
