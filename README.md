@@ -31,8 +31,11 @@ the user has reviewed and approved that design.
 
 ## Planning Sources
 
-- [`../ChessNotationFluencyNextSteps.md`](../ChessNotationFluencyNextSteps.md)
-- [`../ChessNotationFluencyImplementationPlan.md`](../ChessNotationFluencyImplementationPlan.md)
+The private workspace root holds the product and implementation plans; they are
+intentionally not duplicated into this child repository:
+
+- `/Users/markharris/src/chess-workspace/ChessNotationFluencyNextSteps.md`
+- `/Users/markharris/src/chess-workspace/ChessNotationFluencyImplementationPlan.md`
 
 ## Baseline Validation
 
