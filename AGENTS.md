@@ -13,14 +13,16 @@ from the metadata-only parent workspace repo, use `origin` as the canonical
 GitHub remote, and keep the GitHub repository private throughout development
 and through the first App Store release.
 
-Phase 2, Step 2 establishes documentation and Git/GitHub provenance only. Do
-not treat this baseline as an app implementation or a successful build.
+Phase 2, Step 3 established the universal Xcode scaffold and passed its iPhone,
+iPad, and Mac validation and launch checks. The current foundation screen is not
+the product UI. Phase 3 must remain fixture-driven and design-only until the
+user signs off.
 
 ## Design-First Product Gate
 
-After the universal app skeleton is created, build the complete fixture-driven
-UI layout before implementing business or game logic. The user must approve
-the iPhone, iPad, and Mac design and interaction flow before implementation of:
+Build the complete fixture-driven UI layout before implementing business or
+game logic. The user must approve the iPhone, iPad, and Mac design and
+interaction flow before implementation of:
 
 - training-session sequencing or scoring
 - SAN grading or plausible answer generation
@@ -34,8 +36,7 @@ milestone. Clearly label controls whose behavior is intentionally deferred.
 ## Architecture Boundary
 
 - Use native Swift and SwiftUI for the product experience.
-- Plan to consume `ChessCore` and `ChessUI` from sibling
-  `../SwiftChessTools`.
+- Consume `ChessCore` and `ChessUI` from sibling `../SwiftChessTools`.
 - Keep app-specific presentation, session, grading, catalog, storage, and
   product behavior here.
 - Move code into `SwiftChessTools` only when it is genuinely reusable across
@@ -48,11 +49,11 @@ milestone. Clearly label controls whose behavior is intentionally deferred.
 
 ## Validation
 
-For the current documentation-only repository baseline, follow
-`Docs/Validation.md`. Add focused build and test commands to this file and the
-README when the Xcode project is created. Local validation is required;
-GitHub-hosted workflows are optional diagnostics and must not become a release
-gate.
+Run `Scripts/validate.sh` after scaffold or project-configuration changes. It
+executes the iPhone unit/UI tests, iPad build, Mac unit tests/build, and runtime
+framework-layout checks. Follow `Docs/Validation.md` for direct-launch smoke
+commands. Local validation is required; GitHub-hosted workflows are optional
+diagnostics and must not become a release gate.
 
 Keep generated products, DerivedData, SwiftPM caches, signing material, and
 Xcode user state untracked. Update product and validation documentation when
