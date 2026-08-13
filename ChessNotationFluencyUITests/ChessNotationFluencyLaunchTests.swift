@@ -1,18 +1,557 @@
 import XCTest
 
 final class ChessNotationFluencyLaunchTests: XCTestCase {
+    private let designStates = [
+        "welcome",
+        "profile-choice",
+        "profile-resolving",
+        "profile-unavailable-icloud",
+        "home",
+        "practice-board-to-san",
+        "practice-san-to-board",
+        "practice-unavailable",
+        "progress-empty",
+        "progress-populated",
+        "library-populated",
+        "game-info-library",
+        "game-info-contextual",
+        "import-pgn",
+        "settings-icloud-profile",
+        "settings-local-profile",
+        "profile-management-icloud",
+        "profile-management-local",
+        "training-b2san-typed-white-opening",
+        "training-b2san-keypad-white-middlegame",
+        "training-b2san-keypad-black-middlegame",
+        "training-b2san-choice-white-endgame",
+        "training-san2board-white-opening",
+        "training-san2board-black-endgame",
+        "training-preceding-opponent-orientation",
+        "training-opponent-move-playing",
+        "training-answer-correct",
+        "training-answer-incorrect",
+        "training-targeted-correction",
+        "training-board-move-wrong",
+        "training-board-move-illegal",
+        "training-exercise-complete",
+        "training-paused",
+        "summary-complete",
+        "summary-ended-early",
+    ]
+
     @MainActor
-    func testMinimalApplicationShellLaunches() {
+    func testDesignStateBrowserListsAllThirtyFiveFixtures() {
+        XCTAssertEqual(designStates.count, 35)
+
+        let app = launchDesignState("home")
+        defer { app.terminate() }
+
+        let fixtureBadge = app.buttons
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", "Design fixture"))
+            .firstMatch
+        XCTAssertTrue(fixtureBadge.waitForExistence(timeout: 5))
+        fixtureBadge.tap()
+
+        XCTAssertTrue(app.navigationBars["Design States"].waitForExistence(timeout: 3))
+
+        XCTAssertTrue(app.staticTexts["5 of 35"].exists)
+        let searchField = app.searchFields.firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 3))
+        searchField.tap()
+
+        for state in designStates {
+            searchField.typeText(state)
+            XCTAssertTrue(
+                element(in: app, identifier: "design-state-\(state)").exists,
+                "Design-state browser is missing \(state)"
+            )
+
+            let clearButton = searchField.buttons["Clear text"]
+            XCTAssertTrue(clearButton.exists, "Search field cannot be reset after checking \(state)")
+            clearButton.tap()
+        }
+    }
+
+    @MainActor
+    func testOnboardingReachesFixtureHome() {
+        let app = launchDesignState("welcome")
+        defer { app.terminate() }
+
+        XCTAssertTrue(app.staticTexts["app-title"].waitForExistence(timeout: 5))
+
+        app.buttons["onboarding-continue"].tap()
+        XCTAssertTrue(app.buttons["profile-create-icloud"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["profile-create-local"].exists)
+        XCTAssertTrue(app.buttons["profile-open-existing"].exists)
+
+        app.buttons["profile-create-icloud"].tap()
+        XCTAssertTrue(element(in: app, identifier: "home-root").waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["quick-practice"].exists)
+        assertDesignState("home", in: app)
+    }
+
+    @MainActor
+    func testQuickPracticePauseCorrectionCompletionAndSummaryJourney() {
+        let app = launchDesignState("home")
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertDesignState("training-b2san-keypad-white-middlegame", in: app)
+        assertTrainingFoundation(in: app)
+        XCTAssertTrue(element(in: app, identifier: "san-keypad").exists)
+
+        app.buttons["pause-practice"].tap()
+        XCTAssertTrue(app.staticTexts["pause-title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(element(in: app, identifier: "pause-root").exists)
+
+        app.buttons["resume-practice"].tap()
+        let checkAnswer = footerAction(in: app, label: "Check Answer")
+        XCTAssertTrue(checkAnswer.waitForExistence(timeout: 3))
+        XCTAssertTrue(checkAnswer.isHittable)
+        checkAnswer.tap()
+
+        assertDesignState("training-targeted-correction", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
+        let checkCorrection = footerAction(in: app, label: "Check Correction")
+        XCTAssertTrue(checkCorrection.isHittable)
+        checkCorrection.tap()
+
+        assertDesignState("training-answer-correct", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
+        footerAction(in: app, label: "Continue").tap()
+
+        assertDesignState("training-exercise-complete", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-status").exists)
+        footerAction(in: app, label: "View Summary").tap()
+
+        XCTAssertTrue(app.staticTexts["summary-title"].waitForExistence(timeout: 3))
+        assertDesignState("summary-complete", in: app)
+        app.buttons["summary-done"].tap()
+        XCTAssertTrue(app.buttons["quick-practice"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testConfigurationAdaptsToDirectionAndDisabledState() {
+        let app = launchDesignState("practice-board-to-san")
+
+        XCTAssertTrue(element(in: app, identifier: "practice-root").waitForExistence(timeout: 5))
+        XCTAssertTrue(element(in: app, identifier: "answer-method").exists)
+
+        app.buttons["direction-san-to-board"].tap()
+        XCTAssertFalse(element(in: app, identifier: "answer-method").exists)
+
+        app.buttons["direction-board-to-san"].tap()
+        XCTAssertTrue(element(in: app, identifier: "answer-method").exists)
+        app.terminate()
+
+        let unavailableApp = launchDesignState("practice-unavailable")
+        defer { unavailableApp.terminate() }
+        XCTAssertTrue(element(in: unavailableApp, identifier: "practice-unavailable").waitForExistence(timeout: 3))
+        XCTAssertFalse(unavailableApp.buttons["start-practice"].isEnabled)
+    }
+
+    @MainActor
+    func testProfileResolutionAndUnavailableRecoveryStates() {
+        let resolvingApp = launchDesignState("profile-resolving")
+        XCTAssertTrue(element(in: resolvingApp, identifier: "profile-loading-indicator").waitForExistence(timeout: 5))
+        XCTAssertTrue(resolvingApp.staticTexts["Opening your Fluency Profile"].exists)
+        XCTAssertTrue(
+            labeledElement(
+                in: resolvingApp,
+                containing: "Selected profile, Mark’s Fluency Profile, location iCloud Drive"
+            ).exists
+        )
+        resolvingApp.terminate()
+
+        let unavailableApp = launchDesignState("profile-unavailable-icloud")
+        XCTAssertTrue(unavailableApp.staticTexts["profile-error-title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(unavailableApp.buttons["profile-retry"].isHittable)
+        XCTAssertTrue(unavailableApp.buttons["profile-choose-existing"].exists)
+        XCTAssertTrue(unavailableApp.buttons["profile-choose-storage"].exists)
+        XCTAssertTrue(element(in: unavailableApp, identifier: "profile-history-warning").exists)
+
+        unavailableApp.buttons["profile-retry"].tap()
+        XCTAssertTrue(element(in: unavailableApp, identifier: "home-root").waitForExistence(timeout: 3))
+        assertDesignState("home", in: unavailableApp)
+        unavailableApp.terminate()
+    }
+
+    @MainActor
+    func testProgressLibraryImportGameInfoAndSettingsSurfaces() {
+        let emptyProgressApp = launchDesignState("progress-empty")
+        XCTAssertTrue(element(in: emptyProgressApp, identifier: "progress-empty").waitForExistence(timeout: 5))
+        XCTAssertTrue(button(in: emptyProgressApp, containing: "Quick Practice").exists)
+        emptyProgressApp.terminate()
+
+        let populatedProgressApp = launchDesignState("progress-populated")
+        XCTAssertTrue(element(in: populatedProgressApp, identifier: "progress-populated").waitForExistence(timeout: 5))
+        populatedProgressApp.terminate()
+
+        let libraryApp = launchDesignState("library-populated")
+        XCTAssertTrue(element(in: libraryApp, identifier: "library-root").waitForExistence(timeout: 5))
+
+        let importButton = libraryApp.buttons["import-pgn-action"]
+        scrollUntilHittable(importButton, in: libraryApp, direction: .up)
+        XCTAssertTrue(importButton.isHittable)
+        importButton.tap()
+        XCTAssertTrue(element(in: libraryApp, identifier: "import-pgn-explanation").waitForExistence(timeout: 3))
+        libraryApp.buttons["import-pgn-done"].tap()
+
+        let firstGame = libraryApp.buttons["library-game-1"]
+        scrollUntilHittable(firstGame, in: libraryApp, direction: .down)
+        XCTAssertTrue(firstGame.isHittable)
+        firstGame.tap()
+        XCTAssertTrue(libraryApp.navigationBars["Game Info"].waitForExistence(timeout: 3))
+        libraryApp.terminate()
+
+        let contextualInfoApp = launchDesignState("game-info-contextual")
+        XCTAssertTrue(element(in: contextualInfoApp, identifier: "game-info-root").waitForExistence(timeout: 5))
+        XCTAssertTrue(contextualInfoApp.buttons["game-info-done"].exists)
+        contextualInfoApp.terminate()
+
+        let settingsApp = launchDesignState("home")
+        let settingsButton = settingsApp.buttons["Settings"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
+        settingsButton.tap()
+        XCTAssertTrue(element(in: settingsApp, identifier: "settings-root").waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: settingsApp, containing: "iCloud Drive").exists)
+        XCTAssertTrue(settingsApp.buttons["Manage Fluency Profile…"].exists)
+        settingsApp.buttons["Manage Fluency Profile…"].tap()
+        XCTAssertTrue(settingsApp.navigationBars["Profile & Storage"].waitForExistence(timeout: 3))
+        settingsApp.terminate()
+
+        let localSettingsApp = launchDesignState("settings-local-profile")
+        XCTAssertTrue(element(in: localSettingsApp, identifier: "settings-root").waitForExistence(timeout: 5))
+        XCTAssertTrue(labeledElement(in: localSettingsApp, containing: "On This Device").exists)
+        localSettingsApp.terminate()
+
+        let localManagementApp = launchDesignState("profile-management-local")
+        XCTAssertTrue(localManagementApp.navigationBars["Profile & Storage"].waitForExistence(timeout: 5))
+        XCTAssertTrue(localManagementApp.buttons["Move to iCloud Drive…"].exists)
+        localManagementApp.terminate()
+    }
+
+    @MainActor
+    func testDirectSupportingFixtureLaunches() {
+        let profileChoiceApp = launchDesignState("profile-choice")
+        XCTAssertTrue(profileChoiceApp.navigationBars["Fluency Profile"].waitForExistence(timeout: 5))
+        XCTAssertTrue(profileChoiceApp.buttons["profile-open-existing"].exists)
+        profileChoiceApp.terminate()
+
+        let sanToBoardPracticeApp = launchDesignState("practice-san-to-board")
+        XCTAssertTrue(element(in: sanToBoardPracticeApp, identifier: "practice-root").waitForExistence(timeout: 5))
+        XCTAssertFalse(element(in: sanToBoardPracticeApp, identifier: "answer-method").exists)
+        sanToBoardPracticeApp.terminate()
+
+        let libraryGameInfoApp = launchDesignState("game-info-library")
+        XCTAssertTrue(libraryGameInfoApp.navigationBars["Game Info"].waitForExistence(timeout: 5))
+        libraryGameInfoApp.terminate()
+
+        let importApp = launchDesignState("import-pgn")
+        XCTAssertTrue(element(in: importApp, identifier: "import-pgn-explanation").waitForExistence(timeout: 5))
+        XCTAssertTrue(importApp.buttons["import-pgn-done"].exists)
+        importApp.terminate()
+
+        let cloudSettingsApp = launchDesignState("settings-icloud-profile")
+        XCTAssertTrue(element(in: cloudSettingsApp, identifier: "settings-root").waitForExistence(timeout: 5))
+        XCTAssertTrue(labeledElement(in: cloudSettingsApp, containing: "iCloud Drive").exists)
+        cloudSettingsApp.terminate()
+
+        let cloudManagementApp = launchDesignState("profile-management-icloud")
+        XCTAssertTrue(cloudManagementApp.navigationBars["Profile & Storage"].waitForExistence(timeout: 5))
+        XCTAssertTrue(cloudManagementApp.buttons["Move Profile…"].exists)
+        cloudManagementApp.terminate()
+    }
+
+    @MainActor
+    func testPrimaryTrainingPresentations() {
+        let presentations: [(state: String, requiredIdentifiers: [String])] = [
+            ("training-b2san-typed-white-opening", ["san-answer", "show-san-keypad"]),
+            ("training-b2san-keypad-white-middlegame", ["san-answer", "san-keypad"]),
+            ("training-b2san-keypad-black-middlegame", ["san-answer", "san-keypad"]),
+            ("training-b2san-choice-white-endgame", ["multiple-choice-answers"]),
+            ("training-san2board-white-opening", ["board-move-instruction"]),
+            ("training-san2board-black-endgame", ["board-move-instruction"]),
+        ]
+
+        for presentation in presentations {
+            let app = launchDesignState(presentation.state)
+            assertTrainingFoundation(in: app)
+            for identifier in presentation.requiredIdentifiers {
+                XCTAssertTrue(
+                    element(in: app, identifier: identifier).exists,
+                    "\(presentation.state) is missing \(identifier)"
+                )
+            }
+
+            if presentation.state == "training-b2san-typed-white-opening" {
+                XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
+            }
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testSANToBoardLegalAttemptPreviewsAcceptedMove() {
+        let app = launchDesignState("training-san2board-white-opening")
+        defer { app.terminate() }
+
+        let board = element(in: app, identifier: "training-board")
+        XCTAssertTrue(board.waitForExistence(timeout: 5))
+
+        board.coordinate(withNormalizedOffset: CGVector(dx: 2.5 / 8, dy: 4.5 / 8)).tap()
+        board.coordinate(withNormalizedOffset: CGVector(dx: 1.5 / 8, dy: 3.5 / 8)).tap()
+
+        assertDesignState("training-answer-correct", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-status").exists)
+        XCTAssertTrue(app.staticTexts["Accepted move"].exists)
+    }
+
+    @MainActor
+    func testChoiceFeedbackAndCompletionFixtureFlow() {
+        let app = launchDesignState("training-b2san-choice-white-endgame")
+        defer { app.terminate() }
+
+        app.buttons["choice-g8=Q"].tap()
+        assertDesignState("training-answer-incorrect", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
+
+        footerAction(in: app, label: "Try Again").tap()
+        assertDesignState("training-b2san-choice-white-endgame", in: app)
+
+        app.buttons["choice-g8=Q+"].tap()
+        assertDesignState("training-answer-correct", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
+
+        footerAction(in: app, label: "Continue").tap()
+        assertDesignState("training-exercise-complete", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-status").exists)
+
+        footerAction(in: app, label: "View Summary").tap()
+        XCTAssertTrue(app.staticTexts["summary-title"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testCorrectionBoardErrorsOrientationOpponentMoveAndPauseStates() {
+        let states: [(state: String, identifiers: [String])] = [
+            ("training-targeted-correction", ["training-feedback", "san-answer"]),
+            ("training-board-move-wrong", ["training-feedback", "board-move-instruction"]),
+            ("training-board-move-illegal", ["training-feedback", "board-move-instruction"]),
+            ("training-preceding-opponent-orientation", ["training-status"]),
+            ("training-opponent-move-playing", ["training-status"]),
+            ("training-paused", ["pause-root", "pause-title", "resume-practice", "end-practice"]),
+        ]
+
+        for state in states {
+            let app = launchDesignState(state.state)
+            for identifier in state.identifiers {
+                XCTAssertTrue(
+                    element(in: app, identifier: identifier).waitForExistence(timeout: 3),
+                    "\(state.state) is missing \(identifier)"
+                )
+            }
+            app.terminate()
+        }
+
+        let correctionApp = launchDesignState("training-targeted-correction")
+        footerAction(in: correctionApp, label: "Check Correction").tap()
+        assertDesignState("training-answer-correct", in: correctionApp)
+        XCTAssertTrue(
+            correctionApp.staticTexts["Rxe7+ includes the capture and check markers."].exists
+        )
+        correctionApp.terminate()
+    }
+
+    @MainActor
+    func testCompleteAndEarlySummaryStates() {
+        for state in ["summary-complete", "summary-ended-early"] {
+            let app = launchDesignState(state)
+            XCTAssertTrue(app.staticTexts["summary-title"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["summary-done"].exists)
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testRepresentativeAccessibilityAppearanceLaunches() {
+        let app = launchDesignState(
+            "progress-populated",
+            additionalArguments: [
+                "-designColorScheme", "dark",
+                "-designDynamicType", "accessibility3",
+                "-designContrastIncreased",
+                "-designReduceTransparency",
+                "-designReduceMotion",
+            ]
+        )
+
+        XCTAssertTrue(element(in: app, identifier: "progress-root").waitForExistence(timeout: 5))
+        XCTAssertTrue(element(in: app, identifier: "progress-populated").exists)
+        app.terminate()
+
+        let trainingApp = launchDesignState(
+            "training-b2san-keypad-white-middlegame",
+            additionalArguments: [
+                "-designColorScheme", "dark",
+                "-designDynamicType", "accessibility3",
+                "-designContrastIncreased",
+                "-designReduceTransparency",
+                "-designReduceMotion",
+            ]
+        )
+        defer { trainingApp.terminate() }
+        assertTrainingGeometry(in: trainingApp)
+        XCTAssertTrue(element(in: trainingApp, identifier: "san-keypad").exists)
+    }
+
+    #if os(iOS)
+    @MainActor
+    func testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible() {
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let app = launchDesignState("training-b2san-keypad-white-middlegame")
+        defer { app.terminate() }
+
+        assertTrainingGeometry(in: app)
+        XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
+        XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
+    }
+
+    @MainActor
+    func testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let app = launchDesignState("training-b2san-keypad-white-middlegame")
+        defer { app.terminate() }
+
+        assertTrainingGeometry(in: app)
+        XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
+        XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
+
+        let board = element(in: app, identifier: "training-board")
+        let panel = element(in: app, identifier: "training-panel")
+        XCTAssertFalse(board.frame.intersects(panel.frame), "Landscape board and answer panel overlap")
+    }
+    #endif
+
+    @MainActor
+    private func launchDesignState(
+        _ state: String,
+        additionalArguments: [String] = [],
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments = ["-designState", state, "-designReduceMotion"] + additionalArguments
         app.launch()
 
-        XCTAssertTrue(
-            app.staticTexts["app-title"].waitForExistence(timeout: 5),
-            "The application title should appear after launch."
-        )
-        XCTAssertTrue(
-            app.staticTexts["app-status"].exists,
-            "The scaffold status should appear after launch."
-        )
+        let marker = element(in: app, identifier: "design-state-id")
+        XCTAssertTrue(marker.waitForExistence(timeout: 6), "Missing design-state marker for \(state)", file: file, line: line)
+        XCTAssertTrue(waitForValue(state, on: marker), "Expected design state \(state)", file: file, line: line)
+        return app
     }
+
+    @MainActor
+    private func assertDesignState(
+        _ state: String,
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let marker = element(in: app, identifier: "design-state-id")
+        XCTAssertTrue(marker.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(waitForValue(state, on: marker), "Expected design state \(state)", file: file, line: line)
+    }
+
+    @MainActor
+    private func assertTrainingFoundation(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertTrue(element(in: app, identifier: "training-board").waitForExistence(timeout: 5), file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-panel").exists, file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-prompt").exists, file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-scoresheet").exists, file: file, line: line)
+        XCTAssertTrue(app.buttons["pause-practice"].exists, file: file, line: line)
+    }
+
+    @MainActor
+    private func assertTrainingGeometry(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        assertTrainingFoundation(in: app, file: file, line: line)
+
+        let window = app.windows.firstMatch
+        let board = element(in: app, identifier: "training-board")
+        let panel = element(in: app, identifier: "training-panel")
+        XCTAssertTrue(window.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertLessThanOrEqual(abs(board.frame.width - board.frame.height), 2, file: file, line: line)
+        XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(board.frame), "Board is outside the app window", file: file, line: line)
+        XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(panel.frame), "Answer panel is outside the app window", file: file, line: line)
+    }
+
+    @MainActor
+    private func waitForValue(_ value: String, on element: XCUIElement, timeout: TimeInterval = 3) -> Bool {
+        let predicate = NSPredicate(format: "value == %@", value)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    @MainActor
+    private func scrollUntilHittable(
+        _ element: XCUIElement,
+        in app: XCUIApplication,
+        direction: ScrollDirection
+    ) {
+        var attempts = 0
+        while !element.isHittable, attempts < 6 {
+            switch direction {
+            case .up: app.swipeUp()
+            case .down: app.swipeDown()
+            }
+            attempts += 1
+        }
+    }
+
+    @MainActor
+    private func element(in app: XCUIApplication, identifier: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(identifier: identifier)
+            .firstMatch
+    }
+
+    @MainActor
+    private func labeledElement(in app: XCUIApplication, containing label: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", label))
+            .firstMatch
+    }
+
+    @MainActor
+    private func button(in app: XCUIApplication, containing label: String) -> XCUIElement {
+        app.buttons
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", label))
+            .firstMatch
+    }
+
+    @MainActor
+    private func footerAction(in app: XCUIApplication, label: String) -> XCUIElement {
+        let labeled = app.buttons
+            .matching(NSPredicate(format: "label == %@", label))
+            .firstMatch
+        if labeled.exists {
+            return labeled
+        }
+        return app.buttons["training-primary-action"]
+    }
+}
+
+private enum ScrollDirection {
+    case up
+    case down
 }

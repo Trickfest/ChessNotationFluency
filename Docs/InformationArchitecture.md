@@ -1,0 +1,457 @@
+# Chess Notation Fluency Information Architecture
+
+Date: August 11, 2026
+
+Status: Approved August 12, 2026. This is the permanent version 1 information
+architecture for the fixture-driven UI milestone.
+
+This document defines where every primary version 1 surface lives, how the
+surfaces connect, and how the structure adapts to iPhone, iPad, and Mac. It is
+intentionally an architecture specification rather than a visual-design
+specification. Step 5 implements these routes with fixture-driven screens, and
+Step 6 establishes their review-candidate visual system.
+
+Steps 5 and 6 now implement this structure as a design fixture. No business
+logic, chess-session logic, persistence, iCloud access, or PGN import is
+implemented by the review candidate.
+
+## Architectural Principles
+
+1. **Quick Practice is the dominant path.** Once a usable Fluency Profile has
+   been selected, Home reaches the first exercise with one action and no setup
+   interstitial.
+2. **Configuration is available without becoming a tollbooth.** Practice is a
+   peer browsing destination for deliberately changing session settings; it is
+   not inserted into Quick Practice.
+3. **Training is a focused mode, not another tab.** Starting a session replaces
+   the browsing shell so the board, prompt, and answer controls receive the
+   available canvas. Pause is the safe way out.
+4. **Secondary material stays discoverable but quiet.** Progress, Library,
+   Game Info, Settings, and storage management do not compete with the active
+   exercise.
+5. **One active profile gates the product shell.** The profile format is
+   storage-neutral. A valid profile opens automatically on later launches,
+   whether its selected location is local or in iCloud Drive. A missing or
+   unavailable active profile never causes the app to create a second history
+   silently.
+6. **The product model is shared; the navigation chrome is not forced to be
+   identical.** Compact iPhone navigation, an adaptive iPad sidebar, and native
+   Mac windows and menus express the same hierarchy in platform-appropriate
+   ways.
+
+These decisions follow Apple's current guidance to use tab bars for peer
+top-level destinations, sidebars when the canvas can sustain them, concise
+menus for commands, and a native Settings scene on Mac:
+
+- [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
+- [Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars)
+- [Menus](https://developer.apple.com/design/human-interface-guidelines/menus)
+- [Settings](https://developer.apple.com/design/human-interface-guidelines/settings)
+- [Designing for macOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-macos/)
+
+## Route Model
+
+The application has three structural layers:
+
+1. **Profile resolution** decides whether the product can open.
+2. **The browsing shell** contains the four peer destinations Home, Practice,
+   Progress, and Library, plus platform-appropriate access to Settings.
+3. **The practice journey** temporarily replaces the browsing shell with
+   Training and then Session Summary.
+
+Game Info, Pause, the Import PGN explanation, and compact-platform Settings are
+contextual presentations over one of those layers. They do not become
+top-level destinations.
+
+```mermaid
+flowchart TD
+    Launch["Launch"] --> Resolve["Resolve active Fluency Profile"]
+    Resolve -->|"First launch or no profile"| Welcome["Welcome"]
+    Welcome --> ProfileChoice["Open or create a Fluency Profile"]
+    ProfileChoice --> Home["Home"]
+    Resolve -->|"Usable profile"| Home
+    Resolve -->|"Active profile unavailable"| Unavailable["Active Profile Unavailable"]
+    Unavailable -->|"Retry succeeds"| Home
+    Unavailable -->|"Explicit profile or storage choice"| ProfileChoice
+
+    Home -->|"One-action Quick Practice"| Training["Training"]
+    Home -->|"Customize"| Practice["Practice Configuration"]
+    Practice -->|"Start Practice"| Training
+    Training --> Pause["Paused"]
+    Pause -->|"Resume"| Training
+    Pause -->|"End Practice safely"| Summary["Session Summary"]
+    Training -->|"Session complete"| Summary
+    Summary -->|"Done"| Home
+    Summary -->|"Practice Again"| Training
+    Summary -->|"View Progress"| Progress["Progress"]
+
+    Home -. "Browsing shell" .-> Practice
+    Practice -. "Browsing shell" .-> Progress
+    Progress -. "Browsing shell" .-> Library["Game Library"]
+    Library --> GameInfo["Game Info"]
+    Library --> Import["Import PGN — future update"]
+    Home --> Settings["Settings"]
+    Settings --> Storage["Profile & Storage"]
+    Training --> GameInfo
+    Summary --> GameInfo
+```
+
+## Launch And Profile Resolution
+
+### First launch
+
+First launch is a short, two-screen flow with no account creation, tutorial,
+or automatically presented document browser:
+
+1. **Welcome** explains the two-way notation practice in one concise statement.
+   `Choose a Fluency Profile` is the only primary action.
+2. **Open or Create Fluency Profile** offers `Open Existing Profile…` and a
+   `Create New Profile` section comparing `On This Device` with `iCloud Drive`.
+   Local storage is described as device-only; iCloud is described as the shared
+   choice for iPhone, iPad, and Mac.
+
+A useful default profile name is supplied so naming does not delay the first
+practice. Creating or opening a profile presents the native document-location
+interface only after the learner requests it. This allows a second device to
+open the same existing iCloud profile without making every normal launch a
+document-browser workflow. The storage choice is explicit even if only one
+choice is presently available.
+
+### Returning launch
+
+Normal launches briefly resolve the previously active profile and open Home
+directly. They do not show onboarding, a document picker, or practice
+configuration. The last valid practice choices appear beneath the Quick
+Practice action so the learner knows what one tap will start.
+
+### Temporarily unavailable active profile
+
+An unavailable active profile is a blocking recovery surface, not a toast over
+an empty Home screen. The profile document itself has the same format in every
+location; the application reacts to whether its selected document can be
+opened, not to a distinct kind of cloud profile. The recovery surface contains:
+
+- `Retry` as the primary action
+- the expected profile name and selected location
+- `Choose Existing Profile…`
+- `Choose Different Storage…`
+- a plain warning that choosing local storage creates a separate device-local
+  history unless the existing profile is moved later
+
+If the selected document is in iCloud Drive, the system document infrastructure
+owns synchronization. A missing network connection alone does not trigger this
+surface when a usable local copy is available. The app never interprets an
+actual open failure as permission to create a replacement local profile.
+Loading and profile-resolution failures use this same structural location, with
+location- and state-specific fixture copy.
+
+## Browsing Shell
+
+The browsing shell has four peer destinations:
+
+| Destination | Purpose | Primary action |
+| --- | --- | --- |
+| Home | Fast reentry, remembered-session summary, and recent context | `Quick Practice` |
+| Practice | Full session configuration | `Start Practice` |
+| Progress | Overview and session history, including the empty state | Contextual; `Quick Practice` when empty |
+| Library | Browse the included games and open their metadata | Select a game for `Game Info` |
+
+`Quick Practice` is an action on Home, not a fifth navigation destination.
+`Settings` is secondary utility navigation and therefore is not a fifth iPhone
+tab. The active profile and its storage location appear in Settings rather than
+occupying permanent space on every content screen.
+
+### Home
+
+Permanent placement:
+
+- page title and compact active-profile status at the top
+- a single visually dominant `Quick Practice` action
+- one line summarizing the remembered direction, perspective, answer method,
+  phase, and move count; a new profile begins with three moves
+- `Customize Practice` immediately below; it selects the Practice destination
+  rather than presenting a duplicate configuration screen
+- a restrained recent-practice/progress preview below the primary actions
+- Settings access in the compact-platform toolbar
+
+Quick Practice starts Training immediately when remembered settings and the
+active profile are valid. Profile recovery, not a configuration sheet, handles
+invalid prerequisites.
+
+### Full practice configuration
+
+Practice is a stable top-level destination. It groups the independent choices
+in this order:
+
+1. direction: `Board to SAN` or `SAN to Board`
+2. perspective: `White` or `Black`
+3. answer method for Board to SAN: `Type` or `Multiple Choice`
+4. phase: `Any`, `Opening`, `Middlegame`, or `Endgame`
+5. session length: 3, 5, or 10 learner moves
+
+The source remains `Random Included Game` in version 1. Answer method is hidden
+when SAN to Board is selected because it does not apply. `Start Practice` is
+the one primary action and stays reachable without scrolling through unrelated
+settings. Configuration changes do not alter the active profile or Library.
+
+### Progress
+
+Empty and populated progress are two states of the same destination, not
+separate routes.
+
+- The empty state explains what will be recorded and offers `Quick Practice`.
+- The populated state leads with concise accuracy and response-time trends,
+  then recent sessions.
+- A session summary can route directly here after practice without losing the
+  selected top-level destination.
+
+### Game Library and Game Info
+
+Library contains the bundled catalog and permanently owns the Import PGN
+affordance. Selecting a game opens Game Info; it does not start practice
+immediately or add another configuration path.
+
+Game Info contains source metadata, result, event/date when present, provenance,
+coverage features, and any later historical note. Its presentation depends on
+context:
+
+- pushed from Library on iPhone
+- shown in Library's detail column on regular-width iPad and Mac
+- shown as a sheet from Training or Session Summary so the current practice
+  journey remains intact
+
+Game metadata stays off the active training surface except for the current move
+number and the explicit `Game Info` command.
+
+### Permanent Import PGN affordance
+
+`Import PGN…` lives in the Library toolbar on every platform and in the Mac
+File menu. The compact iPhone toolbar may use the system import symbol, but its
+accessibility label and presented title remain `Import PGN`.
+
+In version 1, activating it opens a concise sheet titled `Import PGN` that says
+the capability is planned for a future update and offers `Done`. It does not
+open a file picker, accept pasted text, appear disabled, or silently do nothing.
+The location and label remain unchanged when importing is implemented later.
+
+## Focused Practice Journey
+
+### Training
+
+Training replaces the browsing shell for the duration of a session. Tabs and
+the sidebar are hidden because they would compete with the board and permit an
+unsafe accidental departure.
+
+Permanent controls:
+
+- `Pause` at the leading edge of the training toolbar
+- current move/session progress in the toolbar or title area
+- `Game Info` at the trailing edge
+- the board and current exercise as the content focus
+- cumulative scoresheet adjacent to or below the board according to available
+  width
+- prompt and answer controls in the same visible training composition
+- for typed Board-to-SAN, `Show Keypad` beside the answer field whenever the
+  app keypad is hidden and `Hide Keypad` in the visible keypad header
+
+Training has no standard Back button. Escape pauses on Mac; touch platforms use
+the visible Pause control. Physical-keyboard discovery determines the keypad's
+automatic presentation, while these two in-session controls provide the
+recoverable manual override without clearing the answer. Exact board, prompt,
+keypad, scoresheet, and responsive layouts belong to Steps 5 and 6.
+
+### Pause and safe early exit
+
+Pause is a contextual sheet on iPhone and a compact modal presentation on iPad
+and Mac. Automatic opponent presentation stops before the sheet appears.
+
+The sheet contains:
+
+- `Resume Practice` as the primary action
+- `End Practice` as a secondary, clearly labeled action
+- reassurance that completed exercises are kept and the unanswered current
+  exercise is not recorded
+
+Ending early proceeds to Session Summary; it never drops directly to Home.
+This makes the saved result visible and prevents an ambiguous destructive
+dismissal. Interactive dismissal of Training is disabled; dismissing the Pause
+sheet means resume.
+
+### Session Summary
+
+Session Summary succeeds Training in the same focused journey. It is concise
+whether the configured session completed or ended early.
+
+Permanent actions:
+
+- `Done` returns to Home and is primary
+- `Practice Again` starts the same configuration
+- `View Progress` returns to the browsing shell with Progress selected
+- `Game Info` opens contextually without leaving the summary
+
+The fixture presentation and summary metrics implement this structure. The route
+does not assume that every configured exercise was completed.
+
+## Settings And Profile Management
+
+Settings is deliberately sparse. Task-specific choices remain in Practice,
+where they are used and remembered automatically. The version 1 settings
+hierarchy is:
+
+- **Profile & Storage:** active profile, current local or iCloud location,
+  profile selection, and the move-between-locations action
+- **About:** version, acknowledgements, privacy, and content attribution
+
+Direction, perspective, answer method, phase, and move count are not duplicated
+as Settings controls; the most recent valid choices in Practice become the next
+Quick Practice configuration. Keypad visibility is likewise controlled in the
+typed training surface rather than duplicated as an app-wide setting.
+
+Profile & Storage is a pushed detail from compact Settings, a Settings detail
+on iPad, and a pane in the native Mac Settings window. It is not a recurring
+launch-time document browser.
+
+Potentially disruptive profile changes require confirmation and clearly state
+whether the result will share history across devices. There is no automatic
+merge option because the approved persistence direction is coordinated
+last-save-wins.
+
+## Platform Placement
+
+### iPhone
+
+- A four-item system tab bar contains Home, Practice, Progress, and Library.
+- Each tab owns a `NavigationStack` so pushed Library, Progress, and Settings
+  details preserve their own history.
+- A Settings toolbar button is available from the four root screens and opens a
+  navigation sheet.
+- Quick Practice and configured practice enter a full-screen focused journey;
+  the tab bar is not visible during Training or Session Summary.
+- Game Info and Import PGN use sheets when they are contextual; Game Info pushes
+  when opened from Library.
+- Primary actions use touch-friendly placement near the lower portion of a
+  compact screen without moving the board into a scrolling container.
+
+### iPad
+
+- At regular width, a system `NavigationSplitView` sidebar contains Home,
+  Practice, Progress, Library, and a visually separated Settings item.
+- Library can use a list and detail column so Game Info benefits from the larger
+  canvas. Progress uses the full detail area for its overview and recent
+  sessions.
+- In narrow multitasking widths, the shell collapses to the compact four-tab
+  structure and toolbar Settings access rather than squeezing a permanent
+  sidebar beside unusable content.
+- Training replaces the split view and uses side-by-side board and exercise
+  regions when width permits.
+- Sheets and popovers use their native adaptive presentations rather than fixed
+  desktop-sized panels.
+- Version 1 supports one main product scene. iPad multitasking support means the
+  scene adapts correctly in Split View and Stage Manager sizes; it does not
+  create two simultaneous Fluency sessions in separate app windows.
+
+### Mac
+
+- The main resizable window uses a sidebar for Home, Practice, Progress, and
+  Library, with list/detail treatment for Library.
+- Starting practice replaces the browsing split view inside that window with a
+  focused, resizable Training surface. Completion or safe exit returns the same
+  window to the browsing shell; `Done` selects Home and `View Progress` selects
+  Progress.
+- Settings uses SwiftUI's native `Settings` scene and the standard App menu
+  command with Command-Comma. It is not placed in the main toolbar.
+- Menu commands expose the important actions, remain discoverable when
+  unavailable, and become disabled when their prerequisites are unresolved.
+- Standard focus rings, hover states, pointer interactions, Full Keyboard
+  Access, toolbar behavior, and sidebar show/hide behavior are preserved rather
+  than reimplemented.
+- Version 1 has one main product window plus the native utility Settings
+  window. It does not create multiple simultaneous browsing or Training windows
+  for the single active Fluency Profile.
+
+## Mac Menu And Keyboard Command Map
+
+| Menu | Command | Shortcut | Availability and result |
+| --- | --- | --- | --- |
+| App | Settings… | Command-Comma | Opens the native Settings window |
+| File | Import PGN… | Shift-Command-I | Opens the future-update explanation |
+| File | Manage Fluency Profile… | None | Opens Profile & Storage settings |
+| Practice | Quick Practice | Shift-Command-P | Starts immediately when the active profile is usable |
+| Practice | Configure Practice… | None | Selects Practice in the single main window |
+| Practice | Pause Practice / Resume Practice | Escape | Toggles the contextual pause state during Training |
+| Practice | End Practice… | None | Opens the safe early-exit choice; enabled only during Training |
+| Practice | Game Info | Command-I | Opens metadata for the active source game |
+| Practice | Show Keypad / Hide Keypad | None | Overrides automatic keypad visibility during typed Board-to-SAN |
+| Go | Home | Command-1 | Selects Home outside the focused journey |
+| Go | Practice | Command-2 | Selects full configuration outside the focused journey |
+| Go | Progress | Command-3 | Selects Progress outside the focused journey |
+| Go | Library | Command-4 | Selects Library outside the focused journey |
+| View | Show/Hide Sidebar | System standard | Uses the standard split-view command |
+
+Escape dismisses a non-destructive contextual presentation before it pauses the
+underlying Training surface. End Practice has no single-keystroke shortcut so a
+learner cannot leave accidentally. Menu labels change with state where doing so
+clarifies the result. Command-N is intentionally not assigned because version 1
+does not create additional product windows or documents.
+
+## Presentation And Back-Behavior Matrix
+
+| Surface | Structural role | iPhone | iPad | Mac | Exit behavior |
+| --- | --- | --- | --- | --- | --- |
+| Welcome | Profile gate | Root | Root | Root window content | Continue only |
+| Open or Create Fluency Profile | Profile gate | Push plus requested document picker | Centered detail plus requested document picker | Centered content plus requested open/save panel | Back to Welcome |
+| Active Profile Unavailable | Blocking recovery | Root | Root detail | Root window content | Retry or explicit profile choice |
+| Home | Browsing root | Tab | Sidebar detail | Sidebar detail | Remains root |
+| Practice | Browsing root | Tab | Sidebar detail | Sidebar detail | Start enters Training |
+| Progress | Browsing root | Tab | Sidebar detail | Sidebar detail | Remains root |
+| Library | Browsing root | Tab/stack | Sidebar list/detail | Sidebar list/detail | Standard back within games |
+| Training | Focused journey | Full screen | Replaces split view | Replaces split view | Pause only |
+| Pause | Contextual | Sheet | Adaptive modal | Modal | Resume or End Practice |
+| Session Summary | Focused journey | Full screen successor | Focused successor | Focused successor | Done, repeat, or Progress |
+| Game Info | Contextual/detail | Push from Library; otherwise sheet | Detail from Library; otherwise sheet | Detail from Library; otherwise sheet | Standard back/dismiss |
+| Import PGN | Future explanation | Sheet | Sheet | Sheet from toolbar/menu | Done |
+| Settings | Utility | Navigation sheet | Sidebar detail | Native Settings window | Standard dismiss/window close |
+| Profile & Storage | Utility detail | Push in Settings | Settings detail | Settings pane | Standard back/window close |
+
+## Requirement Crosswalk
+
+| Step 4 requirement | Permanent architectural decision |
+| --- | --- |
+| First launch | Welcome followed by an explicit open-or-create profile gate |
+| Local-or-iCloud profile selection | Open an existing profile or create one in an explicit local/iCloud location; recover later through Profile & Storage |
+| Home | First browsing destination with dominant one-action Quick Practice |
+| Quick Practice | Home action that bypasses configuration and enters Training |
+| Full practice configuration | Stable Practice destination with five ordered dimensions |
+| Training screen | Focused journey replacing tabs/sidebar, with an in-session keypad visibility override |
+| Pause and safe early exit | Leading toolbar Pause; modal Resume or End Practice; early exit proceeds to Summary |
+| Session summary | Focused successor with Done, repeat, Progress, and Game Info |
+| Progress with and without history | Two states of one Progress destination |
+| Game Info | Library detail or contextual sheet without interrupting practice |
+| Game library | Peer browsing destination with game list/detail |
+| Permanent PGN Import affordance | Library toolbar plus Mac File menu; version 1 explanation sheet |
+| Settings | Compact sheet, iPad detail, native Mac Settings scene |
+| Profile and storage management | Dedicated Settings detail/pane plus explicit unavailable-profile recovery |
+| Native Mac menus and commands | App/File/Practice/Go/View command map above |
+| iPhone intent | Four-tab touch-first shell and full-screen focused practice |
+| iPad intent | Adaptive sidebar/list/detail shell that collapses in multitasking |
+| Mac intent | Resizable split view, native Settings, menus, shortcuts, focus, and pointer behavior |
+
+## Step 5 Implementation Contract — Implemented
+
+Step 5 implements this structure with shared route types and fixture data:
+
+- `TabView` plus per-tab `NavigationStack` on compact iPhone layouts
+- adaptive `NavigationSplitView` on regular-width iPad and Mac layouts
+- a focused practice journey outside the browsing shell
+- contextual sheets and details according to the matrix above
+- a macOS `Settings` scene and native `Commands`
+- debug-only launch/state selection sufficient to inspect every fixture state
+
+Later refinement may adjust a presentation when actual platform testing reveals a native
+behavioral conflict, but changing a primary destination, moving Quick Practice
+behind configuration, making Training ordinary tab content, changing the
+profile gate, or relocating Import PGN requires renewed architecture review.
+
+The complete layouts, component styling, fixture states, accessibility review
+presets, and responsive board composition are recorded in
+`DesignSystem.md`. `DesignReview.md` is the pending Step 7 sign-off worksheet.

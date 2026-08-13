@@ -1,31 +1,52 @@
-import ChessCore
-import ChessUI
 import SwiftUI
 
 struct AppFoundationView: View {
+    @Bindable var model: FluencyPrototypeModel
+
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "character.book.closed")
-                .font(.system(size: 44, weight: .medium))
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
-
-            Text("Chess Notation Fluency")
-                .font(.title.bold())
-                .multilineTextAlignment(.center)
-                .accessibilityIdentifier("app-title")
-
-            Text("Application foundation ready")
-                .font(.headline)
-                .foregroundStyle(.secondary)
-                .accessibilityIdentifier("app-status")
-
-            Text("Interface design begins in the next phase.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+        Group {
+            if let profileGateState = model.profileGateState {
+                switch profileGateState {
+                case .welcome, .choice:
+                    PrototypeOnboardingView(model: model)
+                case .resolving:
+                    ProfileResolvingView(model: model)
+                case .unavailable:
+                    ProfileUnavailableView(model: model)
+                }
+            } else {
+                switch model.journey {
+                case .browsing:
+                    BrowsingShellView(model: model)
+                case .training:
+                    TrainingPrototypeView(model: model)
+                case let .summary(endedEarly):
+                    SessionSummaryView(model: model, endedEarly: endedEarly)
+                }
+            }
         }
-        .padding(32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .tint(FluencyDesign.accent)
+        .designPreviewEnvironment(model: model)
+        #if os(macOS)
+        .frame(minWidth: 760, minHeight: 520)
+        #endif
+        .accessibilityIdentifier("app-root")
+        .overlay(alignment: .bottomLeading) {
+            Text(model.designScenario.rawValue)
+                .font(.caption2)
+                .frame(width: 1, height: 1)
+                .opacity(0.01)
+                .accessibilityIdentifier("design-state-id")
+                .accessibilityLabel("Design state")
+                .accessibilityValue(model.designScenario.rawValue)
+        }
+        .sheet(isPresented: $model.isImportExplanationPresented) {
+            ImportPGNExplanationView()
+        }
+        #if DEBUG
+        .sheet(isPresented: $model.isDesignBrowserPresented) {
+            DesignStateBrowserView(model: model)
+        }
+        #endif
     }
 }

@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 71;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -61,26 +61,10 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		500000000000000000000001 /* ChessNotationFluencyApp */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = ChessNotationFluencyApp;
-			sourceTree = "<group>";
-		};
-		500000000000000000000002 /* ChessNotationFluencyCore */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = ChessNotationFluencyCore;
-			sourceTree = "<group>";
-		};
-		500000000000000000000003 /* ChessNotationFluencyTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = ChessNotationFluencyTests;
-			sourceTree = "<group>";
-		};
-		500000000000000000000004 /* ChessNotationFluencyUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = ChessNotationFluencyUITests;
-			sourceTree = "<group>";
-		};
+		500000000000000000000001 /* ChessNotationFluencyApp */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ChessNotationFluencyApp; sourceTree = "<group>"; };
+		500000000000000000000002 /* ChessNotationFluencyCore */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ChessNotationFluencyCore; sourceTree = "<group>"; };
+		500000000000000000000003 /* ChessNotationFluencyTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ChessNotationFluencyTests; sourceTree = "<group>"; };
+		500000000000000000000004 /* ChessNotationFluencyUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ChessNotationFluencyUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -278,7 +262,6 @@
 			packageReferences = (
 				A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */,
 			);
-			preferredProjectObjectVersion = 77;
 			productRefGroup = 500000000000000000000011 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -292,23 +275,83 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		600000000000000000000021 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		600000000000000000000022 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		600000000000000000000023 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		600000000000000000000024 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		600000000000000000000021 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000024 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		600000000000000000000011 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		600000000000000000000012 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		600000000000000000000013 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		600000000000000000000014 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		600000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000012 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		800000000000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 100000000000000000000002 /* ChessNotationFluencyCore */; targetProxy = 400000000000000000000001 /* PBXContainerItemProxy */; };
-		800000000000000000000002 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 100000000000000000000002 /* ChessNotationFluencyCore */; targetProxy = 400000000000000000000002 /* PBXContainerItemProxy */; };
-		800000000000000000000003 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 100000000000000000000001 /* ChessNotationFluency */; targetProxy = 400000000000000000000003 /* PBXContainerItemProxy */; };
+		800000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 100000000000000000000002 /* ChessNotationFluencyCore */;
+			targetProxy = 400000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		800000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 100000000000000000000002 /* ChessNotationFluencyCore */;
+			targetProxy = 400000000000000000000002 /* PBXContainerItemProxy */;
+		};
+		800000000000000000000003 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 100000000000000000000001 /* ChessNotationFluency */;
+			targetProxy = 400000000000000000000003 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -403,8 +446,10 @@
 		B00000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LVYMXM9579;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Chess Notation Fluency";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
@@ -429,8 +474,10 @@
 		B00000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LVYMXM9579;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Chess Notation Fluency";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
@@ -630,9 +677,21 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		A00000000000000000000002 /* ChessCore */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */; productName = ChessCore; };
-		A00000000000000000000003 /* ChessUI */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */; productName = ChessUI; };
-		A00000000000000000000004 /* ChessCore */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */; productName = ChessCore; };
+		A00000000000000000000002 /* ChessCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */;
+			productName = ChessCore;
+		};
+		A00000000000000000000003 /* ChessUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */;
+			productName = ChessUI;
+		};
+		A00000000000000000000004 /* ChessCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */;
+			productName = ChessCore;
+		};
 /* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 700000000000000000000001 /* Project object */;

@@ -1,0 +1,272 @@
+import SwiftUI
+
+struct HomeView: View {
+    @Bindable var model: FluencyPrototypeModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
+                FluencyPageHeader(
+                    eyebrow: "Welcome back, Mark",
+                    title: "A few moves go a long way.",
+                    detail: "Practice the language of a real game whenever you have a minute."
+                )
+
+                Button {
+                    model.quickPractice()
+                } label: {
+                    PrimaryActionLabel(
+                        "Quick Practice",
+                        subtitle: model.practiceSummary,
+                        symbol: "bolt.fill"
+                    )
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityIdentifier("quick-practice")
+
+                Button {
+                    model.configurePractice()
+                } label: {
+                    Label("Customize Practice", systemImage: "slider.horizontal.3")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .accessibilityIdentifier("customize-practice")
+
+                FluencySection("Your recent rhythm") {
+                    AdaptiveMetricRow(metrics: [
+                        FluencyMetricValue("86%", label: "First try"),
+                        FluencyMetricValue("4.8s", label: "Median"),
+                        FluencyMetricValue("12", label: "Moves today"),
+                    ])
+
+                    Divider()
+
+                    HStack {
+                        Label("Last practiced", systemImage: "clock")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text("Watch & Write · White")
+                            .font(.subheadline.weight(.medium))
+                    }
+                    .font(.subheadline)
+                }
+
+                Text("Sample statistics for design review")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .frame(maxWidth: FluencyDesign.contentWidth)
+            .padding(FluencyDesign.pagePadding)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle("Home")
+        .accessibilityIdentifier("home-root")
+    }
+}
+
+struct PracticeConfigurationView: View {
+    @Bindable var model: FluencyPrototypeModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
+                FluencyPageHeader(
+                    eyebrow: "Practice",
+                    title: "Choose how you want to think.",
+                    detail: "Your choices become the next Quick Practice setup."
+                )
+
+                if model.isPracticeUnavailable {
+                    FeedbackBanner(
+                        kind: .error,
+                        title: "Practice is unavailable",
+                        message: "The selected Fluency Profile must be available before a session can begin. Your choices remain visible below for layout review."
+                    )
+                    .accessibilityIdentifier("practice-unavailable")
+                }
+
+                Group {
+                    FluencySection("Direction") {
+                        VStack(spacing: 10) {
+                            ForEach(PracticeDirection.allCases) { direction in
+                                DirectionChoice(
+                                    direction: direction,
+                                    isSelected: model.direction == direction
+                                ) {
+                                    model.direction = direction
+                                }
+                            }
+                        }
+                    }
+
+                    FluencySection("Perspective") {
+                        perspectivePicker
+                    }
+
+                    if model.direction == .boardToSAN {
+                        FluencySection("Answer") {
+                            answerPicker
+                        }
+                    }
+
+                    FluencySection("Starting phase") {
+                        phasePicker
+                    }
+
+                    FluencySection("Length") {
+                        lengthPicker
+                    }
+                }
+                .disabled(model.isPracticeUnavailable)
+                .opacity(model.isPracticeUnavailable ? 0.58 : 1)
+
+                Label {
+                    Text("These controls open representative design fixtures for each practice mode. They do not yet select source games, sequence moves, or evaluate answers.")
+                } icon: {
+                    Image(systemName: "paintbrush.pointed")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+                Button {
+                    model.startPractice()
+                } label: {
+                    PrimaryActionLabel("Start Practice", subtitle: model.practiceSummary, symbol: "play.fill")
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(model.isPracticeUnavailable)
+                .accessibilityIdentifier("start-practice")
+            }
+            .frame(maxWidth: FluencyDesign.contentWidth)
+            .padding(FluencyDesign.pagePadding)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle("Practice")
+        .accessibilityIdentifier("practice-root")
+    }
+
+    @ViewBuilder
+    private var perspectivePicker: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            Picker("Perspective", selection: $model.perspective) {
+                ForEach(PracticePerspective.allCases) { perspective in
+                    Text(perspective.rawValue).tag(perspective)
+                }
+            }
+            .pickerStyle(.menu)
+        } else {
+            Picker("Perspective", selection: $model.perspective) {
+                ForEach(PracticePerspective.allCases) { perspective in
+                    Text(perspective.rawValue).tag(perspective)
+                }
+            }
+            .pickerStyle(.segmented)
+        }
+    }
+
+    @ViewBuilder
+    private var answerPicker: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            Picker("Answer method", selection: $model.answerMethod) {
+                ForEach(PracticeAnswerMethod.allCases) { method in
+                    Text(method.rawValue).tag(method)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier("answer-method")
+        } else {
+            Picker("Answer method", selection: $model.answerMethod) {
+                ForEach(PracticeAnswerMethod.allCases) { method in
+                    Text(method.rawValue).tag(method)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("answer-method")
+        }
+    }
+
+    @ViewBuilder
+    private var phasePicker: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            Picker("Starting phase", selection: $model.phase) {
+                ForEach(PracticePhase.allCases) { phase in
+                    Text(phase.rawValue).tag(phase)
+                }
+            }
+            .pickerStyle(.menu)
+        } else {
+            Picker("Starting phase", selection: $model.phase) {
+                ForEach(PracticePhase.allCases) { phase in
+                    Text(phase.rawValue).tag(phase)
+                }
+            }
+            .pickerStyle(.segmented)
+        }
+    }
+
+    @ViewBuilder
+    private var lengthPicker: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            Picker("Learner moves", selection: $model.moveCount) {
+                Text("3 moves").tag(3)
+                Text("5 moves").tag(5)
+                Text("10 moves").tag(10)
+            }
+            .pickerStyle(.menu)
+        } else {
+            Picker("Learner moves", selection: $model.moveCount) {
+                Text("3 moves").tag(3)
+                Text("5 moves").tag(5)
+                Text("10 moves").tag(10)
+            }
+            .pickerStyle(.segmented)
+        }
+    }
+}
+
+private struct DirectionChoice: View {
+    let direction: PracticeDirection
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: direction == .boardToSAN ? "eye" : "hand.tap")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .frame(width: 34)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(direction.rawValue)
+                        .font(.headline)
+                    Text(direction.subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+            }
+            .contentShape(Rectangle())
+            .padding(14)
+            .background(isSelected ? Color.accentColor.opacity(0.1) : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 13))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier(
+            direction == .boardToSAN
+                ? "direction-board-to-san"
+                : "direction-san-to-board"
+        )
+    }
+}

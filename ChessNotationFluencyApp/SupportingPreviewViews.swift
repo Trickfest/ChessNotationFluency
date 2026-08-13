@@ -1,0 +1,572 @@
+import SwiftUI
+
+struct ProgressPreviewView: View {
+    @Bindable var model: FluencyPrototypeModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private let metrics = [
+        FluencyMetricValue("87%", label: "First try"),
+        FluencyMetricValue("96%", label: "After correction"),
+        FluencyMetricValue("4.6s", label: "Median"),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
+                switch model.progressState {
+                case .empty:
+                    emptyProgress
+                case .populated:
+                    populatedProgress
+                }
+
+                fixtureProfileNote
+            }
+            .frame(maxWidth: FluencyDesign.contentWidth)
+            .padding(FluencyDesign.pagePadding)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle("Progress")
+        .accessibilityIdentifier("progress-root")
+    }
+
+    private var emptyProgress: some View {
+        Group {
+            FluencyPageHeader(
+                eyebrow: "Progress preview",
+                title: "Your first few moves start the story.",
+                detail: "Practice briefly whenever you have a minute. Your completed moves will collect here over time."
+            )
+
+            FluencySection {
+                VStack(spacing: 18) {
+                    Image(systemName: "chart.line.uptrend.xyaxis")
+                        .font(.system(size: 38, weight: .medium))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+
+                    VStack(spacing: 7) {
+                        Text("No practice history yet")
+                            .font(.title2.bold())
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("A three-move session is enough to begin building fluency.")
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    Button {
+                        model.quickPractice()
+                    } label: {
+                        PrimaryActionLabel(
+                            "Quick Practice",
+                            subtitle: "Board to SAN · White · 3 moves",
+                            symbol: "bolt.fill"
+                        )
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("progress-empty-quick-practice")
+                }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            }
+            .accessibilityIdentifier("progress-empty")
+        }
+    }
+
+    private var populatedProgress: some View {
+        Group {
+            FluencyPageHeader(
+                eyebrow: "Progress preview",
+                title: "Accuracy before speed.",
+                detail: "A quiet view of the habits your short sessions are building."
+            )
+
+            FluencySection("Last 30 moves") {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(metrics.enumerated()), id: \.element.id) { index, metric in
+                            FluencyMetric(value: metric.value, label: metric.label)
+                            if index < metrics.count - 1 {
+                                Divider()
+                            }
+                        }
+                    }
+                } else {
+                    AdaptiveMetricRow(metrics: metrics)
+                }
+            }
+
+            FluencySection("Recent sessions") {
+                VStack(spacing: 0) {
+                    ForEach(Array(ProgressSessionFixture.samples.enumerated()), id: \.element.id) { index, session in
+                        AdaptiveProgressSessionRow(session: session)
+                        if index < ProgressSessionFixture.samples.count - 1 {
+                            Divider()
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("progress-populated")
+        }
+    }
+
+    private var fixtureProfileNote: some View {
+        Label(
+            "Sample history · \(model.profileLocation.rawValue)",
+            systemImage: model.profileLocation == .iCloud ? "icloud" : "internaldrive"
+        )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .accessibilityLabel("Design fixture. Sample history stored in \(model.profileLocation.rawValue).")
+    }
+}
+
+private struct ProgressSessionFixture: Identifiable {
+    let id: Int
+    let date: String
+    let description: String
+    let result: String
+
+    static let samples = [
+        ProgressSessionFixture(id: 1, date: "Today", description: "Watch & Write · White", result: "5 of 6 first try"),
+        ProgressSessionFixture(id: 2, date: "Yesterday", description: "Read & Play · Black", result: "3 of 3 first try"),
+        ProgressSessionFixture(id: 3, date: "Monday", description: "Watch & Write · White", result: "7 of 10 first try"),
+    ]
+}
+
+private struct AdaptiveProgressSessionRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let session: ProgressSessionFixture
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                verticalContent
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        sessionDescription
+                        Spacer(minLength: 12)
+                        result
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+                    verticalContent
+                }
+            }
+        }
+        .padding(.vertical, 9)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var verticalContent: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            sessionDescription
+            result
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var sessionDescription: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(session.date)
+                .font(.headline)
+            Text(session.description)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var result: some View {
+        Text(session.result)
+            .font(.subheadline.weight(.medium))
+    }
+}
+
+struct LibraryPreviewView: View {
+    @Bindable var model: FluencyPrototypeModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var isCompactGameInfoPresented = false
+
+    private var usesCompactNavigation: Bool {
+        #if os(macOS)
+        false
+        #else
+        horizontalSizeClass == .compact
+        #endif
+    }
+
+    private var selectedGame: GameFixture {
+        GameFixture.game(withID: model.selectedLibraryGameID)
+    }
+
+    var body: some View {
+        Group {
+            if usesCompactNavigation {
+                compactLibrary
+            } else {
+                regularLibrary
+            }
+        }
+        .navigationTitle("Library")
+        .accessibilityIdentifier("library-root")
+        .onAppear {
+            if usesCompactNavigation, model.designScenario == .gameInfoLibrary {
+                isCompactGameInfoPresented = true
+            }
+        }
+        .onChange(of: model.designScenario) { _, scenario in
+            if usesCompactNavigation, scenario == .gameInfoLibrary {
+                isCompactGameInfoPresented = true
+            }
+        }
+        .onChange(of: usesCompactNavigation) { _, isCompact in
+            if !isCompact {
+                isCompactGameInfoPresented = false
+            }
+        }
+        .navigationDestination(isPresented: $isCompactGameInfoPresented) {
+            GameInfoPreviewView(
+                gameID: model.selectedLibraryGameID,
+                showsDismissButton: false
+            )
+        }
+    }
+
+    private var compactLibrary: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
+                libraryHeader
+
+                FluencySection {
+                    VStack(spacing: 0) {
+                        ForEach(Array(GameFixture.samples.enumerated()), id: \.element.id) { index, game in
+                            Button {
+                                model.selectedLibraryGameID = game.id
+                                isCompactGameInfoPresented = true
+                            } label: {
+                                GameFixtureRow(game: game, showsChevron: true)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("library-game-\(game.id)")
+
+                            if index < GameFixture.samples.count - 1 {
+                                Divider()
+                                    .padding(.leading, 48)
+                            }
+                        }
+                    }
+                }
+
+                importButton
+                fixtureCatalogNote
+            }
+            .frame(maxWidth: FluencyDesign.contentWidth)
+            .padding(FluencyDesign.pagePadding)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var regularLibrary: some View {
+        NavigationSplitView {
+            List(selection: $model.selectedLibraryGameID) {
+                Section {
+                    ForEach(GameFixture.samples) { game in
+                        GameFixtureRow(game: game, showsChevron: false)
+                            .tag(game.id)
+                            .accessibilityIdentifier("library-game-\(game.id)")
+                    }
+                } header: {
+                    Text("Included games")
+                } footer: {
+                    Text("Selected for notation-training coverage.")
+                }
+
+                Section {
+                    importButton
+                }
+            }
+            .navigationTitle("Game Library")
+            .accessibilityIdentifier("library-game-list")
+        } detail: {
+            GameInfoPreviewView(
+                gameID: selectedGame.id,
+                showsDismissButton: false
+            )
+            .id(selectedGame.id)
+        }
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    private var libraryHeader: some View {
+        FluencyPageHeader(
+            eyebrow: "Included games",
+            title: "Real positions, chosen for coverage.",
+            detail: "The initial library favors useful notation situations over famous names."
+        )
+    }
+
+    private var importButton: some View {
+        Button {
+            model.isImportExplanationPresented = true
+        } label: {
+            Label("Import PGN…", systemImage: "square.and.arrow.down")
+        }
+        .buttonStyle(.bordered)
+        .accessibilityIdentifier("import-pgn-action")
+    }
+
+    private var fixtureCatalogNote: some View {
+        Text("Game names and coverage labels are design fixtures, not the selected v1 catalog.")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+    }
+}
+
+private struct GameFixtureRow: View {
+    let game: GameFixture
+    let showsChevron: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: "checkerboard.rectangle")
+                .font(.title3)
+                .foregroundStyle(.tint)
+                .frame(width: 34)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(game.white) – \(game.black)")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Text("\(game.result) · \(game.coverage)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .contentShape(Rectangle())
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(game.white) versus \(game.black), \(game.result). \(game.coverage).")
+        .accessibilityHint(showsChevron ? "Shows game information" : "Selects this game")
+    }
+}
+
+private struct GameFixture: Identifiable {
+    let id: Int
+    let white: String
+    let black: String
+    let result: String
+    let coverage: String
+    let event: String
+    let date: String
+    let source: String
+    let coverageDetail: String
+
+    static let samples = [
+        GameFixture(
+            id: 1,
+            white: "A. Moreno",
+            black: "L. Chen",
+            result: "1–0",
+            coverage: "castling · checks",
+            event: "Training Coverage Sample",
+            date: "2024.05.18",
+            source: "Fixture PGN",
+            coverageDetail: "Castling, captures, checks, and source-square disambiguation"
+        ),
+        GameFixture(
+            id: 2,
+            white: "S. Patel",
+            black: "J. Evans",
+            result: "½–½",
+            coverage: "captures · disambiguation",
+            event: "Training Coverage Sample",
+            date: "2023.11.04",
+            source: "Fixture PGN",
+            coverageDetail: "Pawn and piece captures, check suffixes, and source-square disambiguation"
+        ),
+        GameFixture(
+            id: 3,
+            white: "M. Rossi",
+            black: "K. Novak",
+            result: "0–1",
+            coverage: "promotion · mate",
+            event: "Training Coverage Sample",
+            date: "2022.08.27",
+            source: "Fixture PGN",
+            coverageDetail: "Promotion choices, checking promotions, and checkmate suffixes"
+        ),
+        GameFixture(
+            id: 4,
+            white: "D. Okafor",
+            black: "R. Silva",
+            result: "1–0",
+            coverage: "en passant · endgame",
+            event: "Training Coverage Sample",
+            date: "2024.02.10",
+            source: "Fixture PGN",
+            coverageDetail: "En passant, king movement, pawn races, and endgame checks"
+        ),
+    ]
+
+    static func game(withID id: Int?) -> GameFixture {
+        samples.first(where: { $0.id == id }) ?? samples[0]
+    }
+}
+
+struct GameInfoPreviewView: View {
+    @Environment(\.dismiss) private var dismiss
+    let gameID: Int?
+    let showsDismissButton: Bool
+
+    init(gameID: Int? = nil, showsDismissButton: Bool = true) {
+        self.gameID = gameID
+        self.showsDismissButton = showsDismissButton
+    }
+
+    private var game: GameFixture {
+        GameFixture.game(withID: gameID)
+    }
+
+    var body: some View {
+        Group {
+            if showsDismissButton {
+                contextualPresentation
+            } else {
+                gameInfoContent
+            }
+        }
+        .accessibilityIdentifier("game-info-root")
+    }
+
+    private var contextualPresentation: some View {
+        NavigationStack {
+            gameInfoContent
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                            .accessibilityIdentifier("game-info-done")
+                    }
+                }
+        }
+        #if os(macOS)
+        .frame(minWidth: 420, minHeight: 440)
+        #else
+        .presentationDetents([.medium, .large])
+        #endif
+    }
+
+    private var gameInfoContent: some View {
+        List {
+            Section("Players") {
+                LabeledContent("White", value: game.white)
+                LabeledContent("Black", value: game.black)
+                LabeledContent("Result", value: game.result)
+            }
+
+            Section("Game") {
+                LabeledContent("Event", value: game.event)
+                LabeledContent("Date", value: game.date)
+                LabeledContent("Source", value: game.source)
+            }
+
+            Section("Notation coverage") {
+                Text(game.coverageDetail)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Section {
+                Text("All metadata on this screen is a design fixture.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Game Info")
+        .accessibilityIdentifier("game-info-content")
+    }
+}
+
+struct ImportPGNExplanationView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 22) {
+                    Image(systemName: "square.and.arrow.down")
+                        .font(.system(size: 40, weight: .medium))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+
+                    VStack(spacing: 8) {
+                        Text("Import PGN")
+                            .font(.title2.bold())
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("import-pgn-title")
+                        Text("Bring your own games into Chess Notation Fluency in a future update.")
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    FluencySection("Planned workflow") {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Label("Choose a PGN file or paste PGN text", systemImage: "doc.text")
+                            Label("Validate and preview the included games", systemImage: "checkmark.seal")
+                            Label("Add approved games to your training library", systemImage: "books.vertical")
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    Text("The Import PGN control is placed permanently for design review. It does not read or save files in this version.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: 560)
+                .padding(FluencyDesign.pagePadding)
+                .frame(maxWidth: .infinity)
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button("Done") { dismiss() }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .frame(maxWidth: 420)
+                    .padding(.horizontal, FluencyDesign.pagePadding)
+                    .padding(.vertical, 10)
+                    .background(.bar)
+                    .accessibilityIdentifier("import-pgn-done")
+            }
+            .navigationTitle("Import PGN")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+        }
+        #if os(macOS)
+        .frame(minWidth: 440, minHeight: 470)
+        #else
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        #endif
+        .accessibilityIdentifier("import-pgn-explanation")
+    }
+}

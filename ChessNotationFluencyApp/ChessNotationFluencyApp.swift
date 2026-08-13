@@ -2,9 +2,127 @@ import SwiftUI
 
 @main
 struct ChessNotationFluencyApp: App {
+    @State private var prototype = FluencyPrototypeModel()
+
     var body: some Scene {
-        WindowGroup {
-            AppFoundationView()
+        #if os(macOS)
+        Window("Chess Notation Fluency", id: "main") {
+            AppFoundationView(model: prototype)
         }
+        .defaultSize(width: 1180, height: 780)
+        .commands {
+            ChessNotationFluencyCommands(model: prototype)
+        }
+
+        Settings {
+            MacSettingsSceneView(model: prototype)
+        }
+        #else
+        WindowGroup {
+            AppFoundationView(model: prototype)
+        }
+        #endif
     }
 }
+
+#if os(macOS)
+private struct ChessNotationFluencyCommands: Commands {
+    let model: FluencyPrototypeModel
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("Import PGN…") {
+                model.isImportExplanationPresented = true
+            }
+            .keyboardShortcut("i", modifiers: [.command, .shift])
+
+            Button("Manage Fluency Profile…") {
+                openSettings()
+                model.isProfileManagementPresented = true
+            }
+        }
+
+        CommandMenu("Practice") {
+            Button("Quick Practice") {
+                model.quickPractice()
+            }
+            .keyboardShortcut("p", modifiers: [.command, .shift])
+            .disabled(!model.hasProfile || model.journey != .browsing)
+
+            Button("Configure Practice…") {
+                model.configurePractice()
+            }
+            .disabled(!model.hasProfile || model.journey != .browsing)
+
+            Divider()
+
+            Button(model.isPausePresented ? "Resume Practice" : "Pause Practice") {
+                if model.isPausePresented {
+                    model.resume()
+                } else {
+                    model.pause()
+                }
+            }
+            .keyboardShortcut(.escape, modifiers: [])
+            .disabled(model.journey != .training)
+
+            Button("End Practice…") {
+                model.pause()
+            }
+            .disabled(model.journey != .training)
+
+            Button("Game Info") {
+                model.isGameInfoPresented = true
+            }
+            .keyboardShortcut("i", modifiers: .command)
+            .disabled(model.journey == .browsing)
+
+            Divider()
+
+            Button(model.isKeypadVisible ? "Hide Keypad" : "Show Keypad") {
+                model.isKeypadVisible.toggle()
+            }
+            .disabled(
+                model.journey != .training
+                    || model.direction != .boardToSAN
+                    || model.answerMethod != .type
+            )
+        }
+
+        CommandMenu("Go") {
+            destinationButton(.home, shortcut: "1")
+            destinationButton(.practice, shortcut: "2")
+            destinationButton(.progress, shortcut: "3")
+            destinationButton(.library, shortcut: "4")
+        }
+
+        #if DEBUG
+        CommandMenu("Design") {
+            Button("State Browser…") {
+                model.showDesignBrowser()
+            }
+            .keyboardShortcut("d", modifiers: [.command, .shift])
+
+            Divider()
+
+            Button("Previous State") {
+                model.selectPreviousDesignScenario()
+            }
+
+            Button("Next State") {
+                model.selectNextDesignScenario()
+            }
+        }
+        #endif
+    }
+
+    private func destinationButton(_ destination: FluencyDestination, shortcut: KeyEquivalent) -> some View {
+        Button(destination.title) {
+            model.selectedDestination = destination
+        }
+        .keyboardShortcut(shortcut, modifiers: .command)
+        .disabled(!model.hasProfile || model.journey != .browsing)
+    }
+}
+#endif
