@@ -73,92 +73,164 @@ struct PracticeConfigurationView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
-                FluencyPageHeader(
-                    eyebrow: "Practice",
-                    title: "Choose how you want to think.",
-                    detail: "Your choices become the next Quick Practice setup."
-                )
-
-                if model.isPracticeUnavailable {
-                    FeedbackBanner(
-                        kind: .error,
-                        title: "Practice is unavailable",
-                        message: "The selected Fluency Profile must be available before a session can begin. Your choices remain visible below for layout review."
-                    )
-                    .accessibilityIdentifier("practice-unavailable")
-                }
-
-                Group {
-                    FluencySection("Direction") {
-                        VStack(spacing: 10) {
-                            ForEach(PracticeDirection.allCases) { direction in
-                                DirectionChoice(
-                                    direction: direction,
-                                    isSelected: model.direction == direction
-                                ) {
-                                    model.direction = direction
-                                }
-                            }
-                        }
-                    }
-
-                    FluencySection("Perspective") {
-                        perspectivePicker
-                    }
-
-                    if model.direction == .boardToSAN {
-                        FluencySection("Answer") {
-                            answerPicker
-                        }
-                    }
-
-                    FluencySection("Starting phase") {
-                        phasePicker
-                    }
-
-                    FluencySection("Length") {
-                        lengthPicker
-                    }
-                }
-                .disabled(model.isPracticeUnavailable)
-                .opacity(model.isPracticeUnavailable ? 0.58 : 1)
-
-                if model.isUsingDesignFixtures {
-                    Label {
-                        Text("These controls open representative design fixtures for each practice mode. They do not yet select source games, sequence moves, or evaluate answers.")
-                    } icon: {
-                        Image(systemName: "paintbrush.pointed")
-                    }
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                } else {
-                    Label {
-                        Text("A validated real game and phase checkpoint will be selected from the included offline catalog.")
-                    } icon: {
-                        Image(systemName: "checkmark.seal")
-                    }
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                }
-
-                Button {
-                    model.startPractice()
-                } label: {
-                    PrimaryActionLabel("Start Practice", subtitle: model.practiceSummary, symbol: "play.fill")
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(model.isPracticeUnavailable)
-                .accessibilityIdentifier("start-practice")
-            }
-            .frame(maxWidth: FluencyDesign.contentWidth)
-            .padding(FluencyDesign.pagePadding)
-            .frame(maxWidth: .infinity)
-        }
+        adaptivePracticeContent
         .navigationTitle("Practice")
         .accessibilityIdentifier("practice-root")
+    }
+
+    @ViewBuilder
+    private var adaptivePracticeContent: some View {
+        #if os(iOS)
+        GeometryReader { geometry in
+            ViewThatFits(in: .vertical) {
+                practiceContent(
+                    sectionSpacing: FluencyDesign.sectionSpacing,
+                    verticalPadding: FluencyDesign.pagePadding
+                )
+
+                practiceContent(sectionSpacing: 10, verticalPadding: 12)
+
+                ScrollView {
+                    practiceContent(
+                        sectionSpacing: FluencyDesign.sectionSpacing,
+                        verticalPadding: FluencyDesign.pagePadding
+                    )
+                }
+            }
+            .frame(
+                width: geometry.size.width,
+                height: geometry.size.height,
+                alignment: .top
+            )
+        }
+        #else
+        ScrollView {
+            practiceContent(
+                sectionSpacing: FluencyDesign.sectionSpacing,
+                verticalPadding: FluencyDesign.pagePadding
+            )
+        }
+        #endif
+    }
+
+    private func practiceContent(
+        sectionSpacing: CGFloat,
+        verticalPadding: CGFloat
+    ) -> some View {
+        VStack(alignment: .leading, spacing: sectionSpacing) {
+            FluencyPageHeader(
+                eyebrow: "Practice",
+                title: "Choose how you want to think.",
+                detail: "Your choices become the next Quick Practice setup."
+            )
+
+            if model.isPracticeUnavailable {
+                FeedbackBanner(
+                    kind: .error,
+                    title: "Practice is unavailable",
+                    message: "The selected Fluency Profile must be available before a session can begin. Your choices remain visible below for layout review."
+                )
+                .accessibilityIdentifier("practice-unavailable")
+            }
+
+            Group {
+                FluencySection("Direction") {
+                    directionChoices
+                }
+
+                FluencySection("Perspective") {
+                    perspectivePicker
+                }
+
+                if model.direction == .boardToSAN {
+                    FluencySection("Answer") {
+                        answerPicker
+                    }
+                }
+
+                FluencySection("Starting phase") {
+                    phasePicker
+                }
+
+                FluencySection("Length") {
+                    lengthPicker
+                }
+            }
+            .disabled(model.isPracticeUnavailable)
+            .opacity(model.isPracticeUnavailable ? 0.58 : 1)
+
+            if model.isUsingDesignFixtures {
+                Label {
+                    Text("These controls open representative design fixtures for each practice mode. They do not yet select source games, sequence moves, or evaluate answers.")
+                } icon: {
+                    Image(systemName: "paintbrush.pointed")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            } else {
+                Label {
+                    Text("A validated real game and phase checkpoint will be selected from the included offline catalog.")
+                } icon: {
+                    Image(systemName: "checkmark.seal")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            }
+
+            Button {
+                model.startPractice()
+            } label: {
+                PrimaryActionLabel("Start Practice", subtitle: model.practiceSummary, symbol: "play.fill")
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(model.isPracticeUnavailable)
+            .accessibilityIdentifier("start-practice")
+        }
+        .frame(maxWidth: FluencyDesign.contentWidth)
+        .padding(.horizontal, FluencyDesign.pagePadding)
+        .padding(.vertical, verticalPadding)
+        .frame(maxWidth: .infinity)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var directionChoices: some View {
+        #if os(iOS)
+        if !dynamicTypeSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach(PracticeDirection.allCases) { direction in
+                        directionChoice(direction)
+                            .frame(minWidth: 320, idealWidth: 320, maxWidth: .infinity)
+                    }
+                }
+
+                stackedDirectionChoices
+            }
+        } else {
+            stackedDirectionChoices
+        }
+        #else
+        stackedDirectionChoices
+        #endif
+    }
+
+    private var stackedDirectionChoices: some View {
+        VStack(spacing: 10) {
+            ForEach(PracticeDirection.allCases) { direction in
+                directionChoice(direction)
+            }
+        }
+    }
+
+    private func directionChoice(_ direction: PracticeDirection) -> some View {
+        DirectionChoice(
+            direction: direction,
+            isSelected: model.direction == direction
+        ) {
+            model.direction = direction
+        }
     }
 
     @ViewBuilder
@@ -259,6 +331,7 @@ private struct DirectionChoice: View {
                     Text(direction.subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer()

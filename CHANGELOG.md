@@ -6,6 +6,11 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Adapted Practice to the actual available iOS pane: direction choices share
+  one row whenever they fit on iPhone or iPad, comfortable or compact vertical
+  density is selected from the available height, and scrolling remains the
+  fallback. Narrow panes, accessibility text sizes, and Mac retain the ordered
+  vertical direction layout.
 - Streamlined routine exercise feedback to one `Correct` confirmation and a
   green Continue action, while retaining concise targeted coaching for wrong
   answers without exposing Continue prematurely.

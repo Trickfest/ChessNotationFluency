@@ -437,6 +437,54 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         let panel = element(in: app, identifier: "training-panel")
         XCTAssertFalse(board.frame.intersects(panel.frame), "Landscape board and answer panel overlap")
     }
+
+    @MainActor
+    func testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth() {
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let portraitApp = launchDesignState("practice-board-to-san")
+        let portraitWindow = portraitApp.windows.firstMatch
+        XCTAssertTrue(portraitWindow.waitForExistence(timeout: 3))
+        assertDirectionChoicesStack(in: portraitApp)
+        if portraitWindow.frame.width >= 900 {
+            assertFullyVisibleAndHittable(
+                button(in: portraitApp, containing: "Start Practice"),
+                in: portraitWindow,
+                message: "A full-size iPad should show Start Practice without portrait scrolling"
+            )
+        }
+        portraitApp.terminate()
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let landscapeApp = launchDesignState("practice-board-to-san")
+        let landscapeWindow = landscapeApp.windows.firstMatch
+        XCTAssertTrue(landscapeWindow.waitForExistence(timeout: 3))
+        assertDirectionChoicesShareRow(in: landscapeApp)
+        let startPractice = button(in: landscapeApp, containing: "Start Practice")
+        if landscapeWindow.frame.height >= 700 {
+            assertFullyVisibleAndHittable(
+                startPractice,
+                in: landscapeWindow,
+                message: "A tall, wide pane should show Start Practice without landscape scrolling"
+            )
+        } else {
+            XCTAssertTrue(
+                startPractice.waitForExistence(timeout: 3),
+                "A low-height, wide pane should retain Start Practice in its scrolling content"
+            )
+        }
+        startPractice.tap()
+        assertDesignState("training-b2san-keypad-white-middlegame", in: landscapeApp)
+        landscapeApp.terminate()
+
+        let accessibilityApp = launchDesignState(
+            "practice-board-to-san",
+            additionalArguments: ["-designDynamicType", "accessibility3"]
+        )
+        defer { accessibilityApp.terminate() }
+        assertDirectionChoicesStack(in: accessibilityApp)
+    }
     #endif
 
     @MainActor
@@ -534,6 +582,65 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             castleQueenSide.frame.width,
             king.frame.width * 1.75,
             "Castling shortcuts should be materially wider than ordinary keys",
+            file: file,
+            line: line
+        )
+    }
+
+    @MainActor
+    private func assertDirectionChoicesShareRow(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let boardToSAN = button(in: app, containing: "Board to SAN")
+        let sanToBoard = button(in: app, containing: "SAN to Board")
+        XCTAssertTrue(boardToSAN.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(sanToBoard.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertFalse(boardToSAN.frame.intersects(sanToBoard.frame), file: file, line: line)
+        XCTAssertLessThanOrEqual(
+            abs(boardToSAN.frame.midY - sanToBoard.frame.midY),
+            3,
+            "Wide Direction choices should share one row",
+            file: file,
+            line: line
+        )
+    }
+
+    @MainActor
+    private func assertDirectionChoicesStack(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let boardToSAN = button(in: app, containing: "Board to SAN")
+        let sanToBoard = button(in: app, containing: "SAN to Board")
+        XCTAssertTrue(boardToSAN.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(sanToBoard.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertFalse(boardToSAN.frame.intersects(sanToBoard.frame), file: file, line: line)
+        XCTAssertLessThanOrEqual(
+            boardToSAN.frame.maxY,
+            sanToBoard.frame.minY + 1,
+            "Narrow or accessibility Direction choices should remain stacked",
+            file: file,
+            line: line
+        )
+    }
+
+    @MainActor
+    private func assertFullyVisibleAndHittable(
+        _ element: XCUIElement,
+        in window: XCUIElement,
+        message: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertTrue(element.waitForExistence(timeout: 3), file: file, line: line)
+        let geometryMessage = "\(message); window: \(window.frame), control: \(element.frame)"
+        XCTAssertTrue(element.isHittable, geometryMessage, file: file, line: line)
+        XCTAssertTrue(
+            window.frame.insetBy(dx: -1, dy: -1).contains(element.frame),
+            geometryMessage,
             file: file,
             line: line
         )

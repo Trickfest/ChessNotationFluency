@@ -20,8 +20,10 @@ Scripts/validate.sh
 The script performs:
 
 - iPhone unit tests plus the complete design-fixture and functional UI suites
-- compact-iPhone portrait and landscape training-layout UI tests
-- representative iPad training-presentation plus portrait and landscape UI tests
+- compact-iPhone portrait and landscape training-layout, adaptive Practice, and
+  recovery-control UI tests
+- representative iPad training-presentation, portrait and landscape layout,
+  adaptive Practice, and recovery-control UI tests
 - Mac unit tests while building the Mac application
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
 - a Mac runtime-search-path check for the embedded framework
@@ -33,18 +35,26 @@ The Mac test build disables code signing so this source-validation gate does not
 depend on interactive access to a developer certificate. Distribution signing
 and release-candidate validation remain separate release checks.
 
-The Steps 8–15 functional-loop candidate passed this complete gate on August
-13, 2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
+The current Steps 8–15 functional-loop candidate passed this complete gate on
+August 14, 2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results
+were:
 
-- iPhone 17 Pro simulator, iOS 26.5: 75 of 75 tests passed, comprising 54 unit
-  tests and 21 UI tests
-- iPhone 17e simulator, iOS 26.5: three of three compact
-  portrait/landscape layout and recovery-control tests passed
-- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: four of four presentation,
-  portrait/landscape layout, and recovery-control tests passed
+- iPhone 17 Pro simulator, iOS 26.5: 76 of 76 tests passed, comprising 54 unit
+  tests and 22 UI tests
+- iPhone 17e simulator, iOS 26.5: four of four compact portrait/landscape
+  training-layout, adaptive-Practice, and recovery-control tests passed
+- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: five of five presentation,
+  portrait/landscape training-layout, adaptive-Practice, and recovery-control
+  tests passed
 - arm64 Mac, macOS 26.5.2: 54 of 54 unit tests passed while building the app
 - every framework embedding, Mac runpath, Icon Composer resource, and bundle
   declaration assertion passed
+
+The adaptive-Practice check proves that direction choices stack in portrait,
+share a row when a wide iPhone or iPad pane can fit them, return to a stack for
+accessibility text sizes, keep Start Practice immediately visible on the tall
+13-inch iPad landscape pane, and retain a scrollable path to the action on a
+low-height iPhone landscape pane.
 
 This supersedes the earlier Steps 5 and 6 design-candidate run as the current
 automated implementation evidence. It does not replace the hands-on Step 15

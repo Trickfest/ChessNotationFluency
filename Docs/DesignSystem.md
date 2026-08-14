@@ -163,8 +163,13 @@ layout everywhere.
 Browsing pages scroll and cap their readable content width. Metric collections
 fall back from a horizontal row to a vertical stack when accessibility text
 requires it. Practice configuration replaces segmented controls with menu-style
-controls at accessibility Dynamic Type sizes. Supporting sheets avoid fixed iOS
-minimum sizes and allow content to scroll.
+controls at accessibility Dynamic Type sizes. Its two direction choices share
+one row whenever the current iOS pane can comfortably contain both, whether
+that pane belongs to an iPhone or iPad; narrower panes, accessibility text
+sizes, and Mac keep the ordered vertical stack. The iOS Practice page also
+selects comfortable or compact spacing from its available height before using
+scrolling as the final fallback. Supporting sheets avoid fixed iOS minimum
+sizes and allow content to scroll.
 
 The Mac main window currently opens at 1180 by 780 points and has a 760 by 520
 point minimum. A vertically constrained regular practice layout may scroll its
