@@ -4,6 +4,22 @@ struct SessionSummaryView: View {
     @Bindable var model: FluencyPrototypeModel
     let endedEarly: Bool
 
+    private var completedMoveCount: Int {
+        model.isUsingDesignFixtures ? (endedEarly ? 2 : 3) : model.completedLiveResults.count
+    }
+
+    private var firstTryCount: Int {
+        model.isUsingDesignFixtures
+            ? (endedEarly ? 1 : 2)
+            : model.completedLiveResults.filter(\.firstAttemptWasCorrect).count
+    }
+
+    private var attemptCount: Int {
+        model.isUsingDesignFixtures
+            ? 3
+            : model.completedLiveResults.reduce(0) { $0 + $1.attempts.count }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -14,7 +30,7 @@ struct SessionSummaryView: View {
                         .foregroundStyle(.tint)
 
                     VStack(spacing: 8) {
-                        Text(endedEarly ? "Practice saved" : "Three moves complete")
+                        Text(endedEarly ? "Practice ended" : "\(completedMoveCount) moves complete")
                             .font(.largeTitle.bold())
                             .multilineTextAlignment(.center)
                             .accessibilityIdentifier("summary-title")
@@ -25,12 +41,16 @@ struct SessionSummaryView: View {
 
                     FluencySection("This session") {
                         AdaptiveMetricRow(metrics: [
-                            FluencyMetricValue(endedEarly ? "2" : "3", label: "Moves"),
-                            FluencyMetricValue(endedEarly ? "1" : "2", label: "First try"),
-                            FluencyMetricValue("4.2s", label: "Median"),
+                            FluencyMetricValue("\(completedMoveCount)", label: "Moves"),
+                            FluencyMetricValue("\(firstTryCount)", label: "First try"),
+                            FluencyMetricValue("\(attemptCount)", label: "Attempts"),
                         ])
                     }
                     .frame(maxWidth: 560)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Session summary metrics")
+                    .accessibilityValue("\(completedMoveCount) moves, \(firstTryCount) first try, \(attemptCount) attempts")
+                    .accessibilityIdentifier("session-summary-metrics")
 
                     VStack(spacing: 10) {
                         Button("Done") {
@@ -54,9 +74,16 @@ struct SessionSummaryView: View {
                         .buttonStyle(.plain)
                     }
 
-                    Text("All values shown here are fixed design fixtures.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    if model.isUsingDesignFixtures {
+                        Text("All values shown here are fixed design fixtures.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("This summary covers the current in-memory session. Profile history is added in the next implementation milestone.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
                 }
                 .padding(FluencyDesign.pagePadding)
                 .frame(maxWidth: .infinity)
@@ -74,7 +101,7 @@ struct SessionSummaryView: View {
             }
         }
         .sheet(isPresented: $model.isGameInfoPresented) {
-            GameInfoPreviewView()
+            GameInfoPreviewView(catalogGame: model.activeCatalogGame)
         }
     }
 }

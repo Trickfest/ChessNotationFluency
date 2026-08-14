@@ -112,7 +112,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
         assertDesignState("training-targeted-correction", in: app)
         XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
-        let checkCorrection = footerAction(in: app, label: "Check Correction")
+        let checkCorrection = footerAction(in: app, label: "Check Answer")
         XCTAssertTrue(checkCorrection.isHittable)
         checkCorrection.tap()
 
@@ -303,8 +303,9 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         board.coordinate(withNormalizedOffset: CGVector(dx: 1.5 / 8, dy: 3.5 / 8)).tap()
 
         assertDesignState("training-answer-correct", in: app)
-        XCTAssertTrue(element(in: app, identifier: "training-status").exists)
-        XCTAssertTrue(app.staticTexts["Accepted move"].exists)
+        XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
+        XCTAssertTrue(app.staticTexts["Correct"].exists)
+        XCTAssertFalse(app.staticTexts["Accepted move"].exists)
     }
 
     @MainActor
@@ -354,11 +355,11 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         }
 
         let correctionApp = launchDesignState("training-targeted-correction")
-        footerAction(in: correctionApp, label: "Check Correction").tap()
+        footerAction(in: correctionApp, label: "Check Answer").tap()
         assertDesignState("training-answer-correct", in: correctionApp)
-        XCTAssertTrue(
-            correctionApp.staticTexts["Rxe7+ includes the capture and check markers."].exists
-        )
+        XCTAssertTrue(element(in: correctionApp, identifier: "training-feedback").exists)
+        XCTAssertTrue(correctionApp.staticTexts["Correct"].exists)
+        XCTAssertFalse(correctionApp.staticTexts["Rxe7+ includes the capture and check markers."].exists)
         correctionApp.terminate()
     }
 
@@ -414,6 +415,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         defer { app.terminate() }
 
         assertTrainingGeometry(in: app)
+        assertKeypadGeometry(in: app)
         XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
         XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
     }
@@ -427,6 +429,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         defer { app.terminate() }
 
         assertTrainingGeometry(in: app)
+        assertKeypadGeometry(in: app)
         XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
         XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
 
@@ -493,6 +496,47 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         XCTAssertLessThanOrEqual(abs(board.frame.width - board.frame.height), 2, file: file, line: line)
         XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(board.frame), "Board is outside the app window", file: file, line: line)
         XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(panel.frame), "Answer panel is outside the app window", file: file, line: line)
+    }
+
+    @MainActor
+    private func assertKeypadGeometry(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let king = app.buttons["King"]
+        let castleKingSide = app.buttons["Castle kingside"]
+        let castleQueenSide = app.buttons["Castle queenside"]
+        let delete = app.buttons["Delete last character"]
+        let clear = app.buttons["Clear notation answer"]
+
+        for key in [king, castleKingSide, castleQueenSide, delete, clear] {
+            XCTAssertTrue(key.waitForExistence(timeout: 3), "Missing keypad control \(key)", file: file, line: line)
+            XCTAssertGreaterThanOrEqual(key.frame.width, 43, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(key.frame.height, 43, file: file, line: line)
+        }
+
+        XCTAssertLessThanOrEqual(
+            abs(castleKingSide.frame.midY - castleQueenSide.frame.midY),
+            2,
+            "Castling shortcuts must share one dedicated row",
+            file: file,
+            line: line
+        )
+        XCTAssertGreaterThan(
+            castleKingSide.frame.width,
+            king.frame.width * 1.75,
+            "Castling shortcuts should be materially wider than ordinary keys",
+            file: file,
+            line: line
+        )
+        XCTAssertGreaterThan(
+            castleQueenSide.frame.width,
+            king.frame.width * 1.75,
+            "Castling shortcuts should be materially wider than ordinary keys",
+            file: file,
+            line: line
+        )
     }
 
     @MainActor

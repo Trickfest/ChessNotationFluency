@@ -1,3 +1,4 @@
+import ChessNotationFluencyCore
 import SwiftUI
 
 struct ProgressPreviewView: View {
@@ -434,10 +435,16 @@ struct GameInfoPreviewView: View {
     @Environment(\.dismiss) private var dismiss
     let gameID: Int?
     let showsDismissButton: Bool
+    let catalogGame: TrainingCatalogGame?
 
-    init(gameID: Int? = nil, showsDismissButton: Bool = true) {
+    init(
+        gameID: Int? = nil,
+        showsDismissButton: Bool = true,
+        catalogGame: TrainingCatalogGame? = nil
+    ) {
         self.gameID = gameID
         self.showsDismissButton = showsDismissButton
+        self.catalogGame = catalogGame
     }
 
     private var game: GameFixture {
@@ -475,30 +482,50 @@ struct GameInfoPreviewView: View {
     private var gameInfoContent: some View {
         List {
             Section("Players") {
-                LabeledContent("White", value: game.white)
-                LabeledContent("Black", value: game.black)
-                LabeledContent("Result", value: game.result)
+                LabeledContent("White", value: catalogGame?.white ?? game.white)
+                LabeledContent("Black", value: catalogGame?.black ?? game.black)
+                LabeledContent("Result", value: catalogGame?.result ?? game.result)
             }
 
             Section("Game") {
-                LabeledContent("Event", value: game.event)
-                LabeledContent("Date", value: game.date)
-                LabeledContent("Source", value: game.source)
+                LabeledContent("Event", value: catalogGame?.event ?? game.event)
+                LabeledContent("Date", value: catalogGame?.date ?? game.date)
+                LabeledContent("Opening", value: catalogGame?.opening ?? "Not listed")
+                if let catalogGame {
+                    Link("Open source game", destination: catalogGame.sourceURL)
+                    LabeledContent("License", value: catalogGame.sourceLicense)
+                } else {
+                    LabeledContent("Source", value: game.source)
+                }
             }
 
             Section("Notation coverage") {
-                Text(game.coverageDetail)
+                Text(catalogGame.map(catalogCoverageDescription) ?? game.coverageDetail)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Section {
-                Text("All metadata on this screen is a design fixture.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            if let catalogGame {
+                Section("Why it is included") {
+                    Text(catalogGame.summary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Section {
+                    Text("All metadata on this screen is a design fixture.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .navigationTitle("Game Info")
         .accessibilityIdentifier("game-info-content")
+    }
+
+    private func catalogCoverageDescription(_ game: TrainingCatalogGame) -> String {
+        game.featureTags
+            .map(\.rawValue)
+            .sorted()
+            .joined(separator: ", ")
     }
 }
 

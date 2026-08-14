@@ -19,7 +19,7 @@ Scripts/validate.sh
 
 The script performs:
 
-- iPhone unit and UI tests
+- iPhone unit tests plus the complete design-fixture and functional UI suites
 - compact-iPhone portrait and landscape training-layout UI tests
 - representative iPad training-presentation plus portrait and landscape UI tests
 - Mac unit tests while building the Mac application
@@ -33,11 +33,22 @@ The Mac test build disables code signing so this source-validation gate does not
 depend on interactive access to a developer certificate. Distribution signing
 and release-candidate validation remain separate release checks.
 
-The final Steps 5 and 6 candidate passed this complete gate on August 13, 2026,
-using the default iPhone 17 Pro, iPhone 17e, iPad Pro 13-inch (M5), and arm64
-Mac destinations. The run included 15 large-iPhone UI tests, two compact-iPhone
-geometry tests, three iPad presentation/geometry tests, Mac and iPhone unit
-tests, and every framework-layout/runpath check listed above.
+The Steps 8–15 functional-loop candidate passed this complete gate on August
+13, 2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
+
+- iPhone 17 Pro simulator, iOS 26.5: 66 of 66 tests passed, comprising 48 unit
+  tests and 18 UI tests
+- iPhone 17e simulator, iOS 26.5: two of two compact portrait/landscape layout
+  tests passed
+- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: three of three presentation and
+  portrait/landscape layout tests passed
+- arm64 Mac, macOS 26.5.2: 48 of 48 unit tests passed while building the app
+- every framework embedding, Mac runpath, Icon Composer resource, and bundle
+  declaration assertion passed
+
+This supersedes the earlier Steps 5 and 6 design-candidate run as the current
+automated implementation evidence. It does not replace the hands-on Step 15
+review or the deferred physical iPhone/iPad and real iPad-keyboard checks.
 
 ## Direct-Launch And Design-State Checks
 
@@ -74,8 +85,98 @@ open -n \
   .build/xcode-validation/macos/Build/Products/Debug/ChessNotationFluency.app
 ```
 
-The default launch opens the sample profile's Home screen. Every fixture is
-available through the paintbrush design browser or the Debug launch contract:
+The default launch opens Home in the live, catalog-backed application path.
+Use that ordinary launch for the Step 15 functional review described below.
+
+## Step 15 Functional Learning-Loop Review
+
+Use the built iPhone and iPad products in simulators and the Mac product on the
+Mac. Start each application without a `-designState` or legacy `-prototype…`
+argument so the review exercises product behavior rather than a visual fixture.
+
+On at least one iPhone simulator:
+
+1. From Home, choose `Quick Practice` and confirm one action reaches a real
+   three-move exercise backed by one of the four bundled games.
+2. In typed Board-to-SAN practice, use the app keypad to enter an intentionally
+   noncanonical answer. Confirm the first attempt is marked incorrect, the
+   feedback explains the notation issue, and the scoresheet and source timeline
+   do not advance.
+3. Edit or clear that same answer, submit the canonical SAN, and continue.
+   Confirm the opponent's actual source-game reply appears before the next
+   learner move and the cumulative scoresheet advances in White/Black order.
+4. Complete all three learner moves and open the concise session summary. Check
+   its completed-move, first-attempt, and attempt totals against what you just
+   did, then return to Home.
+5. Open `Customize Practice` and sample both perspectives, all four phase
+   choices, 3/5/10-move lengths, multiple choice, and SAN-to-Board. For
+   SAN-to-Board, confirm a wrong or illegal board attempt leaves the source
+   position in place and the expected legal tap or drag advances it.
+6. Pause and resume a session, then start another and end it early. Confirm the
+   early summary retains only work completed during that in-memory session.
+
+Repeat representative Quick Practice and configuration launches on the iPad
+simulator and Mac. Pay particular attention to board fit, the selected-side
+orientation, the scoresheet's active cell, keypad visibility, Return-to-submit
+on Mac, and the approved compact versus side-by-side layouts.
+
+The Step 15 review is deliberately an in-memory functional checkpoint. Do not
+interpret the sample Home statistics, Progress, Library browsing,
+profile/storage, or Settings values as live data. Profile persistence, Progress
+history, iCloud coordination, PGN import, purchases, and relaunch recovery
+remain later implementation phases. Contextual Game Info opened from a live
+training session does use the selected catalog game's metadata. The permanent
+`Import PGN` control should still present the future-feature explanation.
+
+### Deferred Physical-Device And Keyboard Checks
+
+Current iPhone and iPad evidence is simulator-only. A simulator build and the
+keyboard-visibility state tests do not prove behavior on physical iPhone or
+iPad hardware, and they cannot validate attaching and detaching a real iPad
+keyboard. Defer the following until physical devices are available:
+
+- touch and drag feel on an actual iPhone and iPad
+- physical-keyboard connection and disconnection notifications
+- automatic keypad hiding and restoration during those transitions
+- preserving a partially entered SAN answer while a keyboard is attached or
+  removed
+- hardware-keyboard focus, Return, Escape, and shortcut behavior on iPad
+
+The local Mac remains available for direct physical-keyboard and pointer review.
+Record simulator and Mac results separately from this deferred hardware matrix.
+
+### Deterministic Functional UI Launch
+
+The functional UI suite uses the ordinary product path with DEBUG-only
+arguments that remove catalog randomness and animation delay:
+
+```text
+-functionalUITest
+-functionalGameID giuoco-en-passant
+-functionalCheckpointID opening-white
+-functionalKeyboardDisconnected
+-designReduceMotion
+```
+
+That launch still loads and validates the bundled catalog, constructs the real
+session engine, grades canonical SAN, replays source-game moves, and produces a
+live summary. It is deterministic so the test can complete `e4`, `Nf3`, and
+`Bc4` while also checking keypad editing and correction. It is not a visual
+design fixture and does not use `-designState`.
+
+Additional DEBUG keyboard-state arguments support deterministic visibility
+coverage without claiming hardware validation:
+
+```text
+-functionalKeyboardConnected
+-functionalKeypadShown
+-functionalPresentationDelay <seconds>
+```
+
+## Debug Design Fixtures
+
+Every approved fixture remains available through the paintbrush design browser
+or the Debug launch contract:
 
 ```text
 -designState <raw-identifier>
@@ -101,21 +202,22 @@ xcrun simctl launch --terminate-running-process <iPhone-UDID> \
   com.trickfest.ChessNotationFluency -prototypeTraining
 ```
 
-Confirm the default Home screen can start Quick Practice in one action. Follow
-`DesignReview.md` for the baseline journey, full scenario inventory, adaptive
-layout matrix, appearance/accessibility review, and sign-off record.
+Follow `DesignReview.md` for the approved visual baseline, full scenario
+inventory, adaptive layout matrix, appearance/accessibility review, and sign-off
+record.
 
 These are visual fixtures. Do not interpret their fixed statistics, prefilled
 answer, game metadata, or button transitions as proof of scoring, SAN grading,
-PGN loading, persistence, iCloud access, or physical-keyboard detection.
+PGN loading, persistence, iCloud access, or physical-keyboard detection. Only
+an ordinary launch exercises the integrated Step 15 learning path.
 
-The Steps 5 and 6 review candidate is automatically exercised on a large iPhone,
-a compact iPhone in portrait and landscape, and a representative full-screen
-iPad in portrait and landscape. Representative Mac default and minimum windows,
-Light/Dark presentations, and fixture appearance presets were also inspected
-during implementation. Automation and implementation inspection do not replace
-the hands-on iPad multitasking, full Mac resize, real system accessibility,
-VoiceOver, focus, pointer, and final aesthetic review required by Step 7.
+The Steps 5 and 6 visual baseline remains automatically exercised on a large
+iPhone, a compact iPhone in portrait and landscape, and a representative
+full-screen iPad in portrait and landscape. Representative Mac default and
+minimum windows, Light/Dark presentations, and fixture appearance presets were
+also inspected during implementation. Step 7 design approval is complete; its
+broader iPad multitasking, Mac resize, system accessibility, VoiceOver, focus,
+pointer, and aesthetic matrix remains useful for regression review.
 
 ## Application Icon Checks
 
@@ -132,12 +234,12 @@ They do not replace a visual inspection of the installed icon at small sizes or
 in the system's Default, Dark, Clear, and Tinted appearances.
 
 The Phase 2, Step 3 baseline passed its scaffold gate on August 11, 2026, using
-Xcode 26.6, iOS 26.5 simulators, and an arm64 Mac running macOS 26.5.2. Current
-Phase 3 validation evidence is recorded in the implementation-plan status.
+Xcode 26.6, iOS 26.5 simulators, and an arm64 Mac running macOS 26.5.2. The
+current Steps 8–15 evidence is recorded above and in the implementation plan.
 
 ## Repository And Remote Integrity
 
-Before publication or handoff, also run:
+Before committing, pushing, or publishing a candidate, also run:
 
 ```sh
 git diff --check
@@ -149,7 +251,7 @@ gh repo view Trickfest/ChessNotationFluency \
   --json nameWithOwner,visibility,url,defaultBranchRef
 ```
 
-The baseline is valid when:
+The published baseline is valid when:
 
 - `origin` is `git@github.com:Trickfest/ChessNotationFluency.git`
 - GitHub reports `PRIVATE` visibility

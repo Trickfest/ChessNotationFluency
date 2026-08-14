@@ -1,30 +1,34 @@
 # Chess Notation Fluency Design System
 
-Status: Complete Phase 3 Steps 5 and 6 review-candidate specification. This
-document records the implemented visual language and adaptive behavior to review
-before product logic begins. It is not evidence of final UI approval.
+Status: Approved Phase 3 Steps 5 and 6 design baseline as of August 13, 2026.
+This document records the visual language and adaptive behavior that ordinary
+product flows must preserve.
 
 ## Prototype Boundary
 
-Everything described here is currently a fixture-driven design surface. The
-prototype deliberately uses in-memory sample data and deterministic transitions
-so every important screen and state can be inspected without first building the
-product engine.
+Everything in the design-state catalog remains available as an explicit
+fixture-driven surface. Those fixtures deliberately use in-memory sample data
+and deterministic transitions so every important screen and state can be
+inspected independently from the product engine. Ordinary launches now use the
+catalog-backed Steps 8–15 training path.
 
-The prototype does **not** prove or implement:
+The fixture catalog does **not** by itself prove:
 
 - PGN loading, validation, catalog selection, or import
 - real-game move sequencing or opponent-move timing
 - canonical SAN generation, grading, correction, or distractor generation
 - progress calculations, statistics, or session persistence
 - profile creation, document opening, iCloud access, file coordination, or sync
-- physical-keyboard connection detection
+- physical-device behavior of keyboard connection detection and input switching
 - purchases, content unlocking, or App Store behavior
 
-Buttons may move between fixtures, update sample text, or open an explanatory
-surface. Those transitions establish permanent placement and flow only. The
-paintbrush badge and explicit fixture disclosures distinguish this milestone
-from working product behavior.
+The first three items above are implemented and tested in the ordinary Step 15
+learning path except for PGN import; the fixture transitions remain visual
+evidence only. The keyboard monitor and pure visibility policy are implemented,
+but real iPad attach/detach behavior awaits physical hardware. Progress
+calculations and all persistence, storage, purchase, and unlock behavior remain
+later work. The paintbrush badge and explicit fixture disclosures distinguish
+design states from working product behavior.
 
 ## Product Character
 
@@ -105,9 +109,20 @@ starting system, not a ban on context-specific native spacing.
 - A bordered action is secondary; a plain action is tertiary.
 - Destructive or safe-exit choices never compete visually with Resume or Retry.
 - Quick Practice remains the dominant re-entry action on Home and empty Progress.
-- Feedback combines a meaningful symbol, headline, explanatory text, and border.
-- Correct, incorrect, correction, wrong legal move, and illegal move must remain
-  distinguishable without relying on red, green, or orange alone.
+- Routine success is deliberately terse: one green checkmark with `Correct`,
+  followed by an enabled green `Continue` action. It does not repeat the SAN or
+  instruct experienced learners to continue.
+- Incorrect SAN keeps the answer editable and shows one compact `Incorrect`
+  treatment with only the most useful targeted diagnostic. `Continue` is not
+  shown until the answer is correct.
+- Wrong legal and illegal board moves use one concise corrective treatment and
+  keep the exercise on the same source position.
+- Correct, incorrect, wrong legal move, and illegal move remain distinguishable
+  through symbols and text without relying on red, green, or orange alone.
+- The SAN keypad uses stable semantic rows rather than an adaptive stream of
+  equal-width buttons. Castling shortcuts occupy a dedicated, wider row;
+  promotion and editing controls remain single-line and at least 44 points high
+  on touch platforms.
 
 ### Copy
 

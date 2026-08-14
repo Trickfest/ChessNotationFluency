@@ -4,6 +4,15 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- Streamlined routine exercise feedback to one `Correct` confirmation and a
+  green Continue action, while retaining concise targeted coaching for wrong
+  answers without exposing Continue prematurely.
+- Rebuilt the SAN keypad with stable adaptive rows, wide untruncated castling
+  shortcuts, single-line promotion and editing controls, and reliable touch
+  targets across iPhone, iPad, and Mac layouts.
+
 ### Added
 
 - Universal SwiftUI application scaffold for iPhone, iPad, and Mac.
@@ -39,3 +48,26 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   background access to a developer signing certificate.
 - Fidelity-first application-icon artwork derived directly from the selected
   concept reference rather than an interpreted redraw.
+- Completed the mandatory Step 7 hands-on design review for iPhone, iPad, and
+  Mac, authorizing implementation through the first functional learning-loop
+  checkpoint.
+- Four-game, data-driven Lichess training catalog with CC0 provenance, player
+  and event metadata, ratings, curated phase checkpoints, feature occurrences,
+  session-length eligibility, and validation across all 296 source plies.
+- Deterministic, UI-independent training engine for White and Black practice,
+  later-phase orientation, selected-side sequencing, opponent replay, 3/5/10
+  move sessions, pause/resume, safe exit, and per-exercise results.
+- Strict canonical SAN assessment with targeted diagnostics for captures,
+  pawn-file notation, destination, capitalization, disambiguation, castling,
+  promotion, check, and mate.
+- Deterministic SAN-feature-aware multiple-choice generation with exactly one
+  canonical answer and a safe three-choice fallback.
+- Live Board-to-SAN and SAN-to-Board integration in the approved UI, including
+  wrong and illegal board-attempt handling, correction without timeline
+  advancement, real scoresheets, opponent replay, and in-memory summaries.
+- Shared SAN input buffer and canonical app keypad with castling and promotion
+  shortcuts, physical-keyboard availability monitoring on iPhone and iPad,
+  manual keypad override, and native Mac focus, Return, Escape, and menu paths.
+- Functional UI coverage for live typed correction, a complete three-move
+  session and summary, SAN-to-Board wrong/correct attempts, and deterministic
+  keyboard/keypad visibility, while retaining the complete design-fixture suite.

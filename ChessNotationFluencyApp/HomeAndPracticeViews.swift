@@ -125,13 +125,23 @@ struct PracticeConfigurationView: View {
                 .disabled(model.isPracticeUnavailable)
                 .opacity(model.isPracticeUnavailable ? 0.58 : 1)
 
-                Label {
-                    Text("These controls open representative design fixtures for each practice mode. They do not yet select source games, sequence moves, or evaluate answers.")
-                } icon: {
-                    Image(systemName: "paintbrush.pointed")
+                if model.isUsingDesignFixtures {
+                    Label {
+                        Text("These controls open representative design fixtures for each practice mode. They do not yet select source games, sequence moves, or evaluate answers.")
+                    } icon: {
+                        Image(systemName: "paintbrush.pointed")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                } else {
+                    Label {
+                        Text("A validated real game and phase checkpoint will be selected from the included offline catalog.")
+                    } icon: {
+                        Image(systemName: "checkmark.seal")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
 
                 Button {
                     model.startPractice()

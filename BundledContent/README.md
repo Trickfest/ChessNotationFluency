@@ -1,5 +1,10 @@
 # Bundled Content
 
-This directory is reserved for the curated PGN catalog and its provenance
-metadata. No games are included in the application scaffold. Future content
-must follow the product plan and `THIRD_PARTY.md` requirements.
+The production catalog is stored with the app-owned framework resources at
+`ChessNotationFluencyCore/Resources/TrainingCatalog` so its PGNs and manifest
+are available to both the application and catalog-validation tests. The four
+initial games are selected for notation coverage, not historical significance.
+
+See `THIRD_PARTY.md` for their Lichess CC0 provenance. Adding a game requires a
+PGN plus manifest metadata and validation; it must not require session-code
+changes.

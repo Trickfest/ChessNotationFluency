@@ -3,7 +3,8 @@
 Date: August 11, 2026
 
 Status: Approved August 12, 2026. This is the permanent version 1 information
-architecture for the fixture-driven UI milestone.
+architecture. Its complete cross-platform UI implementation was approved at
+Step 7 on August 13, 2026.
 
 This document defines where every primary version 1 surface lives, how the
 surfaces connect, and how the structure adapts to iPhone, iPad, and Mac. It is
@@ -11,9 +12,12 @@ intentionally an architecture specification rather than a visual-design
 specification. Step 5 implements these routes with fixture-driven screens, and
 Step 6 establishes their review-candidate visual system.
 
-Steps 5 and 6 now implement this structure as a design fixture. No business
-logic, chess-session logic, persistence, iCloud access, or PGN import is
-implemented by the review candidate.
+Steps 5 and 6 implemented this structure as the design fixture reviewed at Step
+7. Steps 8 through 15 subsequently integrated the bundled catalog, session and
+SAN logic, both training directions, input paths, and in-memory summaries into
+ordinary launches. The explicit design-fixture mode remains available for
+visual regression review. Persistence, iCloud access, and PGN import remain
+later work.
 
 ## Architectural Principles
 
@@ -454,4 +458,4 @@ profile gate, or relocating Import PGN requires renewed architecture review.
 
 The complete layouts, component styling, fixture states, accessibility review
 presets, and responsive board composition are recorded in
-`DesignSystem.md`. `DesignReview.md` is the pending Step 7 sign-off worksheet.
+`DesignSystem.md`. `DesignReview.md` records the completed Step 7 sign-off.

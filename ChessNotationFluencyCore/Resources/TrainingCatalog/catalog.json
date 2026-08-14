@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "games": [
+    {
+      "id": "giuoco-en-passant",
+      "pgnResource": "giuoco-en-passant.pgn",
+      "sourceURL": "https://lichess.org/iinnkv77",
+      "sourceLicense": "CC0-1.0",
+      "summary": "A compact Giuoco Piano with both sides castling, an en-passant capture, several disambiguated knight and rook moves, and a checking finish.",
+      "featureTags": ["quiet", "capture", "check", "castling", "enPassant", "disambiguation"],
+      "featureOccurrences": [
+        {"ply": 14, "features": ["disambiguation"]},
+        {"ply": 15, "features": ["castling"]},
+        {"ply": 16, "features": ["castling"]},
+        {"ply": 27, "features": ["capture", "enPassant"]},
+        {"ply": 34, "features": ["disambiguation"]},
+        {"ply": 37, "features": ["disambiguation"]},
+        {"ply": 41, "features": ["disambiguation"]},
+        {"ply": 49, "features": ["capture", "check"]}
+      ],
+      "checkpoints": [
+        {"id": "opening-white", "phase": "opening", "perspective": "white", "startingPly": 1, "sessionLengths": [3, 5, 10]},
+        {"id": "opening-black", "phase": "opening", "perspective": "black", "startingPly": 2, "sessionLengths": [3, 5, 10]},
+        {"id": "middlegame-white", "phase": "middlegame", "perspective": "white", "startingPly": 21, "sessionLengths": [3, 5, 10]},
+        {"id": "middlegame-black", "phase": "middlegame", "perspective": "black", "startingPly": 22, "sessionLengths": [3, 5, 10]}
+      ]
+    },
+    {
+      "id": "sicilian-long-endgame",
+      "pgnResource": "sicilian-long-endgame.pgn",
+      "sourceURL": "https://lichess.org/vb3w3rmn",
+      "sourceLicense": "CC0-1.0",
+      "summary": "A long Sicilian struggle that reaches a genuine rook-and-pawn ending, with queenside castling, disambiguation, two promotions, and enough play for ten-move endgame sessions from either side.",
+      "featureTags": ["quiet", "capture", "check", "castling", "promotion", "disambiguation"],
+      "featureOccurrences": [
+        {"ply": 27, "features": ["castling"]},
+        {"ply": 28, "features": ["castling"]},
+        {"ply": 35, "features": ["disambiguation"]},
+        {"ply": 98, "features": ["promotion"]},
+        {"ply": 115, "features": ["promotion"]}
+      ],
+      "checkpoints": [
+        {"id": "opening-white", "phase": "opening", "perspective": "white", "startingPly": 1, "sessionLengths": [3, 5, 10]},
+        {"id": "opening-black", "phase": "opening", "perspective": "black", "startingPly": 2, "sessionLengths": [3, 5, 10]},
+        {"id": "middlegame-white", "phase": "middlegame", "perspective": "white", "startingPly": 29, "sessionLengths": [3, 5, 10]},
+        {"id": "middlegame-black", "phase": "middlegame", "perspective": "black", "startingPly": 30, "sessionLengths": [3, 5, 10]},
+        {"id": "endgame-white", "phase": "endgame", "perspective": "white", "startingPly": 61, "sessionLengths": [3, 5, 10]},
+        {"id": "endgame-black", "phase": "endgame", "perspective": "black", "startingPly": 62, "sessionLengths": [3, 5, 10]}
+      ]
+    },
+    {
+      "id": "queens-gambit-promotion",
+      "pgnResource": "queens-gambit-promotion.pgn",
+      "sourceURL": "https://lichess.org/rgzzk0ax",
+      "sourceLicense": "CC0-1.0",
+      "summary": "A Queen’s Gambit Declined that moves from normal development into a passed-pawn race, covering both castling, rook disambiguation, promotion, and repeated checks.",
+      "featureTags": ["quiet", "capture", "check", "castling", "promotion", "disambiguation"],
+      "featureOccurrences": [
+        {"ply": 21, "features": ["castling"]},
+        {"ply": 24, "features": ["castling"]},
+        {"ply": 34, "features": ["disambiguation"]},
+        {"ply": 67, "features": ["promotion"]}
+      ],
+      "checkpoints": [
+        {"id": "opening-white", "phase": "opening", "perspective": "white", "startingPly": 1, "sessionLengths": [3, 5, 10]},
+        {"id": "opening-black", "phase": "opening", "perspective": "black", "startingPly": 2, "sessionLengths": [3, 5, 10]},
+        {"id": "middlegame-white", "phase": "middlegame", "perspective": "white", "startingPly": 29, "sessionLengths": [3, 5, 10]},
+        {"id": "middlegame-black", "phase": "middlegame", "perspective": "black", "startingPly": 30, "sessionLengths": [3, 5, 10]}
+      ]
+    },
+    {
+      "id": "sicilian-en-passant-mate",
+      "pgnResource": "sicilian-en-passant-mate.pgn",
+      "sourceURL": "https://lichess.org/8aeug3yh",
+      "sourceLicense": "CC0-1.0",
+      "summary": "A sharp Sicilian featuring an early en-passant capture, castling by both players, repeated rook disambiguation, forcing checks, and checkmate.",
+      "featureTags": ["quiet", "capture", "check", "mate", "castling", "enPassant", "disambiguation"],
+      "featureOccurrences": [
+        {"ply": 11, "features": ["capture", "enPassant"]},
+        {"ply": 26, "features": ["castling"]},
+        {"ply": 27, "features": ["castling"]},
+        {"ply": 38, "features": ["disambiguation"]},
+        {"ply": 39, "features": ["disambiguation"]},
+        {"ply": 44, "features": ["disambiguation"]},
+        {"ply": 49, "features": ["disambiguation"]},
+        {"ply": 61, "features": ["check", "mate"]}
+      ],
+      "checkpoints": [
+        {"id": "opening-white", "phase": "opening", "perspective": "white", "startingPly": 1, "sessionLengths": [3, 5, 10]},
+        {"id": "opening-black", "phase": "opening", "perspective": "black", "startingPly": 2, "sessionLengths": [3, 5, 10]},
+        {"id": "middlegame-white", "phase": "middlegame", "perspective": "white", "startingPly": 29, "sessionLengths": [3, 5, 10]},
+        {"id": "middlegame-black", "phase": "middlegame", "perspective": "black", "startingPly": 30, "sessionLengths": [3, 5, 10]}
+      ]
+    }
+  ]
+}

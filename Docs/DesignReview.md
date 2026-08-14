@@ -1,7 +1,7 @@
 # Chess Notation Fluency Design Review
 
-Status: Phase 3 Steps 5 and 6 sign-off worksheet. No row is approved merely
-because the fixture launches; this matrix records hands-on design review.
+Status: Approved August 13, 2026. This is the retained Phase 3 Steps 5 and 6
+sign-off record and regression-review worksheet.
 
 ## What This Review Approves
 
@@ -9,17 +9,17 @@ Approval covers the permanent information architecture, control placement,
 visual language, adaptive layouts, and significant user-visible states on
 iPhone, iPad, and Mac. Approval allows Phase 4 business and game logic to begin.
 
-Approval does **not** certify the sample values or fixture transitions as real
-product behavior. Do not assess this milestone for PGN parsing, game selection,
-SAN grading, move sequencing, scoring, statistics, persistence, iCloud access,
-file coordination, physical-keyboard detection, purchases, or content unlocks.
-Those capabilities are deliberately nonfunctional.
+Approval did **not** certify the sample values or fixture transitions as real
+product behavior. The explicit fixture mode remains deterministic and
+nonfunctional even though ordinary launches now implement the catalog-backed
+Steps 8–15 learning loop. Persistence, Progress history, iCloud access, file
+coordination, purchases, and content unlocks remain later work.
 
 The interactive SAN-to-Board fixture uses a fixed presentation transition: an
 illegal attempt demonstrates the illegal-move treatment, while any legal
 attempt demonstrates the accepted-move treatment. It does not compare the move
 with the SAN prompt. Review the separate wrong-move fixture through the design
-browser; real correctness decisions begin in Phase 4.
+browser; ordinary live sessions now exercise real move correctness.
 
 The authoritative visual language and complete fixture catalog are in
 [DesignSystem.md](DesignSystem.md). The approved route and placement model is in
@@ -264,15 +264,15 @@ Complete this section only after every required matrix row is resolved.
 
 | Field | Value |
 | --- | --- |
-| Review build/commit | |
-| Xcode version | |
-| iPhone devices and OS | |
-| iPad devices and OS | |
-| Mac hardware and OS | |
-| Reviewer | |
-| Review date | |
-| Open nonblocking polish items | |
-| Decision | Pending |
+| Review build/commit | `0b65ee4` |
+| Xcode version | Xcode 26.6 validation baseline; exact owner-review environment not separately recorded |
+| iPhone devices and OS | Simulator review; exact destination not separately recorded |
+| iPad devices and OS | Simulator review; exact destination not separately recorded |
+| Mac hardware and OS | Product owner's Mac; exact hardware record not captured |
+| Reviewer | Product owner |
+| Review date | August 13, 2026 |
+| Open nonblocking polish items | None reported; later visual tweaks remain possible |
+| Decision | Approved |
 
 Final approval statement:
 

@@ -13,27 +13,30 @@ from the metadata-only parent workspace repo, use `origin` as the canonical
 GitHub remote, and keep the GitHub repository private throughout development
 and through the first App Store release.
 
-Phase 2, Step 3 established the universal Xcode scaffold. Steps 5 and 6 now
-provide the complete 35-state fixture-driven UI review candidate, and the user
-approved its initial visual direction on August 12, 2026. Mandatory Step 7
-iPhone/iPad/Mac design sign-off remains outstanding. Preserve the fixture-only
-boundary until that final sign-off.
+Phase 2, Step 3 established the universal Xcode scaffold. Steps 5 and 6 provide
+the complete 35-state fixture-driven UI, and the user approved the iPhone,
+iPad, and Mac design on August 13, 2026. Step 7 is complete. Phase 4 through
+Phase 6, Steps 8 through 15, implement the first catalog-backed functional
+learning loop. That checkpoint is awaiting hands-on user review; do not begin
+Step 16 or later work until the user approves continuing.
 
-## Design-First Product Gate
+## Approved Design Contract
 
-Preserve and refine the complete fixture-driven UI review candidate without
-implementing business or game logic. The user must approve the iPhone, iPad,
-and Mac design and interaction flow before implementation of:
+Preserve the approved information architecture, platform adaptation, and visual
+language while replacing fixture behavior with tested product behavior. The
+Step 15 checkpoint includes:
 
 - training-session sequencing or scoring
 - SAN grading or plausible answer generation
 - PGN catalog loading and phase selection
-- persistence, file coordination, or iCloud behavior
-- purchase or content-unlock behavior
+- Board-to-SAN and SAN-to-Board integration
+- app-keypad and physical-keyboard input
 
-Fixture data and deterministic preview transitions are appropriate until
-sign-off. Clearly label controls whose product behavior is intentionally
-deferred.
+The approved design fixtures remain available as an explicit debug mode while
+ordinary launches use live catalog-backed behavior. Persistence, supporting
+screen data flows, file coordination, iCloud behavior, purchases, and content
+unlocks remain deferred until their later documented phases. Material changes
+to the approved layout or interaction model require renewed user review.
 
 ## Architecture Boundary
 

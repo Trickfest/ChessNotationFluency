@@ -32,13 +32,22 @@ struct AppFoundationView: View {
         #endif
         .accessibilityIdentifier("app-root")
         .overlay(alignment: .bottomLeading) {
-            Text(model.designScenario.rawValue)
-                .font(.caption2)
-                .frame(width: 1, height: 1)
-                .opacity(0.01)
-                .accessibilityIdentifier("design-state-id")
-                .accessibilityLabel("Design state")
-                .accessibilityValue(model.designScenario.rawValue)
+            VStack(spacing: 0) {
+                Text(model.designScenario.rawValue)
+                    .accessibilityIdentifier("design-state-id")
+                    .accessibilityLabel("Design state")
+                    .accessibilityValue(model.designScenario.rawValue)
+
+                if model.isLiveTrainingSession {
+                    Text(model.liveSessionPhase)
+                        .accessibilityIdentifier("live-session-phase")
+                        .accessibilityLabel("Live session phase")
+                        .accessibilityValue(model.liveSessionPhase)
+                }
+            }
+            .font(.caption2)
+            .frame(width: 1, height: 1)
+            .opacity(0.01)
         }
         .sheet(isPresented: $model.isImportExplanationPresented) {
             ImportPGNExplanationView()

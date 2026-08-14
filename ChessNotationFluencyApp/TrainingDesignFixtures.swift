@@ -142,24 +142,24 @@ struct TrainingDesignFixture {
             return feedbackEndgameFixture(
                 state: state,
                 kind: .incorrect,
-                title: "Not quite",
-                message: "The move promotes with check. Add both =Q and +."
+                title: "Incorrect",
+                message: "Add =Q and +."
             )
         case .correction:
             if feedbackContext == .openingTyped {
                 return feedbackOpeningFixture(
                     state: state,
                     kind: .correction,
-                    title: "Start with the bishop letter",
-                    message: "Use an uppercase B followed by the destination square: Bb5."
+                    title: "Incorrect",
+                    message: "Start with uppercase B: Bb5."
                 )
             }
             if feedbackContext == .blackMiddlegameTyped {
                 return feedbackBlackMiddlegameFixture(
                     state: state,
                     kind: .correction,
-                    title: "Add the check marker",
-                    message: "The Black bishop capture is right, but the move also gives check: Bxf2+."
+                    title: "Incorrect",
+                    message: "Add + because the move gives check."
                 )
             }
             return TrainingDesignFixture(
@@ -177,26 +177,24 @@ struct TrainingDesignFixture {
                 scoresheetRows: middlegameScoresheet(activeSide: .white),
                 choices: [],
                 feedbackKind: .correction,
-                feedbackTitle: "Add the check marker",
-                feedbackMessage: "The capture is right, but the move also gives check: Rxe7+.",
+                feedbackTitle: "Incorrect",
+                feedbackMessage: "Add + because the move gives check.",
                 boardAccessibilityLabel: "White perspective middlegame chessboard for targeted SAN correction."
             )
         case .wrongMove:
             return boardFeedbackFixture(
                 state: state,
                 kind: .wrongMove,
-                title: "Legal, but not this move",
-                message: boardAttemptContext == .blackEndgame
-                    ? "That move is legal in the position, but the source game continues with g1=Q+. Try the displayed SAN again."
-                    : "That move is legal in the position, but the source game continues with Bb5. Try the displayed SAN again.",
+                title: "Incorrect",
+                message: "That move is legal, but it doesn’t match the notation.",
                 context: boardAttemptContext
             )
         case .illegalMove:
             return boardFeedbackFixture(
                 state: state,
                 kind: .illegalMove,
-                title: "That move isn’t legal",
-                message: "The piece cannot move to that square in this position. The exercise has not advanced.",
+                title: "Illegal move",
+                message: "Try another move.",
                 context: boardAttemptContext
             )
         case .exerciseComplete:

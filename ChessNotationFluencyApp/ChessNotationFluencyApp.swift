@@ -81,7 +81,7 @@ private struct ChessNotationFluencyCommands: Commands {
             Divider()
 
             Button(model.isKeypadVisible ? "Hide Keypad" : "Show Keypad") {
-                model.isKeypadVisible.toggle()
+                model.toggleKeypad()
             }
             .disabled(
                 model.journey != .training

@@ -13,6 +13,7 @@
 		200000000000000000000004 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000004 /* ChessCore */; };
 		200000000000000000000005 /* ChessNotationFluencyCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 300000000000000000000002 /* ChessNotationFluencyCore.framework */; };
 		200000000000000000000006 /* ChessNotationFluencyCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 300000000000000000000002 /* ChessNotationFluencyCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		200000000000000000000007 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000005 /* ChessCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -91,6 +92,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				200000000000000000000005 /* ChessNotationFluencyCore.framework in Frameworks */,
+				200000000000000000000007 /* ChessCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -196,6 +198,7 @@
 			);
 			name = ChessNotationFluencyTests;
 			packageProductDependencies = (
+				A00000000000000000000005 /* ChessCore */,
 			);
 			productName = ChessNotationFluencyTests;
 			productReference = 300000000000000000000003 /* ChessNotationFluencyTests.xctest */;
@@ -455,6 +458,8 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -483,6 +488,8 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -688,6 +695,11 @@
 			productName = ChessUI;
 		};
 		A00000000000000000000004 /* ChessCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */;
+			productName = ChessCore;
+		};
+		A00000000000000000000005 /* ChessCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */;
 			productName = ChessCore;

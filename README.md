@@ -7,8 +7,17 @@ sessions rather than coordinate flash cards or heavy gamification.
 
 ## Current Status
 
-Phase 3 Steps 4 through 6 are complete as a review candidate; Step 7's
-mandatory design review is still pending.
+Phase 3 Steps 4 through 7 are complete. The iPhone, iPad, and Mac design was
+approved on August 13, 2026. Phase 4 through Phase 6, Steps 8 through 15, now
+provide the first complete in-memory learning loop and are ready for hands-on
+review before persistence or supporting-screen data flows begin.
+
+The implemented checkpoint includes a four-game training catalog;
+deterministic session sequencing; exact canonical SAN assessment;
+plausible multiple-choice answers; both Board-to-SAN and SAN-to-Board practice;
+White and Black perspectives; phase checkpoints; the SAN keypad and physical
+keyboard paths; pause and safe exit; and live session summaries.
+
 Step 4's permanent cross-platform route model, screen
 ownership, presentation behavior, and Mac command structure were approved on
 August 12, 2026, and are specified in
@@ -19,9 +28,11 @@ catalog covers launch and profile recovery, the adaptive browsing shell,
 practice configuration, both training directions, White and Black perspectives,
 keyboard/keypad/multiple-choice inputs, feedback and completion, supporting
 destinations, appearance presets, and native Mac commands. The user approved
-the initial visual direction on August 12, 2026. Step 7's explicit iPhone,
-iPad, and Mac sign-off remains required before any product business or game
-logic begins.
+the initial visual direction on August 12, 2026, and the complete cross-platform
+design on August 13, 2026. The approved UI remains the contract for product
+behavior. Its fixture mode is preserved alongside ordinary catalog-backed
+launches so visual regressions can still be reviewed independently from live
+training behavior.
 
 The visual language and exact state catalog are documented in
 [`Docs/DesignSystem.md`](Docs/DesignSystem.md). The hands-on review procedure is
@@ -30,7 +41,7 @@ in [`Docs/DesignReview.md`](Docs/DesignReview.md).
 The repository must remain private throughout development and through the first
 App Store release. No license or public reuse grant is offered at this stage.
 
-## Planned Product Boundary
+## Product Boundary
 
 - Native SwiftUI app for iPhone, iPad, and Mac.
 - Minimum platforms: iOS/iPadOS 26 and macOS 26, matching the current
@@ -42,9 +53,9 @@ App Store release. No license or public reuse grant is offered at this stage.
 - App-specific sessions, grading, catalog selection, persistence, and product
   UI stay in this repository.
 
-The first implementation milestone is a complete fixture-driven UI prototype.
-Business logic, game logic, persistence, and iCloud behavior begin only after
-the user has reviewed and approved that design.
+Training behavior through Step 15 is intentionally in memory. Profile
+persistence, Progress history, local and iCloud document coordination, PGN
+import, and purchases remain later implementation phases.
 
 ## Information Architecture
 
@@ -58,15 +69,19 @@ Settings and storage management, adaptive iPhone/iPad/Mac placement, and native
 
 - `ChessNotationFluency`: universal SwiftUI app target.
 - `ChessNotationFluencyCore`: UI-independent app-owned framework linked to
-  `ChessCore`; it currently contains only a foundation marker.
+  `ChessCore`. It owns the validated catalog, session engine, canonical SAN
+  grading, SAN-feature analysis, distractor generation, and input policy.
 - `ChessNotationFluencyTests`: unit-test target for the app-owned core.
 - `ChessNotationFluencyUITests`: application launch/UI-test target.
 - `ChessNotationFluencyApp/AppIcon.icon`: shared Icon Composer document using
   the selected concept artwork to generate the iPhone, iPad, and Mac icons.
 - `Design/AppIcon`: selected concept source plus prior editable SVG and
   flattened design references retained for future icon iteration.
-- `Fixtures`, `BundledContent`, and `TestResources`: reserved directories for
-  later curated PGN content and test-only resources.
+- `ChessNotationFluencyCore/Resources/TrainingCatalog`: the manifest and four
+  bundled Lichess PGNs used by live training.
+- `Fixtures`: the approved visual-state catalog, kept separate from live
+  training behavior.
+- `BundledContent` and `TestResources`: content guidance and test-only support.
 
 ## Planning Sources
 
@@ -86,10 +101,10 @@ Scripts/validate.sh
 
 It runs the full iPhone unit/UI suite, targeted compact-iPhone and iPad adaptive
 UI checks, Mac unit tests/build, and embedded-framework layout checks. The UI
-suite inventories all 35 design states and exercises the primary fixture
-journeys, appearance presets, and portrait/landscape training geometry. The
-gate also verifies that Xcode generated and declared the shared application icon
-inside all three platform bundles.
+suite preserves the 35-state design catalog and also exercises live catalog
+selection, canonical correction, SAN-to-Board attempts, keypad policy, and a
+complete three-move summary. The gate also verifies that Xcode generated and
+declared the shared application icon inside all three platform bundles.
 
 See [`Docs/Validation.md`](Docs/Validation.md) for focused commands and manual
 launch checks.
