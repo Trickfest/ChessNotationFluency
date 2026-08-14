@@ -197,7 +197,7 @@ private struct ExercisePanel: View {
                     ScoresheetView(rows: fixture.scoresheetRows, compact: isCompact)
                     responsePresentation
 
-                    if !isRoutineSuccess,
+                    if !isResolvedExercise,
                        let kind = fixture.feedbackKind,
                        let title = fixture.feedbackTitle,
                        let message = fixture.feedbackMessage {
@@ -232,20 +232,33 @@ private struct ExercisePanel: View {
         .accessibilityIdentifier("training-panel")
     }
 
-    private var isRoutineSuccess: Bool {
+    private var isResolvedExercise: Bool {
         model.isLiveCompletedExercise
             || (!model.isLiveTrainingSession && model.trainingState == .correct)
     }
 
     @ViewBuilder
     private var prompt: some View {
-        if isRoutineSuccess {
-            Label("Correct", systemImage: "checkmark.circle.fill")
-                .font(isCompact ? .headline : .title3.weight(.semibold))
-                .foregroundStyle(.green)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .accessibilityLabel("Correct")
-                .accessibilityIdentifier("training-feedback")
+        if isResolvedExercise {
+            if let revealedSAN = model.liveRevealedSAN {
+                Label("\(model.liveRevealActionTitle == "Show Move" ? "Move" : "Answer"): \(revealedSAN)", systemImage: "eye.circle.fill")
+                    .font(isCompact ? .headline : .title3.weight(.semibold))
+                    .foregroundStyle(.tint)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .accessibilityLabel(
+                        model.liveRevealActionTitle == "Show Move"
+                            ? "Move shown, \(revealedSAN)"
+                            : "Answer shown, \(revealedSAN)"
+                    )
+                    .accessibilityIdentifier("training-feedback")
+            } else {
+                Label("Correct", systemImage: "checkmark.circle.fill")
+                    .font(isCompact ? .headline : .title3.weight(.semibold))
+                    .foregroundStyle(.green)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .accessibilityLabel("Correct")
+                    .accessibilityIdentifier("training-feedback")
+            }
         } else {
             VStack(alignment: .leading, spacing: 5) {
                 promptHeader
@@ -300,7 +313,7 @@ private struct ExercisePanel: View {
 
     @ViewBuilder
     private var responsePresentation: some View {
-        if isRoutineSuccess {
+        if isResolvedExercise {
             EmptyView()
         } else if model.isLiveTrainingSession {
             liveResponsePresentation
@@ -355,8 +368,10 @@ private struct ExercisePanel: View {
     private var liveResponsePresentation: some View {
         if model.isLiveTypedSANInput {
             sanEntryPresentation
+                .disabled(model.isReplayingLiveMove)
         } else if model.isLiveMultipleChoiceInput {
             MultipleChoiceView(model: model, choices: fixture.choices)
+                .disabled(model.isReplayingLiveMove)
         } else if model.isLiveBoardInputEnabled {
             Label("Tap a source square and destination, or drag the piece.", systemImage: "hand.tap")
                 .font(.subheadline)
@@ -436,9 +451,56 @@ private struct ExercisePanel: View {
     @ViewBuilder
     private var actionFooter: some View {
         if model.isLiveTrainingSession {
-            liveActionFooter
+            VStack(spacing: dynamicTypeSize.isAccessibilitySize ? 12 : 8) {
+                if model.canReplayLiveMove || model.canRevealLiveAnswer {
+                    liveRecoveryActions
+                }
+                liveActionFooter
+            }
         } else {
             fixtureActionFooter
+        }
+    }
+
+    @ViewBuilder
+    private var liveRecoveryActions: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 20) {
+                liveRecoveryButtons
+            }
+        } else {
+            HStack(spacing: 8) {
+                liveRecoveryButtons
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var liveRecoveryButtons: some View {
+        if model.canReplayLiveMove {
+            Button("Replay Move", systemImage: "arrow.counterclockwise") {
+                model.replayLiveMove()
+            }
+            .buttonStyle(.bordered)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .disabled(model.isReplayingLiveMove)
+            .accessibilityHint("Shows the same source-game move again without changing your answer.")
+            .accessibilityIdentifier("replay-move")
+        }
+
+        if model.canRevealLiveAnswer {
+            Button(model.liveRevealActionTitle, systemImage: "eye") {
+                model.revealLiveAnswer()
+            }
+            .buttonStyle(.bordered)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .disabled(model.isReplayingLiveMove)
+            .accessibilityHint(
+                model.liveRevealActionTitle == "Show Move"
+                    ? "Shows the source-game move and records this exercise as shown, not correct."
+                    : "Reveals the canonical answer and records this exercise as shown, not correct."
+            )
+            .accessibilityIdentifier("show-answer")
         }
     }
 
@@ -499,6 +561,7 @@ private struct ExercisePanel: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            .disabled(model.isReplayingLiveMove)
             .accessibilityIdentifier("check-answer")
         } else if model.isLiveMultipleChoiceInput {
             Text("Choose one answer above")
@@ -513,9 +576,10 @@ private struct ExercisePanel: View {
             primaryFooterButton(
                 "Continue",
                 symbol: "arrow.right",
-                tint: .green,
+                tint: model.liveExerciseAnswerWasRevealed ? .accentColor : .green,
                 action: model.continueFixture
             )
+            .disabled(model.isReplayingLiveMove)
         } else {
             ProgressView("Playing source move…")
                 .frame(maxWidth: .infinity)

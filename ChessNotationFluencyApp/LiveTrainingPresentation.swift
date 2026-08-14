@@ -17,7 +17,7 @@ extension FluencyPrototypeModel {
 
         return TrainingDesignFixture(
             state: fixtureState(for: engine),
-            fen: FENSerializer().fen(from: engine.position),
+            fen: liveBoardFENOverride ?? FENSerializer().fen(from: engine.position),
             navigationTitle: engine.configuration.direction == .boardToSAN
                 ? "Watch & Write"
                 : "Read & Play",
@@ -119,7 +119,7 @@ extension FluencyPrototypeModel {
                 engine.configuration.answerMethod == .multipleChoice ? .incorrect : .correction
             case .wrongBoardMove: .wrongMove
             case .illegalBoardMove: .illegalMove
-            case .correct, .none: .correction
+            case .correct, .answerRevealed, .none: .correction
             }
         case .completedExercise: .correct
         case .paused: .opponentMoving
@@ -135,7 +135,14 @@ extension FluencyPrototypeModel {
                 ? "Your move is playing"
                 : "Read & Play"
         case .replayingOpponent: "Opponent reply"
-        case .completedExercise: "Move complete"
+        case .completedExercise:
+            if engine.feedback?.isAnswerReveal == true {
+                engine.configuration.direction == .boardToSAN
+                    ? "Answer shown"
+                    : "Move shown"
+            } else {
+                "Move complete"
+            }
         default:
             engine.configuration.direction == .boardToSAN
                 ? "Write the move"
@@ -162,7 +169,13 @@ extension FluencyPrototypeModel {
         case .awaitingBoardMove, .showingCorrection:
             engine.currentExercise?.record.canonicalSAN ?? "Play the displayed move."
         case .completedExercise:
-            "Correct"
+            if case let .answerRevealed(canonicalSAN) = engine.feedback {
+                engine.configuration.direction == .boardToSAN
+                    ? "Answer: \(canonicalSAN)"
+                    : "Move shown: \(canonicalSAN)"
+            } else {
+                "Correct"
+            }
         case .paused:
             "Practice is paused."
         case .completed:
@@ -194,6 +207,8 @@ extension FluencyPrototypeModel {
                 "Try another move."
             )
         case .correct:
+            return nil
+        case .answerRevealed:
             return nil
         case .none:
             if let liveSessionError {
@@ -234,5 +249,12 @@ extension FluencyPrototypeModel {
                 activeSide: row.activeSide
             )
         }
+    }
+}
+
+private extension TrainingFeedback {
+    var isAnswerReveal: Bool {
+        if case .answerRevealed = self { return true }
+        return false
     }
 }

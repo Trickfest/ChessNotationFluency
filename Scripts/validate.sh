@@ -33,6 +33,7 @@ run_xcodebuild \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/compact-iphone/SourcePackages" \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveRecoveryControlsAdaptAcrossOrientationsAndAccessibilityText \
     test
 
 echo "Running representative iPad UI and layout tests on $IPAD_NAME"
@@ -43,6 +44,7 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPrimaryTrainingPresentations \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveRecoveryControlsAdaptAcrossOrientationsAndAccessibilityText \
     test
 
 echo "Running macOS unit tests"

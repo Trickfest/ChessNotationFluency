@@ -57,6 +57,47 @@ final class TrainingSessionEngineTests: XCTestCase {
         XCTAssertEqual(engine.scoresheet.last?.displayedSAN, "e4")
     }
 
+    func testBoardToSANRevealRecordsNoFalseAttemptOrCredit() throws {
+        var engine = try makeEngine(direction: .boardToSAN, perspective: .white)
+        try engine.advancePresentation()
+        let observedPosition = engine.position
+
+        XCTAssertTrue(engine.canRevealAnswer)
+        XCTAssertEqual(try engine.revealAnswer(), "e4")
+        XCTAssertEqual(engine.phase, .completedExercise)
+        XCTAssertEqual(engine.position, observedPosition)
+        XCTAssertEqual(engine.scoresheet.last?.displayedSAN, "e4")
+        XCTAssertEqual(engine.results.count, 1)
+        XCTAssertEqual(engine.results[0].resolution, .answerRevealed)
+        XCTAssertTrue(engine.results[0].attempts.isEmpty)
+        XCTAssertNil(engine.results[0].firstAttempt)
+        XCTAssertFalse(engine.results[0].firstAttemptWasCorrect)
+        XCTAssertFalse(engine.results[0].requiredCorrection)
+        XCTAssertFalse(engine.results[0].correctedAfterRetry)
+        XCTAssertTrue(engine.results[0].answerWasRevealed)
+        XCTAssertEqual(engine.feedback, .answerRevealed(canonicalSAN: "e4"))
+    }
+
+    func testRevealAfterIncorrectMultipleChoicePreservesTheRealAttempt() throws {
+        var engine = try makeEngine(
+            direction: .boardToSAN,
+            perspective: .white,
+            answerMethod: .multipleChoice
+        )
+        try engine.advancePresentation()
+        _ = try engine.submitSAN("e3")
+
+        XCTAssertEqual(try engine.revealAnswer(), "e4")
+        let result = try XCTUnwrap(engine.results.first)
+        XCTAssertEqual(result.answerMethod, .multipleChoice)
+        XCTAssertEqual(result.resolution, .answerRevealed)
+        XCTAssertEqual(result.attempts.count, 1)
+        XCTAssertEqual(result.attempts[0].answer, .san("e3"))
+        XCTAssertTrue(result.requiredCorrection)
+        XCTAssertFalse(result.correctedAfterRetry)
+        XCTAssertFalse(result.firstAttemptWasCorrect)
+    }
+
     func testCompletedExerciseThenOpponentReplayMaintainsRealGameRhythm() throws {
         var engine = try makeEngine(direction: .boardToSAN, perspective: .white)
         try engine.advancePresentation()
@@ -102,6 +143,90 @@ final class TrainingSessionEngineTests: XCTestCase {
             .illegalBoardMove,
             .correct,
         ])
+    }
+
+    func testSANToBoardRevealAppliesOnlyTheCanonicalMoveAndPreservesWrongAttempts() throws {
+        var engine = try makeEngine(direction: .sanToBoard, perspective: .white)
+        try engine.advancePresentation()
+        let originalPosition = engine.position
+
+        _ = try engine.submitBoardMove(CoreTestSupport.move("d2d4"))
+        _ = try engine.submitBoardMove(CoreTestSupport.move("e2e5"))
+        XCTAssertEqual(try engine.revealAnswer(), "e4")
+
+        let expectedGame = Game(position: originalPosition)
+        expectedGame.apply(move: try CoreTestSupport.move("e2e4"))
+        XCTAssertEqual(engine.position, expectedGame.position)
+        XCTAssertEqual(engine.phase, .completedExercise)
+        XCTAssertEqual(engine.results[0].resolution, .answerRevealed)
+        XCTAssertEqual(engine.results[0].attempts.map(\.outcome), [
+            .wrongBoardMove,
+            .illegalBoardMove,
+        ])
+        XCTAssertEqual(engine.feedback, .answerRevealed(canonicalSAN: "e4"))
+
+        try engine.advancePresentation()
+        XCTAssertEqual(engine.phase, .replayingOpponent)
+        XCTAssertEqual(engine.presentationMove?.canonicalSAN, "e5")
+    }
+
+    func testRevealRejectsInvalidAndPausedStatesWithoutDuplicatingResults() throws {
+        var engine = try makeEngine(direction: .boardToSAN, perspective: .white)
+        XCTAssertFalse(engine.canRevealAnswer)
+        XCTAssertThrowsError(try engine.revealAnswer()) { error in
+            XCTAssertEqual(
+                error as? TrainingSessionEngineError,
+                .invalidTransition(action: "revealAnswer", phase: .presentingLearnerMove)
+            )
+        }
+
+        try engine.advancePresentation()
+        try engine.pause()
+        XCTAssertThrowsError(try engine.revealAnswer())
+        XCTAssertTrue(engine.results.isEmpty)
+
+        try engine.resume()
+        _ = try engine.revealAnswer()
+        XCTAssertThrowsError(try engine.revealAnswer())
+        XCTAssertEqual(engine.results.count, 1)
+    }
+
+    func testFinalRevealedExerciseWaitsForContinueBeforeCompletingSession() throws {
+        var engine = try makeEngine(direction: .boardToSAN, perspective: .white)
+
+        for canonicalSAN in ["e4", "Nf3"] {
+            try engine.advancePresentation()
+            try engine.submitSAN(canonicalSAN)
+            try engine.advancePresentation()
+            try engine.advancePresentation()
+        }
+
+        try engine.advancePresentation()
+        XCTAssertEqual(try engine.revealAnswer(), "Bc4")
+        XCTAssertEqual(engine.phase, .completedExercise)
+        XCTAssertNil(engine.completion)
+        XCTAssertEqual(engine.results.map(\.resolution), [
+            .answeredCorrectly,
+            .answeredCorrectly,
+            .answerRevealed,
+        ])
+
+        try engine.advancePresentation()
+        XCTAssertEqual(engine.phase, .completed)
+        XCTAssertEqual(engine.completion?.reason, .requestedExercisesCompleted)
+        XCTAssertEqual(engine.completion?.completedExerciseCount, 3)
+    }
+
+    func testBlackPerspectiveCanRevealAfterItsOrientationMove() throws {
+        var engine = try makeEngine(direction: .boardToSAN, perspective: .black)
+        XCTAssertThrowsError(try engine.revealAnswer())
+        try engine.advancePresentation()
+        XCTAssertThrowsError(try engine.revealAnswer())
+        try engine.advancePresentation()
+
+        XCTAssertEqual(try engine.revealAnswer(), "e5")
+        XCTAssertEqual(engine.results[0].resolution, .answerRevealed)
+        XCTAssertEqual(engine.results[0].exercise.record.side, .black)
     }
 
     func testPauseAndResumePreserveExactActiveStateAndPartialProgress() throws {
@@ -203,13 +328,15 @@ final class TrainingSessionEngineTests: XCTestCase {
 
     private func makeEngine(
         direction: TrainingDirection,
-        perspective: TrainingPerspective
+        perspective: TrainingPerspective,
+        answerMethod: TrainingAnswerMethod = .typed
     ) throws -> TrainingSessionEngine {
         let input = try TrainingSessionInput(
             game: CoreTestSupport.trainingGame(),
             configuration: CoreTestSupport.configuration(
                 direction: direction,
-                perspective: perspective
+                perspective: perspective,
+                answerMethod: answerMethod
             )
         )
         return TrainingSessionEngine(input: input)

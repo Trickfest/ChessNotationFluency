@@ -38,12 +38,24 @@ struct AppFoundationView: View {
                     .accessibilityLabel("Design state")
                     .accessibilityValue(model.designScenario.rawValue)
 
+                #if DEBUG
                 if model.isLiveTrainingSession {
                     Text(model.liveSessionPhase)
                         .accessibilityIdentifier("live-session-phase")
                         .accessibilityLabel("Live session phase")
                         .accessibilityValue(model.liveSessionPhase)
+
+                    Text(model.liveDisplayedBoardFEN)
+                        .accessibilityIdentifier("live-board-fen")
+                        .accessibilityLabel("Live displayed board position")
+                        .accessibilityValue(model.liveDisplayedBoardFEN)
+
+                    Text(model.liveMoveReplayStage.rawValue)
+                        .accessibilityIdentifier("live-move-replay-stage")
+                        .accessibilityLabel("Live move replay stage")
+                        .accessibilityValue(model.liveMoveReplayStage.rawValue)
                 }
+                #endif
             }
             .font(.caption2)
             .frame(width: 1, height: 1)

@@ -20,6 +20,29 @@ struct SessionSummaryView: View {
             : model.completedLiveResults.reduce(0) { $0 + $1.attempts.count }
     }
 
+    private var shownCount: Int {
+        model.isUsingDesignFixtures
+            ? 0
+            : model.completedLiveResults.filter(\.answerWasRevealed).count
+    }
+
+    private var summaryMetrics: [FluencyMetricValue] {
+        var metrics = [
+            FluencyMetricValue("\(completedMoveCount)", label: "Moves"),
+            FluencyMetricValue("\(firstTryCount)", label: "First try"),
+            FluencyMetricValue("\(attemptCount)", label: "Attempts"),
+        ]
+        if shownCount > 0 {
+            metrics.append(FluencyMetricValue("\(shownCount)", label: "Shown"))
+        }
+        return metrics
+    }
+
+    private var summaryAccessibilityValue: String {
+        let base = "\(completedMoveCount) moves, \(firstTryCount) first try, \(attemptCount) attempts"
+        return shownCount > 0 ? "\(base), \(shownCount) shown" : base
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -40,16 +63,12 @@ struct SessionSummaryView: View {
                     }
 
                     FluencySection("This session") {
-                        AdaptiveMetricRow(metrics: [
-                            FluencyMetricValue("\(completedMoveCount)", label: "Moves"),
-                            FluencyMetricValue("\(firstTryCount)", label: "First try"),
-                            FluencyMetricValue("\(attemptCount)", label: "Attempts"),
-                        ])
+                        AdaptiveMetricRow(metrics: summaryMetrics)
                     }
                     .frame(maxWidth: 560)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("Session summary metrics")
-                    .accessibilityValue("\(completedMoveCount) moves, \(firstTryCount) first try, \(attemptCount) attempts")
+                    .accessibilityValue(summaryAccessibilityValue)
                     .accessibilityIdentifier("session-summary-metrics")
 
                     VStack(spacing: 10) {

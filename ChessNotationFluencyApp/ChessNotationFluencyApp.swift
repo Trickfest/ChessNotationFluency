@@ -80,6 +80,19 @@ private struct ChessNotationFluencyCommands: Commands {
 
             Divider()
 
+            Button("Replay Move") {
+                model.replayLiveMove()
+            }
+            .keyboardShortcut("r", modifiers: .command)
+            .disabled(!model.canReplayLiveMove || model.isReplayingLiveMove)
+
+            Button(model.liveRevealActionTitle) {
+                model.revealLiveAnswer()
+            }
+            .disabled(!model.canRevealLiveAnswer || model.isReplayingLiveMove)
+
+            Divider()
+
             Button(model.isKeypadVisible ? "Hide Keypad" : "Show Keypad") {
                 model.toggleKeypad()
             }

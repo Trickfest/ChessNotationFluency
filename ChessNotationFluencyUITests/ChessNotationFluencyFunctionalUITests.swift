@@ -36,10 +36,23 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         assertLivePhase("showingCorrection", in: app)
         XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
 
-        // The wrong legal attempt must leave the source timeline untouched so
-        // the expected e2-e4 can still complete the same exercise.
-        tapBoardMove(from: "e2", to: "e4", in: app)
+        // Show Move is the Read & Play escape hatch. It applies the source
+        // move without fabricating a correct learner attempt.
+        let preMoveFEN = element(in: app, identifier: "live-board-fen").value as? String
+        let showMove = app.buttons["show-answer"]
+        XCTAssertTrue(showMove.waitForExistence(timeout: 3))
+        XCTAssertEqual(showMove.label, "Show Move")
+        showMove.tap()
         assertLivePhase("completedExercise", in: app)
+        XCTAssertEqual(
+            element(in: app, identifier: "training-feedback").label,
+            "Move shown, e4"
+        )
+        XCTAssertFalse(app.staticTexts["Correct"].exists)
+        XCTAssertNotEqual(
+            element(in: app, identifier: "live-board-fen").value as? String,
+            preMoveFEN
+        )
 
         // Continue through the real ...e5 opponent reply and prove that the
         // next SAN-to-Board exercise becomes interactive after that animation.
@@ -48,6 +61,106 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "board-move-instruction").exists)
         tapBoardMove(from: "g1", to: "f3", in: app)
         assertLivePhase("completedExercise", in: app)
+    }
+
+    @MainActor
+    func testSANToBoardWrongMoveCanStillBeCorrected() {
+        let app = launchFunctionalApp()
+        defer { app.terminate() }
+
+        startSANToBoardPractice(in: app)
+        assertLivePhase("awaitingBoardMove", in: app)
+
+        tapBoardMove(from: "d2", to: "d4", in: app)
+        assertLivePhase("showingCorrection", in: app)
+        XCTAssertTrue(app.buttons["show-answer"].exists)
+
+        tapBoardMove(from: "e2", to: "e4", in: app)
+        assertLivePhase("completedExercise", in: app)
+        XCTAssertEqual(element(in: app, identifier: "training-feedback").label, "Correct")
+    }
+
+    @MainActor
+    func testReplayCapturePreservesPartialAnswerAndShownResultsStayHonest() {
+        let app = launchFunctionalApp(
+            checkpointID: "middlegame-white",
+            reducesMotion: false
+        )
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+
+        let positionMarker = element(in: app, identifier: "live-board-fen")
+        XCTAssertTrue(positionMarker.waitForExistence(timeout: 3))
+        guard let postCaptureFEN = positionMarker.value as? String else {
+            XCTFail("Live board marker did not expose a FEN string")
+            return
+        }
+        let sanAnswer = element(in: app, identifier: "san-answer")
+        tapSAN("B", in: app)
+        XCTAssertTrue(waitForValue("B", on: sanAnswer, timeout: 3))
+
+        let replay = app.buttons["replay-move"]
+        XCTAssertTrue(replay.waitForExistence(timeout: 3))
+        scrollUntilHittable(replay, in: app)
+        XCTAssertTrue(replay.isHittable)
+        replay.tap()
+
+        // The forced target is 11.Bxd4. Replay must first restore the exact
+        // pre-capture position (including the knight on d4), then return to the
+        // same post-capture FEN without touching the partial answer or phase.
+        let replayStage = element(in: app, identifier: "live-move-replay-stage")
+        XCTAssertEqual(replayStage.value as? String, "restored")
+        XCTAssertEqual(
+            positionMarker.value as? String,
+            "r1b2rk1/1pppnpp1/pb3q1p/4p3/1PBnP3/P1NPBN2/2P2PPP/R2QR1K1 w - - 2 11"
+        )
+        XCTAssertTrue(waitForValue("idle", on: replayStage, timeout: 3))
+        XCTAssertTrue(waitForValue(postCaptureFEN, on: positionMarker, timeout: 3))
+        assertLivePhase("awaitingSAN", in: app)
+        XCTAssertTrue(waitForValue("B", on: sanAnswer, timeout: 3))
+
+        let showAnswer = app.buttons["show-answer"]
+        XCTAssertTrue(showAnswer.waitForExistence(timeout: 3))
+        XCTAssertEqual(showAnswer.label, "Show Answer")
+        showAnswer.tap()
+        assertLivePhase("completedExercise", in: app)
+        let revealedFeedback = element(in: app, identifier: "training-feedback")
+        XCTAssertTrue(revealedFeedback.exists)
+        XCTAssertEqual(revealedFeedback.label, "Answer shown, Bxd4")
+        XCTAssertFalse(app.staticTexts["Correct"].exists)
+        let replayAfterReveal = app.buttons["replay-move"]
+        let continueAfterReveal = app.buttons["training-primary-action"]
+        XCTAssertTrue(replayAfterReveal.exists)
+        replayAfterReveal.tap()
+        XCTAssertEqual(replayStage.value as? String, "restored")
+        XCTAssertFalse(continueAfterReveal.isEnabled)
+        XCTAssertTrue(waitForValue("idle", on: replayStage, timeout: 3))
+        XCTAssertTrue(continueAfterReveal.isEnabled)
+        continueToNextExercise(in: app)
+
+        // Reveal the next two source moves as well so the summary proves shown
+        // answers count as completed work, but not attempts or first tries.
+        for _ in 0..<2 {
+            assertLivePhase("awaitingSAN", in: app)
+            let showNextAnswer = app.buttons["show-answer"]
+            XCTAssertTrue(showNextAnswer.waitForExistence(timeout: 3))
+            showNextAnswer.tap()
+            assertLivePhase("completedExercise", in: app)
+            continueToNextExercise(in: app)
+        }
+
+        XCTAssertTrue(app.staticTexts["summary-title"].waitForExistence(timeout: 5))
+        let metrics = element(in: app, identifier: "session-summary-metrics")
+        XCTAssertTrue(metrics.exists)
+        XCTAssertTrue(
+            waitForValue(
+                "3 moves, 0 first try, 0 attempts, 3 shown",
+                on: metrics,
+                timeout: 3
+            )
+        )
     }
 
     @MainActor
@@ -150,20 +263,44 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
     }
 
+    #if os(iOS)
+    @MainActor
+    func testLiveRecoveryControlsAdaptAcrossOrientationsAndAccessibilityText() {
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let app = launchFunctionalApp(
+            additionalArguments: ["-designDynamicType", "accessibility3"]
+        )
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+        assertLiveRecoveryGeometry(in: app)
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(element(in: app, identifier: "training-panel").waitForExistence(timeout: 5))
+        assertLiveRecoveryGeometry(in: app)
+    }
+    #endif
+
     @MainActor
     private func launchFunctionalApp(
+        gameID: String = "giuoco-en-passant",
+        checkpointID: String = "opening-white",
         keyboardArgument: String = "-functionalKeyboardDisconnected",
         reducesMotion: Bool = true,
+        additionalArguments: [String] = [],
         file: StaticString = #filePath,
         line: UInt = #line
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-functionalUITest",
-            "-functionalGameID", "giuoco-en-passant",
-            "-functionalCheckpointID", "opening-white",
+            "-functionalGameID", gameID,
+            "-functionalCheckpointID", checkpointID,
             keyboardArgument,
-        ]
+        ] + additionalArguments
         if reducesMotion {
             app.launchArguments.append("-designReduceMotion")
         }
@@ -176,6 +313,63 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             line: line
         )
         return app
+    }
+
+    @MainActor
+    private func startSANToBoardPractice(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertTrue(app.buttons["customize-practice"].waitForExistence(timeout: 5), file: file, line: line)
+        app.buttons["customize-practice"].tap()
+        XCTAssertTrue(element(in: app, identifier: "practice-root").waitForExistence(timeout: 3), file: file, line: line)
+        app.buttons["direction-san-to-board"].tap()
+
+        let startPractice = app.buttons["start-practice"]
+        XCTAssertTrue(startPractice.exists, file: file, line: line)
+        scrollUntilHittable(startPractice, in: app)
+        XCTAssertTrue(startPractice.isHittable, file: file, line: line)
+        startPractice.tap()
+    }
+
+    @MainActor
+    private func assertLiveRecoveryGeometry(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let window = app.windows.firstMatch
+        let panel = element(in: app, identifier: "training-panel")
+        let replay = app.buttons["replay-move"]
+        let showAnswer = app.buttons["show-answer"]
+        let checkAnswer = app.buttons["check-answer"]
+
+        for control in [replay, showAnswer, checkAnswer] {
+            XCTAssertTrue(control.waitForExistence(timeout: 3), file: file, line: line)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 43, file: file, line: line)
+            XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(control.frame), file: file, line: line)
+            XCTAssertTrue(panel.frame.insetBy(dx: -1, dy: -1).contains(control.frame), file: file, line: line)
+        }
+
+        XCTAssertFalse(
+            replay.frame.intersects(showAnswer.frame),
+            "Replay \(replay.frame) overlaps Show Answer \(showAnswer.frame)",
+            file: file,
+            line: line
+        )
+        XCTAssertFalse(
+            replay.frame.intersects(checkAnswer.frame),
+            "Replay \(replay.frame) overlaps Check Answer \(checkAnswer.frame)",
+            file: file,
+            line: line
+        )
+        XCTAssertFalse(
+            showAnswer.frame.intersects(checkAnswer.frame),
+            "Show Answer \(showAnswer.frame) overlaps Check Answer \(checkAnswer.frame)",
+            file: file,
+            line: line
+        )
     }
 
     @MainActor
@@ -263,7 +457,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             let button = app.buttons[label]
             scrollUntilHittable(button, in: app)
             XCTAssertTrue(button.waitForExistence(timeout: 3), "Missing keypad button \(label)", file: file, line: line)
-            XCTAssertTrue(button.isHittable, "Keypad button \(label) is not hittable", file: file, line: line)
+            // XCTest performs a final scroll-to-visible when tapping a key in
+            // the panel's nested ScrollView. Geometry/hit sizes are covered by
+            // the dedicated layout suite rather than duplicated here.
             button.tap()
         }
     }
@@ -310,6 +506,17 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         timeout: TimeInterval
     ) -> Bool {
         let predicate = NSPredicate(format: "value == %@", value)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    @MainActor
+    private func waitForDifferentValue(
+        from value: String,
+        on element: XCUIElement,
+        timeout: TimeInterval
+    ) -> Bool {
+        let predicate = NSPredicate(format: "value != %@", value)
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
         return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }

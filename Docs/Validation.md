@@ -36,13 +36,13 @@ and release-candidate validation remain separate release checks.
 The Steps 8–15 functional-loop candidate passed this complete gate on August
 13, 2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
 
-- iPhone 17 Pro simulator, iOS 26.5: 66 of 66 tests passed, comprising 48 unit
-  tests and 18 UI tests
-- iPhone 17e simulator, iOS 26.5: two of two compact portrait/landscape layout
-  tests passed
-- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: three of three presentation and
-  portrait/landscape layout tests passed
-- arm64 Mac, macOS 26.5.2: 48 of 48 unit tests passed while building the app
+- iPhone 17 Pro simulator, iOS 26.5: 75 of 75 tests passed, comprising 54 unit
+  tests and 21 UI tests
+- iPhone 17e simulator, iOS 26.5: three of three compact
+  portrait/landscape layout and recovery-control tests passed
+- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: four of four presentation,
+  portrait/landscape layout, and recovery-control tests passed
+- arm64 Mac, macOS 26.5.2: 54 of 54 unit tests passed while building the app
 - every framework embedding, Mac runpath, Icon Composer resource, and bundle
   declaration assertion passed
 
@@ -102,17 +102,28 @@ On at least one iPhone simulator:
    noncanonical answer. Confirm the first attempt is marked incorrect, the
    feedback explains the notation issue, and the scoresheet and source timeline
    do not advance.
-3. Edit or clear that same answer, submit the canonical SAN, and continue.
+3. Before submitting another answer, enter a partial SAN and choose
+   `Replay Move`. Confirm the board briefly restores the pre-move position,
+   returns through the same source move, and retains both the partial answer and
+   the current exercise. Use a capture exercise to verify the captured piece is
+   visible again before the replay.
+4. Edit or clear that same answer, submit the canonical SAN, and continue.
    Confirm the opponent's actual source-game reply appears before the next
    learner move and the cumulative scoresheet advances in White/Black order.
-4. Complete all three learner moves and open the concise session summary. Check
+5. In another Watch & Write exercise, choose `Show Answer`. Confirm the
+   canonical SAN appears as an answer rather than green `Correct`, Continue
+   remains explicit, and the summary counts the exercise as `Shown` without an
+   attempt or first-try credit when nothing was submitted.
+6. Complete all three learner moves and open the concise session summary. Check
    its completed-move, first-attempt, and attempt totals against what you just
    did, then return to Home.
-5. Open `Customize Practice` and sample both perspectives, all four phase
+7. Open `Customize Practice` and sample both perspectives, all four phase
    choices, 3/5/10-move lengths, multiple choice, and SAN-to-Board. For
    SAN-to-Board, confirm a wrong or illegal board attempt leaves the source
-   position in place and the expected legal tap or drag advances it.
-6. Pause and resume a session, then start another and end it early. Confirm the
+   position in place. Choose `Show Move` and confirm the canonical source move
+   is presented without green `Correct` or false learner credit, then Continue
+   through the opponent's real reply.
+8. Pause and resume a session, then start another and end it early. Confirm the
    early summary retains only work completed during that in-memory session.
 
 Repeat representative Quick Practice and configuration launches on the iPad
@@ -163,6 +174,14 @@ session engine, grades canonical SAN, replays source-game moves, and produces a
 live summary. It is deterministic so the test can complete `e4`, `Nf3`, and
 `Bc4` while also checking keypad editing and correction. It is not a visual
 design fixture and does not use `-designState`.
+
+The functional replay test selects the same game with
+`-functionalCheckpointID middlegame-white`. Its first target is `11.Bxd4`, so
+automation can prove that replay restores the captured knight on `d4`, returns
+to the same post-capture position, and preserves a partially entered `B`. The
+functional suite also verifies that three revealed answers produce `0` first
+tries, `0` attempts, and `3` shown, and that Read & Play's `Show Move` continues
+into the real opponent reply.
 
 Additional DEBUG keyboard-state arguments support deterministic visibility
 coverage without claiming hardware validation:

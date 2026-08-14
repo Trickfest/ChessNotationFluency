@@ -100,8 +100,8 @@ starting system, not a ban on context-specific native spacing.
 - The board remains square and keeps the selected player at the bottom.
 - SAN, castling, capture, promotion, check, and mate examples use canonical
   notation in the UI copy.
-- Board-to-SAN and SAN-to-Board remain distinct presentations even though their
-  real grading and session behavior is deferred.
+- Board-to-SAN and SAN-to-Board remain distinct in both the preserved fixtures
+  and the working catalog-backed training path.
 
 ### Actions And Feedback
 
@@ -117,6 +117,19 @@ starting system, not a ban on context-specific native spacing.
   shown until the answer is correct.
 - Wrong legal and illegal board moves use one concise corrective treatment and
   keep the exercise on the same source position.
+- A compact recovery row keeps `Replay Move`, `Show Answer`, and `Show Move`
+  secondary to the current primary task. It stacks rather than compresses at
+  accessibility Dynamic Type sizes.
+- `Replay Move` appears only where Watch & Write has an observed learner move
+  to replay. It restores the pre-move board long enough for a captured piece to
+  reappear, then presents the same source move without changing the scoresheet,
+  prior attempts, or partially entered SAN.
+- `Show Answer` resolves Watch & Write with the canonical SAN; `Show Move`
+  resolves Read & Play by applying and presenting the canonical source move.
+  Both use a neutral tinted answer treatment and an ordinary Continue action,
+  never the green `Correct` treatment.
+- Revealed exercises retain prior wrong attempts but receive no correct or
+  first-try credit. Session summaries identify them separately as `Shown`.
 - Correct, incorrect, wrong legal move, and illegal move remain distinguishable
   through symbols and text without relying on red, green, or orange alone.
 - The SAN keypad uses stable semantic rows rather than an adaptive stream of
@@ -195,6 +208,8 @@ exercise panel while the board remains outside that scroll region.
   restrained crossfade.
 - A move presentation must retain a persistent non-motion cue so reducing motion
   does not remove the information being tested.
+- Replay still presents the restored pre-move position before changing to the
+  source-game result when Reduce Motion removes piece travel.
 - Loading, opponent-move, correction, and completion fixtures must not require
   animation to be understood.
 - Haptics are not implemented in this design milestone. Later integration should
@@ -207,7 +222,8 @@ exercise panel while the board remains outside that scroll region.
 - The typed-answer fixture establishes the placement of a focusable SAN entry;
   it does not implement physical-keyboard detection.
 - Mac menus expose Quick Practice, practice configuration, pause/resume, Game
-  Info, keypad visibility, and destination navigation.
+  Info, Replay Move with Command-R, answer/move reveal, keypad visibility, and
+  destination navigation.
 - Plain custom rows must still show understandable pressed, selected, hover, and
   keyboard-focus behavior during hands-on review.
 
@@ -215,6 +231,8 @@ exercise panel while the board remains outside that scroll region.
 
 `DesignScenario` is the single ordered catalog used by the debug browser,
 launch arguments, and automation. Raw identifiers are stable review contracts.
+Replay and reveal are catalog-backed integration behaviors; they do not replace
+or silently reclassify any of the 35 preserved fixture scenarios below.
 
 ### Launch & Profiles
 

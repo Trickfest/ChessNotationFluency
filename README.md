@@ -16,7 +16,10 @@ The implemented checkpoint includes a four-game training catalog;
 deterministic session sequencing; exact canonical SAN assessment;
 plausible multiple-choice answers; both Board-to-SAN and SAN-to-Board practice;
 White and Black perspectives; phase checkpoints; the SAN keypad and physical
-keyboard paths; pause and safe exit; and live session summaries.
+keyboard paths; pause and safe exit; and live session summaries. Watch & Write
+also supports replaying the observed move without clearing partial input, while
+`Show Answer` and Read & Play's `Show Move` resolve a stuck exercise without
+awarding correct-answer credit.
 
 Step 4's permanent cross-platform route model, screen
 ownership, presentation behavior, and Mac command structure were approved on
@@ -103,8 +106,10 @@ It runs the full iPhone unit/UI suite, targeted compact-iPhone and iPad adaptive
 UI checks, Mac unit tests/build, and embedded-framework layout checks. The UI
 suite preserves the 35-state design catalog and also exercises live catalog
 selection, canonical correction, SAN-to-Board attempts, keypad policy, and a
-complete three-move summary. The gate also verifies that Xcode generated and
-declared the shared application icon inside all three platform bundles.
+complete three-move summary. Functional coverage also checks capture replay,
+partial-answer preservation, `Show Answer`/`Show Move`, and separate `Shown`
+summary accounting. The gate also verifies that Xcode generated and declared
+the shared application icon inside all three platform bundles.
 
 See [`Docs/Validation.md`](Docs/Validation.md) for focused commands and manual
 launch checks.

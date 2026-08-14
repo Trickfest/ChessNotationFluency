@@ -52,6 +52,13 @@ public enum TrainingAttemptOutcome: Equatable, Sendable {
     case illegalBoardMove
 }
 
+/// How an exercise ended. Revealing an answer is intentionally distinct from
+/// solving it so summaries and future progress records never award false credit.
+public enum TrainingExerciseResolution: String, Equatable, Sendable {
+    case answeredCorrectly
+    case answerRevealed
+}
+
 /// One answer or board-move attempt made during an exercise.
 public struct TrainingAttempt: Equatable, Sendable {
     public let answer: TrainingAttemptAnswer
@@ -63,28 +70,51 @@ public struct TrainingAttempt: Equatable, Sendable {
     }
 }
 
-/// Durable facts produced when an exercise is eventually answered correctly.
+/// Durable facts produced when an exercise is solved or its answer is revealed.
 public struct TrainingExerciseResult: Identifiable, Equatable, Sendable {
     public let exercise: TrainingExercise
     public let direction: TrainingDirection
     public let answerMethod: TrainingAnswerMethod
+    public let resolution: TrainingExerciseResolution
     public let attempts: [TrainingAttempt]
 
     public var id: String { exercise.id }
-    public var firstAttempt: TrainingAttempt { attempts[0] }
-    public var firstAttemptWasCorrect: Bool { firstAttempt.outcome == .correct }
-    public var requiredCorrection: Bool { !firstAttemptWasCorrect }
+    public var firstAttempt: TrainingAttempt? { attempts.first }
+    public var firstAttemptWasCorrect: Bool {
+        resolution == .answeredCorrectly && firstAttempt?.outcome == .correct
+    }
+    public var requiredCorrection: Bool {
+        attempts.contains { attempt in
+            switch attempt.outcome {
+            case .correct:
+                false
+            case .incorrectSAN, .wrongBoardMove, .illegalBoardMove:
+                true
+            }
+        }
+    }
+    public var correctedAfterRetry: Bool {
+        resolution == .answeredCorrectly && requiredCorrection
+    }
+    public var answerWasRevealed: Bool { resolution == .answerRevealed }
 
     public init(
         exercise: TrainingExercise,
         direction: TrainingDirection,
         answerMethod: TrainingAnswerMethod,
+        resolution: TrainingExerciseResolution = .answeredCorrectly,
         attempts: [TrainingAttempt]
     ) {
-        precondition(!attempts.isEmpty)
+        switch resolution {
+        case .answeredCorrectly:
+            precondition(attempts.last?.outcome == .correct)
+        case .answerRevealed:
+            precondition(!attempts.contains { $0.outcome == .correct })
+        }
         self.exercise = exercise
         self.direction = direction
         self.answerMethod = answerMethod
+        self.resolution = resolution
         self.attempts = attempts
     }
 }
@@ -96,6 +126,7 @@ public enum TrainingFeedback: Equatable, Sendable {
     case wrongBoardMove(Move)
     case illegalBoardMove(Move)
     case correct(canonicalSAN: String)
+    case answerRevealed(canonicalSAN: String)
 }
 
 /// Terminal session facts available to a summary or persistence layer.
@@ -173,6 +204,10 @@ public struct TrainingSessionEngine: Sendable {
 
     public var configuration: TrainingSessionConfiguration { input.configuration }
     public var boardOrientation: PieceColor { configuration.perspective.pieceColor }
+
+    public var canRevealAnswer: Bool {
+        phase == .awaitingSAN || phase == .awaitingBoardMove || phase == .showingCorrection
+    }
 
     public var currentExercise: TrainingExercise? {
         guard phase != .completed else { return nil }
@@ -323,7 +358,7 @@ public struct TrainingSessionEngine: Sendable {
         )
 
         if assessment.isCorrect {
-            finishCurrentExercise(exercise)
+            finishCurrentExercise(exercise, resolution: .answeredCorrectly)
         } else {
             feedback = .sanCorrection(assessment)
             phase = .showingCorrection
@@ -368,8 +403,28 @@ public struct TrainingSessionEngine: Sendable {
             TrainingAttempt(answer: .boardMove(move), outcome: .correct)
         )
         try applySourceRecord(at: input.exerciseIndices[currentExerciseOffset])
-        finishCurrentExercise(exercise)
+        finishCurrentExercise(exercise, resolution: .answeredCorrectly)
         return .correct
+    }
+
+    /// Reveals the source game's canonical answer without crediting a correct
+    /// learner response. Existing wrong attempts remain attached to the result.
+    /// SAN-to-Board also applies the source move so the board ends in the same
+    /// position as a correctly played exercise.
+    @discardableResult
+    public mutating func revealAnswer() throws -> String {
+        guard canRevealAnswer, let exercise = currentExercise else {
+            throw TrainingSessionEngineError.invalidTransition(
+                action: "revealAnswer",
+                phase: phase
+            )
+        }
+
+        if configuration.direction == .sanToBoard {
+            try applySourceRecord(at: input.exerciseIndices[currentExerciseOffset])
+        }
+        finishCurrentExercise(exercise, resolution: .answerRevealed)
+        return exercise.record.canonicalSAN
     }
 
     public mutating func pause() throws {
@@ -397,16 +452,25 @@ public struct TrainingSessionEngine: Sendable {
         complete(reason: reason)
     }
 
-    private mutating func finishCurrentExercise(_ exercise: TrainingExercise) {
+    private mutating func finishCurrentExercise(
+        _ exercise: TrainingExercise,
+        resolution: TrainingExerciseResolution
+    ) {
         results.append(
             TrainingExerciseResult(
                 exercise: exercise,
                 direction: configuration.direction,
                 answerMethod: configuration.answerMethod,
+                resolution: resolution,
                 attempts: attemptsForCurrentExercise
             )
         )
-        feedback = .correct(canonicalSAN: exercise.record.canonicalSAN)
+        feedback = switch resolution {
+        case .answeredCorrectly:
+            .correct(canonicalSAN: exercise.record.canonicalSAN)
+        case .answerRevealed:
+            .answerRevealed(canonicalSAN: exercise.record.canonicalSAN)
+        }
         phase = .completedExercise
     }
 

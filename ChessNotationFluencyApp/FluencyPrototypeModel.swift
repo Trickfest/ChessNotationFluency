@@ -39,6 +39,12 @@ enum PrototypeJourney: Equatable {
     case summary(endedEarly: Bool)
 }
 
+enum LiveMoveReplayStage: String {
+    case idle
+    case restored
+    case animating
+}
+
 enum PracticeDirection: String, CaseIterable, Identifiable {
     case boardToSAN = "Board to SAN"
     case sanToBoard = "SAN to Board"
@@ -114,10 +120,14 @@ final class FluencyPrototypeModel {
     private(set) var liveSessionError: String?
     private(set) var liveBoardRevision = 0
     private(set) var liveAnimatedMove: Move?
+    private(set) var liveBoardFENOverride: String?
+    private(set) var isReplayingLiveMove = false
+    private(set) var liveMoveReplayStage: LiveMoveReplayStage = .idle
     private(set) var liveInputState = SANInputState()
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
+    @ObservationIgnored private var boardReplayTask: Task<Void, Never>?
     @ObservationIgnored private var lastSelectedGameID: String?
     @ObservationIgnored private var functionalGameID: String?
     @ObservationIgnored private var functionalCheckpointID: String?
@@ -143,12 +153,51 @@ final class FluencyPrototypeModel {
         liveEngine?.phase.rawValue ?? "none"
     }
 
+    var liveDisplayedBoardFEN: String {
+        if let liveBoardFENOverride { return liveBoardFENOverride }
+        guard let position = liveEngine?.position else { return "none" }
+        return FENSerializer().fen(from: position)
+    }
+
     var activeCatalogGame: TrainingCatalogGame? {
         liveSelection?.game
     }
 
     var completedLiveResults: [TrainingExerciseResult] {
         liveEngine?.completion?.results ?? liveEngine?.results ?? []
+    }
+
+    var canReplayLiveMove: Bool {
+        guard let engine = liveEngine,
+              engine.configuration.direction == .boardToSAN
+        else { return false }
+        switch engine.phase {
+        case .awaitingSAN, .showingCorrection:
+            return true
+        case .completedExercise:
+            return liveExerciseAnswerWasRevealed
+        default:
+            return false
+        }
+    }
+
+    var canRevealLiveAnswer: Bool {
+        liveEngine?.canRevealAnswer == true
+    }
+
+    var liveRevealActionTitle: String {
+        liveEngine?.configuration.direction == .sanToBoard ? "Show Move" : "Show Answer"
+    }
+
+    var liveRevealedSAN: String? {
+        guard case let .answerRevealed(canonicalSAN)? = liveEngine?.feedback else {
+            return nil
+        }
+        return canonicalSAN
+    }
+
+    var liveExerciseAnswerWasRevealed: Bool {
+        liveRevealedSAN != nil
     }
 
     init() {
@@ -233,6 +282,7 @@ final class FluencyPrototypeModel {
 
     func pause() {
         if isLiveTrainingSession {
+            cancelLiveMoveReplay()
             presentationTask?.cancel()
             do {
                 try liveEngine?.pause()
@@ -264,6 +314,7 @@ final class FluencyPrototypeModel {
 
     func endPractice() {
         if isLiveTrainingSession {
+            cancelLiveMoveReplay()
             presentationTask?.cancel()
             liveEngine?.finishEarly()
 
@@ -290,6 +341,7 @@ final class FluencyPrototypeModel {
     }
 
     func finishSummary() {
+        cancelLiveMoveReplay(restoreBoard: false)
         presentationTask?.cancel()
         liveEngine = nil
         liveChoiceSet = nil
@@ -457,6 +509,77 @@ final class FluencyPrototypeModel {
         }
     }
 
+    /// Replays the current Watch & Write move without touching session state,
+    /// prior attempts, the scoresheet, or a partially entered SAN answer.
+    func replayLiveMove() {
+        guard canReplayLiveMove,
+              let exercise = liveEngine?.currentExercise
+        else { return }
+
+        cancelLiveMoveReplay(restoreBoard: false)
+        isReplayingLiveMove = true
+        liveMoveReplayStage = .restored
+        liveAnimatedMove = nil
+        liveBoardFENOverride = FENSerializer().fen(from: exercise.preMovePosition)
+        liveBoardRevision += 1
+
+        boardReplayTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                // Keep the restored position visible long enough for a captured
+                // piece to reappear before ChessUI animates the source move.
+                try await Task.sleep(for: .milliseconds(900))
+                try Task.checkCancellation()
+                guard self.canReplayLiveMove,
+                      self.liveEngine?.currentExercise?.id == exercise.id
+                else {
+                    self.cancelLiveMoveReplay()
+                    return
+                }
+
+                self.liveBoardFENOverride = nil
+                self.liveMoveReplayStage = .animating
+                self.liveAnimatedMove = exercise.record.move
+                self.liveBoardRevision += 1
+
+                try await Task.sleep(for: .milliseconds(340))
+                try Task.checkCancellation()
+                self.isReplayingLiveMove = false
+                self.liveMoveReplayStage = .idle
+                self.boardReplayTask = nil
+            } catch is CancellationError {
+                // The action that cancelled the replay restores the authoritative
+                // engine position, so the cancelled task has nothing else to do.
+            } catch {
+                self.liveSessionError = String(describing: error)
+                self.cancelLiveMoveReplay()
+            }
+        }
+    }
+
+    /// Resolves the exercise as revealed rather than correct. Read & Play also
+    /// animates the canonical source move so the learner can inspect it.
+    func revealLiveAnswer() {
+        guard canRevealLiveAnswer,
+              let engine = liveEngine,
+              let exercise = engine.currentExercise
+        else { return }
+
+        cancelLiveMoveReplay()
+        do {
+            let canonicalSAN = try liveEngine?.revealAnswer()
+            selectedChoice = engine.configuration.answerMethod == .multipleChoice
+                ? canonicalSAN
+                : selectedChoice
+            liveAnimatedMove = engine.configuration.direction == .sanToBoard
+                ? exercise.record.move
+                : nil
+            liveBoardRevision += 1
+        } catch {
+            liveSessionError = String(describing: error)
+        }
+    }
+
     /// Returns the next board animation exactly once.
     ///
     /// Board revisions also occur for focus, pause, and phase synchronization.
@@ -564,12 +687,14 @@ final class FluencyPrototypeModel {
             return
         }
 
+        cancelLiveMoveReplay(restoreBoard: false)
         presentationTask?.cancel()
         liveSessionError = nil
         selectedChoice = nil
         sanEntry = ""
         liveChoiceSet = nil
         liveAnimatedMove = nil
+        liveBoardFENOverride = nil
 
         do {
             let requestedConfiguration = coreConfiguration
@@ -727,8 +852,10 @@ final class FluencyPrototypeModel {
 
     private func submitLiveSAN(_ submission: String) {
         guard let engine = liveEngine,
-              engine.configuration.direction == .boardToSAN
+              engine.configuration.direction == .boardToSAN,
+              !isReplayingLiveMove
         else { return }
+        cancelLiveMoveReplay()
         do {
             _ = try liveEngine?.submitSAN(submission)
             liveAnimatedMove = nil
@@ -739,7 +866,10 @@ final class FluencyPrototypeModel {
     }
 
     private func continueLiveSession() {
-        guard let engine = liveEngine, engine.phase == .completedExercise else { return }
+        guard let engine = liveEngine,
+              engine.phase == .completedExercise,
+              !isReplayingLiveMove
+        else { return }
         do {
             try liveEngine?.advancePresentation()
             liveBoardRevision += 1
@@ -751,6 +881,19 @@ final class FluencyPrototypeModel {
             }
         } catch {
             liveSessionError = String(describing: error)
+        }
+    }
+
+    private func cancelLiveMoveReplay(restoreBoard: Bool = true) {
+        let needsBoardRestore = liveBoardFENOverride != nil
+        boardReplayTask?.cancel()
+        boardReplayTask = nil
+        isReplayingLiveMove = false
+        liveMoveReplayStage = .idle
+        liveBoardFENOverride = nil
+        liveAnimatedMove = nil
+        if restoreBoard && needsBoardRestore {
+            liveBoardRevision += 1
         }
     }
 
@@ -779,12 +922,14 @@ final class FluencyPrototypeModel {
     }
 
     func applyDesignScenario(_ scenario: DesignScenario) {
+        cancelLiveMoveReplay(restoreBoard: false)
         presentationTask?.cancel()
         isUsingDesignFixtures = true
         liveEngine = nil
         liveSelection = nil
         liveChoiceSet = nil
         liveAnimatedMove = nil
+        liveBoardFENOverride = nil
         designScenario = scenario
         profileGateState = nil
         selectedDestination = .home

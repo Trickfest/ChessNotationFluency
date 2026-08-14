@@ -12,6 +12,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 - Rebuilt the SAN keypad with stable adaptive rows, wide untruncated castling
   shortcuts, single-line promotion and editing controls, and reliable touch
   targets across iPhone, iPad, and Mac layouts.
+- Distinguished exercises resolved with `Show Answer` or `Show Move` from
+  correctly answered exercises so they receive no false first-try credit and
+  appear separately as `Shown` in the live session summary.
 
 ### Added
 
@@ -71,3 +74,14 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 - Functional UI coverage for live typed correction, a complete three-move
   session and summary, SAN-to-Board wrong/correct attempts, and deterministic
   keyboard/keypad visibility, while retaining the complete design-fixture suite.
+- A secondary `Replay Move` action for Watch & Write that restores the exact
+  pre-move board before replaying the source move, including captured pieces,
+  without changing the session timeline or a partially entered SAN answer.
+- `Show Answer` for Watch & Write and `Show Move` for Read & Play, with concise
+  revealed-answer feedback, explicit Continue pacing, retained prior attempts,
+  and the canonical source move applied only where Read & Play requires it.
+- Native recovery-action placement across adaptive training layouts plus a Mac
+  Practice-menu `Replay Move` command with Command-R.
+- Unit and functional UI coverage for replaying a capture, preserving partial
+  input, revealing before or after a wrong attempt, honest summary accounting,
+  and continuing the real source-game sequence afterward.
