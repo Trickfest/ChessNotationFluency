@@ -127,6 +127,7 @@ struct SessionSummaryView: View {
 
 struct PrototypeSettingsView: View {
     @Bindable var model: FluencyPrototypeModel
+    private let buildIdentity = ApplicationBuildIdentity.current
 
     var body: some View {
         Form {
@@ -140,7 +141,18 @@ struct PrototypeSettingsView: View {
             }
 
             Section("About") {
-                LabeledContent("Version", value: "Design Prototype")
+                LabeledContent("Version", value: buildIdentity.canonicalDescription)
+                    .accessibilityIdentifier("about-version")
+
+                if let development = buildIdentity.development {
+                    LabeledContent("Development build") {
+                        Text(development.fullDescription)
+                            .monospacedDigit()
+                            .textSelection(.enabled)
+                    }
+                    .accessibilityIdentifier("about-development-build")
+                }
+
                 NavigationLink("Acknowledgements") {
                     Text("Third-party acknowledgements will be presented here.")
                         .padding()

@@ -11,9 +11,17 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   density is selected from the available height, and scrolling remains the
   fallback. Narrow panes, accessibility text sizes, and Mac retain the ordered
   vertical direction layout.
-- Streamlined routine exercise feedback to one `Correct` confirmation and a
-  green Continue action, while retaining concise targeted coaching for wrong
-  answers without exposing Continue prematurely.
+- Tightened compact multiple-choice exercises so each new prompt brings its
+  complete answer grid into view, answer and recovery controls use less visual
+  height without shrinking their touch targets, and the redundant choice
+  instruction no longer occupies the footer.
+- Streamlined routine exercise feedback to one brief `Correct` confirmation
+  followed by automatic advancement, while retaining concise targeted coaching
+  for wrong answers and explicit pacing after `Show Answer` or `Show Move`.
+- Made the app SAN keypad a distinct input mode on iPhone and iPad: selecting
+  it dismisses Apple's software keyboard, preserves the shared partial answer,
+  and still accepts physical-keyboard input without reopening the software
+  keyboard.
 - Rebuilt the SAN keypad with stable adaptive rows, wide untruncated castling
   shortcuts, single-line promotion and editing controls, and reliable touch
   targets across iPhone, iPad, and Mac layouts.
@@ -23,6 +31,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Added
 
+- Automatic per-build Debug identities combining a UTC timestamp with a short
+  random token, shown discreetly on Home and in full alongside the canonical
+  version in About without modifying tracked source or App Store numbering.
 - Universal SwiftUI application scaffold for iPhone, iPad, and Mac.
 - App-owned `ChessNotationFluencyCore` framework plus unit and UI test targets.
 - Local `../SwiftChessTools` dependency using `ChessCore` and `ChessUI`.
@@ -76,9 +87,11 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 - Shared SAN input buffer and canonical app keypad with castling and promotion
   shortcuts, physical-keyboard availability monitoring on iPhone and iPad,
   manual keypad override, and native Mac focus, Return, Escape, and menu paths.
-- Functional UI coverage for live typed correction, a complete three-move
-  session and summary, SAN-to-Board wrong/correct attempts, and deterministic
-  keyboard/keypad visibility, while retaining the complete design-fixture suite.
+- Functional UI coverage for live typed correction, multiple-choice and
+  SAN-to-Board automatic advancement, pause/resume during the success cue, a
+  complete three-move session and summary, software-keyboard dismissal with
+  partial-answer preservation, and matching Home/About development identities,
+  while retaining the complete design-fixture suite.
 - A secondary `Replay Move` action for Watch & Write that restores the exact
   pre-move board before replaying the source move, including captured pieces,
   without changing the session timeline or a partially entered SAN answer.

@@ -91,6 +91,32 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     }
 
     @MainActor
+    func testDevelopmentBuildIdentityMatchesBetweenHomeAndAbout() {
+        let app = launchDesignState("home")
+        defer { app.terminate() }
+
+        let homeIdentity = element(in: app, identifier: "home-development-build")
+        XCTAssertTrue(homeIdentity.waitForExistence(timeout: 5))
+        guard let homeToken = developmentBuildToken(in: homeIdentity.label) else {
+            XCTFail("Home did not expose an eight-character development build token: \(homeIdentity.label)")
+            return
+        }
+
+        let settingsButton = app.buttons["Settings"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 3))
+        settingsButton.tap()
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
+
+        let version = element(in: app, identifier: "about-version")
+        XCTAssertTrue(version.exists)
+        XCTAssertTrue(version.label.contains("0.1.0 (1)"))
+
+        let aboutIdentity = element(in: app, identifier: "about-development-build")
+        XCTAssertTrue(aboutIdentity.exists)
+        XCTAssertEqual(developmentBuildToken(in: aboutIdentity.label), homeToken)
+    }
+
+    @MainActor
     func testQuickPracticePauseCorrectionCompletionAndSummaryJourney() {
         let app = launchDesignState("home")
         defer { app.terminate() }
@@ -287,9 +313,37 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             if presentation.state == "training-b2san-typed-white-opening" {
                 XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
             }
+            if presentation.state == "training-b2san-choice-white-endgame" {
+                XCTAssertFalse(app.staticTexts["Choose one answer above"].exists)
+            }
             app.terminate()
         }
     }
+
+    #if os(iOS)
+    @MainActor
+    func testAccessibilityMultipleChoiceAnswersRemainReachable() {
+        let app = launchDesignState(
+            "training-b2san-choice-white-endgame",
+            additionalArguments: ["-designDynamicType", "accessibility3"]
+        )
+        defer { app.terminate() }
+
+        for identifier in ["choice-g8=Q+", "choice-g8Q+", "choice-g8=Q", "choice-g8=R+"] {
+            let choice = app.buttons[identifier]
+            XCTAssertTrue(choice.waitForExistence(timeout: 3))
+            if !choice.isHittable {
+                scrollUntilHittable(choice, in: app, direction: .down)
+            }
+            if !choice.isHittable {
+                scrollUntilHittable(choice, in: app, direction: .up)
+            }
+            XCTAssertTrue(choice.isHittable, "\(identifier) should remain reachable at Accessibility 3")
+            XCTAssertGreaterThanOrEqual(choice.frame.height, 43)
+        }
+        XCTAssertFalse(app.staticTexts["Choose one answer above"].exists)
+    }
+    #endif
 
     @MainActor
     func testSANToBoardLegalAttemptPreviewsAcceptedMove() {
@@ -681,6 +735,14 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", label))
             .firstMatch
+    }
+
+    private func developmentBuildToken(in text: String) -> String? {
+        text.split(whereSeparator: { $0.isWhitespace || $0 == "·" })
+            .map(String.init)
+            .last(where: { token in
+                token.count == 8 && token.allSatisfy(\.isHexDigit)
+            })
     }
 
     @MainActor

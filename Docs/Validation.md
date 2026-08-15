@@ -20,15 +20,18 @@ Scripts/validate.sh
 The script performs:
 
 - iPhone unit tests plus the complete design-fixture and functional UI suites
-- compact-iPhone portrait and landscape training-layout, adaptive Practice, and
-  recovery-control UI tests
+- compact-iPhone portrait and landscape training-layout, adaptive Practice,
+  immediately visible multiple-choice answers, and recovery-control UI tests
 - representative iPad training-presentation, portrait and landscape layout,
   adaptive Practice, and recovery-control UI tests
+- live correct-answer automatic advancement plus app-keypad/system-keyboard
+  input-mode transitions with partial-answer preservation
 - Mac unit tests while building the Mac application
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
 - a Mac runtime-search-path check for the embedded framework
 - generated Icon Composer resources and bundle declarations for iPhone, iPad,
   and Mac
+- generated Debug build-identity resources for iPhone, iPad, and Mac
 
 All generated output stays under ignored `.build/xcode-validation`.
 The Mac test build disables code signing so this source-validation gate does not
@@ -39,22 +42,39 @@ The current Steps 8–15 functional-loop candidate passed this complete gate on
 August 14, 2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results
 were:
 
-- iPhone 17 Pro simulator, iOS 26.5: 76 of 76 tests passed, comprising 54 unit
-  tests and 22 UI tests
-- iPhone 17e simulator, iOS 26.5: four of four compact portrait/landscape
-  training-layout, adaptive-Practice, and recovery-control tests passed
-- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: five of five presentation,
+- iPhone 17 Pro simulator, iOS 26.5: 82 of 82 tests passed, comprising 54 unit
+  tests and 28 UI tests
+- iPhone 17e simulator, iOS 26.5: seven of seven compact portrait/landscape
+  training-layout, adaptive-Practice, multiple-choice, and recovery-control
+  tests passed
+- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: six of six presentation,
   portrait/landscape training-layout, adaptive-Practice, and recovery-control
   tests passed
 - arm64 Mac, macOS 26.5.2: 54 of 54 unit tests passed while building the app
-- every framework embedding, Mac runpath, Icon Composer resource, and bundle
-  declaration assertion passed
+- every framework embedding, Mac runpath, Icon Composer resource, bundle
+  declaration, and generated Debug build-identity assertion passed
+
+Each Debug target build generates a fresh UTC timestamp and eight-character
+random token in `DevelopmentBuildIdentity.plist` inside the built app bundle.
+The validation gate checks the resource on all three platforms. Generation
+uses a sandboxed Xcode build phase with a declared source-script input and
+bundle-resource output; it does not edit the repository or replace the
+release-controlled `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` values.
+The full iPhone UI suite also verifies that Home and About display the same
+generated token while About retains the canonical `0.1.0 (1)` version.
 
 The adaptive-Practice check proves that direction choices stack in portrait,
 share a row when a wide iPhone or iPad pane can fit them, return to a stack for
 accessibility text sizes, keep Start Practice immediately visible on the tall
 13-inch iPad landscape pane, and retain a scrollable path to the action on a
 low-height iPhone landscape pane.
+
+The compact multiple-choice checks play through a real three-move catalog
+slice, verify that all four third-move choices are visible without a
+test-initiated scroll, and confirm that the choices plus `Replay Move` and
+`Show Answer` remain nonoverlapping, immediately hittable, and at least 44
+points high. A separate Accessibility 3 fixture check permits scrolling while
+proving every answer remains reachable.
 
 This supersedes the earlier Steps 5 and 6 design-candidate run as the current
 automated implementation evidence. It does not replace the hands-on Step 15
@@ -117,9 +137,10 @@ On at least one iPhone simulator:
    returns through the same source move, and retains both the partial answer and
    the current exercise. Use a capture exercise to verify the captured piece is
    visible again before the replay.
-4. Edit or clear that same answer, submit the canonical SAN, and continue.
-   Confirm the opponent's actual source-game reply appears before the next
-   learner move and the cumulative scoresheet advances in White/Black order.
+4. Edit or clear that same answer and submit the canonical SAN. Confirm one
+   brief `Correct` cue appears, no Continue tap is required, and the opponent's
+   actual source-game reply appears before the next learner move. The cumulative
+   scoresheet should advance in White/Black order.
 5. In another Watch & Write exercise, choose `Show Answer`. Confirm the
    canonical SAN appears as an answer rather than green `Correct`, Continue
    remains explicit, and the summary counts the exercise as `Shown` without an
@@ -139,7 +160,11 @@ On at least one iPhone simulator:
 Repeat representative Quick Practice and configuration launches on the iPad
 simulator and Mac. Pay particular attention to board fit, the selected-side
 orientation, the scoresheet's active cell, keypad visibility, Return-to-submit
-on Mac, and the approved compact versus side-by-side layouts.
+on Mac, and the approved compact versus side-by-side layouts. On iPhone and
+iPad, show Apple's software keyboard, enter a partial SAN, then choose the app
+keypad. Confirm the system keyboard closes immediately and the partial answer
+remains. When a physical keyboard is available, confirm it can still type,
+delete, and submit while the app keypad remains visible.
 
 The Step 15 review is deliberately an in-memory functional checkpoint. Do not
 interpret the sample Home statistics, Progress, Library browsing,
@@ -151,16 +176,21 @@ training session does use the selected catalog game's metadata. The permanent
 
 ### Deferred Physical-Device And Keyboard Checks
 
-Current iPhone and iPad evidence is simulator-only. A simulator build and the
-keyboard-visibility state tests do not prove behavior on physical iPhone or
-iPad hardware, and they cannot validate attaching and detaching a real iPad
-keyboard. Defer the following until physical devices are available:
+The repeatable automated iPhone and iPad evidence is simulator-only. Physical
+iPad visual and use review is underway, but simulator builds and
+keyboard-visibility state tests do not prove attaching and detaching a real
+iPad keyboard or the revised input-mode path on hardware. The following remain
+manual physical-device checks:
 
 - touch and drag feel on an actual iPhone and iPad
 - physical-keyboard connection and disconnection notifications
 - automatic keypad hiding and restoration during those transitions
 - preserving a partially entered SAN answer while a keyboard is attached or
   removed
+- dismissing Apple's software keyboard when the app keypad is selected on a
+  physical iPhone or iPad
+- typing, deleting, and submitting with a physical keyboard while the app
+  keypad remains visible
 - hardware-keyboard focus, Return, Escape, and shortcut behavior on iPad
 
 The local Mac remains available for direct physical-keyboard and pointer review.
@@ -176,6 +206,7 @@ arguments that remove catalog randomness and animation delay:
 -functionalGameID giuoco-en-passant
 -functionalCheckpointID opening-white
 -functionalKeyboardDisconnected
+-functionalCorrectAdvanceDelay <seconds>
 -designReduceMotion
 ```
 
@@ -200,6 +231,7 @@ coverage without claiming hardware validation:
 -functionalKeyboardConnected
 -functionalKeypadShown
 -functionalPresentationDelay <seconds>
+-functionalCorrectAdvanceDelay <seconds>
 ```
 
 ## Debug Design Fixtures

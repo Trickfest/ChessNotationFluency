@@ -110,16 +110,24 @@ starting system, not a ban on context-specific native spacing.
 - Destructive or safe-exit choices never compete visually with Resume or Retry.
 - Quick Practice remains the dominant re-entry action on Home and empty Progress.
 - Routine success is deliberately terse: one green checkmark with `Correct`,
-  followed by an enabled green `Continue` action. It does not repeat the SAN or
-  instruct experienced learners to continue.
+  followed by a short perceptible hold and automatic advancement. It does not
+  repeat the SAN, instruct experienced learners to continue, or require another
+  tap. VoiceOver receives a longer hold and an explicit `Correct` announcement.
 - Incorrect SAN keeps the answer editable and shows one compact `Incorrect`
-  treatment with only the most useful targeted diagnostic. `Continue` is not
-  shown until the answer is correct.
+  treatment with only the most useful targeted diagnostic. It never advances
+  the exercise; once corrected, the answer uses the same brief `Correct` cue
+  and automatic handoff as a first-try answer.
 - Wrong legal and illegal board moves use one concise corrective treatment and
   keep the exercise on the same source position.
+- At standard text sizes, multiple-choice SAN answers use a compact two-column
+  grid with at least 44-point touch targets. Each new prompt scrolls that grid
+  into view once so all four normal choices are immediately available on a
+  narrow phone without repeatedly moving the panel during feedback. At
+  accessibility text sizes the choices stack and remain reachable by scrolling.
 - A compact recovery row keeps `Replay Move`, `Show Answer`, and `Show Move`
-  secondary to the current primary task. It stacks rather than compresses at
-  accessibility Dynamic Type sizes.
+  secondary to the current primary task. Its visible bordered surfaces are
+  deliberately shallow while their touch targets remain at least 44 points;
+  the row stacks rather than compresses at accessibility Dynamic Type sizes.
 - `Replay Move` appears only where Watch & Write has an observed learner move
   to replay. It restores the pre-move board long enough for a captured piece to
   reappear, then presents the same source move without changing the scoresheet,
@@ -136,6 +144,10 @@ starting system, not a ban on context-specific native spacing.
   equal-width buttons. Castling shortcuts occupy a dedicated, wider row;
   promotion and editing controls remain single-line and at least 44 points high
   on touch platforms.
+- Selecting the app SAN keypad on iPhone or iPad is an input-mode change: the
+  editable field resigns focus so Apple's software keyboard is dismissed, the
+  partial SAN remains in the shared buffer, and a non-text focus target keeps
+  physical-keyboard entry available without summoning the software keyboard.
 
 ### Copy
 

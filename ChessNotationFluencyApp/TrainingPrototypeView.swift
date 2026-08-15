@@ -1,3 +1,4 @@
+import Accessibility
 import ChessCore
 import ChessNotationFluencyCore
 import ChessUI
@@ -8,8 +9,10 @@ struct TrainingPrototypeView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
     @Environment(\.designPreviewReduceMotion) private var previewReduceMotion
     @FocusState private var isSANFieldFocused: Bool
+    @FocusState private var isSANHardwareCaptureFocused: Bool
 
     @State private var boardModel = ChessBoardModel(
         fen: initialFEN,
@@ -39,6 +42,10 @@ struct TrainingPrototypeView: View {
     }
 
     var body: some View {
+        observedTrainingScene
+    }
+
+    private var trainingScene: some View {
         NavigationStack {
             GeometryReader { proxy in
                 if usesSideBySideLayout(in: proxy.size) {
@@ -60,18 +67,36 @@ struct TrainingPrototypeView: View {
         .sheet(isPresented: $model.isGameInfoPresented) {
             GameInfoPreviewView(catalogGame: model.activeCatalogGame)
         }
+    }
+
+    private var observedTrainingScene: some View {
+        trainingScene
         .onAppear(perform: configureBoard)
         .onChange(of: model.trainingState) { _, _ in configureBoard() }
         .onChange(of: model.trainingFeedbackContext) { _, _ in configureBoard() }
         .onChange(of: model.trainingBoardAttemptContext) { _, _ in configureBoard() }
         .onChange(of: model.perspective) { _, _ in configureBoard() }
         .onChange(of: model.liveBoardRevision) { _, _ in configureBoard() }
-        .onChange(of: model.liveSessionPhase) { _, _ in synchronizeSANFocus() }
+        .onChange(of: model.liveSessionPhase) { previousPhase, newPhase in
+            synchronizeSANFocus()
+            announceCorrectAnswerIfNeeded(from: previousPhase, to: newPhase)
+        }
         .onChange(of: model.isKeypadVisible) { _, _ in synchronizeSANFocus() }
+        .onChange(of: model.liveInputState.isPhysicalKeyboardConnected) { _, _ in
+            synchronizeSANFocus()
+        }
         .onChange(of: model.physicalKeyboardMonitor.isPhysicalKeyboardAvailable) { _, available in
             model.physicalKeyboardAvailabilityChanged(available)
         }
-        .onAppear(perform: synchronizeSANFocus)
+        .onChange(of: isVoiceOverEnabled) { _, enabled in
+            model.automaticCorrectAdvanceAccessibilityChanged(isVoiceOverEnabled: enabled)
+        }
+        .onAppear {
+            model.automaticCorrectAdvanceAccessibilityChanged(
+                isVoiceOverEnabled: isVoiceOverEnabled
+            )
+            synchronizeSANFocus()
+        }
     }
 
     @ToolbarContentBuilder
@@ -120,7 +145,13 @@ struct TrainingPrototypeView: View {
 
         return VStack(spacing: 10) {
             trainingBoard(side: boardSide)
-            ExercisePanel(model: model, fixture: fixture, isCompact: true, isSANFieldFocused: $isSANFieldFocused)
+            ExercisePanel(
+                model: model,
+                fixture: fixture,
+                isCompact: true,
+                isSANFieldFocused: $isSANFieldFocused,
+                isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+            )
                 .frame(maxWidth: 600, maxHeight: panelHeight)
         }
         .padding(.horizontal, horizontalPadding)
@@ -138,7 +169,13 @@ struct TrainingPrototypeView: View {
 
         return HStack(spacing: spacing) {
             trainingBoard(side: boardSide)
-            ExercisePanel(model: model, fixture: fixture, isCompact: size.height < 640, isSANFieldFocused: $isSANFieldFocused)
+            ExercisePanel(
+                model: model,
+                fixture: fixture,
+                isCompact: size.height < 640,
+                isSANFieldFocused: $isSANFieldFocused,
+                isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+            )
                 .frame(width: panelWidth)
                 .frame(maxHeight: .infinity)
         }
@@ -177,8 +214,49 @@ struct TrainingPrototypeView: View {
     }
 
     private func synchronizeSANFocus() {
-        isSANFieldFocused = model.isLiveTypedSANInput
-            && (!model.isKeypadVisible || model.liveInputState.isPhysicalKeyboardConnected)
+        guard model.isLiveTypedSANInput else {
+            isSANFieldFocused = false
+            isSANHardwareCaptureFocused = false
+            return
+        }
+
+        if model.isKeypadVisible {
+            // Moving focus away from the TextField guarantees that selecting
+            // the app keypad dismisses Apple's software keyboard. A separate
+            // non-text focus target continues to accept physical keystrokes.
+            isSANFieldFocused = false
+            isSANHardwareCaptureFocused = false
+            guard model.liveInputState.isPhysicalKeyboardConnected else { return }
+
+            Task { @MainActor in
+                await Task.yield()
+                guard model.isLiveTypedSANInput,
+                      model.isKeypadVisible,
+                      model.liveInputState.isPhysicalKeyboardConnected
+                else { return }
+                isSANHardwareCaptureFocused = true
+            }
+        } else {
+            isSANHardwareCaptureFocused = false
+            isSANFieldFocused = false
+            Task { @MainActor in
+                await Task.yield()
+                guard model.isLiveTypedSANInput, !model.isKeypadVisible else { return }
+                isSANFieldFocused = true
+            }
+        }
+    }
+
+    private func announceCorrectAnswerIfNeeded(
+        from previousPhase: String,
+        to newPhase: String
+    ) {
+        guard isVoiceOverEnabled,
+              previousPhase != "completedExercise",
+              newPhase == "completedExercise",
+              !model.liveExerciseAnswerWasRevealed
+        else { return }
+        AccessibilityNotification.Announcement("Correct").post()
     }
 }
 
@@ -187,49 +265,80 @@ private struct ExercisePanel: View {
     let fixture: TrainingDesignFixture
     let isCompact: Bool
     let isSANFieldFocused: FocusState<Bool>.Binding
+    let isSANHardwareCaptureFocused: FocusState<Bool>.Binding
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: isCompact ? 9 : 14) {
-                    prompt
-                    ScoresheetView(rows: fixture.scoresheetRows, compact: isCompact)
-                    responsePresentation
+        ScrollViewReader { scrollProxy in
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: isCompact ? 9 : 14) {
+                        prompt
+                        ScoresheetView(rows: fixture.scoresheetRows, compact: isCompact)
+                        responsePresentation
 
-                    if !isResolvedExercise,
-                       let kind = fixture.feedbackKind,
-                       let title = fixture.feedbackTitle,
-                       let message = fixture.feedbackMessage {
-                        FeedbackBanner(kind: bannerKind(for: kind), title: title, message: message)
-                            .accessibilityIdentifier("training-feedback")
-                    }
+                        if !isResolvedExercise,
+                           let kind = fixture.feedbackKind,
+                           let title = fixture.feedbackTitle,
+                           let message = fixture.feedbackMessage {
+                            FeedbackBanner(kind: bannerKind(for: kind), title: title, message: message)
+                                .accessibilityIdentifier("training-feedback")
+                        }
 
-                    if model.isUsingDesignFixtures {
-                        Text("Predetermined design fixture — no move sequencing, SAN grading, scoring, or progress recording occurs.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if model.isUsingDesignFixtures {
+                            Text("Predetermined design fixture — no move sequencing, SAN grading, scoring, or progress recording occurs.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    .padding(isCompact ? 12 : 18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(isCompact ? 12 : 18)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollBounceBehavior(.basedOnSize)
+                .scrollBounceBehavior(.basedOnSize)
 
-            Divider()
-            actionFooter
-                .padding(isCompact ? 10 : 14)
-                .background(.background.secondary)
+                if shouldShowActionFooter {
+                    Divider()
+                    actionFooter
+                        .padding(.horizontal, isCompact ? 10 : 14)
+                        .padding(.vertical, isCompact ? 6 : 14)
+                        .background(.background.secondary)
+                }
+            }
+            .background(.background.secondary, in: RoundedRectangle(cornerRadius: FluencyDesign.largeRadius))
+            .overlay {
+                RoundedRectangle(cornerRadius: FluencyDesign.largeRadius)
+                    .stroke(.separator.opacity(0.4), lineWidth: 0.5)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: FluencyDesign.largeRadius))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("training-panel")
+            .task(id: multipleChoiceScrollKey) {
+                guard multipleChoiceScrollKey != nil else { return }
+                await Task.yield()
+                scrollProxy.scrollTo(
+                    ExercisePanelScrollTarget.multipleChoiceAnswers,
+                    anchor: .bottom
+                )
+            }
         }
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: FluencyDesign.largeRadius))
-        .overlay {
-            RoundedRectangle(cornerRadius: FluencyDesign.largeRadius)
-                .stroke(.separator.opacity(0.4), lineWidth: 0.5)
+    }
+
+    private var multipleChoiceScrollKey: String? {
+        let isMultipleChoice = model.isLiveTrainingSession
+            ? model.isLiveMultipleChoiceInput
+            : model.trainingState == .choiceWhiteEndgame || model.trainingState == .incorrect
+        guard isMultipleChoice else { return nil }
+        return "\(fixture.exerciseNumber):\(fixture.choices.joined(separator: "|"))"
+    }
+
+    private var shouldShowActionFooter: Bool {
+        if model.isLiveTrainingSession {
+            return model.canReplayLiveMove
+                || model.canRevealLiveAnswer
+                || !model.isLiveMultipleChoiceInput
         }
-        .clipShape(RoundedRectangle(cornerRadius: FluencyDesign.largeRadius))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("training-panel")
+        return model.trainingState != .choiceWhiteEndgame
     }
 
     private var isResolvedExercise: Bool {
@@ -329,6 +438,7 @@ private struct ExercisePanel: View {
             sanEntryPresentation
         case .choiceWhiteEndgame, .incorrect:
             MultipleChoiceView(model: model, choices: fixture.choices)
+                .id(ExercisePanelScrollTarget.multipleChoiceAnswers)
         case .correct:
             EmptyView()
         case .sanBoardWhiteOpening, .sanBoardBlackEndgame:
@@ -371,6 +481,7 @@ private struct ExercisePanel: View {
                 .disabled(model.isReplayingLiveMove)
         } else if model.isLiveMultipleChoiceInput {
             MultipleChoiceView(model: model, choices: fixture.choices)
+                .id(ExercisePanelScrollTarget.multipleChoiceAnswers)
                 .disabled(model.isReplayingLiveMove)
         } else if model.isLiveBoardInputEnabled {
             Label("Tap a source square and destination, or drag the piece.", systemImage: "hand.tap")
@@ -391,9 +502,7 @@ private struct ExercisePanel: View {
     private var sanEntryPresentation: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 8) {
-                if model.isLiveTrainingSession
-                    && model.isKeypadVisible
-                    && !model.liveInputState.isPhysicalKeyboardConnected {
+                if model.isLiveTrainingSession && model.isKeypadVisible {
                     Text(model.sanEntry.isEmpty ? "Your SAN answer" : model.sanEntry)
                         .font(.system(.title3, design: .monospaced, weight: .semibold))
                         .foregroundStyle(model.sanEntry.isEmpty ? .secondary : .primary)
@@ -407,6 +516,9 @@ private struct ExercisePanel: View {
                         .accessibilityLabel("SAN answer")
                         .accessibilityValue(model.sanEntry)
                         .accessibilityIdentifier("san-answer")
+                        .focusable(model.liveInputState.isPhysicalKeyboardConnected)
+                        .focused(isSANHardwareCaptureFocused)
+                        .onKeyPress(phases: [.down, .repeat], action: handleSANHardwareKeyPress)
                 } else {
                     TextField(
                         "Your SAN answer",
@@ -429,7 +541,7 @@ private struct ExercisePanel: View {
 
                 if !model.isKeypadVisible {
                     Button("Show Keypad", systemImage: "keyboard") {
-                        model.showKeypad()
+                        showAppKeypad()
                     }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.bordered)
@@ -443,15 +555,63 @@ private struct ExercisePanel: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                SANKeypadView(model: model)
+                SANKeypadView(model: model, onHide: hideAppKeypad)
             }
         }
+    }
+
+    private func showAppKeypad() {
+        // Resign the text editor before swapping it out so the software
+        // keyboard cannot survive the input-mode transition.
+        isSANFieldFocused.wrappedValue = false
+        isSANHardwareCaptureFocused.wrappedValue = false
+        model.showKeypad()
+    }
+
+    private func hideAppKeypad() {
+        isSANHardwareCaptureFocused.wrappedValue = false
+        model.hideKeypad()
+    }
+
+    private func handleSANHardwareKeyPress(_ press: KeyPress) -> KeyPress.Result {
+        guard model.isLiveTypedSANInput,
+              model.isKeypadVisible,
+              model.liveInputState.isPhysicalKeyboardConnected
+        else { return .ignored }
+
+        if press.modifiers.contains(.command)
+            || press.modifiers.contains(.control)
+            || press.modifiers.contains(.option) {
+            return .ignored
+        }
+
+        switch press.key {
+        case .return:
+            model.previewSubmit()
+            return .handled
+        case .delete:
+            model.deleteSANCharacter()
+            return .handled
+        case .escape, .tab:
+            return .ignored
+        default:
+            break
+        }
+
+        guard !press.characters.isEmpty,
+              press.characters.unicodeScalars.allSatisfy({ scalar in
+                  scalar.value >= 0x20 && scalar.value != 0x7F
+              })
+        else { return .ignored }
+
+        model.appendPhysicalSANText(press.characters)
+        return .handled
     }
 
     @ViewBuilder
     private var actionFooter: some View {
         if model.isLiveTrainingSession {
-            VStack(spacing: dynamicTypeSize.isAccessibilitySize ? 12 : 8) {
+            VStack(spacing: dynamicTypeSize.isAccessibilitySize ? 12 : 6) {
                 if model.canReplayLiveMove || model.canRevealLiveAnswer {
                     liveRecoveryActions
                 }
@@ -478,10 +638,13 @@ private struct ExercisePanel: View {
     @ViewBuilder
     private var liveRecoveryButtons: some View {
         if model.canReplayLiveMove {
-            Button("Replay Move", systemImage: "arrow.counterclockwise") {
+            Button {
                 model.replayLiveMove()
+            } label: {
+                recoveryButtonLabel("Replay Move", symbol: "arrow.counterclockwise")
             }
             .buttonStyle(.bordered)
+            .controlSize(dynamicTypeSize.isAccessibilitySize ? .regular : .small)
             .frame(maxWidth: .infinity, minHeight: 44)
             .disabled(model.isReplayingLiveMove)
             .accessibilityHint("Shows the same source-game move again without changing your answer.")
@@ -489,10 +652,13 @@ private struct ExercisePanel: View {
         }
 
         if model.canRevealLiveAnswer {
-            Button(model.liveRevealActionTitle, systemImage: "eye") {
+            Button {
                 model.revealLiveAnswer()
+            } label: {
+                recoveryButtonLabel(model.liveRevealActionTitle, symbol: "eye")
             }
             .buttonStyle(.bordered)
+            .controlSize(dynamicTypeSize.isAccessibilitySize ? .regular : .small)
             .frame(maxWidth: .infinity, minHeight: 44)
             .disabled(model.isReplayingLiveMove)
             .accessibilityHint(
@@ -502,6 +668,18 @@ private struct ExercisePanel: View {
             )
             .accessibilityIdentifier("show-answer")
         }
+    }
+
+    @ViewBuilder
+    private func recoveryButtonLabel(_ title: String, symbol: String) -> some View {
+        Label(title, systemImage: symbol)
+            .font(.subheadline.weight(.medium))
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+            .minimumScaleFactor(0.78)
+            .frame(
+                maxWidth: .infinity,
+                minHeight: dynamicTypeSize.isAccessibilitySize ? 44 : 34
+            )
     }
 
     @ViewBuilder
@@ -520,10 +698,7 @@ private struct ExercisePanel: View {
             .accessibilityLabel("Check Answer")
             .accessibilityIdentifier("check-answer")
         case .choiceWhiteEndgame:
-            Text("Choose one answer above")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
+            EmptyView()
         case .correct:
             primaryFooterButton(
                 "Continue",
@@ -564,22 +739,22 @@ private struct ExercisePanel: View {
             .disabled(model.isReplayingLiveMove)
             .accessibilityIdentifier("check-answer")
         } else if model.isLiveMultipleChoiceInput {
-            Text("Choose one answer above")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
+            EmptyView()
         } else if model.isLiveBoardInputEnabled {
             Label("Waiting for your board move", systemImage: "hand.tap")
                 .font(.subheadline.weight(.medium))
                 .frame(maxWidth: .infinity)
-        } else if model.isLiveCompletedExercise {
+        } else if model.isLiveCompletedExercise && model.liveExerciseAnswerWasRevealed {
             primaryFooterButton(
-                "Continue",
+                model.liveRevealedContinuationTitle,
                 symbol: "arrow.right",
-                tint: model.liveExerciseAnswerWasRevealed ? .accentColor : .green,
                 action: model.continueFixture
             )
             .disabled(model.isReplayingLiveMove)
+        } else if model.isLiveCompletedExercise {
+            // The concise Correct confirmation above remains visible during
+            // the short, automatic handoff to the next exercise.
+            EmptyView()
         } else {
             ProgressView("Playing source move…")
                 .frame(maxWidth: .infinity)
@@ -692,30 +867,38 @@ private struct ScoresheetView: View {
 private struct MultipleChoiceView: View {
     @Bindable var model: FluencyPrototypeModel
     let choices: [String]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 8),
-        GridItem(.flexible(), spacing: 8),
-    ]
+    private var columns: [GridItem] {
+        let column = GridItem(.flexible(), spacing: 6)
+        return dynamicTypeSize.isAccessibilitySize ? [column] : [column, column]
+    }
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 8) {
+        LazyVGrid(columns: columns, spacing: dynamicTypeSize.isAccessibilitySize ? 8 : 6) {
             ForEach(choices, id: \.self) { choice in
                 Button {
                     model.selectFixtureChoice(choice)
                 } label: {
-                    HStack {
+                    ZStack {
                         Text(choice)
                             .font(.system(.body, design: .monospaced, weight: .semibold))
-                        Spacer(minLength: 4)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.78)
+                            .frame(maxWidth: .infinity)
                         if model.selectedChoice == choice {
-                            Image(systemName: isCorrect(choice) ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            HStack {
+                                Spacer(minLength: 0)
+                                Image(systemName: isCorrect(choice) ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            }
                         }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity, minHeight: dynamicTypeSize.isAccessibilitySize ? 44 : 34)
+                    .padding(.horizontal, 8)
                 }
                 .buttonStyle(.bordered)
+                .controlSize(dynamicTypeSize.isAccessibilitySize ? .regular : .small)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .tint(model.selectedChoice == choice ? (isCorrect(choice) ? .green : .orange) : .accentColor)
                 .accessibilityIdentifier("choice-\(choice)")
                 .accessibilityAddTraits(model.selectedChoice == choice ? .isSelected : [])
@@ -732,8 +915,13 @@ private struct MultipleChoiceView: View {
     }
 }
 
+private enum ExercisePanelScrollTarget: Hashable {
+    case multipleChoiceAnswers
+}
+
 private struct SANKeypadView: View {
     @Bindable var model: FluencyPrototypeModel
+    let onHide: () -> Void
 
     var body: some View {
         VStack(spacing: 6) {
@@ -744,7 +932,7 @@ private struct SANKeypadView: View {
                     .accessibilityIdentifier("san-keypad-title")
                 Spacer()
                 Button("Hide Keypad", systemImage: "keyboard.chevron.compact.down") {
-                    model.hideKeypad()
+                    onHide()
                 }
                 .font(.caption)
                 .buttonStyle(.plain)

@@ -2,10 +2,24 @@ import SwiftUI
 
 struct HomeView: View {
     @Bindable var model: FluencyPrototypeModel
+    private let buildIdentity = ApplicationBuildIdentity.current
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
+                #if DEBUG
+                if let development = buildIdentity.development {
+                    Text("Built \(development.compactDescription)")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.tertiary)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityLabel(
+                            "Development build \(development.fullDescription)"
+                        )
+                        .accessibilityIdentifier("home-development-build")
+                }
+                #endif
+
                 FluencyPageHeader(
                     eyebrow: "Welcome back, Mark",
                     title: "A few moves go a long way.",

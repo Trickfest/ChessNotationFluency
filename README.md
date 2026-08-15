@@ -19,7 +19,9 @@ White and Black perspectives; phase checkpoints; the SAN keypad and physical
 keyboard paths; pause and safe exit; and live session summaries. Watch & Write
 also supports replaying the observed move without clearing partial input, while
 `Show Answer` and Read & Play's `Show Move` resolve a stuck exercise without
-awarding correct-answer credit.
+awarding correct-answer credit. Learner-supplied correct answers receive one
+brief confirmation and advance automatically; revealed answers retain an
+explicit Continue action for inspection.
 
 Step 4's permanent cross-platform route model, screen
 ownership, presentation behavior, and Mac command structure were approved on
@@ -78,6 +80,9 @@ Settings and storage management, adaptive iPhone/iPad/Mac placement, and native
 - `ChessNotationFluencyUITests`: application launch/UI-test target.
 - `ChessNotationFluencyApp/AppIcon.icon`: shared Icon Composer document using
   the selected concept artwork to generate the iPhone, iPad, and Mac icons.
+- `Scripts/generate-development-build-identity.sh`: creates a timestamped,
+  short-token identity inside each Debug app bundle without changing tracked
+  source or the App Store version and build numbers.
 - `Design/AppIcon`: selected concept source plus prior editable SVG and
   flattened design references retained for future icon iteration.
 - `ChessNotationFluencyCore/Resources/TrainingCatalog`: the manifest and four
@@ -105,11 +110,14 @@ Scripts/validate.sh
 It runs the full iPhone unit/UI suite, targeted compact-iPhone and iPad adaptive
 UI checks, Mac unit tests/build, and embedded-framework layout checks. The UI
 suite preserves the 35-state design catalog and also exercises live catalog
-selection, canonical correction, SAN-to-Board attempts, keypad policy, and a
-complete three-move summary. Functional coverage also checks capture replay,
-partial-answer preservation, `Show Answer`/`Show Move`, and separate `Shown`
-summary accounting. The gate also verifies that Xcode generated and declared
-the shared application icon inside all three platform bundles.
+selection, canonical correction, automatic correct-answer handoff,
+SAN-to-Board attempts, and a complete three-move summary. Functional coverage
+also checks compact multiple-choice answer visibility, capture replay,
+app-keypad/software-keyboard transitions with partial-answer preservation,
+`Show Answer`/`Show Move`, separate `Shown` summary accounting, and matching
+Home/About development identities. The gate verifies that Xcode generated and
+declared the shared application icon and a fresh Debug development identity
+inside all three platform bundles.
 
 See [`Docs/Validation.md`](Docs/Validation.md) for focused commands and manual
 launch checks.

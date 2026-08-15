@@ -34,7 +34,10 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testAccessibilityMultipleChoiceAnswersRemainReachable \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveRecoveryControlsAdaptAcrossOrientationsAndAccessibilityText \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testCompactMultipleChoiceKeepsAllFourAnswersVisible \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testSelectingAppKeypadDismissesSoftwareInputAndPreservesAnswer \
     test
 
 echo "Running representative iPad UI and layout tests on $IPAD_NAME"
@@ -47,6 +50,7 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveRecoveryControlsAdaptAcrossOrientationsAndAccessibilityText \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testSelectingAppKeypadDismissesSoftwareInputAndPreservesAnswer \
     test
 
 echo "Running macOS unit tests"
@@ -75,6 +79,24 @@ test -f "$MAC_APP/Contents/Resources/Assets.car"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$IPHONE_APP/Info.plist")" = "AppIcon"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconName' "$IPAD_APP/Info.plist")" = "AppIcon"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$MAC_APP/Contents/Info.plist")" = "AppIcon"
+
+verify_development_build_identity() {
+    local identity_file="$1"
+    local generated_at
+    local token
+
+    test -f "$identity_file"
+    generated_at="$(/usr/libexec/PlistBuddy -c 'Print :generatedAt' "$identity_file")"
+    token="$(/usr/libexec/PlistBuddy -c 'Print :token' "$identity_file")"
+
+    [[ "$generated_at" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
+    [[ "$token" =~ ^[[:xdigit:]]{8}$ ]]
+}
+
+echo "Verifying generated development build identities"
+verify_development_build_identity "$IPHONE_APP/DevelopmentBuildIdentity.plist"
+verify_development_build_identity "$IPAD_APP/DevelopmentBuildIdentity.plist"
+verify_development_build_identity "$MAC_APP/Contents/Resources/DevelopmentBuildIdentity.plist"
 
 echo "Verifying the Mac embedded-framework runpath"
 otool -l "$MAC_APP/Contents/MacOS/ChessNotationFluency.debug.dylib" \

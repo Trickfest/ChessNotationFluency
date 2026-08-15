@@ -128,12 +128,16 @@ final class FluencyPrototypeModel {
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
     @ObservationIgnored private var boardReplayTask: Task<Void, Never>?
+    @ObservationIgnored private var correctAdvanceTask: Task<Void, Never>?
     @ObservationIgnored private var lastSelectedGameID: String?
     @ObservationIgnored private var functionalGameID: String?
     @ObservationIgnored private var functionalCheckpointID: String?
     @ObservationIgnored private var forcedPhysicalKeyboardAvailability: Bool?
     @ObservationIgnored private var forcedKeypadShown = false
     @ObservationIgnored private var presentationDelay: Duration = .milliseconds(425)
+    @ObservationIgnored private var correctAdvanceDelayOverride: Duration?
+    @ObservationIgnored private var isVoiceOverEnabled = false
+    @ObservationIgnored private var liveSessionGeneration: UInt64 = 0
     @ObservationIgnored private let sessionSeed: UInt64 = 0x434E_4601
 
     var designScenario: DesignScenario = .home
@@ -198,6 +202,23 @@ final class FluencyPrototypeModel {
 
     var liveExerciseAnswerWasRevealed: Bool {
         liveRevealedSAN != nil
+    }
+
+    var liveExerciseWasAnsweredCorrectly: Bool {
+        guard let engine = liveEngine,
+              engine.phase == .completedExercise,
+              case .correct? = engine.feedback,
+              engine.results.last?.exercise.id == engine.currentExercise?.id,
+              engine.results.last?.resolution == .answeredCorrectly
+        else { return false }
+        return true
+    }
+
+    var liveRevealedContinuationTitle: String {
+        guard let engine = liveEngine else { return "Continue" }
+        return engine.results.count == engine.configuration.moveCount.rawValue
+            ? "View Summary"
+            : "Continue"
     }
 
     init() {
@@ -283,6 +304,7 @@ final class FluencyPrototypeModel {
     func pause() {
         if isLiveTrainingSession {
             cancelLiveMoveReplay()
+            cancelAutomaticCorrectAdvance()
             presentationTask?.cancel()
             do {
                 try liveEngine?.pause()
@@ -294,11 +316,14 @@ final class FluencyPrototypeModel {
     }
 
     func resume() {
+        var shouldResumeCorrectAdvance = false
         if isLiveTrainingSession {
             do {
                 try liveEngine?.resume()
                 if isLiveAutomaticPresentation {
                     scheduleAutomaticPresentationIfNeeded()
+                } else if liveExerciseWasAnsweredCorrectly {
+                    shouldResumeCorrectAdvance = true
                 } else {
                     // Input and feedback states were already prepared before
                     // pausing. Do not run preparation again here: doing so
@@ -310,11 +335,15 @@ final class FluencyPrototypeModel {
             }
         }
         isPausePresented = false
+        if shouldResumeCorrectAdvance {
+            scheduleAutomaticCorrectAdvanceIfNeeded()
+        }
     }
 
     func endPractice() {
         if isLiveTrainingSession {
             cancelLiveMoveReplay()
+            cancelAutomaticCorrectAdvance()
             presentationTask?.cancel()
             liveEngine?.finishEarly()
 
@@ -342,7 +371,9 @@ final class FluencyPrototypeModel {
 
     func finishSummary() {
         cancelLiveMoveReplay(restoreBoard: false)
+        cancelAutomaticCorrectAdvance()
         presentationTask?.cancel()
+        liveSessionGeneration &+= 1
         liveEngine = nil
         liveChoiceSet = nil
         liveAnimatedMove = nil
@@ -404,6 +435,25 @@ final class FluencyPrototypeModel {
         liveInputState.replaceAnswer(with: value)
     }
 
+    /// Feeds non-text-field hardware-key events into the same exact SAN buffer
+    /// used by the app keypad and editable system field.
+    func appendPhysicalSANText(_ text: String) {
+        guard isLiveTrainingSession, isLiveTypedSANInput else { return }
+        liveInputState.appendPhysicalKeyboardText(text)
+        sanEntry = liveInputState.answer
+    }
+
+    /// Keeps the success confirmation readable before automatic advancement.
+    /// VoiceOver receives a longer hold so its announcement is not immediately
+    /// displaced by the next exercise.
+    func automaticCorrectAdvanceAccessibilityChanged(isVoiceOverEnabled: Bool) {
+        guard self.isVoiceOverEnabled != isVoiceOverEnabled else { return }
+        self.isVoiceOverEnabled = isVoiceOverEnabled
+        if liveExerciseWasAnsweredCorrectly {
+            scheduleAutomaticCorrectAdvanceIfNeeded()
+        }
+    }
+
     func showKeypad() {
         guard isLiveTrainingSession else {
             isKeypadVisible = true
@@ -461,6 +511,7 @@ final class FluencyPrototypeModel {
 
     func selectFixtureChoice(_ choice: String) {
         if isLiveTrainingSession {
+            guard isLiveMultipleChoiceInput else { return }
             selectedChoice = choice
             submitLiveSAN(choice)
             return
@@ -500,10 +551,15 @@ final class FluencyPrototypeModel {
             previewBoardAttempt(isLegal: attempt.isLegal)
             return
         }
+        guard isLiveBoardInputEnabled, !isReplayingLiveMove else { return }
+        cancelAutomaticCorrectAdvance()
         do {
             let assessment = try liveEngine?.submitBoardMove(attempt.move)
             liveAnimatedMove = assessment == .correct ? attempt.move : nil
             liveBoardRevision += 1
+            if assessment == .correct {
+                scheduleAutomaticCorrectAdvanceIfNeeded()
+            }
         } catch {
             liveSessionError = String(describing: error)
         }
@@ -516,6 +572,7 @@ final class FluencyPrototypeModel {
               let exercise = liveEngine?.currentExercise
         else { return }
 
+        cancelAutomaticCorrectAdvance()
         cancelLiveMoveReplay(restoreBoard: false)
         isReplayingLiveMove = true
         liveMoveReplayStage = .restored
@@ -565,6 +622,7 @@ final class FluencyPrototypeModel {
               let exercise = engine.currentExercise
         else { return }
 
+        cancelAutomaticCorrectAdvance()
         cancelLiveMoveReplay()
         do {
             let canonicalSAN = try liveEngine?.revealAnswer()
@@ -649,6 +707,10 @@ final class FluencyPrototypeModel {
         } else if isFunctionalTest {
             presentationDelay = .zero
         }
+        if let delay = Self.argumentValue(after: "-functionalCorrectAdvanceDelay", in: arguments)
+            .flatMap(Double.init) {
+            correctAdvanceDelayOverride = .milliseconds(Int64(max(0, delay) * 1_000))
+        }
         #endif
 
         do {
@@ -680,6 +742,8 @@ final class FluencyPrototypeModel {
     }
 
     private func startLivePractice() {
+        cancelAutomaticCorrectAdvance()
+        liveSessionGeneration &+= 1
         guard let trainingCatalog else {
             isPracticeUnavailable = true
             liveSessionError = "The included game catalog is unavailable."
@@ -772,6 +836,7 @@ final class FluencyPrototypeModel {
     }
 
     private func scheduleAutomaticPresentationIfNeeded() {
+        cancelAutomaticCorrectAdvance()
         presentationTask?.cancel()
         guard let engine = liveEngine,
               engine.phase == .orienting
@@ -853,19 +918,25 @@ final class FluencyPrototypeModel {
     private func submitLiveSAN(_ submission: String) {
         guard let engine = liveEngine,
               engine.configuration.direction == .boardToSAN,
+              engine.phase == .awaitingSAN || engine.phase == .showingCorrection,
               !isReplayingLiveMove
         else { return }
+        cancelAutomaticCorrectAdvance()
         cancelLiveMoveReplay()
         do {
-            _ = try liveEngine?.submitSAN(submission)
+            let assessment = try liveEngine?.submitSAN(submission)
             liveAnimatedMove = nil
             liveBoardRevision += 1
+            if assessment?.isCorrect == true {
+                scheduleAutomaticCorrectAdvanceIfNeeded()
+            }
         } catch {
             liveSessionError = String(describing: error)
         }
     }
 
     private func continueLiveSession() {
+        cancelAutomaticCorrectAdvance()
         guard let engine = liveEngine,
               engine.phase == .completedExercise,
               !isReplayingLiveMove
@@ -897,6 +968,50 @@ final class FluencyPrototypeModel {
         }
     }
 
+    private func scheduleAutomaticCorrectAdvanceIfNeeded() {
+        cancelAutomaticCorrectAdvance()
+        guard liveExerciseWasAnsweredCorrectly,
+              let engine = liveEngine,
+              let exerciseID = engine.currentExercise?.id,
+              journey == .training,
+              !isPausePresented
+        else { return }
+
+        let generation = liveSessionGeneration
+        let completedResultCount = engine.results.count
+        let delay = correctAdvanceDelayOverride
+            ?? (isVoiceOverEnabled ? .milliseconds(1_200) : .milliseconds(600))
+
+        correctAdvanceTask = Task { @MainActor [weak self] in
+            do {
+                try await Task.sleep(for: delay)
+                try Task.checkCancellation()
+                guard let self,
+                      self.liveSessionGeneration == generation,
+                      self.journey == .training,
+                      !self.isPausePresented,
+                      let currentEngine = self.liveEngine,
+                      currentEngine.phase == .completedExercise,
+                      currentEngine.currentExercise?.id == exerciseID,
+                      currentEngine.results.count == completedResultCount,
+                      self.liveExerciseWasAnsweredCorrectly
+                else { return }
+
+                self.correctAdvanceTask = nil
+                self.continueLiveSession()
+            } catch is CancellationError {
+                return
+            } catch {
+                self?.liveSessionError = String(describing: error)
+            }
+        }
+    }
+
+    private func cancelAutomaticCorrectAdvance() {
+        correctAdvanceTask?.cancel()
+        correctAdvanceTask = nil
+    }
+
     private func corePhase(_ phase: PracticePhase) -> TrainingPhase {
         switch phase {
         case .any: .any
@@ -923,7 +1038,9 @@ final class FluencyPrototypeModel {
 
     func applyDesignScenario(_ scenario: DesignScenario) {
         cancelLiveMoveReplay(restoreBoard: false)
+        cancelAutomaticCorrectAdvance()
         presentationTask?.cancel()
+        liveSessionGeneration &+= 1
         isUsingDesignFixtures = true
         liveEngine = nil
         liveSelection = nil

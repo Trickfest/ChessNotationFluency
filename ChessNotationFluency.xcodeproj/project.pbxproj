@@ -138,6 +138,7 @@
 				600000000000000000000011 /* Sources */,
 				600000000000000000000001 /* Frameworks */,
 				600000000000000000000021 /* Resources */,
+				600000000000000000000041 /* Generate Development Build Identity */,
 				600000000000000000000031 /* Embed Frameworks */,
 			);
 			buildRules = (
@@ -307,6 +308,30 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		600000000000000000000041 /* Generate Development Build Identity */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Scripts/generate-development-build-identity.sh",
+			);
+			name = "Generate Development Build Identity";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/DevelopmentBuildIdentity.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/Scripts/generate-development-build-identity.sh\" \"$CONFIGURATION\" \"$SCRIPT_OUTPUT_FILE_0\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		600000000000000000000011 /* Sources */ = {
