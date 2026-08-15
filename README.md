@@ -23,6 +23,26 @@ awarding correct-answer credit. Learner-supplied correct answers receive one
 brief confirmation and advance automatically; revealed answers retain an
 explicit Continue action for inspection.
 
+The current Step 15 review refinement uses a fixed training stage. During
+ordinary practice the board and response deck do not move or resize as the
+exercise changes state, and the stage does not require vertical scrolling. A
+redaction-safe one-line move strip supplies game context without the height of a
+vertical scoresheet; it is attached directly below and always matches the
+board's width. The response deck uses a square outer surface and matches the
+board width when the complete stacked composition fits. On a shorter ordinary
+iPhone, it may be slightly wider than the centered board to preserve the
+one-screen keypad experience; wider side-by-side layouts keep a compact
+independent response column. Automatic source and opponent presentations retain
+their brief pacing pause but show only an activity indicator. Touch-only iPhone
+and iPad practice uses the app-owned SAN
+keypad with its submit action built into the fixed deck. An attached iPhone or
+iPad keyboard uses the same software-keyboard-suppressed SAN buffer, including
+when it is already attached at launch, while Mac retains its native
+keyboard-first path and a concise `Type SAN` hint. The
+composition is chosen from the actual pane geometry so stacked, side-by-side,
+short-wide, and dedicated-answer presentations also cover iPad multitasking,
+resizable windows, and future foldable-sized iPhone panes.
+
 Step 4's permanent cross-platform route model, screen
 ownership, presentation behavior, and Mac command structure were approved on
 August 12, 2026, and are specified in
@@ -108,16 +128,19 @@ Scripts/validate.sh
 ```
 
 It runs the full iPhone unit/UI suite, targeted compact-iPhone and iPad adaptive
-UI checks, Mac unit tests/build, and embedded-framework layout checks. The UI
+UI checks, Mac unit tests/build, and embedded-framework layout checks. Fixed-
+stage UI coverage verifies stable board and response-deck geometry,
+the one-line redaction-safe move strip, touch-only keypad availability, and the
+actual-pane layout choices without relying on a device model. The UI
 suite preserves the 35-state design catalog and also exercises live catalog
 selection, canonical correction, automatic correct-answer handoff,
 SAN-to-Board attempts, and a complete three-move summary. Functional coverage
 also checks compact multiple-choice answer visibility, capture replay,
-app-keypad/software-keyboard transitions with partial-answer preservation,
-`Show Answer`/`Show Move`, separate `Shown` summary accounting, and matching
-Home/About development identities. The gate verifies that Xcode generated and
-declared the shared application icon and a fresh Debug development identity
-inside all three platform bundles.
+touch-only keypad enforcement plus injected external-keyboard visibility and
+shared-buffer policy, `Show Answer`/`Show Move`, separate `Shown` summary
+accounting, and matching Home/About development identities. The gate verifies
+that Xcode generated and declared the shared application icon and a fresh Debug
+development identity inside all three platform bundles.
 
 See [`Docs/Validation.md`](Docs/Validation.md) for focused commands and manual
 launch checks.

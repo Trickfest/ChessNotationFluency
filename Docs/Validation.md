@@ -17,15 +17,19 @@ IPADOS_SIMULATOR_NAME='iPad Pro 13-inch (M5)' \
 Scripts/validate.sh
 ```
 
+Set `RUN_MAC_UI_TESTS=1` to include the representative Mac fixed-stage UI test
+when the desktop is available for XCTest automation.
+
 The script performs:
 
 - iPhone unit tests plus the complete design-fixture and functional UI suites
-- compact-iPhone portrait and landscape training-layout, adaptive Practice,
-  immediately visible multiple-choice answers, and recovery-control UI tests
-- representative iPad training-presentation, portrait and landscape layout,
-  adaptive Practice, and recovery-control UI tests
-- live correct-answer automatic advancement plus app-keypad/system-keyboard
-  input-mode transitions with partial-answer preservation
+- compact-iPhone portrait and landscape fixed-stage, adaptive Practice,
+  immediately available multiple-choice answers, touch-only keypad, move-strip,
+  and recovery-control UI tests
+- representative iPad fixed-stage, portrait and landscape actual-pane layout,
+  adaptive Practice, move-strip, keypad, and recovery-control UI tests
+- live correct-answer automatic advancement plus touch-only app-keypad and
+  injected external-keyboard visibility/shared-buffer policy
 - Mac unit tests while building the Mac application
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
 - a Mac runtime-search-path check for the embedded framework
@@ -38,21 +42,28 @@ The Mac test build disables code signing so this source-validation gate does not
 depend on interactive access to a developer certificate. Distribution signing
 and release-candidate validation remain separate release checks.
 
-The current Steps 8–15 functional-loop candidate passed this complete gate on
-August 14, 2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results
-were:
+## Last Recorded Baseline Evidence
 
-- iPhone 17 Pro simulator, iOS 26.5: 82 of 82 tests passed, comprising 54 unit
-  tests and 28 UI tests
-- iPhone 17e simulator, iOS 26.5: seven of seven compact portrait/landscape
-  training-layout, adaptive-Practice, multiple-choice, and recovery-control
-  tests passed
-- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: six of six presentation,
-  portrait/landscape training-layout, adaptive-Practice, and recovery-control
-  tests passed
-- arm64 Mac, macOS 26.5.2: 54 of 54 unit tests passed while building the app
+The fixed-stage Steps 8–15 candidate passed the complete gate on August 15,
+2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
+
+- iPhone 17 Pro simulator, iOS 26.5: 100 of 100 tests passed, comprising 67
+  unit tests and 33 UI tests
+- iPhone 17e simulator, iOS 26.5: 12 of 12 compact portrait/landscape
+  fixed-stage, keypad, move-strip, multiple-choice, recovery, and adaptive
+  Practice tests passed
+- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: eight of eight fixed-stage,
+  actual-pane, move-strip, keypad, recovery, and adaptive Practice tests passed
+- arm64 Mac, macOS 26.5.2: 67 of 67 unit tests passed while building the app
 - every framework embedding, Mac runpath, Icon Composer resource, bundle
   declaration, and generated Debug build-identity assertion passed
+
+After the required gate, the separately authorized representative Mac UI test
+also passed one of one. It reopened the single main window through the permanent
+Go command when XCTest supplied a menu-only launch, entered a real session in
+the physical-keyboard-first layout, toggled the optional keypad through the
+native Practice menu, and verified that the board and response-deck frames did
+not change.
 
 Each Debug target build generates a fresh UTC timestamp and eight-character
 random token in `DevelopmentBuildIdentity.plist` inside the built app bundle.
@@ -69,16 +80,46 @@ accessibility text sizes, keep Start Practice immediately visible on the tall
 13-inch iPad landscape pane, and retain a scrollable path to the action on a
 low-height iPhone landscape pane.
 
+The fixed-stage checks prove that the board, response deck, and move strip keep
+their frames through correction, replay, reveal, correct-answer handoff, and the
+next exercise; vertical swipes do not move the standard training composition.
+They also require a stacked response deck to stay centered with the board and
+to share its exact width when the board is wide enough for the fixed keypad. On
+a shorter standard-size iPhone, the deck may use the slightly wider available
+pane to preserve one-screen input; side-by-side response columns remain
+independently sized.
+They also verify all 33 keypad controls are immediately available in five rows,
+at least 44 points high, and nonoverlapping. The move strip sits directly below
+the board at exactly its width, keeps the active SAN redacted, and follows newly
+played moves.
+
 The compact multiple-choice checks play through a real three-move catalog
 slice, verify that all four third-move choices are visible without a
 test-initiated scroll, and confirm that the choices plus `Replay Move` and
-`Show Answer` remain nonoverlapping, immediately hittable, and at least 44
-points high. A separate Accessibility 3 fixture check permits scrolling while
-proving every answer remains reachable.
+`Show Answer` remain nonoverlapping and immediately hittable. Constrained and
+Accessibility 3 layouts deliberately open a complete answer presentation
+rather than shrinking the board or making the standard stage scroll.
 
-This supersedes the earlier Steps 5 and 6 design-candidate run as the current
-automated implementation evidence. It does not replace the hands-on Step 15
-review or the deferred physical iPhone/iPad and real iPad-keyboard checks.
+This evidence supersedes the August 14 pre-refinement baseline. It does not
+replace the hands-on Step 15 review or the deferred physical iPhone/iPad and
+real external-keyboard checks.
+
+After the move-strip attachment and initial-attached-keyboard refinement later
+on August 15, deliberately focused validation was run instead of repeating the
+complete gate: all 14 `TrainingStageLayoutTests` passed; a compact-iPhone test
+kept the typed-SAN board, full keypad, and response deck on one fixed screen;
+the iPad external-keyboard UI test accepted text before any answer-field tap,
+preserved the buffer while switching the app keypad, and verified separation
+between the answer, keyboard toggle, and recovery action; and the iPad pause
+fixture kept its two equal-size actions visible and hittable. The arm64 Mac
+application also built successfully. The full-gate counts above remain the last
+complete baseline and predate this focused refinement.
+
+The subsequent icon-only recovery refinement was checked with the focused
+iPhone replay/reveal journey: Replay retained its frame, the highlighted
+answer-detail control occupied Reveal's former frame, all three revealed moves
+still produced an honest `Shown` summary, and the arm64 Mac app built
+successfully. The complete gate was not repeated for this visual-only change.
 
 ## Direct-Launch And Design-State Checks
 
@@ -128,26 +169,31 @@ On at least one iPhone simulator:
 
 1. From Home, choose `Quick Practice` and confirm one action reaches a real
    three-move exercise backed by one of the four bundled games.
-2. In typed Board-to-SAN practice, use the app keypad to enter an intentionally
-   noncanonical answer. Confirm the first attempt is marked incorrect, the
-   feedback explains the notation issue, and the scoresheet and source timeline
-   do not advance.
+2. In touch-only typed Board-to-SAN practice, confirm the app keypad and its
+   integrated Check action are immediately available without summoning Apple's
+   software keyboard. Enter an intentionally noncanonical answer. Confirm the
+   first attempt is marked incorrect, the feedback explains the notation issue,
+   and the move strip and source timeline do not advance.
 3. Before submitting another answer, enter a partial SAN and choose
    `Replay Move`. Confirm the board briefly restores the pre-move position,
    returns through the same source move, and retains both the partial answer and
    the current exercise. Use a capture exercise to verify the captured piece is
-   visible again before the replay.
+   visible again before the replay. Confirm the board and response-deck frames
+   are unchanged before, during, and after the replay.
 4. Edit or clear that same answer and submit the canonical SAN. Confirm one
    brief `Correct` cue appears, no Continue tap is required, and the opponent's
-   actual source-game reply appears before the next learner move. The cumulative
-   scoresheet should advance in White/Black order.
+   actual source-game reply appears before the next learner move. During the
+   short handoff, confirm the response deck shows only a centered activity
+   indicator with no clipped transient text. The one-line
+   move strip should advance in White/Black order and follow the current move.
 5. In another Watch & Write exercise, choose `Show Answer`. Confirm the
    canonical SAN appears as an answer rather than green `Correct`, Continue
    remains explicit, and the summary counts the exercise as `Shown` without an
    attempt or first-try credit when nothing was submitted.
 6. Complete all three learner moves and open the concise session summary. Check
    its completed-move, first-attempt, and attempt totals against what you just
-   did, then return to Home.
+   did. Confirm `Done` and `Practice Again` have equal button frames and that the
+   secondary action remains visibly button-like in dark mode, then return Home.
 7. Open `Customize Practice` and sample both perspectives, all four phase
    choices, 3/5/10-move lengths, multiple choice, and SAN-to-Board. For
    SAN-to-Board, confirm a wrong or illegal board attempt leaves the source
@@ -159,12 +205,22 @@ On at least one iPhone simulator:
 
 Repeat representative Quick Practice and configuration launches on the iPad
 simulator and Mac. Pay particular attention to board fit, the selected-side
-orientation, the scoresheet's active cell, keypad visibility, Return-to-submit
-on Mac, and the approved compact versus side-by-side layouts. On iPhone and
-iPad, show Apple's software keyboard, enter a partial SAN, then choose the app
-keypad. Confirm the system keyboard closes immediately and the partial answer
-remains. When a physical keyboard is available, confirm it can still type,
-delete, and submit while the app keypad remains visible.
+orientation, the move strip's redacted active cell, keypad visibility,
+Return-to-submit on Mac, and the fixed stacked, side-by-side, and short-wide
+layouts. Verify that submitting, receiving correction, replaying, revealing,
+advancing, and beginning the next prompt never vertically scroll the standard
+training stage or resize its board. Resize or rotate the available pane across
+narrow and wide shapes rather than treating iPhone and iPad model names as the
+layout input. In a deliberately constrained or accessibility layout, confirm
+that the answer presentation is intentional and complete rather than a clipped
+or internally scrolling version of the standard stage.
+
+On touch-only iPhone and iPad paths, confirm Apple's software keyboard never
+appears and every keypad key plus the integrated submit action is immediately
+reachable. When a physical keyboard is available, confirm the hardware-
+keyboard entry surface can type, delete, and submit immediately after a cold
+launch; manually showing the app
+keypad must retain the partial answer and keep physical input working.
 
 The Step 15 review is deliberately an in-memory functional checkpoint. Do not
 interpret the sample Home statistics, Progress, Library browsing,
@@ -176,19 +232,20 @@ training session does use the selected catalog game's metadata. The permanent
 
 ### Deferred Physical-Device And Keyboard Checks
 
-The repeatable automated iPhone and iPad evidence is simulator-only. Physical
-iPad visual and use review is underway, but simulator builds and
+The repeatable automated iPhone and iPad evidence is simulator-only; no physical
+iPhone or iPad validation was performed for this refinement. Injected
 keyboard-visibility state tests do not prove attaching and detaching a real
-iPad keyboard or the revised input-mode path on hardware. The following remain
-manual physical-device checks:
+external keyboard or every hardware-key event path. The following
+remain manual physical-device checks:
 
 - touch and drag feel on an actual iPhone and iPad
 - physical-keyboard connection and disconnection notifications
 - automatic keypad hiding and restoration during those transitions
 - preserving a partially entered SAN answer while a keyboard is attached or
   removed
-- dismissing Apple's software keyboard when the app keypad is selected on a
-  physical iPhone or iPad
+- confirming Apple's software keyboard never appears in focused training,
+  including while an external keyboard connects, disconnects, or the app
+  keypad is manually shown
 - typing, deleting, and submitting with a physical keyboard while the app
   keypad remains visible
 - hardware-keyboard focus, Return, Escape, and shortcut behavior on iPad

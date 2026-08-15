@@ -438,7 +438,10 @@ final class FluencyPrototypeModel {
     /// Feeds non-text-field hardware-key events into the same exact SAN buffer
     /// used by the app keypad and editable system field.
     func appendPhysicalSANText(_ text: String) {
-        guard isLiveTrainingSession, isLiveTypedSANInput else { return }
+        guard isLiveTrainingSession,
+              isLiveTypedSANInput,
+              !isReplayingLiveMove
+        else { return }
         liveInputState.appendPhysicalKeyboardText(text)
         sanEntry = liveInputState.answer
     }
@@ -468,6 +471,14 @@ final class FluencyPrototypeModel {
             isKeypadVisible = false
             return
         }
+        guard liveInputState.isPhysicalKeyboardConnected else {
+            // Touch-only practice always uses the app-owned response deck. Do
+            // not permit a hidden state that would fall back to the oversized
+            // generic software keyboard and resize the fixed training stage.
+            liveInputState.setVisibilityOverride(.automatic)
+            isKeypadVisible = true
+            return
+        }
         liveInputState.setVisibilityOverride(.forcedHidden)
         isKeypadVisible = liveInputState.isAppKeypadVisible
     }
@@ -479,6 +490,12 @@ final class FluencyPrototypeModel {
     func physicalKeyboardAvailabilityChanged(_ isAvailable: Bool) {
         guard !isUsingDesignFixtures, forcedPhysicalKeyboardAvailability == nil else { return }
         liveInputState.setPhysicalKeyboardConnected(isAvailable)
+        if !isAvailable,
+           liveInputState.visibilityOverride == .forcedHidden {
+            // A disconnected keyboard must never strand a touch device with
+            // neither the app keypad nor a usable fixed input surface.
+            liveInputState.setVisibilityOverride(.automatic)
+        }
         isKeypadVisible = liveInputState.isAppKeypadVisible
     }
 

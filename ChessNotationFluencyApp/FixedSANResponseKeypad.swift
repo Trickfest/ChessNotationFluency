@@ -1,0 +1,286 @@
+import SwiftUI
+
+/// A stable, five-row response surface for constructing and submitting
+/// canonical SAN without presenting the system software keyboard.
+///
+/// The keypad deliberately keeps the same key positions at every supported
+/// width. Its eight-unit grid gives castling, editing, and submission controls
+/// the additional horizontal space they need while every row remains 44 points
+/// tall.
+struct FixedSANResponseKeypad: View {
+    @Bindable var model: FluencyPrototypeModel
+
+    var primaryTitle = "Check Answer"
+    var primarySystemImage = "checkmark"
+    var areEditingKeysDisabled = false
+    var isPrimaryDisabled = false
+    var primaryTint: Color = .accentColor
+    var onPrimaryAction: (() -> Void)?
+
+    /// The exact height a response deck should reserve for the standard keypad.
+    static let standardHeight: CGFloat = rowHeight * 5 + rowSpacing * 4
+
+    var body: some View {
+        VStack(spacing: Self.rowSpacing) {
+            ForEach(rows) { row in
+                keypadRow(row)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.standardHeight)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("san-keypad")
+    }
+
+    private static let rowHeight: CGFloat = 44
+    private static let rowSpacing: CGFloat = 4
+    private static let columnSpacing: CGFloat = 1.5
+
+    private var rows: [FixedSANKeypadRow] {
+        [
+            tokenRow("pieces-and-notation", ["K", "Q", "R", "B", "N", "x", "+", "#"]),
+            tokenRow("files", ["a", "b", "c", "d", "e", "f", "g", "h"]),
+            tokenRow("ranks", ["1", "2", "3", "4", "5", "6", "7", "8"]),
+            FixedSANKeypadRow(id: "special-moves", cells: [
+                token("O-O", id: "castle-kingside", span: 2),
+                token("O-O-O", id: "castle-queenside", span: 2),
+                token("=Q"),
+                token("=R"),
+                token("=B"),
+                token("=N"),
+            ]),
+            FixedSANKeypadRow(id: "editing-and-submission", cells: [
+                .delete(span: 2),
+                .clear(span: 2),
+                .submit(span: 4),
+            ]),
+        ]
+    }
+
+    private func tokenRow(_ id: String, _ tokens: [String]) -> FixedSANKeypadRow {
+        FixedSANKeypadRow(id: id, cells: tokens.map { token($0) })
+    }
+
+    private func token(
+        _ title: String,
+        id: String? = nil,
+        span: Int = 1
+    ) -> FixedSANKeypadCell {
+        FixedSANKeypadCell(
+            id: id ?? "token-\(title)",
+            title: title,
+            systemImage: nil,
+            action: .append(title),
+            columnSpan: span
+        )
+    }
+
+    private func keypadRow(_ row: FixedSANKeypadRow) -> some View {
+        GeometryReader { proxy in
+            let columnCount = max(1, row.cells.reduce(0) { $0 + $1.columnSpan })
+            let spacingWidth = Self.columnSpacing * CGFloat(columnCount - 1)
+            let unitWidth = max(0, proxy.size.width - spacingWidth) / CGFloat(columnCount)
+
+            HStack(spacing: Self.columnSpacing) {
+                ForEach(row.cells) { cell in
+                    let width = cellWidth(
+                        for: cell,
+                        unitWidth: unitWidth
+                    )
+
+                    keypadButton(for: cell)
+                    .frame(
+                        width: width,
+                        height: Self.rowHeight
+                    )
+                }
+            }
+        }
+        .frame(height: Self.rowHeight)
+    }
+
+    private func cellWidth(
+        for cell: FixedSANKeypadCell,
+        unitWidth: CGFloat
+    ) -> CGFloat {
+        unitWidth * CGFloat(cell.columnSpan)
+            + Self.columnSpacing * CGFloat(cell.columnSpan - 1)
+    }
+
+    @ViewBuilder
+    private func keypadButton(for cell: FixedSANKeypadCell) -> some View {
+        if cell.action == .submit {
+            baseButton(for: cell)
+                .buttonStyle(.borderedProminent)
+                .tint(primaryTint)
+        } else {
+            baseButton(for: cell)
+                .buttonStyle(.bordered)
+        }
+    }
+
+    private func baseButton(for cell: FixedSANKeypadCell) -> some View {
+        Button {
+            perform(cell.action)
+        } label: {
+            keyLabel(for: cell)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .controlSize(.small)
+        .disabled(
+            cell.action == .submit
+                ? isPrimaryDisabled
+                : areEditingKeysDisabled
+        )
+        .accessibilityLabel(accessibilityLabel(for: cell))
+        .accessibilityHint(accessibilityHint(for: cell))
+        .accessibilityIdentifier(accessibilityIdentifier(for: cell))
+    }
+
+    @ViewBuilder
+    private func keyLabel(for cell: FixedSANKeypadCell) -> some View {
+        if cell.action == .submit {
+            Label(primaryTitle, systemImage: primarySystemImage)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+        } else if let systemImage = cell.systemImage {
+            Image(systemName: systemImage)
+                .font(.body.weight(.medium))
+        } else {
+            Text(cell.title)
+                .font(.system(.body, design: .monospaced, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+        }
+    }
+
+    private func perform(_ action: FixedSANKeypadCell.Action) {
+        switch action {
+        case let .append(token):
+            model.appendSAN(token)
+        case .delete:
+            model.deleteSANCharacter()
+        case .clear:
+            model.clearSAN()
+        case .submit:
+            if let onPrimaryAction {
+                onPrimaryAction()
+            } else {
+                model.previewSubmit()
+            }
+        }
+    }
+
+    private func accessibilityIdentifier(for cell: FixedSANKeypadCell) -> String {
+        switch cell.action {
+        case .submit:
+            primaryTitle == "Check Answer"
+                ? "check-answer"
+                : "training-primary-action"
+        case .append, .delete, .clear:
+            "san-key-\(cell.id)"
+        }
+    }
+
+    private func accessibilityLabel(for cell: FixedSANKeypadCell) -> String {
+        switch cell.action {
+        case .delete:
+            "Delete last character"
+        case .clear:
+            "Clear notation answer"
+        case .submit:
+            primaryTitle
+        case let .append(token):
+            accessibilityLabel(for: token)
+        }
+    }
+
+    private func accessibilityHint(for cell: FixedSANKeypadCell) -> String {
+        switch cell.action {
+        case .delete:
+            "Deletes the last character in the notation answer"
+        case .clear:
+            "Clears the notation answer"
+        case .submit:
+            primaryTitle == "Check Answer"
+                ? "Checks the constructed notation answer"
+                : "Continues the practice session"
+        case let .append(token):
+            "Inserts \(token) into the notation answer"
+        }
+    }
+
+    private func accessibilityLabel(for key: String) -> String {
+        switch key {
+        case "K": "King"
+        case "Q": "Queen"
+        case "R": "Rook"
+        case "B": "Bishop"
+        case "N": "Knight"
+        case "x": "Capture"
+        case "+": "Check"
+        case "#": "Checkmate"
+        case "O-O": "Castle kingside"
+        case "O-O-O": "Castle queenside"
+        case "=Q": "Promote to queen"
+        case "=R": "Promote to rook"
+        case "=B": "Promote to bishop"
+        case "=N": "Promote to knight"
+        case "a", "b", "c", "d", "e", "f", "g", "h": "File \(key)"
+        case "1", "2", "3", "4", "5", "6", "7", "8": "Rank \(key)"
+        default: key
+        }
+    }
+}
+
+private struct FixedSANKeypadRow: Identifiable {
+    let id: String
+    let cells: [FixedSANKeypadCell]
+}
+
+private struct FixedSANKeypadCell: Identifiable {
+    enum Action: Equatable {
+        case append(String)
+        case delete
+        case clear
+        case submit
+    }
+
+    let id: String
+    let title: String
+    let systemImage: String?
+    let action: Action
+    let columnSpan: Int
+
+    static func delete(span: Int) -> FixedSANKeypadCell {
+        FixedSANKeypadCell(
+            id: "delete",
+            title: "Delete",
+            systemImage: "delete.left",
+            action: .delete,
+            columnSpan: span
+        )
+    }
+
+    static func clear(span: Int) -> FixedSANKeypadCell {
+        FixedSANKeypadCell(
+            id: "clear",
+            title: "Clear",
+            systemImage: nil,
+            action: .clear,
+            columnSpan: span
+        )
+    }
+
+    static func submit(span: Int) -> FixedSANKeypadCell {
+        FixedSANKeypadCell(
+            id: "submit",
+            title: "Check Answer",
+            systemImage: "checkmark",
+            action: .submit,
+            columnSpan: span
+        )
+    }
+}

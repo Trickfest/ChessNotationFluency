@@ -37,7 +37,12 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testAccessibilityMultipleChoiceAnswersRemainReachable \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveRecoveryControlsAdaptAcrossOrientationsAndAccessibilityText \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testCompactMultipleChoiceKeepsAllFourAnswersVisible \
-    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testSelectingAppKeypadDismissesSoftwareInputAndPreservesAnswer \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testCompactTypedStageStaysFixedAcrossCorrectionReplayAndAdvance \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testShortWideTypedCorrectionKeepsAnswerAndRecoveryVisible \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testFixedSANKeypadIsCompleteVisibleAndFiveRowsTall \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMoveStripRedactsCurrentSANAndRevealsOnlyPlayedMoves \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testTouchOnlyTypedPracticeAlwaysUsesAppKeypadWithoutSoftwareKeyboard \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testAccessibilityLandscapeUsesDedicatedAnswerStageWithoutMovingBoard \
     test
 
 echo "Running representative iPad UI and layout tests on $IPAD_NAME"
@@ -50,8 +55,22 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveRecoveryControlsAdaptAcrossOrientationsAndAccessibilityText \
-    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testSelectingAppKeypadDismissesSoftwareInputAndPreservesAnswer \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testInjectedPhysicalKeyboardStateTogglesKeypadWithoutMovingStageAndPreservesBuffer \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMoveStripRedactsCurrentSANAndRevealsOnlyPlayedMoves \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testTouchOnlyTypedPracticeAlwaysUsesAppKeypadWithoutSoftwareKeyboard \
     test
+
+if [[ "${RUN_MAC_UI_TESTS:-0}" == "1" ]]; then
+    echo "Running optional representative macOS fixed-stage UI test"
+    run_xcodebuild \
+        -destination "platform=macOS,arch=arm64" \
+        -derivedDataPath "$VALIDATION_ROOT/macos-ui" \
+        -clonedSourcePackagesDirPath "$VALIDATION_ROOT/macos-ui/SourcePackages" \
+        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacWideStageUsesPhysicalKeyboardFirstWithoutOverlap \
+        test
+else
+    echo "Skipping optional macOS UI automation (set RUN_MAC_UI_TESTS=1 to enable)"
+fi
 
 echo "Running macOS unit tests"
 run_xcodebuild \

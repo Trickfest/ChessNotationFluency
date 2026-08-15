@@ -28,12 +28,14 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         assertLivePhase("awaitingBoardMove", in: app)
         assertLiveTrainingFoundation(in: app)
+        let initialFrames = fixedStageFrames(in: app)
         XCTAssertTrue(element(in: app, identifier: "board-move-instruction").exists)
         XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
 
         // d2-d4 is legal in the position, but it is not the source game's e4.
         tapBoardMove(from: "d2", to: "d4", in: app)
         assertLivePhase("showingCorrection", in: app)
+        assertFixedStageFrames(initialFrames, in: app)
         XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
 
         // Show Move is the Read & Play escape hatch. It applies the source
@@ -44,6 +46,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertEqual(showMove.label, "Show Move")
         showMove.tap()
         assertLivePhase("completedExercise", in: app)
+        assertFixedStageFrames(initialFrames, in: app)
         XCTAssertEqual(
             element(in: app, identifier: "training-feedback").label,
             "Move shown, e4"
@@ -58,6 +61,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         // next SAN-to-Board exercise becomes interactive after that animation.
         continueToNextExercise(in: app)
         assertLivePhase("awaitingBoardMove", in: app)
+        assertFixedStageFrames(initialFrames, in: app)
         XCTAssertTrue(element(in: app, identifier: "board-move-instruction").exists)
         tapBoardMove(from: "g1", to: "f3", in: app)
         assertLivePhase("awaitingBoardMove", in: app)
@@ -127,15 +131,98 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         startMultipleChoicePractice(in: app)
         assertLivePhase("awaitingSAN", in: app)
+        let initialFrames = fixedStageFrames(in: app)
 
         chooseMultipleChoice("b3", in: app)
         assertLivePhase("awaitingSAN", in: app)
+        assertFixedStageFrames(initialFrames, in: app)
         chooseMultipleChoice("Kb2", in: app)
         assertLivePhase("awaitingSAN", in: app)
+        assertFixedStageFrames(initialFrames, in: app)
 
         XCTAssertTrue(app.buttons["choice-Kc3"].waitForExistence(timeout: 3))
         assertCompactMultipleChoiceGeometry(expectedCount: 4, in: app)
+        assertVerticalGesturesDoNotMoveFixedStage(in: app)
         XCTAssertFalse(app.staticTexts["Choose one answer above"].exists)
+    }
+
+    @MainActor
+    func testCompactTypedStageStaysFixedAcrossCorrectionReplayAndAdvance() {
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let app = launchFunctionalApp(
+            reducesMotion: false,
+            correctAdvanceDelay: 3
+        )
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+        let initialFrames = fixedStageFrames(in: app)
+        assertVerticalGesturesDoNotMoveFixedStage(in: app)
+
+        tapSAN("e3", in: app)
+        submitSAN(in: app)
+        assertLivePhase("showingCorrection", in: app)
+        assertFixedStageFrames(initialFrames, in: app)
+
+        let replay = app.buttons["replay-move"]
+        XCTAssertTrue(replay.waitForExistence(timeout: 3))
+        XCTAssertTrue(replay.isHittable)
+        replay.tap()
+        assertFixedStageFrames(initialFrames, in: app)
+
+        let clear = app.buttons["Clear notation answer"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 3))
+        XCTAssertTrue(clear.isHittable)
+        clear.tap()
+        tapSAN("e4", in: app)
+        submitSAN(in: app)
+        assertImmediateLivePhase("completedExercise", in: app)
+        assertFixedStageFrames(initialFrames, in: app)
+
+        assertLivePhase("awaitingSAN", in: app)
+        assertFixedStageFrames(initialFrames, in: app)
+    }
+
+    @MainActor
+    func testMoveStripRedactsCurrentSANAndRevealsOnlyPlayedMoves() {
+        let app = launchFunctionalApp(correctAdvanceDelay: 3)
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+
+        let strip = element(in: app, identifier: "training-move-strip")
+        XCTAssertTrue(strip.waitForExistence(timeout: 3))
+        assertMoveStripValue(strip, contains: ["answer hidden"], excludes: ["e4"])
+        XCTAssertLessThanOrEqual(strip.frame.height, 45)
+        assertCurrentMoveGroupIsVisibleAndRedacted(in: strip, app: app, excluding: "e4")
+
+        tapSAN("e4", in: app)
+        submitSAN(in: app)
+        assertImmediateLivePhase("completedExercise", in: app)
+        assertMoveStripValue(strip, contains: ["e4"], excludes: [])
+
+        assertLivePhase("awaitingSAN", in: app)
+        assertMoveStripValue(
+            strip,
+            contains: ["e4", "e5", "answer hidden"],
+            excludes: ["Nf3"]
+        )
+        XCTAssertLessThanOrEqual(strip.frame.height, 45)
+        assertCurrentMoveGroupIsVisibleAndRedacted(in: strip, app: app, excluding: "Nf3")
+    }
+
+    @MainActor
+    func testFixedSANKeypadIsCompleteVisibleAndFiveRowsTall() {
+        let app = launchFunctionalApp()
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+        assertCompleteFixedKeypadGeometry(in: app)
     }
     #endif
 
@@ -193,7 +280,6 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         let replay = app.buttons["replay-move"]
         XCTAssertTrue(replay.waitForExistence(timeout: 3))
-        scrollUntilHittable(replay, in: app)
         XCTAssertTrue(replay.isHittable)
         replay.tap()
 
@@ -214,6 +300,8 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let showAnswer = app.buttons["show-answer"]
         XCTAssertTrue(showAnswer.waitForExistence(timeout: 3))
         XCTAssertEqual(showAnswer.label, "Show Answer")
+        let replayFrameBeforeReveal = replay.frame
+        let revealFrameBeforeReveal = showAnswer.frame
         showAnswer.tap()
         assertLivePhase("completedExercise", in: app)
         let revealedFeedback = element(in: app, identifier: "training-feedback")
@@ -221,7 +309,17 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertEqual(revealedFeedback.label, "Answer shown, Bxd4")
         XCTAssertFalse(app.staticTexts["Correct"].exists)
         let replayAfterReveal = app.buttons["replay-move"]
-        let continueAfterReveal = app.buttons["training-primary-action"]
+        assertFrame(
+            replayAfterReveal.frame,
+            approximatelyEquals: replayFrameBeforeReveal,
+            message: "Replay must not move when Reveal becomes answer details"
+        )
+        assertFrame(
+            revealedFeedback.frame,
+            approximatelyEquals: revealFrameBeforeReveal,
+            message: "The revealed-answer detail must occupy Reveal's stable slot"
+        )
+        let continueAfterReveal = continuationAction(in: app)
         XCTAssertTrue(replayAfterReveal.exists)
         replayAfterReveal.tap()
         XCTAssertEqual(replayStage.value as? String, "restored")
@@ -267,20 +365,16 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         let sanAnswer = element(in: app, identifier: "san-answer")
         let castleKingside = app.buttons["Castle kingside"]
-        scrollUntilHittable(castleKingside, in: app)
         XCTAssertTrue(castleKingside.isHittable)
         castleKingside.tap()
         XCTAssertTrue(waitForValue("O-O", on: sanAnswer, timeout: 3))
         let clearNotation = app.buttons["Clear notation answer"]
-        scrollUntilHittable(clearNotation, in: app)
         XCTAssertTrue(clearNotation.isHittable)
         clearNotation.tap()
         let castleQueenside = app.buttons["Castle queenside"]
-        scrollUntilHittable(castleQueenside, in: app)
         XCTAssertTrue(castleQueenside.isHittable)
         castleQueenside.tap()
         XCTAssertTrue(waitForValue("O-O-O", on: sanAnswer, timeout: 3))
-        scrollUntilHittable(clearNotation, in: app)
         XCTAssertTrue(clearNotation.isHittable)
         clearNotation.tap()
 
@@ -288,20 +382,19 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         // deliberately noncanonical/wrong answer.
         tapSAN("e5", in: app)
         let delete = app.buttons["Delete last character"]
-        scrollUntilHittable(delete, in: app)
         XCTAssertTrue(delete.isHittable)
         delete.tap()
         tapSAN("3", in: app)
         submitSAN(in: app)
 
         assertLivePhase("showingCorrection", in: app)
-        XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
-        XCTAssertTrue(app.staticTexts["Incorrect"].exists)
+        let incorrectFeedback = element(in: app, identifier: "training-feedback")
+        XCTAssertTrue(incorrectFeedback.exists)
+        XCTAssertTrue(incorrectFeedback.label.hasPrefix("Incorrect"))
         XCTAssertFalse(app.buttons["training-primary-action"].exists)
         XCTAssertTrue(app.buttons["check-answer"].exists)
 
         let clear = app.buttons["Clear notation answer"]
-        scrollUntilHittable(clear, in: app)
         XCTAssertTrue(clear.isHittable)
         clear.tap()
         tapSAN("e4", in: app)
@@ -336,63 +429,41 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
-    func testInjectedPhysicalKeyboardStateHidesKeypadAndManualShowRecoversIt() {
+    func testInjectedPhysicalKeyboardStateTogglesKeypadWithoutMovingStageAndPreservesBuffer() {
         let app = launchFunctionalApp(keyboardArgument: "-functionalKeyboardConnected")
         defer { app.terminate() }
 
         app.buttons["quick-practice"].tap()
         assertLivePhase("awaitingSAN", in: app)
+        let initialFrames = fixedStageFrames(in: app)
 
         XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
-        let showKeypad = app.buttons["show-san-keypad"]
-        XCTAssertTrue(showKeypad.waitForExistence(timeout: 3))
-        scrollUntilHittable(showKeypad, in: app)
-        XCTAssertTrue(showKeypad.isHittable)
-        showKeypad.tap()
-        XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
-        XCTAssertFalse(app.textFields["san-answer"].exists)
-
-        let sanAnswer = element(in: app, identifier: "san-answer")
-        tapSAN("e", in: app)
-        XCTAssertTrue(waitForValue("e", on: sanAnswer, timeout: 3))
-
-        let hideKeypad = app.buttons["hide-san-keypad"]
-        XCTAssertTrue(hideKeypad.exists)
-        // XCTest scrolls this nested-panel control into view as part of tap().
-        // The dedicated geometry suite owns strict hit-frame assertions.
-        hideKeypad.tap()
-        XCTAssertTrue(app.textFields["san-answer"].waitForExistence(timeout: 3))
-        XCTAssertTrue(waitForValue("e", on: app.textFields["san-answer"], timeout: 3))
-    }
-
-    #if os(iOS)
-    @MainActor
-    func testSelectingAppKeypadDismissesSoftwareInputAndPreservesAnswer() {
-        let app = launchFunctionalApp(keyboardArgument: "-functionalKeyboardDisconnected")
-        defer { app.terminate() }
-
-        app.buttons["quick-practice"].tap()
-        assertLivePhase("awaitingSAN", in: app)
-
-        let hideKeypad = app.buttons["hide-san-keypad"]
-        scrollUntilHittable(hideKeypad, in: app)
-        XCTAssertTrue(hideKeypad.isHittable)
-        hideKeypad.tap()
-
+        #if os(iOS)
+        let answerDisplay = element(in: app, identifier: "san-answer")
+        XCTAssertTrue(answerDisplay.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.textFields["san-answer"].exists)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        app.typeText("e")
+        XCTAssertTrue(waitForValue("e", on: answerDisplay, timeout: 3))
+        #else
         let answerField = app.textFields["san-answer"]
         XCTAssertTrue(answerField.waitForExistence(timeout: 3))
         answerField.tap()
         answerField.typeText("e")
         XCTAssertTrue(waitForValue("e", on: answerField, timeout: 3))
         let softwareKeyboardWasVisible = app.keyboards.firstMatch.exists
+        #endif
 
         let showKeypad = app.buttons["show-san-keypad"]
         XCTAssertTrue(showKeypad.waitForExistence(timeout: 3))
+        XCTAssertTrue(showKeypad.isHittable)
+        assertHardwareResponseRowSpacing(in: app, toggle: showKeypad)
         showKeypad.tap()
-
         XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
         XCTAssertFalse(app.textFields["san-answer"].exists)
-        XCTAssertTrue(waitForValue("e", on: element(in: app, identifier: "san-answer"), timeout: 3))
+        assertFixedStageFrames(initialFrames, in: app)
+
+        #if os(macOS)
         if softwareKeyboardWasVisible {
             let keyboardGone = NSPredicate(format: "exists == false")
             let expectation = XCTNSPredicateExpectation(
@@ -401,6 +472,48 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             )
             XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 3), .completed)
         }
+        #endif
+
+        let sanAnswer = element(in: app, identifier: "san-answer")
+        XCTAssertTrue(waitForValue("e", on: sanAnswer, timeout: 3))
+
+        let hideKeypad = app.buttons["hide-san-keypad"]
+        XCTAssertTrue(hideKeypad.exists)
+        XCTAssertTrue(hideKeypad.isHittable)
+        assertHardwareResponseRowSpacing(in: app, toggle: hideKeypad)
+        hideKeypad.tap()
+        #if os(iOS)
+        let restoredHardwareEntry = element(in: app, identifier: "san-answer")
+        XCTAssertTrue(restoredHardwareEntry.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        XCTAssertTrue(waitForValue("e", on: restoredHardwareEntry, timeout: 3))
+        #else
+        XCTAssertTrue(app.textFields["san-answer"].waitForExistence(timeout: 3))
+        XCTAssertTrue(waitForValue("e", on: app.textFields["san-answer"], timeout: 3))
+        #endif
+        assertFixedStageFrames(initialFrames, in: app)
+    }
+
+    #if os(iOS)
+    @MainActor
+    func testTouchOnlyTypedPracticeAlwaysUsesAppKeypadWithoutSoftwareKeyboard() {
+        let app = launchFunctionalApp(keyboardArgument: "-functionalKeyboardDisconnected")
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+
+        XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
+        XCTAssertFalse(app.textFields["san-answer"].exists)
+        XCTAssertFalse(app.buttons["show-san-keypad"].exists)
+        XCTAssertFalse(app.buttons["hide-san-keypad"].exists)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+
+        let answer = element(in: app, identifier: "san-answer")
+        XCTAssertTrue(answer.isHittable)
+        answer.tap()
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        assertCompleteFixedKeypadGeometry(in: app)
     }
 
     @MainActor
@@ -418,8 +531,141 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         assertLiveRecoveryGeometry(in: app)
 
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(element(in: app, identifier: "training-panel").waitForExistence(timeout: 5))
+        let pagedStage = element(in: app, identifier: "training-paged-stage")
+        if pagedStage.waitForExistence(timeout: 1) {
+            let openAnswer = app.buttons["open-training-answer"]
+            XCTAssertTrue(openAnswer.waitForExistence(timeout: 3))
+            openAnswer.tap()
+            XCTAssertTrue(element(in: app, identifier: "training-answer-stage").waitForExistence(timeout: 3))
+        } else {
+            // A full-size iPad can retain the complete fixed response deck in
+            // landscape; only shorter panes need the dedicated Answer page.
+            XCTAssertTrue(element(in: app, identifier: "training-response-deck").waitForExistence(timeout: 3))
+        }
         assertLiveRecoveryGeometry(in: app)
+    }
+
+    @MainActor
+    func testAccessibilityLandscapeUsesDedicatedAnswerStageWithoutMovingBoard() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let app = launchFunctionalApp(
+            additionalArguments: ["-designDynamicType", "accessibility3"]
+        )
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+
+        XCTAssertTrue(element(in: app, identifier: "training-paged-stage").waitForExistence(timeout: 3))
+        let boardFrame = element(in: app, identifier: "training-board").frame
+        XCTAssertFalse(element(in: app, identifier: "training-response-deck").exists)
+
+        let openAnswer = app.buttons["open-training-answer"]
+        XCTAssertTrue(openAnswer.waitForExistence(timeout: 3))
+        XCTAssertTrue(openAnswer.isHittable)
+        openAnswer.tap()
+
+        XCTAssertTrue(element(in: app, identifier: "training-answer-stage").waitForExistence(timeout: 3))
+        XCTAssertTrue(element(in: app, identifier: "training-response-deck").exists)
+        XCTAssertTrue(element(in: app, identifier: "san-keypad").exists)
+
+        let closeAnswer = app.buttons["close-training-answer"]
+        XCTAssertTrue(closeAnswer.waitForExistence(timeout: 3))
+        closeAnswer.tap()
+        XCTAssertTrue(element(in: app, identifier: "training-board").waitForExistence(timeout: 3))
+        assertFrame(
+            element(in: app, identifier: "training-board").frame,
+            approximatelyEquals: boardFrame,
+            message: "Returning from the deliberate Answer stage must not resize the board"
+        )
+    }
+
+    @MainActor
+    func testShortWideTypedCorrectionKeepsAnswerAndRecoveryVisible() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let app = launchFunctionalApp(correctAdvanceDelay: 0.1)
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-paged-stage").waitForExistence(timeout: 3))
+
+        let boardFrame = element(in: app, identifier: "training-board").frame
+        let openAnswer = app.buttons["open-training-answer"]
+        XCTAssertTrue(openAnswer.isHittable)
+        openAnswer.tap()
+        XCTAssertTrue(element(in: app, identifier: "training-answer-stage").waitForExistence(timeout: 3))
+        let deckFrame = element(in: app, identifier: "training-response-deck").frame
+        tapSAN("e3", in: app)
+        submitSAN(in: app)
+        assertLivePhase("showingCorrection", in: app)
+
+        let answer = element(in: app, identifier: "san-answer")
+        XCTAssertTrue(answer.exists)
+        XCTAssertEqual(answer.value as? String, "e3")
+        let feedback = element(in: app, identifier: "training-feedback")
+        XCTAssertTrue(feedback.exists)
+        XCTAssertTrue(feedback.label.hasPrefix("Incorrect"))
+        XCTAssertTrue(app.buttons["replay-move"].isHittable)
+        XCTAssertEqual(app.buttons["replay-move"].label, "Replay Move")
+        XCTAssertTrue(app.buttons["show-answer"].isHittable)
+        XCTAssertEqual(app.buttons["show-answer"].label, "Show Answer")
+        assertFrame(
+            element(in: app, identifier: "training-response-deck").frame,
+            approximatelyEquals: deckFrame,
+            message: "Correction feedback must not resize the short-wide response deck"
+        )
+
+        let clear = app.buttons["Clear notation answer"]
+        XCTAssertTrue(clear.isHittable)
+        clear.tap()
+        tapSAN("e4", in: app)
+        submitSAN(in: app)
+        assertLivePhase("awaitingSAN", in: app)
+        XCTAssertTrue(element(in: app, identifier: "training-board").waitForExistence(timeout: 3))
+        assertFrame(
+            element(in: app, identifier: "training-board").frame,
+            approximatelyEquals: boardFrame,
+            message: "Returning from the answer page must preserve the short-wide board"
+        )
+    }
+    #endif
+
+    #if os(macOS)
+    @MainActor
+    func testMacWideStageUsesPhysicalKeyboardFirstWithoutOverlap() {
+        let app = launchFunctionalApp(keyboardArgument: "-functionalKeyboardConnected")
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+
+        let frames = fixedStageFrames(in: app)
+        XCTAssertFalse(frames.board.intersects(frames.responseDeck))
+        XCTAssertTrue(element(in: app, identifier: "training-move-strip").exists)
+        XCTAssertTrue(app.textFields["san-answer"].exists)
+        XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
+
+        app.menuBars.menuItems["Show Keypad"].click()
+        XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
+        let keypadFrames = fixedStageFrames(in: app)
+        assertFrame(
+            keypadFrames.board,
+            approximatelyEquals: frames.board,
+            message: "Showing the optional Mac keypad must not resize the board"
+        )
+        assertFrame(
+            keypadFrames.responseDeck,
+            approximatelyEquals: frames.responseDeck,
+            message: "Showing the optional Mac keypad must not resize the response deck"
+        )
+
+        app.menuBars.menuItems["Hide Keypad"].click()
+        XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
     }
     #endif
 
@@ -445,10 +691,28 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         if reducesMotion {
             app.launchArguments.append("-designReduceMotion")
         }
+        #if os(macOS)
+        // A previous UI-test process can leave the single SwiftUI window's
+        // restoration record closed. Each functional launch needs a fresh
+        // main window so the test observes product UI rather than AppKit's
+        // persisted test-runner state.
+        app.launchArguments += ["-ApplePersistenceIgnoreState", "YES"]
+        #endif
         app.launch()
 
+        #if os(macOS)
+        let home = element(in: app, identifier: "home-root")
+        if !home.waitForExistence(timeout: 2) {
+            // XCTest can launch a single-window Mac app with its process and
+            // menu bar active but no restored window. The permanent Go command
+            // reopens that one window without introducing a WindowGroup.
+            app.menuBars.menuItems["Home"].click()
+        }
+        #else
+        let home = element(in: app, identifier: "home-root")
+        #endif
         XCTAssertTrue(
-            element(in: app, identifier: "home-root").waitForExistence(timeout: 6),
+            home.waitForExistence(timeout: 6),
             "Functional launch did not reach Home",
             file: file,
             line: line
@@ -519,7 +783,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             .allElementsBoundByIndex
         XCTAssertEqual(choices.count, expectedCount, file: file, line: line)
 
-        let panel = element(in: app, identifier: "training-panel")
+        let panel = element(in: app, identifier: "training-response-deck")
         let replay = app.buttons["replay-move"]
         let showAnswer = app.buttons["show-answer"]
         for control in [replay, showAnswer] {
@@ -537,7 +801,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             XCTAssertLessThanOrEqual(choice.frame.height, 52, file: file, line: line)
             XCTAssertTrue(
                 panel.frame.insetBy(dx: -1, dy: -1).contains(choice.frame),
-                "Choice \(choice.identifier) is outside the training panel",
+                "Choice \(choice.identifier) is outside the fixed response deck",
                 file: file,
                 line: line
             )
@@ -562,7 +826,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         line: UInt = #line
     ) {
         let window = app.windows.firstMatch
-        let panel = element(in: app, identifier: "training-panel")
+        let panel = element(in: app, identifier: "training-response-deck")
         let replay = app.buttons["replay-move"]
         let showAnswer = app.buttons["show-answer"]
         let checkAnswer = app.buttons["check-answer"]
@@ -595,15 +859,48 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    private func assertHardwareResponseRowSpacing(
+        in app: XCUIApplication,
+        toggle: XCUIElement,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let answer = element(in: app, identifier: "san-answer")
+        let replay = app.buttons["replay-move"]
+
+        XCTAssertTrue(answer.exists, file: file, line: line)
+        XCTAssertTrue(replay.exists, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(toggle.frame.width, 43, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(toggle.frame.height, 43, file: file, line: line)
+        XCTAssertFalse(answer.frame.intersects(toggle.frame), file: file, line: line)
+        XCTAssertFalse(toggle.frame.intersects(replay.frame), file: file, line: line)
+        XCTAssertGreaterThanOrEqual(
+            toggle.frame.minX - answer.frame.maxX,
+            6,
+            "The keypad toggle must not bleed into the SAN answer field",
+            file: file,
+            line: line
+        )
+        XCTAssertGreaterThanOrEqual(
+            replay.frame.minX - toggle.frame.maxX,
+            6,
+            "The keypad toggle needs visible separation from Replay",
+            file: file,
+            line: line
+        )
+    }
+
+    @MainActor
     private func assertLiveTrainingFoundation(
         in app: XCUIApplication,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
         XCTAssertTrue(element(in: app, identifier: "training-board").waitForExistence(timeout: 5), file: file, line: line)
-        XCTAssertTrue(element(in: app, identifier: "training-panel").exists, file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-fixed-stage").exists, file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-response-deck").exists, file: file, line: line)
         XCTAssertTrue(element(in: app, identifier: "training-prompt").exists, file: file, line: line)
-        XCTAssertTrue(element(in: app, identifier: "training-scoresheet").exists, file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-move-strip").exists, file: file, line: line)
         XCTAssertTrue(app.buttons["pause-practice"].exists, file: file, line: line)
     }
 
@@ -651,7 +948,6 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     ) {
         let button = app.buttons["check-answer"]
         XCTAssertTrue(button.waitForExistence(timeout: 3), file: file, line: line)
-        scrollUntilHittable(button, in: app)
         XCTAssertTrue(button.isHittable, file: file, line: line)
         button.tap()
     }
@@ -662,11 +958,25 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        let button = app.buttons["training-primary-action"]
+        let button = continuationAction(in: app)
         XCTAssertTrue(button.waitForExistence(timeout: 3), file: file, line: line)
-        scrollUntilHittable(button, in: app)
         XCTAssertTrue(button.isHittable, file: file, line: line)
         button.tap()
+    }
+
+    @MainActor
+    private func continuationAction(in app: XCUIApplication) -> XCUIElement {
+        let fixedFooterAction = app.buttons["training-primary-action"]
+        if fixedFooterAction.exists { return fixedFooterAction }
+
+        let continueButton = app.buttons
+            .matching(NSPredicate(format: "label == %@", "Continue"))
+            .firstMatch
+        if continueButton.exists { return continueButton }
+
+        return app.buttons
+            .matching(NSPredicate(format: "label == %@", "View Summary"))
+            .firstMatch
     }
 
     @MainActor
@@ -695,11 +1005,8 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             }
 
             let button = app.buttons[label]
-            scrollUntilHittable(button, in: app)
             XCTAssertTrue(button.waitForExistence(timeout: 3), "Missing keypad button \(label)", file: file, line: line)
-            // XCTest performs a final scroll-to-visible when tapping a key in
-            // the panel's nested ScrollView. Geometry/hit sizes are covered by
-            // the dedicated layout suite rather than duplicated here.
+            XCTAssertTrue(button.isHittable, "Keypad button \(label) must be immediately hittable", file: file, line: line)
             button.tap()
         }
     }
@@ -723,9 +1030,202 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    private func fixedStageFrames(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> FixedStageFrames {
+        let window = app.windows.firstMatch
+        let stage = element(in: app, identifier: "training-fixed-stage")
+        let board = element(in: app, identifier: "training-board")
+        let responseDeck = element(in: app, identifier: "training-response-deck")
+        let moveStrip = element(in: app, identifier: "training-move-strip")
+
+        for surface in [window, stage, board, responseDeck, moveStrip] {
+            XCTAssertTrue(surface.waitForExistence(timeout: 3), "Missing fixed-stage surface \(surface)", file: file, line: line)
+        }
+
+        XCTAssertLessThanOrEqual(abs(board.frame.width - board.frame.height), 2, file: file, line: line)
+        XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(board.frame), file: file, line: line)
+        XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(responseDeck.frame), file: file, line: line)
+        XCTAssertEqual(moveStrip.frame.minX, board.frame.minX, accuracy: 2, file: file, line: line)
+        XCTAssertEqual(moveStrip.frame.width, board.frame.width, accuracy: 2, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(moveStrip.frame.minY, board.frame.maxY - 1, file: file, line: line)
+        XCTAssertLessThanOrEqual(moveStrip.frame.minY - board.frame.maxY, 6, file: file, line: line)
+        XCTAssertFalse(board.frame.intersects(moveStrip.frame), file: file, line: line)
+        XCTAssertFalse(responseDeck.frame.intersects(moveStrip.frame), file: file, line: line)
+        XCTAssertFalse(board.frame.intersects(responseDeck.frame), file: file, line: line)
+        if responseDeck.frame.minY >= moveStrip.frame.maxY - 1 {
+            XCTAssertEqual(responseDeck.frame.minX, board.frame.minX, accuracy: 2, file: file, line: line)
+            XCTAssertEqual(responseDeck.frame.width, board.frame.width, accuracy: 2, file: file, line: line)
+        }
+
+        return FixedStageFrames(
+            stage: stage.frame,
+            board: board.frame,
+            responseDeck: responseDeck.frame,
+            moveStrip: moveStrip.frame
+        )
+    }
+
+    @MainActor
+    private func assertFixedStageFrames(
+        _ expected: FixedStageFrames,
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let actual = fixedStageFrames(in: app, file: file, line: line)
+        assertFrame(actual.stage, approximatelyEquals: expected.stage, message: "Training stage moved", file: file, line: line)
+        assertFrame(actual.board, approximatelyEquals: expected.board, message: "Chessboard resized or moved", file: file, line: line)
+        assertFrame(actual.responseDeck, approximatelyEquals: expected.responseDeck, message: "Response deck resized or moved", file: file, line: line)
+        assertFrame(actual.moveStrip, approximatelyEquals: expected.moveStrip, message: "Move strip resized or moved", file: file, line: line)
+    }
+
+    @MainActor
+    private func assertVerticalGesturesDoNotMoveFixedStage(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let original = fixedStageFrames(in: app, file: file, line: line)
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 0.15)
+        assertFixedStageFrames(original, in: app, file: file, line: line)
+        app.swipeDown()
+        Thread.sleep(forTimeInterval: 0.15)
+        assertFixedStageFrames(original, in: app, file: file, line: line)
+    }
+
+    private func assertFrame(
+        _ actual: CGRect,
+        approximatelyEquals expected: CGRect,
+        tolerance: CGFloat = 2,
+        message: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let deltas = [
+            abs(actual.minX - expected.minX),
+            abs(actual.minY - expected.minY),
+            abs(actual.width - expected.width),
+            abs(actual.height - expected.height),
+        ]
+        XCTAssertTrue(
+            deltas.allSatisfy { $0 <= tolerance },
+            "\(message); expected \(expected), found \(actual)",
+            file: file,
+            line: line
+        )
+    }
+
+    @MainActor
+    private func assertCompleteFixedKeypadGeometry(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let deck = element(in: app, identifier: "training-response-deck")
+        let keypad = element(in: app, identifier: "san-keypad")
+        XCTAssertTrue(deck.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(keypad.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(deck.frame.insetBy(dx: -1, dy: -1).contains(keypad.frame), file: file, line: line)
+
+        let labels = [
+            "King", "Queen", "Rook", "Bishop", "Knight", "Capture", "Check", "Checkmate",
+            "File a", "File b", "File c", "File d", "File e", "File f", "File g", "File h",
+            "Rank 1", "Rank 2", "Rank 3", "Rank 4", "Rank 5", "Rank 6", "Rank 7", "Rank 8",
+            "Castle kingside", "Castle queenside",
+            "Promote to queen", "Promote to rook", "Promote to bishop", "Promote to knight",
+            "Delete last character", "Clear notation answer", "Check Answer",
+        ]
+        let controls = labels.map { app.buttons[$0] }
+        XCTAssertEqual(controls.count, 33, file: file, line: line)
+
+        for control in controls {
+            XCTAssertTrue(control.waitForExistence(timeout: 3), "Missing keypad control \(control)", file: file, line: line)
+            XCTAssertTrue(control.isHittable, "Keypad control \(control.label) is not immediately hittable", file: file, line: line)
+            XCTAssertGreaterThanOrEqual(control.frame.width, 43, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 43, file: file, line: line)
+            XCTAssertTrue(
+                deck.frame.insetBy(dx: -1, dy: -1).contains(control.frame),
+                "Keypad control \(control.label) is outside the fixed response deck",
+                file: file,
+                line: line
+            )
+        }
+
+        var rowCenters: [CGFloat] = []
+        for control in controls {
+            if !rowCenters.contains(where: { abs($0 - control.frame.midY) <= 2 }) {
+                rowCenters.append(control.frame.midY)
+            }
+        }
+        XCTAssertEqual(rowCenters.count, 5, "The fixed SAN keypad must occupy exactly five rows", file: file, line: line)
+
+        for (index, control) in controls.enumerated() {
+            for other in controls.dropFirst(index + 1) {
+                XCTAssertFalse(
+                    control.frame.intersects(other.frame),
+                    "Keypad control \(control.label) overlaps \(other.label)",
+                    file: file,
+                    line: line
+                )
+            }
+        }
+    }
+
+    @MainActor
+    private func assertMoveStripValue(
+        _ strip: XCUIElement,
+        contains requiredFragments: [String],
+        excludes forbiddenFragments: [String],
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let predicate = NSPredicate { object, _ in
+            guard let element = object as? XCUIElement,
+                  let value = element.value as? String
+            else { return false }
+            return requiredFragments.allSatisfy(value.contains)
+                && forbiddenFragments.allSatisfy { !value.contains($0) }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: strip)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [expectation], timeout: 3),
+            .completed,
+            "Move strip did not reach the expected redacted value; found \(String(describing: strip.value))",
+            file: file,
+            line: line
+        )
+    }
+
+    @MainActor
+    private func assertCurrentMoveGroupIsVisibleAndRedacted(
+        in strip: XCUIElement,
+        app: XCUIApplication,
+        excluding hiddenSAN: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let currentGroup = element(in: app, identifier: "training-move-strip-current-group")
+        XCTAssertTrue(currentGroup.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(
+            strip.frame.insetBy(dx: -1, dy: -1).contains(currentGroup.frame),
+            "The horizontal move strip did not follow its current move group",
+            file: file,
+            line: line
+        )
+        let sanitizedValue = currentGroup.value as? String ?? ""
+        XCTAssertTrue(sanitizedValue.contains("answer hidden"), file: file, line: line)
+        XCTAssertFalse(sanitizedValue.contains(hiddenSAN), file: file, line: line)
+    }
+
+    @MainActor
     private func scrollUntilHittable(_ element: XCUIElement, in app: XCUIApplication) {
-        // SwiftUI's LazyVGrid may omit offscreen keypad keys from the
-        // accessibility tree. Rewind toward the top first, then scan down.
+        // Practice configuration and supporting screens remain ordinary
+        // scrolling forms. The active fixed training stage never calls this
+        // helper; its essential controls must already be visible.
         var attempts = 0
         while !element.isHittable, attempts < 4 {
             app.swipeDown()
@@ -767,4 +1267,11 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             .matching(identifier: identifier)
             .firstMatch
     }
+}
+
+private struct FixedStageFrames {
+    let stage: CGRect
+    let board: CGRect
+    let responseDeck: CGRect
+    let moveStrip: CGRect
 }

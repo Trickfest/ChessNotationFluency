@@ -6,6 +6,48 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Squared the fixed response deck so its outer surface aligns with the chessboard
+  and no longer clips edge controls. It matches the board width whenever the
+  complete stacked stage fits; on a height-constrained standard-size iPhone it
+  may use the keypad's minimum usable width so it stays on the same screen
+  instead of requiring an `Open Answer` step. Side-by-side iPad and Mac layouts
+  retain an independently sized response column.
+- Gave the attached-keyboard toggle its own contained 44-point surface and more
+  breathing room from the SAN field and recovery actions. Replay and Reveal are
+  now consistent icon-only controls on every platform, with descriptive
+  VoiceOver labels and pointer help preserved. After reveal, the highlighted
+  answer-detail icon stays in Reveal's original slot instead of jumping across
+  Replay.
+- Made the pause sheet's `Resume Practice` and `End Practice` actions equal in
+  size and pinned them in an adaptive bottom action area so the secondary action
+  cannot be clipped by the default iPad sheet height.
+- Simplified automatic source and opponent presentations to a centered activity
+  indicator with no transient visible copy, while preserving the brief pacing
+  pause and a descriptive accessibility label.
+- Made `Done` and `Practice Again` equal-size summary actions, strengthened the
+  secondary action's dark-mode affordance with the shared accent, and reduced
+  the attached-keyboard hint to `Type SAN`.
+- Replaced the scroll-assisted training composition with a fixed practice stage:
+  standard training keeps the board, current task, answer controls, and recovery
+  actions visible without vertical scrolling, and the board does not resize as
+  input, correction, reveal, or advancement state changes.
+- Replaced the vertical scoresheet on the active training stage with a compact,
+  one-line, horizontally scrolling move strip attached directly below the
+  board at exactly the board's width. It follows the current move, keeps future
+  SAN redacted in both visible and accessibility content, and does not consume
+  additional vertical space as the game progresses.
+- Made the app-owned SAN keypad the required touch-only typed-input surface on
+  iPhone and iPad, with submission integrated into its stable five-row deck.
+  Physical-keyboard entry remains available when hardware is connected, and Mac
+  retains its native keyboard-first path.
+- Made focused practice resolve from the actual available pane rather than a
+  device category, selecting fixed stacked, side-by-side, short-wide, or
+  dedicated-answer presentations for narrow, split, resizable, and future
+  foldable-sized panes. Accessibility layouts may use the deliberate answer
+  presentation instead of shrinking or crowding essential controls.
+- Made permanent Mac navigation and practice commands reopen the app's single
+  main window when it has been closed, without reintroducing multi-window
+  training state.
 - Adapted Practice to the actual available iOS pane: direction choices share
   one row whenever they fit on iPhone or iPad, comfortable or compact vertical
   density is selected from the available height, and scrolling remains the
@@ -18,11 +60,13 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 - Streamlined routine exercise feedback to one brief `Correct` confirmation
   followed by automatic advancement, while retaining concise targeted coaching
   for wrong answers and explicit pacing after `Show Answer` or `Show Move`.
-- Made the app SAN keypad a distinct input mode on iPhone and iPad: selecting
-  it dismisses Apple's software keyboard, preserves the shared partial answer,
-  and still accepts physical-keyboard input without reopening the software
-  keyboard.
-- Rebuilt the SAN keypad with stable adaptive rows, wide untruncated castling
+- Removed Apple's general-purpose software keyboard from focused iPhone and
+  iPad training. Touch input uses the fixed app keypad, while an attached
+  keyboard feeds the same visible SAN buffer through a software-keyboard-
+  suppressed entry surface that acquires focus even when the keyboard is
+  already attached at launch. Showing or hiding the app keypad preserves the
+  partial answer and fixed stage.
+- Rebuilt the SAN keypad as a stable five-row deck, with wide untruncated castling
   shortcuts, single-line promotion and editing controls, and reliable touch
   targets across iPhone, iPad, and Mac layouts.
 - Distinguished exercises resolved with `Show Answer` or `Show Move` from
@@ -83,15 +127,17 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   canonical answer and a safe three-choice fallback.
 - Live Board-to-SAN and SAN-to-Board integration in the approved UI, including
   wrong and illegal board-attempt handling, correction without timeline
-  advancement, real scoresheets, opponent replay, and in-memory summaries.
+  advancement, the live one-line move strip, opponent replay, and in-memory
+  summaries.
 - Shared SAN input buffer and canonical app keypad with castling and promotion
   shortcuts, physical-keyboard availability monitoring on iPhone and iPad,
   manual keypad override, and native Mac focus, Return, Escape, and menu paths.
 - Functional UI coverage for live typed correction, multiple-choice and
   SAN-to-Board automatic advancement, pause/resume during the success cue, a
-  complete three-move session and summary, software-keyboard dismissal with
-  partial-answer preservation, and matching Home/About development identities,
-  while retaining the complete design-fixture suite.
+  complete three-move session and summary, touch-only app-keypad enforcement,
+  injected external-keyboard visibility and shared-buffer policy, and matching
+  Home/About development identities, while retaining the complete
+  design-fixture suite.
 - A secondary `Replay Move` action for Watch & Write that restores the exact
   pre-move board before replaying the source move, including captured pieces,
   without changing the session timeline or a partially entered SAN answer.

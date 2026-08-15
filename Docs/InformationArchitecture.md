@@ -252,17 +252,30 @@ Permanent controls:
 - current move/session progress in the toolbar or title area
 - `Game Info` at the trailing edge
 - the board and current exercise as the content focus
-- cumulative scoresheet adjacent to or below the board according to available
-  width
+- a one-line, horizontally scrolling move strip attached directly below the
+  board at exactly the board's width; it follows the current move and keeps the
+  active answer redacted
 - prompt and answer controls in the same visible training composition
-- for typed Board-to-SAN, `Show Keypad` beside the answer field whenever the
-  app keypad is hidden and `Hide Keypad` in the visible keypad header
+- a square-cornered response deck that matches the board width when the complete
+  stacked stage fits; on a shorter ordinary iPhone it may use the keypad's
+  minimum usable width beneath a slightly narrower centered board to keep it on the
+  same screen, while side-by-side layouts keep the response column independently
+  sized when additional width would add only empty space
+- for typed Board-to-SAN on iPhone and iPad, the app keypad is the required
+  touch-only input surface; when an external keyboard is detected, a compact
+  `Show Keypad` or `Hide Keypad` override may change which controls occupy the
+  fixed response deck without changing the board or clearing the answer
 
 Training has no standard Back button. Escape pauses on Mac; touch platforms use
-the visible Pause control. Physical-keyboard discovery determines the keypad's
-automatic presentation, while these two in-session controls provide the
-recoverable manual override without clearing the answer. Exact board, prompt,
-keypad, scoresheet, and responsive layouts belong to Steps 5 and 6.
+the visible Pause control. External-keyboard discovery determines the keypad's
+automatic presentation. Touch-only iPhone and iPad training never instantiates
+Apple's software keyboard, and an attached keyboard feeds the same SAN buffer
+through a software-keyboard-suppressed entry surface that acquires focus when
+the training view first appears. The visible attached-keyboard hint is simply
+`Type SAN`. Automatic move presentation uses a brief centered activity
+indicator without transient visible status prose. The fixed stage adapts from actual pane
+geometry; only a deliberate answer presentation may scroll when the complete
+board and response deck cannot physically coexist.
 
 ### Pause and safe early exit
 
@@ -272,9 +285,13 @@ and Mac. Automatic opponent presentation stops before the sheet appears.
 The sheet contains:
 
 - `Resume Practice` as the primary action
-- `End Practice` as a secondary, clearly labeled action
+- `End Practice` as an equal-size secondary action
 - reassurance that completed exercises are kept and the unanswered current
   exercise is not recorded
+
+Both actions remain pinned in the sheet's bottom action area while descriptive
+content adapts or scrolls, so neither action is clipped at the default iPad
+presentation height.
 
 Ending early proceeds to Session Summary; it never drops directly to Home.
 This makes the saved result visible and prevents an ambiguous destructive
@@ -380,16 +397,16 @@ last-save-wins.
 | App | Settings… | Command-Comma | Opens the native Settings window |
 | File | Import PGN… | Shift-Command-I | Opens the future-update explanation |
 | File | Manage Fluency Profile… | None | Opens Profile & Storage settings |
-| Practice | Quick Practice | Shift-Command-P | Starts immediately when the active profile is usable |
-| Practice | Configure Practice… | None | Selects Practice in the single main window |
+| Practice | Quick Practice | Shift-Command-P | Reopens the single main window and starts immediately when the active profile is usable |
+| Practice | Configure Practice… | None | Reopens the single main window and selects Practice |
 | Practice | Pause Practice / Resume Practice | Escape | Toggles the contextual pause state during Training |
 | Practice | End Practice… | None | Opens the safe early-exit choice; enabled only during Training |
 | Practice | Game Info | Command-I | Opens metadata for the active source game |
-| Practice | Show Keypad / Hide Keypad | None | Overrides automatic keypad visibility during typed Board-to-SAN |
-| Go | Home | Command-1 | Selects Home outside the focused journey |
-| Go | Practice | Command-2 | Selects full configuration outside the focused journey |
-| Go | Progress | Command-3 | Selects Progress outside the focused journey |
-| Go | Library | Command-4 | Selects Library outside the focused journey |
+| Practice | Show Keypad / Hide Keypad | None | Toggles the optional app keypad during typed Board-to-SAN while the Mac keyboard remains active |
+| Go | Home | Command-1 | Reopens the single main window and selects Home outside the focused journey |
+| Go | Practice | Command-2 | Reopens the single main window and selects full configuration outside the focused journey |
+| Go | Progress | Command-3 | Reopens the single main window and selects Progress outside the focused journey |
+| Go | Library | Command-4 | Reopens the single main window and selects Library outside the focused journey |
 | View | Show/Hide Sidebar | System standard | Uses the standard split-view command |
 
 Escape dismisses a non-destructive contextual presentation before it pauses the

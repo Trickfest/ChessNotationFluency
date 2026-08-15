@@ -19,13 +19,14 @@ The fixture catalog does **not** by itself prove:
 - canonical SAN generation, grading, correction, or distractor generation
 - progress calculations, statistics, or session persistence
 - profile creation, document opening, iCloud access, file coordination, or sync
-- physical-device behavior of keyboard connection detection and input switching
+- physical-device behavior of external-keyboard connection and key handling
 - purchases, content unlocking, or App Store behavior
 
 The first three items above are implemented and tested in the ordinary Step 15
 learning path except for PGN import; the fixture transitions remain visual
 evidence only. The keyboard monitor and pure visibility policy are implemented,
-but real iPad attach/detach behavior awaits physical hardware. Progress
+but real iPhone/iPad attach/detach, typing, deletion, and Return behavior awaits
+physical hardware. Progress
 calculations and all persistence, storage, purchase, and unlock behavior remain
 later work. The paintbrush badge and explicit fixture disclosures distinguish
 design states from working product behavior.
@@ -58,7 +59,7 @@ The design follows these principles:
 - Optional uppercase eyebrows use semibold caption text and restrained tracking.
 - Page explanations use body text with the semantic secondary foreground style.
 - Section labels and primary actions use headline weight.
-- SAN answers, scoresheet cells, and state counters use monospaced system text.
+- SAN answers, move-strip cells, and state counters use monospaced system text.
 - Metrics use a semibold `title2` value and a secondary caption label.
 - Text that can wrap uses a vertically flexible layout rather than truncation.
 
@@ -83,7 +84,7 @@ starting system, not a ban on context-specific native spacing.
 - Primary, secondary, tertiary, separator, background, and bar roles use
   semantic system styles.
 - Light and Dark Mode must carry the same hierarchy and legibility.
-- Selected rows, active scoresheet cells, and feedback backgrounds use restrained
+- Selected rows, active move-strip cells, and feedback backgrounds use restrained
   tinting plus a symbol, label, border, or selection trait.
 - Rounded secondary-background sections separate related content without heavy
   shadows or decorative glass.
@@ -120,17 +121,22 @@ starting system, not a ban on context-specific native spacing.
 - Wrong legal and illegal board moves use one concise corrective treatment and
   keep the exercise on the same source position.
 - At standard text sizes, multiple-choice SAN answers use a compact two-column
-  grid with at least 44-point touch targets. Each new prompt scrolls that grid
-  into view once so all four normal choices are immediately available on a
-  narrow phone without repeatedly moving the panel during feedback. At
-  accessibility text sizes the choices stack and remain reachable by scrolling.
-- A compact recovery row keeps `Replay Move`, `Show Answer`, and `Show Move`
-  secondary to the current primary task. Its visible bordered surfaces are
-  deliberately shallow while their touch targets remain at least 44 points;
-  the row stacks rather than compresses at accessibility Dynamic Type sizes.
+  grid with at least 44-point touch targets inside the fixed response deck. All
+  four normal choices remain available without vertically scrolling the
+  training stage. At accessibility text sizes the choices stack in a deliberate
+  answer presentation when the main stage cannot contain them comfortably.
+- A compact recovery row uses consistent icon-only Replay and Reveal controls
+  while preserving the explicit VoiceOver actions `Replay Move`, `Show Answer`,
+  and `Show Move` plus pointer help. Reveal's trailing slot becomes the tinted
+  answer-detail control after use, so neither recovery control jumps when the
+  answer is shown. The row remains secondary to the current primary task. Its
+  visible bordered surfaces are deliberately shallow while their touch targets
+  remain at least 44 points;
+  accessibility layouts move it into the deliberate answer presentation rather
+  than compressing it or growing the standard stage.
 - `Replay Move` appears only where Watch & Write has an observed learner move
   to replay. It restores the pre-move board long enough for a captured piece to
-  reappear, then presents the same source move without changing the scoresheet,
+  reappear, then presents the same source move without changing the move strip,
   prior attempts, or partially entered SAN.
 - `Show Answer` resolves Watch & Write with the canonical SAN; `Show Move`
   resolves Read & Play by applying and presenting the canonical source move.
@@ -140,14 +146,54 @@ starting system, not a ban on context-specific native spacing.
   first-try credit. Session summaries identify them separately as `Shown`.
 - Correct, incorrect, wrong legal move, and illegal move remain distinguishable
   through symbols and text without relying on red, green, or orange alone.
-- The SAN keypad uses stable semantic rows rather than an adaptive stream of
-  equal-width buttons. Castling shortcuts occupy a dedicated, wider row;
-  promotion and editing controls remain single-line and at least 44 points high
-  on touch platforms.
-- Selecting the app SAN keypad on iPhone or iPad is an input-mode change: the
-  editable field resigns focus so Apple's software keyboard is dismissed, the
-  partial SAN remains in the shared buffer, and a non-text focus target keeps
-  physical-keyboard entry available without summoning the software keyboard.
+- The SAN keypad uses a stable five-row response deck rather than an adaptive
+  stream of equal-width buttons. Castling shortcuts are wide enough to remain
+  legible; promotion, editing, and the integrated Check or Continue action stay
+  single-line and at least 44 points high on touch platforms.
+- The response deck has square outer corners, matching the board's geometry and
+  avoiding edge-control clipping. In a stacked composition it shares the
+  board's exact width whenever the complete stage fits. A height-constrained
+  ordinary iPhone may center a slightly narrower board over the minimum-width deck
+  to preserve the fixed keypad on one screen; a side-by-side composition may
+  keep a narrower response column when matching the board would create unused
+  space.
+- Automatic source and opponent presentations preserve their short pacing hold
+  with one centered activity indicator. Transient status prose is omitted from
+  the visible UI but remains available as the indicator's accessibility label.
+- Touch-only typed practice on iPhone and iPad always uses the app SAN keypad;
+  Apple's general-purpose software keyboard is not part of focused training.
+  When a physical keyboard is present, a software-keyboard-suppressed entry
+  surface feeds the same visible SAN buffer and acquires input focus when the
+  training view first appears. A manual keypad override preserves the partial
+  answer without preventing attached-hardware input. Mac retains its native
+  editable keyboard-first surface.
+- An attached-keyboard idle hint is limited to `Type SAN`; the adjacent primary
+  action and standard Return behavior need no repeated instruction.
+
+### Fixed Training Stage
+
+Focused practice is a fixed stage, not a scrolling form. At standard training
+sizes:
+
+- the board, current task, answer or move controls, and essential recovery
+  actions remain available without vertical scrolling
+- the board and response-deck frames remain stable across awaiting-answer,
+  incorrect, replay, reveal, correct, opponent-playback, and next-prompt states
+- one redaction-safe horizontal move strip replaces the tall scoresheet; it is
+  attached directly below the board at exactly the board's width and follows
+  the active move while keeping the hidden learner SAN out of visible and
+  accessibility output
+- compact feedback reuses an existing response-deck slot instead of inserting
+  another row that would move surrounding content
+- touch-only iPhone and iPad typed practice reserves the same five-row app
+  keypad deck throughout the exercise, with submission integrated into it
+
+The resolver uses the actual available pane dimensions and accessibility text
+requirement, never a device-name test. It may choose a stacked stage, a
+side-by-side stage, a short-wide stage, or a deliberate answer presentation.
+The last option is an intentional accessibility and extreme-geometry behavior,
+not permission to return to an internally scrolling or dynamically shrinking
+main stage.
 
 ### Copy
 
@@ -166,11 +212,11 @@ layout everywhere.
 
 | Context | Browsing shell | Focused practice | Supporting presentation |
 | --- | --- | --- | --- |
-| Compact iPhone | Four native tabs, each with its own navigation stack; toolbar Settings | Board above the prompt and answer region; tab bar removed | Game Info pushes from Library; contextual information and Settings use sheets |
-| Large or landscape iPhone | Compact shell remains; available width may enable a side-by-side practice composition | Board stays square and essential answer controls remain reachable | Native adaptive sheets; no fixed desktop-width panel |
-| Regular iPad | Sidebar/detail split with visually separated Settings | Side-by-side board and exercise panel when width permits | Library uses list/detail; narrow multitasking collapses to the compact shell |
-| iPad multitasking | Size class and available geometry, not device identity, determine the shell | Narrow scenes use compact composition; wider scenes preserve board dominance | Sheets and popovers retain native adaptation |
-| Mac | Single resizable main window with sidebar; native Settings scene | Side-by-side board and exercise panel in the same window | Native menus, keyboard shortcuts, list/detail Library, and resizable panes |
+| Compact iPhone | Four native tabs, each with its own navigation stack; toolbar Settings | Fixed stacked board and response deck; an extreme short pane may use the dedicated answer presentation | Game Info pushes from Library; contextual information and Settings use sheets |
+| Large or landscape iPhone | Compact shell remains; the current pane may enable a side-by-side or short-wide practice composition | Board stays square and does not resize as the exercise changes state | Native adaptive sheets; no fixed desktop-width panel |
+| Regular iPad | Sidebar/detail split with visually separated Settings | Fixed side-by-side stage when the detail pane permits; stacked or dedicated-answer adaptation in narrower panes | Library uses list/detail; narrow multitasking collapses to the compact shell |
+| iPad multitasking | Available pane geometry, not device identity, determines the shell and training composition | Narrow scenes use fixed stacked or dedicated-answer presentation; wider scenes preserve board dominance side by side | Sheets and popovers retain native adaptation |
+| Mac | Single resizable main window with sidebar; native Settings scene | Fixed side-by-side stage in ordinary windows, with actual-pane adaptation as the window narrows | Native menus, keyboard shortcuts, list/detail Library, and resizable panes |
 
 Browsing pages scroll and cap their readable content width. Metric collections
 fall back from a horizontal row to a vertical stack when accessibility text
@@ -184,8 +230,9 @@ scrolling as the final fallback. Supporting sheets avoid fixed iOS minimum
 sizes and allow content to scroll.
 
 The Mac main window currently opens at 1180 by 780 points and has a 760 by 520
-point minimum. A vertically constrained regular practice layout may scroll its
-exercise panel while the board remains outside that scroll region.
+point minimum. Focused practice does not make a vertically constrained response
+panel scroll or resize the board; the actual-pane resolver changes the complete
+composition instead.
 
 ## Accessibility And User Preference Intent
 
@@ -196,14 +243,18 @@ exercise panel while the board remains outside that scroll region.
 - Headers may wrap; primary actions and recovery choices must remain reachable.
 - Horizontal metrics, session rows, and picker groups must adopt vertical or
   menu-based alternatives before they become cramped.
-- The board may become smaller, but it must remain square and must not force the
-  prompt or essential answer action offscreen without a reachable alternative.
+- The board remains square and must not resize merely because the answer or
+  feedback state changed. When enlarged text cannot coexist comfortably with
+  the board and response deck, use the deliberate answer presentation instead
+  of clipping, internal scrolling, or shrinking touch targets.
 
 ### VoiceOver And Nonvisual Meaning
 
 - Page titles and important state titles expose heading traits.
 - Selected configuration choices expose the selected trait.
-- Scoresheet and feedback groups provide combined, meaningful descriptions.
+- The move strip and feedback groups provide combined, meaningful descriptions.
+- The move strip announces the active learner cell as hidden until it is
+  supplied or revealed and never exposes future SAN through accessibility.
 - Shortcut keys need spoken meanings such as “Castle kingside,” not just a
   literal reading of punctuation.
 - Read-only board fixtures need a useful orientation/state description. The
@@ -236,8 +287,9 @@ exercise panel while the board remains outside that scroll region.
 ### Keyboard, Focus, And Pointer
 
 - Native controls preserve platform focus rings and Full Keyboard Access.
-- The typed-answer fixture establishes the placement of a focusable SAN entry;
-  it does not implement physical-keyboard detection.
+- The typed-answer fixture establishes the placement of the shared SAN buffer.
+  Ordinary touch-only iPhone and iPad practice uses the app keypad; ordinary
+  hardware-keyboard practice and Mac expose the focusable entry path.
 - Mac menus expose Quick Practice, practice configuration, pause/resume, Game
   Info, Replay Move with Command-R, answer/move reveal, keypad visibility, and
   destination navigation.

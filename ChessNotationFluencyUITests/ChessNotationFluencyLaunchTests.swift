@@ -292,7 +292,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     @MainActor
     func testPrimaryTrainingPresentations() {
         let presentations: [(state: String, requiredIdentifiers: [String])] = [
-            ("training-b2san-typed-white-opening", ["san-answer", "show-san-keypad"]),
+            ("training-b2san-typed-white-opening", ["san-answer"]),
             ("training-b2san-keypad-white-middlegame", ["san-answer", "san-keypad"]),
             ("training-b2san-keypad-black-middlegame", ["san-answer", "san-keypad"]),
             ("training-b2san-choice-white-endgame", ["multiple-choice-answers"]),
@@ -303,6 +303,8 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         for presentation in presentations {
             let app = launchDesignState(presentation.state)
             assertTrainingFoundation(in: app)
+            XCTAssertTrue(element(in: app, identifier: "training-response-deck").exists)
+            XCTAssertTrue(element(in: app, identifier: "training-move-strip").exists)
             for identifier in presentation.requiredIdentifiers {
                 XCTAssertTrue(
                     element(in: app, identifier: identifier).exists,
@@ -310,9 +312,6 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
                 )
             }
 
-            if presentation.state == "training-b2san-typed-white-opening" {
-                XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
-            }
             if presentation.state == "training-b2san-choice-white-endgame" {
                 XCTAssertFalse(app.staticTexts["Choose one answer above"].exists)
             }
@@ -332,15 +331,16 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         for identifier in ["choice-g8=Q+", "choice-g8Q+", "choice-g8=Q", "choice-g8=R+"] {
             let choice = app.buttons[identifier]
             XCTAssertTrue(choice.waitForExistence(timeout: 3))
-            if !choice.isHittable {
-                scrollUntilHittable(choice, in: app, direction: .down)
-            }
-            if !choice.isHittable {
-                scrollUntilHittable(choice, in: app, direction: .up)
-            }
-            XCTAssertTrue(choice.isHittable, "\(identifier) should remain reachable at Accessibility 3")
+            XCTAssertTrue(choice.isHittable, "\(identifier) should be immediately reachable at Accessibility 3")
             XCTAssertGreaterThanOrEqual(choice.frame.height, 43)
+            XCTAssertTrue(
+                element(in: app, identifier: "training-response-deck")
+                    .frame.insetBy(dx: -1, dy: -1)
+                    .contains(choice.frame),
+                "\(identifier) should remain inside the fixed response deck"
+            )
         }
+        assertVerticalGesturesDoNotMoveTrainingStage(in: app)
         XCTAssertFalse(app.staticTexts["Choose one answer above"].exists)
     }
     #endif
@@ -357,8 +357,9 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         board.coordinate(withNormalizedOffset: CGVector(dx: 1.5 / 8, dy: 3.5 / 8)).tap()
 
         assertDesignState("training-answer-correct", in: app)
-        XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
-        XCTAssertTrue(app.staticTexts["Correct"].exists)
+        let feedback = element(in: app, identifier: "training-feedback")
+        XCTAssertTrue(feedback.exists)
+        XCTAssertEqual(feedback.label, "Correct")
         XCTAssertFalse(app.staticTexts["Accepted move"].exists)
     }
 
@@ -370,9 +371,6 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         app.buttons["choice-g8=Q"].tap()
         assertDesignState("training-answer-incorrect", in: app)
         XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
-
-        footerAction(in: app, label: "Try Again").tap()
-        assertDesignState("training-b2san-choice-white-endgame", in: app)
 
         app.buttons["choice-g8=Q+"].tap()
         assertDesignState("training-answer-correct", in: app)
@@ -390,9 +388,9 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     func testCorrectionBoardErrorsOrientationOpponentMoveAndPauseStates() {
         let states: [(state: String, identifiers: [String])] = [
             ("training-targeted-correction", ["training-feedback", "san-answer"]),
-            ("training-board-move-wrong", ["training-feedback", "board-move-instruction"]),
-            ("training-board-move-illegal", ["training-feedback", "board-move-instruction"]),
-            ("training-preceding-opponent-orientation", ["training-status"]),
+            ("training-board-move-wrong", ["training-feedback", "training-primary-action"]),
+            ("training-board-move-illegal", ["training-feedback", "training-primary-action"]),
+            ("training-preceding-opponent-orientation", ["training-primary-action"]),
             ("training-opponent-move-playing", ["training-status"]),
             ("training-paused", ["pause-root", "pause-title", "resume-practice", "end-practice"]),
         ]
@@ -405,16 +403,43 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
                     "\(state.state) is missing \(identifier)"
                 )
             }
+            if state.state == "training-opponent-move-playing" {
+                XCTAssertFalse(app.staticTexts["Opponent reply"].exists)
+            }
+            if state.state == "training-paused" {
+                let window = app.windows.firstMatch
+                let resume = app.buttons["resume-practice"]
+                let end = app.buttons["end-practice"]
+                XCTAssertTrue(resume.isHittable)
+                XCTAssertTrue(end.isHittable)
+                XCTAssertEqual(resume.frame.width, end.frame.width, accuracy: 2)
+                XCTAssertEqual(resume.frame.height, end.frame.height, accuracy: 2)
+                XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(resume.frame))
+                XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(end.frame))
+                XCTAssertFalse(resume.frame.intersects(end.frame))
+            }
             app.terminate()
         }
 
         let correctionApp = launchDesignState("training-targeted-correction")
         footerAction(in: correctionApp, label: "Check Answer").tap()
         assertDesignState("training-answer-correct", in: correctionApp)
-        XCTAssertTrue(element(in: correctionApp, identifier: "training-feedback").exists)
-        XCTAssertTrue(correctionApp.staticTexts["Correct"].exists)
+        let feedback = element(in: correctionApp, identifier: "training-feedback")
+        XCTAssertTrue(feedback.exists)
+        XCTAssertEqual(feedback.label, "Correct")
         XCTAssertFalse(correctionApp.staticTexts["Rxe7+ includes the capture and check markers."].exists)
         correctionApp.terminate()
+    }
+
+    @MainActor
+    func testOpponentPresentationUsesSpinnerWithoutVisibleStatusCopy() {
+        let app = launchDesignState("training-opponent-move-playing")
+        defer { app.terminate() }
+
+        let status = element(in: app, identifier: "training-status")
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        XCTAssertEqual(status.label, "Opponent reply")
+        XCTAssertFalse(app.staticTexts["Opponent reply"].exists)
     }
 
     @MainActor
@@ -422,7 +447,14 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         for state in ["summary-complete", "summary-ended-early"] {
             let app = launchDesignState(state)
             XCTAssertTrue(app.staticTexts["summary-title"].waitForExistence(timeout: 5))
-            XCTAssertTrue(app.buttons["summary-done"].exists)
+            let done = app.buttons["summary-done"]
+            let practiceAgain = app.buttons["summary-practice-again"]
+            XCTAssertTrue(done.exists)
+            XCTAssertTrue(practiceAgain.exists)
+            XCTAssertTrue(done.isHittable)
+            XCTAssertTrue(practiceAgain.isHittable)
+            XCTAssertEqual(done.frame.width, practiceAgain.frame.width, accuracy: 1)
+            XCTAssertEqual(done.frame.height, practiceAgain.frame.height, accuracy: 1)
             app.terminate()
         }
     }
@@ -472,6 +504,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         assertKeypadGeometry(in: app)
         XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
         XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
+        assertVerticalGesturesDoNotMoveTrainingStage(in: app)
     }
 
     @MainActor
@@ -482,14 +515,42 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         let app = launchDesignState("training-b2san-keypad-white-middlegame")
         defer { app.terminate() }
 
-        assertTrainingGeometry(in: app)
-        assertKeypadGeometry(in: app)
-        XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
-        XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
-
+        let window = app.windows.firstMatch
         let board = element(in: app, identifier: "training-board")
-        let panel = element(in: app, identifier: "training-panel")
-        XCTAssertFalse(board.frame.intersects(panel.frame), "Landscape board and answer panel overlap")
+        let pagedStage = element(in: app, identifier: "training-paged-stage")
+        let openAnswer = app.buttons["open-training-answer"]
+        XCTAssertTrue(window.waitForExistence(timeout: 3))
+        XCTAssertTrue(board.waitForExistence(timeout: 5))
+        if pagedStage.waitForExistence(timeout: 1) {
+            XCTAssertTrue(openAnswer.waitForExistence(timeout: 3))
+            XCTAssertTrue(openAnswer.isHittable)
+            XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(board.frame))
+            XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(openAnswer.frame))
+            XCTAssertFalse(board.frame.intersects(openAnswer.frame))
+
+            let originalBoardFrame = board.frame
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 0.15)
+            assertFrame(
+                board.frame,
+                approximatelyEquals: originalBoardFrame,
+                message: "Vertical swipe moved or resized the paged board"
+            )
+
+            openAnswer.tap()
+            XCTAssertTrue(element(in: app, identifier: "training-answer-stage").waitForExistence(timeout: 3))
+            assertKeypadGeometry(in: app)
+            XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
+            XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
+        } else {
+            // A wide landscape pane, such as a full-size iPad, keeps the full
+            // response deck beside the board instead of introducing a page.
+            assertTrainingGeometry(in: app)
+            assertKeypadGeometry(in: app)
+            XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
+            XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
+            assertVerticalGesturesDoNotMoveTrainingStage(in: app)
+        }
     }
 
     @MainActor
@@ -577,9 +638,10 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         line: UInt = #line
     ) {
         XCTAssertTrue(element(in: app, identifier: "training-board").waitForExistence(timeout: 5), file: file, line: line)
-        XCTAssertTrue(element(in: app, identifier: "training-panel").exists, file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-fixed-stage").exists, file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-response-deck").exists, file: file, line: line)
         XCTAssertTrue(element(in: app, identifier: "training-prompt").exists, file: file, line: line)
-        XCTAssertTrue(element(in: app, identifier: "training-scoresheet").exists, file: file, line: line)
+        XCTAssertTrue(element(in: app, identifier: "training-move-strip").exists, file: file, line: line)
         XCTAssertTrue(app.buttons["pause-practice"].exists, file: file, line: line)
     }
 
@@ -593,11 +655,26 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
         let window = app.windows.firstMatch
         let board = element(in: app, identifier: "training-board")
-        let panel = element(in: app, identifier: "training-panel")
+        let moveStrip = element(in: app, identifier: "training-move-strip")
+        let panel = element(in: app, identifier: "training-response-deck")
         XCTAssertTrue(window.waitForExistence(timeout: 3), file: file, line: line)
         XCTAssertLessThanOrEqual(abs(board.frame.width - board.frame.height), 2, file: file, line: line)
         XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(board.frame), "Board is outside the app window", file: file, line: line)
-        XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(panel.frame), "Answer panel is outside the app window", file: file, line: line)
+        XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(panel.frame), "Response deck is outside the app window", file: file, line: line)
+        XCTAssertEqual(moveStrip.frame.minX, board.frame.minX, accuracy: 2, file: file, line: line)
+        XCTAssertEqual(moveStrip.frame.width, board.frame.width, accuracy: 2, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(moveStrip.frame.minY, board.frame.maxY - 1, file: file, line: line)
+        XCTAssertLessThanOrEqual(moveStrip.frame.minY - board.frame.maxY, 6, file: file, line: line)
+        XCTAssertFalse(board.frame.intersects(moveStrip.frame), "Board and move strip overlap", file: file, line: line)
+        XCTAssertFalse(moveStrip.frame.intersects(panel.frame), "Move strip and response deck overlap", file: file, line: line)
+        XCTAssertFalse(board.frame.intersects(panel.frame), "Board and response deck overlap", file: file, line: line)
+        if panel.frame.minY >= moveStrip.frame.maxY - 1 {
+            XCTAssertEqual(panel.frame.midX, board.frame.midX, accuracy: 2, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(panel.frame.width, board.frame.width - 2, file: file, line: line)
+            if board.frame.width >= 363 {
+                XCTAssertEqual(panel.frame.width, board.frame.width, accuracy: 2, file: file, line: line)
+            }
+        }
     }
 
     @MainActor
@@ -606,18 +683,28 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
+        let labels = [
+            "King", "Queen", "Rook", "Bishop", "Knight", "Capture", "Check", "Checkmate",
+            "File a", "File b", "File c", "File d", "File e", "File f", "File g", "File h",
+            "Rank 1", "Rank 2", "Rank 3", "Rank 4", "Rank 5", "Rank 6", "Rank 7", "Rank 8",
+            "Castle kingside", "Castle queenside",
+            "Promote to queen", "Promote to rook", "Promote to bishop", "Promote to knight",
+            "Delete last character", "Clear notation answer", "Check Answer",
+        ]
+        let controls = labels.map { app.buttons[$0] }
+        let responseDeck = element(in: app, identifier: "training-response-deck")
+
+        for key in controls {
+            XCTAssertTrue(key.waitForExistence(timeout: 3), "Missing keypad control \(key)", file: file, line: line)
+            XCTAssertTrue(key.isHittable, "Keypad control \(key.label) is not immediately hittable", file: file, line: line)
+            XCTAssertGreaterThanOrEqual(key.frame.width, 43, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(key.frame.height, 43, file: file, line: line)
+            XCTAssertTrue(responseDeck.frame.insetBy(dx: -1, dy: -1).contains(key.frame), file: file, line: line)
+        }
+
         let king = app.buttons["King"]
         let castleKingSide = app.buttons["Castle kingside"]
         let castleQueenSide = app.buttons["Castle queenside"]
-        let delete = app.buttons["Delete last character"]
-        let clear = app.buttons["Clear notation answer"]
-
-        for key in [king, castleKingSide, castleQueenSide, delete, clear] {
-            XCTAssertTrue(key.waitForExistence(timeout: 3), "Missing keypad control \(key)", file: file, line: line)
-            XCTAssertGreaterThanOrEqual(key.frame.width, 43, file: file, line: line)
-            XCTAssertGreaterThanOrEqual(key.frame.height, 43, file: file, line: line)
-        }
-
         XCTAssertLessThanOrEqual(
             abs(castleKingSide.frame.midY - castleQueenSide.frame.midY),
             2,
@@ -625,17 +712,52 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             file: file,
             line: line
         )
-        XCTAssertGreaterThan(
-            castleKingSide.frame.width,
-            king.frame.width * 1.75,
-            "Castling shortcuts should be materially wider than ordinary keys",
-            file: file,
-            line: line
-        )
-        XCTAssertGreaterThan(
-            castleQueenSide.frame.width,
-            king.frame.width * 1.75,
-            "Castling shortcuts should be materially wider than ordinary keys",
+        XCTAssertGreaterThan(castleKingSide.frame.width, king.frame.width * 1.75, file: file, line: line)
+        XCTAssertGreaterThan(castleQueenSide.frame.width, king.frame.width * 1.75, file: file, line: line)
+
+        var rowCenters: [CGFloat] = []
+        for control in controls where !rowCenters.contains(where: { abs($0 - control.frame.midY) <= 2 }) {
+            rowCenters.append(control.frame.midY)
+        }
+        XCTAssertEqual(rowCenters.count, 5, "The fixed keypad must occupy five rows", file: file, line: line)
+    }
+
+    @MainActor
+    private func assertVerticalGesturesDoNotMoveTrainingStage(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let board = element(in: app, identifier: "training-board")
+        let deck = element(in: app, identifier: "training-response-deck")
+        let originalBoard = board.frame
+        let originalDeck = deck.frame
+
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 0.15)
+        assertFrame(board.frame, approximatelyEquals: originalBoard, message: "Vertical swipe moved or resized the board", file: file, line: line)
+        assertFrame(deck.frame, approximatelyEquals: originalDeck, message: "Vertical swipe moved or resized the response deck", file: file, line: line)
+
+        app.swipeDown()
+        Thread.sleep(forTimeInterval: 0.15)
+        assertFrame(board.frame, approximatelyEquals: originalBoard, message: "Reverse swipe moved or resized the board", file: file, line: line)
+        assertFrame(deck.frame, approximatelyEquals: originalDeck, message: "Reverse swipe moved or resized the response deck", file: file, line: line)
+    }
+
+    private func assertFrame(
+        _ actual: CGRect,
+        approximatelyEquals expected: CGRect,
+        tolerance: CGFloat = 2,
+        message: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertTrue(
+            abs(actual.minX - expected.minX) <= tolerance
+                && abs(actual.minY - expected.minY) <= tolerance
+                && abs(actual.width - expected.width) <= tolerance
+                && abs(actual.height - expected.height) <= tolerance,
+            "\(message); expected \(expected), found \(actual)",
             file: file,
             line: line
         )

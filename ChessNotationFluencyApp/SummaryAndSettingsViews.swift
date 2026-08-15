@@ -72,26 +72,33 @@ struct SessionSummaryView: View {
                     .accessibilityIdentifier("session-summary-metrics")
 
                     VStack(spacing: 10) {
-                        Button("Done") {
+                        Button {
                             model.finishSummary()
+                        } label: {
+                            Text("Done")
+                                .frame(maxWidth: .infinity, minHeight: 22)
                         }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
-                        .frame(maxWidth: 420)
                         .accessibilityIdentifier("summary-done")
 
-                        Button("Practice Again") {
+                        Button {
                             model.startPractice()
+                        } label: {
+                            Text("Practice Again")
+                                .frame(maxWidth: .infinity, minHeight: 22)
                         }
                         .buttonStyle(.bordered)
+                        .tint(FluencyDesign.accent)
                         .controlSize(.large)
-                        .frame(maxWidth: 420)
+                        .accessibilityIdentifier("summary-practice-again")
 
                         Button("View Progress") {
                             model.showProgress()
                         }
                         .buttonStyle(.plain)
                     }
+                    .frame(maxWidth: 240)
 
                     if model.isUsingDesignFixtures {
                         Text("All values shown here are fixed design fixtures.")

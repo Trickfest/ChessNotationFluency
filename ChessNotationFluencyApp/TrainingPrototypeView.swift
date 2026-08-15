@@ -6,13 +6,13 @@ import SwiftUI
 
 struct TrainingPrototypeView: View {
     @Bindable var model: FluencyPrototypeModel
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
     @Environment(\.designPreviewReduceMotion) private var previewReduceMotion
     @FocusState private var isSANFieldFocused: Bool
     @FocusState private var isSANHardwareCaptureFocused: Bool
+    @State private var isPagedAnswerPresented = false
 
     @State private var boardModel = ChessBoardModel(
         fen: initialFEN,
@@ -41,6 +41,13 @@ struct TrainingPrototypeView: View {
             || model.trainingState == .sanBoardBlackEndgame
     }
 
+    private var responseDeckKind: TrainingResponseDeckKind {
+        if model.direction == .sanToBoard {
+            return .boardMove
+        }
+        return model.answerMethod == .multipleChoice ? .multipleChoice : .typedSAN
+    }
+
     var body: some View {
         observedTrainingScene
     }
@@ -48,11 +55,28 @@ struct TrainingPrototypeView: View {
     private var trainingScene: some View {
         NavigationStack {
             GeometryReader { proxy in
-                if usesSideBySideLayout(in: proxy.size) {
-                    sideBySideLayout(size: proxy.size)
-                } else {
-                    stackedLayout(size: proxy.size)
+                let layout = TrainingStageLayout.resolve(
+                    in: proxy.size,
+                    responseKind: responseDeckKind,
+                    usesAccessibilityText: dynamicTypeSize.isAccessibilitySize
+                )
+                switch layout.presentation {
+                case .stacked:
+                    stackedLayout(layout: layout)
+                case .sideBySide:
+                    sideBySideLayout(layout: layout)
+                case .compactOverlay:
+                    compactOverlayLayout(layout: layout)
+                case .paged:
+                    pagedLayout(layout: layout)
                 }
+            }
+            .background {
+                Color.clear
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Fixed training stage")
+                    .accessibilityIdentifier("training-fixed-stage")
+                    .allowsHitTesting(false)
             }
             .navigationTitle(fixture.navigationTitle)
             #if os(iOS)
@@ -67,6 +91,16 @@ struct TrainingPrototypeView: View {
         .sheet(isPresented: $model.isGameInfoPresented) {
             GameInfoPreviewView(catalogGame: model.activeCatalogGame)
         }
+        #if os(iOS)
+        .fullScreenCover(isPresented: $isPagedAnswerPresented) {
+            pagedAnswerSurface
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        #else
+        .sheet(isPresented: $isPagedAnswerPresented) {
+            pagedAnswerSurface
+        }
+        #endif
     }
 
     private var observedTrainingScene: some View {
@@ -78,12 +112,21 @@ struct TrainingPrototypeView: View {
         .onChange(of: model.perspective) { _, _ in configureBoard() }
         .onChange(of: model.liveBoardRevision) { _, _ in configureBoard() }
         .onChange(of: model.liveSessionPhase) { previousPhase, newPhase in
-            synchronizeSANFocus()
             announceCorrectAnswerIfNeeded(from: previousPhase, to: newPhase)
+            if newPhase == "orienting"
+                || newPhase == "presentingLearnerMove"
+                || newPhase == "replayingOpponent"
+                || newPhase == "completed" {
+                isPagedAnswerPresented = false
+            }
         }
-        .onChange(of: model.isKeypadVisible) { _, _ in synchronizeSANFocus() }
-        .onChange(of: model.liveInputState.isPhysicalKeyboardConnected) { _, _ in
-            synchronizeSANFocus()
+        .onChange(of: model.isReplayingLiveMove) { _, isReplaying in
+            // Replay must reveal the restored pre-move position and captured
+            // piece. A dedicated answer page therefore yields to the board as
+            // soon as replay begins.
+            if isReplaying {
+                isPagedAnswerPresented = false
+            }
         }
         .onChange(of: model.physicalKeyboardMonitor.isPhysicalKeyboardAvailable) { _, available in
             model.physicalKeyboardAvailabilityChanged(available)
@@ -95,7 +138,6 @@ struct TrainingPrototypeView: View {
             model.automaticCorrectAdvanceAccessibilityChanged(
                 isVoiceOverEnabled: isVoiceOverEnabled
             )
-            synchronizeSANFocus()
         }
     }
 
@@ -127,60 +169,204 @@ struct TrainingPrototypeView: View {
         }
     }
 
-    private func usesSideBySideLayout(in size: CGSize) -> Bool {
-        #if os(macOS)
-        true
-        #else
-        horizontalSizeClass == .regular || (size.width >= 560 && size.width > size.height)
-        #endif
-    }
-
-    private func stackedLayout(size: CGSize) -> some View {
-        let horizontalPadding: CGFloat = 12
-        let availableWidth = max(0, size.width - horizontalPadding * 2)
-        let desiredPanelHeight: CGFloat = dynamicTypeSize.isAccessibilitySize ? 430 : 390
-        let availableBoardHeight = max(150, size.height - desiredPanelHeight - 10)
-        let boardSide = min(availableWidth, availableBoardHeight, 430)
-        let panelHeight = max(0, size.height - boardSide - 10)
-
-        return VStack(spacing: 10) {
-            trainingBoard(side: boardSide)
-            ExercisePanel(
+    private func stackedLayout(layout: TrainingStageLayout) -> some View {
+        VStack(spacing: layout.stageSpacing) {
+            trainingBoardRegion(layout: layout, boardSide: layout.boardSide)
+            FixedTrainingResponsePanel(
                 model: model,
                 fixture: fixture,
-                isCompact: true,
+                kind: responseDeckKind,
                 isSANFieldFocused: $isSANFieldFocused,
                 isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
             )
-                .frame(maxWidth: 600, maxHeight: panelHeight)
+            .frame(width: layout.responseDeckWidth)
         }
-        .padding(.horizontal, horizontalPadding)
-        .padding(.vertical, 5)
+        .padding(layout.outerPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private func sideBySideLayout(size: CGSize) -> some View {
-        let padding: CGFloat = size.width < 900 ? 12 : 22
-        let spacing: CGFloat = size.width < 900 ? 12 : 24
-        let panelWidth = min(500, max(320, size.width * 0.43))
-        let boardWidth = max(180, size.width - panelWidth - spacing - padding * 2)
-        let boardHeight = max(180, size.height - padding * 2)
-        let boardSide = min(boardWidth, boardHeight, 680)
-
-        return HStack(spacing: spacing) {
-            trainingBoard(side: boardSide)
-            ExercisePanel(
+    private func sideBySideLayout(layout: TrainingStageLayout) -> some View {
+        HStack(spacing: layout.stageSpacing) {
+            trainingBoardRegion(layout: layout, boardSide: layout.boardSide)
+            FixedTrainingResponsePanel(
                 model: model,
                 fixture: fixture,
-                isCompact: size.height < 640,
+                kind: responseDeckKind,
                 isSANFieldFocused: $isSANFieldFocused,
                 isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
             )
-                .frame(width: panelWidth)
-                .frame(maxHeight: .infinity)
+            .frame(width: layout.responseDeckWidth)
         }
-        .padding(padding)
+        .padding(layout.outerPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Short, wide panes keep full-size keys while allowing a slightly smaller
+    /// board so its permanently attached move strip remains visible.
+    private func compactOverlayLayout(layout: TrainingStageLayout) -> some View {
+        HStack(spacing: layout.stageSpacing) {
+            trainingBoardRegion(layout: layout, boardSide: layout.boardSide)
+            FixedTrainingResponsePanel(
+                model: model,
+                fixture: fixture,
+                kind: responseDeckKind,
+                isSANFieldFocused: $isSANFieldFocused,
+                isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+            )
+            .frame(width: layout.responseDeckWidth)
+        }
+        .padding(layout.outerPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            Color.clear
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Compact fixed training stage")
+                .accessibilityIdentifier("training-compact-stage")
+                .allowsHitTesting(false)
+        }
+    }
+
+    /// Extremely short or large-text panes keep the board static and move the
+    /// answer controls to a deliberate page instead of making the game stage
+    /// scroll or shrinking touch targets.
+    private func pagedLayout(layout: TrainingStageLayout) -> some View {
+        Group {
+            if responseDeckKind == .boardMove {
+                let responseHeight = FixedTrainingResponsePanel.requiredHeight(
+                    for: .boardMove,
+                    isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
+                )
+                let boardSide = max(
+                    0,
+                    min(
+                        layout.boardSide,
+                        layout.viewportSize.height
+                            - responseHeight
+                            - layout.moveStripHeight
+                            - layout.boardStripSpacing
+                            - 12
+                    )
+                )
+                VStack(spacing: 4) {
+                    trainingBoardRegion(layout: layout, boardSide: boardSide)
+                    FixedTrainingResponsePanel(
+                        model: model,
+                        fixture: fixture,
+                        kind: .boardMove,
+                        isSANFieldFocused: $isSANFieldFocused,
+                        isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+                    )
+                    .frame(width: layout.responseDeckWidth)
+                }
+            } else {
+                let answerActionHeight: CGFloat = 44
+                let boardSide = max(
+                    0,
+                    min(
+                        layout.boardSide,
+                        layout.viewportSize.height
+                            - answerActionHeight
+                            - layout.moveStripHeight
+                            - layout.boardStripSpacing
+                            - 12
+                    )
+                )
+                VStack(spacing: 4) {
+                    trainingBoardRegion(layout: layout, boardSide: boardSide)
+                    Button {
+                        isPagedAnswerPresented = true
+                    } label: {
+                        Label("Open Answer", systemImage: "rectangle.portrait.and.arrow.forward")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: answerActionHeight)
+                            .background(.tint, in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: min(420, layout.responseDeckWidth))
+                    .frame(height: answerActionHeight)
+                    .accessibilityIdentifier("open-training-answer")
+                }
+            }
+        }
+        .padding(4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            Color.clear
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Paged fixed training stage")
+                .accessibilityIdentifier("training-paged-stage")
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var pagedAnswerSurface: some View {
+        NavigationStack {
+            GeometryReader { proxy in
+                let panelWidth = min(520, max(0, proxy.size.width - 8))
+                ViewThatFits(in: .vertical) {
+                    pagedResponsePanel(width: panelWidth)
+
+                    // Only the deliberate fallback answer page may scroll, and
+                    // only when a very short pane or Accessibility text cannot
+                    // physically fit five 44-point keypad rows. The board page
+                    // remains fixed throughout.
+                    ScrollView {
+                        pagedResponsePanel(width: panelWidth)
+                            .padding(.vertical, 4)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .padding(4)
+            .navigationTitle("Answer")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Board", systemImage: "chevron.backward") {
+                        isPagedAnswerPresented = false
+                    }
+                    .accessibilityIdentifier("close-training-answer")
+                }
+            }
+        }
+        .background {
+            Color.clear
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Training answer stage")
+                .accessibilityIdentifier("training-answer-stage")
+                .allowsHitTesting(false)
+        }
+    }
+
+    private func pagedResponsePanel(width: CGFloat) -> some View {
+        FixedTrainingResponsePanel(
+            model: model,
+            fixture: fixture,
+            kind: responseDeckKind,
+            isSANFieldFocused: $isSANFieldFocused,
+            isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+        )
+        .frame(width: width)
+    }
+
+    /// The scoresheet is a board accessory, not part of the response controls.
+    /// Keeping both surfaces in this single module guarantees identical edges
+    /// on every platform and at every resizable pane width.
+    private func trainingBoardRegion(
+        layout: TrainingStageLayout,
+        boardSide: CGFloat
+    ) -> some View {
+        VStack(spacing: layout.boardStripSpacing) {
+            trainingBoard(side: boardSide)
+            TrainingMoveStrip(rows: fixture.scoresheetRows)
+                .frame(width: boardSide, height: layout.moveStripHeight)
+        }
+        .frame(width: boardSide)
     }
 
     private func trainingBoard(side: CGFloat) -> some View {
@@ -211,40 +397,6 @@ struct TrainingPrototypeView: View {
         boardModel.showsLegalMoveHighlights = isBoardInput
         boardModel.showsLastMoveHighlight = model.isLiveTrainingSession
         boardModel.moveAnimationDuration = reduceMotion || previewReduceMotion ? 0 : 0.25
-    }
-
-    private func synchronizeSANFocus() {
-        guard model.isLiveTypedSANInput else {
-            isSANFieldFocused = false
-            isSANHardwareCaptureFocused = false
-            return
-        }
-
-        if model.isKeypadVisible {
-            // Moving focus away from the TextField guarantees that selecting
-            // the app keypad dismisses Apple's software keyboard. A separate
-            // non-text focus target continues to accept physical keystrokes.
-            isSANFieldFocused = false
-            isSANHardwareCaptureFocused = false
-            guard model.liveInputState.isPhysicalKeyboardConnected else { return }
-
-            Task { @MainActor in
-                await Task.yield()
-                guard model.isLiveTypedSANInput,
-                      model.isKeypadVisible,
-                      model.liveInputState.isPhysicalKeyboardConnected
-                else { return }
-                isSANHardwareCaptureFocused = true
-            }
-        } else {
-            isSANHardwareCaptureFocused = false
-            isSANFieldFocused = false
-            Task { @MainActor in
-                await Task.yield()
-                guard model.isLiveTypedSANInput, !model.isKeypadVisible else { return }
-                isSANFieldFocused = true
-            }
-        }
     }
 
     private func announceCorrectAnswerIfNeeded(
@@ -1178,54 +1330,71 @@ private struct PausePracticeView: View {
     @Bindable var model: FluencyPrototypeModel
 
     var body: some View {
-        NavigationStack {
-            GeometryReader { proxy in
-                ScrollView {
-                    VStack(spacing: 22) {
-                        FixtureBadge(action: model.showDesignBrowser)
-
-                        Image(systemName: "pause.circle.fill")
-                            .font(.system(size: 46))
-                            .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(.tint)
-                            .accessibilityHidden(true)
-
-                        VStack(spacing: 7) {
-                            Text("Practice paused")
-                                .font(.title2.bold())
-                                .accessibilityIdentifier("pause-title")
-                            Text("Completed moves are kept. The current unanswered move is not recorded if you end now.")
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        VStack(spacing: 10) {
-                            Button("Resume Practice") { model.resume() }
-                                .buttonStyle(.borderedProminent)
-                                .controlSize(.large)
-                                .frame(maxWidth: 340)
-                                .accessibilityIdentifier("resume-practice")
-
-                            Button("End Practice") { model.endPractice() }
-                                .buttonStyle(.bordered)
-                                .controlSize(.large)
-                                .frame(maxWidth: 340)
-                                .accessibilityIdentifier("end-practice")
-                        }
-                    }
-                    .frame(maxWidth: 500)
-                    .padding(28)
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-                }
-                .scrollBounceBehavior(.basedOnSize)
+        ScrollView {
+            pauseHeader
+                .frame(maxWidth: 500)
+                .padding(28)
+                .frame(maxWidth: .infinity)
+        }
+        .accessibilityIdentifier("pause-root")
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                Divider()
+                pauseActions
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 18)
             }
+            .frame(maxWidth: .infinity)
+            .background(.bar)
         }
         #if os(macOS)
         .frame(minWidth: 380, minHeight: 420)
         #else
         .presentationDetents([.medium, .large])
         #endif
-        .accessibilityIdentifier("pause-root")
+    }
+
+    private var pauseHeader: some View {
+        VStack(spacing: 22) {
+            FixtureBadge(action: model.showDesignBrowser)
+
+            Image(systemName: "pause.circle.fill")
+                .font(.system(size: 46))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+
+            VStack(spacing: 7) {
+                Text("Practice paused")
+                    .font(.title2.bold())
+                    .accessibilityIdentifier("pause-title")
+                Text("Completed moves are kept. The current unanswered move is not recorded if you end now.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var pauseActions: some View {
+        VStack(spacing: 10) {
+            Button { model.resume() } label: {
+                Text("Resume Practice")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .accessibilityIdentifier("resume-practice")
+
+            Button { model.endPractice() } label: {
+                Text("End Practice")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .accessibilityIdentifier("end-practice")
+        }
+        .frame(maxWidth: 340)
     }
 }

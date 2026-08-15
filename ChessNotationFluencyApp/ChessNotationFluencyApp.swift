@@ -29,10 +29,12 @@ struct ChessNotationFluencyApp: App {
 private struct ChessNotationFluencyCommands: Commands {
     let model: FluencyPrototypeModel
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button("Import PGN…") {
+                openMainWindow()
                 model.isImportExplanationPresented = true
             }
             .keyboardShortcut("i", modifiers: [.command, .shift])
@@ -45,12 +47,14 @@ private struct ChessNotationFluencyCommands: Commands {
 
         CommandMenu("Practice") {
             Button("Quick Practice") {
+                openMainWindow()
                 model.quickPractice()
             }
             .keyboardShortcut("p", modifiers: [.command, .shift])
             .disabled(!model.hasProfile || model.journey != .browsing)
 
             Button("Configure Practice…") {
+                openMainWindow()
                 model.configurePractice()
             }
             .disabled(!model.hasProfile || model.journey != .browsing)
@@ -73,6 +77,7 @@ private struct ChessNotationFluencyCommands: Commands {
             .disabled(model.journey != .training)
 
             Button("Game Info") {
+                openMainWindow()
                 model.isGameInfoPresented = true
             }
             .keyboardShortcut("i", modifiers: .command)
@@ -81,12 +86,14 @@ private struct ChessNotationFluencyCommands: Commands {
             Divider()
 
             Button("Replay Move") {
+                openMainWindow()
                 model.replayLiveMove()
             }
             .keyboardShortcut("r", modifiers: .command)
             .disabled(!model.canReplayLiveMove || model.isReplayingLiveMove)
 
             Button(model.liveRevealActionTitle) {
+                openMainWindow()
                 model.revealLiveAnswer()
             }
             .disabled(!model.canRevealLiveAnswer || model.isReplayingLiveMove)
@@ -132,10 +139,15 @@ private struct ChessNotationFluencyCommands: Commands {
 
     private func destinationButton(_ destination: FluencyDestination, shortcut: KeyEquivalent) -> some View {
         Button(destination.title) {
+            openMainWindow()
             model.selectedDestination = destination
         }
         .keyboardShortcut(shortcut, modifiers: .command)
         .disabled(!model.hasProfile || model.journey != .browsing)
+    }
+
+    private func openMainWindow() {
+        openWindow(id: "main")
     }
 }
 #endif
