@@ -161,6 +161,11 @@ Use that ordinary launch for the Step 15 functional review described below.
 
 ## Step 15 Functional Learning-Loop Review
 
+Status: Approved on August 16, 2026. The user exercised the current learning
+loop and UI across iPhone, iPad, and Mac and approved the Step 15 checkpoint.
+Step 16 has not started. The procedure below remains the repeatable review
+reference for future regressions.
+
 Use the built iPhone and iPad products in simulators and the Mac product on the
 Mac. Start each application without a `-designState` or legacy `-prototype…`
 argument so the review exercises product behavior rather than a visual fixture.

@@ -9,8 +9,9 @@ sessions rather than coordinate flash cards or heavy gamification.
 
 Phase 3 Steps 4 through 7 are complete. The iPhone, iPad, and Mac design was
 approved on August 13, 2026. Phase 4 through Phase 6, Steps 8 through 15, now
-provide the first complete in-memory learning loop and are ready for hands-on
-review before persistence or supporting-screen data flows begin.
+provide the first complete in-memory learning loop. The user completed hands-on
+review on all three platforms and approved Step 15 on August 16, 2026. Step 16
+has not started; persistence and supporting-screen data flows remain later work.
 
 The implemented checkpoint includes a four-game training catalog;
 deterministic session sequencing; exact canonical SAN assessment;

@@ -6,6 +6,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Recorded the August 16, 2026 hands-on approval of the complete Step 15
+  learning loop across iPhone, iPad, and Mac. Step 16 remains unstarted pending
+  a separate implementation instruction.
 - Squared the fixed response deck so its outer surface aligns with the chessboard
   and no longer clips edge controls. It matches the board width whenever the
   complete stacked stage fits; on a height-constrained standard-size iPhone it

@@ -17,8 +17,10 @@ Phase 2, Step 3 established the universal Xcode scaffold. Steps 5 and 6 provide
 the complete 35-state fixture-driven UI, and the user approved the iPhone,
 iPad, and Mac design on August 13, 2026. Step 7 is complete. Phase 4 through
 Phase 6, Steps 8 through 15, implement the first catalog-backed functional
-learning loop. That checkpoint is awaiting hands-on user review; do not begin
-Step 16 or later work until the user approves continuing.
+learning loop. The user completed hands-on review across iPhone, iPad, and Mac
+and approved that checkpoint on August 16, 2026. Step 16 is next in the plan but
+has not started; do not begin Step 16 or later work without an explicit new
+implementation instruction.
 
 ## Approved Design Contract
 
