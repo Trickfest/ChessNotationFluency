@@ -8,7 +8,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 - Clarified Read & Play by removing the duplicated SAN from the response-bar
   row and placing it directly in the board instruction, such as `Move the piece
-  to e4`, while retaining the pointing-hand symbol and move-strip notation.
+  to e4`. The instruction is more prominent across platforms—with an additional
+  size increase on Mac—and its canonical SAN is highlighted in the shared teal
+  accent while the pointing-hand symbol and move-strip notation remain intact.
 - Implemented the Step 16 review candidate: Home now uses remembered `Start
   Practice`; Customize Practice adds Mixed, full-move rounds, and Full Game;
   successful starts persist their configuration locally; Practice Again avoids

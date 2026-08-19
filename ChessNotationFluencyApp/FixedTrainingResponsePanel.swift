@@ -458,10 +458,21 @@ struct FixedTrainingResponsePanel: View {
                 .controlSize(.large)
                 .accessibilityIdentifier("training-primary-action")
         } else if model.isLiveBoardInputEnabled || isFixtureBoardInput {
-            Label("Move the piece to \(boardPromptText)", systemImage: "hand.tap")
-                .font(.subheadline.weight(.medium))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityIdentifier("board-move-instruction")
+            HStack(spacing: 8) {
+                Image(systemName: "hand.tap")
+                HStack(spacing: 0) {
+                    Text("Move the piece to ")
+                    Text(boardPromptText)
+                        .fontDesign(.monospaced)
+                        .fontWeight(.bold)
+                        .foregroundStyle(.tint)
+                }
+            }
+            .font(boardMoveInstructionFont)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Move the piece to \(boardPromptText)")
+            .accessibilityIdentifier("board-move-instruction")
         } else if isResolvedExercise {
             Color.clear
         } else {
@@ -554,6 +565,14 @@ struct FixedTrainingResponsePanel: View {
             return automaticStatusTitle
         }
         return fixture.activeSAN ?? fixture.prompt
+    }
+
+    private var boardMoveInstructionFont: Font {
+        #if os(macOS)
+        .title3.weight(.semibold)
+        #else
+        .headline.weight(.semibold)
+        #endif
     }
 
     private var automaticStatusTitle: String {
