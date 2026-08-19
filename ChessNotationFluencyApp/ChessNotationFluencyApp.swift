@@ -46,9 +46,9 @@ private struct ChessNotationFluencyCommands: Commands {
         }
 
         CommandMenu("Practice") {
-            Button("Quick Practice") {
+            Button("Start Practice") {
                 openMainWindow()
-                model.quickPractice()
+                model.startRememberedPractice()
             }
             .keyboardShortcut("p", modifiers: [.command, .shift])
             .disabled(!model.hasProfile || model.journey != .browsing)

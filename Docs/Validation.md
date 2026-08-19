@@ -159,12 +159,52 @@ open -n \
 The default launch opens Home in the live, catalog-backed application path.
 Use that ordinary launch for the Step 15 functional review described below.
 
+## Step 16 Hands-On Review
+
+Status: Implementation candidate ready on August 19, 2026. At the user's
+request, broad automated validation is deliberately paused until this manual
+review is complete. Focused configuration, catalog, and session-engine tests
+and quiet platform build checks are the only pre-review evidence; do not treat
+them as the complete gate.
+
+Review an ordinary launch on the available platforms:
+
+1. Confirm Home says `Start Practice`, displays the complete remembered setup,
+   and starts that setup directly. The first-profile default is Mixed, White,
+   Type, Any, and 3 rounds.
+2. In Mixed/White, confirm White plies are Read & Play and Black plies are Watch
+   & Write. In Mixed/Black, confirm the directions reverse. The Board-to-SAN
+   answer method applies to every Watch & Write exercise.
+3. Confirm 3 rounds produces six graded exercises in Mixed, but three graded
+   selected-side exercises in either focused mode while the other ply remains
+   automatic. The fixed board, move strip, and response deck must not jump when
+   Mixed changes direction.
+4. Change Customize Practice and leave without starting; Home must retain the
+   earlier setup. Start successfully, relaunch, and confirm Home now remembers
+   the new setup. `Practice Again` must reuse it and choose a different eligible
+   game when possible.
+5. Confirm Opening starts at the initial position. For Black, White's first move
+   is the orientation/Watch & Write ply before Black's first selected-side move.
+   Middlegame and Endgame must still begin from their curated real-game context.
+6. Confirm Full Game makes phase inapplicable, starts from the initial position,
+   follows the PGN to its actual ending, and does not invent a Black reply when
+   the game ends after White's move.
+7. End a session in the middle of a round and verify that the summary reports
+   completed rounds and exercises honestly, with separate Read & Play and Watch
+   & Write results.
+8. Terminate the app during a session and relaunch. Start Practice must begin a
+   fresh session; no persistent Resume Practice action or unfinished-session
+   restoration should appear.
+
+After hands-on approval, run `Scripts/validate.sh` and reconcile any existing UI
+tests with the approved Step 16 wording and behavior before closing the step.
+
 ## Step 15 Functional Learning-Loop Review
 
 Status: Approved on August 16, 2026. The user exercised the current learning
 loop and UI across iPhone, iPad, and Mac and approved the Step 15 checkpoint.
-Step 16 has not started. The procedure below remains the repeatable review
-reference for future regressions.
+The procedure below is the historical Step 15 regression reference; Step 16
+changes its Home wording, defaults, length semantics, and available modes.
 
 Use the built iPhone and iPad products in simulators and the Mac product on the
 Mac. Start each application without a `-designState` or legacy `-prototype…`

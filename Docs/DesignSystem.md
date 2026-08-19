@@ -104,7 +104,7 @@ starting system, not a ban on context-specific native spacing.
   notation in the UI copy.
 - Board-to-SAN and SAN-to-Board remain distinct in both the preserved fixtures
   and the working catalog-backed training path.
-- Step 16 adds Mixed as a third mode without removing either focused mode.
+- The Step 16 review candidate adds Mixed as a third mode without removing either focused mode.
   Mixed alternates the existing Read & Play and Watch & Write presentations in
   the same fixed training geometry; it must not introduce a layout jump when
   the task direction changes.
@@ -114,8 +114,8 @@ starting system, not a ban on context-specific native spacing.
 - Each task screen has one visually dominant bordered-prominent action.
 - A bordered action is secondary; a plain action is tertiary.
 - Destructive or safe-exit choices never compete visually with Resume or Retry.
-- The planned Step 16 `Start Practice` action replaces the current `Quick
-  Practice` wording on Home and empty Progress while preserving the same
+- The Step 16 `Start Practice` action replaces the prior `Quick Practice`
+  wording on Home and empty Progress while preserving the same
   dominant one-action placement. Its adjacent summary exposes the remembered
   mode, perspective, answer method, phase when applicable, and round count or
   Full Game.

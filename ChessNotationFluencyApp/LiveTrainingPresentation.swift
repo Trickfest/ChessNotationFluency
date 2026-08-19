@@ -12,13 +12,14 @@ extension FluencyPrototypeModel {
         let currentExercise = engine.currentExercise
         let exerciseNumber = engine.phase == .completedExercise
             ? max(1, engine.results.count)
-            : min(engine.results.count + 1, engine.configuration.moveCount.rawValue)
+            : min(engine.results.count + 1, engine.requestedExerciseCount)
+        let currentDirection = currentExercise?.direction ?? engine.currentDirection ?? .boardToSAN
         let feedbackPresentation = liveFeedbackPresentation(engine.feedback)
 
         return TrainingDesignFixture(
             state: fixtureState(for: engine),
             fen: liveBoardFENOverride ?? FENSerializer().fen(from: engine.position),
-            navigationTitle: engine.configuration.direction == .boardToSAN
+            navigationTitle: currentDirection == .boardToSAN
                 ? "Watch & Write"
                 : "Read & Play",
             directionLabel: liveDirectionLabel(for: engine),
@@ -28,7 +29,7 @@ extension FluencyPrototypeModel {
             phase: livePhase,
             perspective: livePerspective,
             exerciseNumber: exerciseNumber,
-            exerciseCount: engine.configuration.moveCount.rawValue,
+            exerciseCount: engine.requestedExerciseCount,
             scoresheetRows: scoresheetRows(from: engine.scoresheet),
             choices: liveChoiceSet?.choices ?? [],
             feedbackKind: feedbackPresentation?.kind,
@@ -40,22 +41,22 @@ extension FluencyPrototypeModel {
 
     var isLiveBoardInputEnabled: Bool {
         guard let engine = liveEngine,
-              engine.configuration.direction == .sanToBoard
+              engine.currentDirection == .sanToBoard
         else { return false }
         return engine.phase == .awaitingBoardMove || engine.phase == .showingCorrection
     }
 
     var isLiveTypedSANInput: Bool {
         guard let engine = liveEngine else { return false }
-        return engine.configuration.direction == .boardToSAN
-            && engine.configuration.answerMethod == .typed
+        return engine.currentDirection == .boardToSAN
+            && engine.currentExercise?.answerMethod == .typed
             && (engine.phase == .awaitingSAN || engine.phase == .showingCorrection)
     }
 
     var isLiveMultipleChoiceInput: Bool {
         guard let engine = liveEngine else { return false }
-        return engine.configuration.direction == .boardToSAN
-            && engine.configuration.answerMethod == .multipleChoice
+        return engine.currentDirection == .boardToSAN
+            && engine.currentExercise?.answerMethod == .multipleChoice
             && (engine.phase == .awaitingSAN || engine.phase == .showingCorrection)
     }
 
@@ -86,7 +87,7 @@ extension FluencyPrototypeModel {
                 "Opponent reply",
                 "The opponent’s source-game move is playing automatically."
             )
-        case .presentingLearnerMove where engine.configuration.direction == .sanToBoard:
+        case .presentingLearnerMove where engine.currentDirection == .sanToBoard:
             return (
                 "hand.tap",
                 "Read & Play",
@@ -106,7 +107,7 @@ extension FluencyPrototypeModel {
         case .orienting: .orientation
         case .presentingLearnerMove, .replayingOpponent: .opponentMoving
         case .awaitingSAN:
-            engine.configuration.answerMethod == .multipleChoice
+            engine.currentExercise?.answerMethod == .multipleChoice
                 ? .choiceWhiteEndgame
                 : .keypadWhiteMiddlegame
         case .awaitingBoardMove:
@@ -116,7 +117,7 @@ extension FluencyPrototypeModel {
         case .showingCorrection:
             switch engine.feedback {
             case .sanCorrection:
-                engine.configuration.answerMethod == .multipleChoice ? .incorrect : .correction
+                engine.currentExercise?.answerMethod == .multipleChoice ? .incorrect : .correction
             case .wrongBoardMove: .wrongMove
             case .illegalBoardMove: .illegalMove
             case .correct, .answerRevealed, .none: .correction
@@ -131,20 +132,20 @@ extension FluencyPrototypeModel {
         switch engine.phase {
         case .orienting: "Get oriented"
         case .presentingLearnerMove:
-            engine.configuration.direction == .boardToSAN
+            engine.currentDirection == .boardToSAN
                 ? "Your move is playing"
                 : "Read & Play"
         case .replayingOpponent: "Opponent reply"
         case .completedExercise:
             if engine.feedback?.isAnswerReveal == true {
-                engine.configuration.direction == .boardToSAN
+                engine.currentDirection == .boardToSAN
                     ? "Answer shown"
                     : "Move shown"
             } else {
                 "Move complete"
             }
         default:
-            engine.configuration.direction == .boardToSAN
+            engine.currentDirection == .boardToSAN
                 ? "Write the move"
                 : "Play the notation"
         }
@@ -155,7 +156,7 @@ extension FluencyPrototypeModel {
         case .orienting:
             "Watch the preceding opponent move to get oriented in this position."
         case .presentingLearnerMove:
-            if engine.configuration.direction == .boardToSAN {
+            if engine.currentDirection == .boardToSAN {
                 "Watch your source-game move, then write its canonical SAN."
             } else {
                 engine.currentExercise?.record.canonicalSAN ?? "Play the displayed move."
@@ -164,13 +165,13 @@ extension FluencyPrototypeModel {
             "The opponent’s source-game reply is playing."
         case .awaitingSAN:
             "Write the move you just watched in canonical SAN."
-        case .showingCorrection where engine.configuration.direction == .boardToSAN:
+        case .showingCorrection where engine.currentDirection == .boardToSAN:
             "Write the move you just watched in canonical SAN."
         case .awaitingBoardMove, .showingCorrection:
             engine.currentExercise?.record.canonicalSAN ?? "Play the displayed move."
         case .completedExercise:
             if case let .answerRevealed(canonicalSAN) = engine.feedback {
-                engine.configuration.direction == .boardToSAN
+                engine.currentDirection == .boardToSAN
                     ? "Answer: \(canonicalSAN)"
                     : "Move shown: \(canonicalSAN)"
             } else {

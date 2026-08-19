@@ -20,8 +20,9 @@ visual regression review. Persistence, iCloud access, and PGN import remain
 later work. On August 18, 2026, the user approved a Step 16 planning amendment:
 the Home action becomes `Start Practice`, Mixed joins the two focused modes,
 length is expressed in full-move rounds or Full Game, and unfinished sessions
-are not restored after process termination. The current Step 15 application is
-unchanged until Step 16 is explicitly authorized and implemented.
+are not restored after process termination. That contract was implemented on
+August 19, 2026 and is awaiting hands-on review. Profile-backed history and the
+Step 17 catalog/supporting-screen milestone remain later work.
 
 ## Architectural Principles
 

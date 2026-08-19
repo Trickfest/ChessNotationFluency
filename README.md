@@ -11,9 +11,11 @@ Phase 3 Steps 4 through 7 are complete. The iPhone, iPad, and Mac design was
 approved on August 13, 2026. Phase 4 through Phase 6, Steps 8 through 15, now
 provide the first complete in-memory learning loop. The user completed hands-on
 review on all three platforms and approved Step 15 on August 16, 2026. Step 16
-has not started; persistence and supporting-screen data flows remain later work.
+was implemented on August 19, 2026 and is ready for hands-on review. Its broad
+cross-platform validation gate is intentionally deferred until after that
+review; Step 17 and profile-backed history remain later work.
 
-The approved but unimplemented Step 16 plan renames Home's one-action entry to
+The Step 16 review candidate renames Home's one-action entry to
 `Start Practice`, remembers the last successfully started configuration, and
 adds Mixed beside the two focused modes. Mixed uses SAN-to-Board for the selected
 side and Board-to-SAN for the opponent. Length becomes 3, 5, or 10 full-move
@@ -86,7 +88,9 @@ App Store release. No license or public reuse grant is offered at this stage.
 - App-specific sessions, grading, catalog selection, persistence, and product
   UI stay in this repository.
 
-Training behavior through Step 15 is intentionally in memory. Profile
+Step 16 stores only the last successfully started practice configuration and
+last selected game locally for predictable Start Practice and immediate-repeat
+avoidance. Exercise results and unfinished sessions remain in memory. Profile
 persistence, Progress history, local and iCloud document coordination, PGN
 import, and purchases remain later implementation phases.
 
@@ -134,6 +138,11 @@ Run the complete local gate:
 ```sh
 Scripts/validate.sh
 ```
+
+The last complete-gate evidence is the approved Step 15 baseline. For the Step
+16 review candidate, only the affected core tests plus quiet Mac and iOS build
+checks are being run before hands-on review, as requested; the full gate above
+remains pending.
 
 It runs the full iPhone unit/UI suite, targeted compact-iPhone and iPad adaptive
 UI checks, Mac unit tests/build, and embedded-framework layout checks. Fixed-

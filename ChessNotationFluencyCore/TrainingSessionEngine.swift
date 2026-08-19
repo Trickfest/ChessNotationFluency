@@ -19,22 +19,30 @@ public enum TrainingCompletionReason: String, Equatable, Sendable {
     case stoppedEarly
 }
 
-/// The stable, UI-independent description of one selected-side task.
+/// The stable, UI-independent description of one graded source-game task.
 public struct TrainingExercise: Identifiable, Equatable, Sendable {
     public let gameIdentifier: String
     public let record: TrainingMoveRecord
     public let preMovePosition: Position
     public let features: Set<SANFeature>
+    public let direction: TrainingDirection
+    public let answerMethod: TrainingAnswerMethod
+    public let roundNumber: Int
+    public let isSelectedSide: Bool
 
     public var id: String {
         "\(gameIdentifier)#\(record.ply)"
     }
 
-    init(gameIdentifier: String, ply: ValidatedTrainingPly) {
+    init(gameIdentifier: String, plan: PlannedTrainingExercise) {
         self.gameIdentifier = gameIdentifier
-        self.record = ply.record
-        self.preMovePosition = ply.preMovePosition
-        self.features = ply.features
+        self.record = plan.record
+        self.preMovePosition = plan.preMovePosition
+        self.features = plan.features
+        self.direction = plan.direction
+        self.answerMethod = plan.answerMethod
+        self.roundNumber = plan.roundNumber
+        self.isSelectedSide = plan.isSelectedSide
     }
 }
 
@@ -132,6 +140,8 @@ public enum TrainingFeedback: Equatable, Sendable {
 /// Terminal session facts available to a summary or persistence layer.
 public struct TrainingSessionCompletion: Equatable, Sendable {
     public let reason: TrainingCompletionReason
+    public let requestedRoundCount: Int
+    public let completedRoundCount: Int
     public let requestedExerciseCount: Int
     public let results: [TrainingExerciseResult]
 
@@ -139,10 +149,14 @@ public struct TrainingSessionCompletion: Equatable, Sendable {
 
     public init(
         reason: TrainingCompletionReason,
+        requestedRoundCount: Int,
+        completedRoundCount: Int,
         requestedExerciseCount: Int,
         results: [TrainingExerciseResult]
     ) {
         self.reason = reason
+        self.requestedRoundCount = requestedRoundCount
+        self.completedRoundCount = completedRoundCount
         self.requestedExerciseCount = requestedExerciseCount
         self.results = results
     }
@@ -211,8 +225,15 @@ public struct TrainingSessionEngine: Sendable {
 
     public var currentExercise: TrainingExercise? {
         guard phase != .completed else { return nil }
-        let ply = input.exercises[currentExerciseOffset]
-        return TrainingExercise(gameIdentifier: input.game.identifier, ply: ply)
+        let plan = input.exercises[currentExerciseOffset]
+        return TrainingExercise(gameIdentifier: input.game.identifier, plan: plan)
+    }
+
+    public var currentDirection: TrainingDirection? { currentExercise?.direction }
+    public var requestedRoundCount: Int { input.requestedRoundCount }
+    public var requestedExerciseCount: Int { input.exercises.count }
+    public var completedRoundCount: Int {
+        input.roundEndIndices.filter { $0 < appliedRecordCount }.count
     }
 
     /// The move the UI should currently animate, or `nil` while awaiting input.
@@ -221,9 +242,9 @@ public struct TrainingSessionEngine: Sendable {
         case .orienting:
             input.orientationMove?.record
         case .presentingLearnerMove:
-            configuration.direction == .boardToSAN ? currentExercise?.record : nil
+            currentExercise?.direction == .boardToSAN ? currentExercise?.record : nil
         case .replayingOpponent:
-            opponentAfterCurrentExercise()?.record
+            nextAutomaticRecord()?.record
         default:
             nil
         }
@@ -243,8 +264,8 @@ public struct TrainingSessionEngine: Sendable {
             activeIndex = currentTargetIndex - 1
             upperBound = currentTargetIndex - 1
         case .replayingOpponent:
-            activeIndex = currentTargetIndex + 1
-            upperBound = min(currentTargetIndex + 1, input.game.plies.count - 1)
+            activeIndex = min(appliedRecordCount, input.game.plies.count - 1)
+            upperBound = activeIndex ?? currentTargetIndex
         case .completed:
             activeIndex = nil
             upperBound = max(0, appliedRecordCount - 1)
@@ -257,7 +278,7 @@ public struct TrainingSessionEngine: Sendable {
         let completedPlyIDs = Set(results.map { $0.exercise.record.ply })
         return input.game.plies[0...upperBound].enumerated().map { index, ply in
             let isLearnerMove = ply.record.side == boardOrientation
-            let shouldHideCurrentBoardToSAN = configuration.direction == .boardToSAN
+            let shouldHideCurrentBoardToSAN = currentExercise?.direction == .boardToSAN
                 && index == currentTargetIndex
                 && !completedPlyIDs.contains(ply.record.ply)
             return TrainingScoresheetEntry(
@@ -300,7 +321,7 @@ public struct TrainingSessionEngine: Sendable {
 
         case .presentingLearnerMove:
             feedback = nil
-            if configuration.direction == .boardToSAN {
+            if currentExercise?.direction == .boardToSAN {
                 try applySourceRecord(at: input.exerciseIndices[currentExerciseOffset])
                 phase = .awaitingSAN
             } else {
@@ -308,25 +329,16 @@ public struct TrainingSessionEngine: Sendable {
             }
 
         case .completedExercise:
-            if results.count == configuration.moveCount.rawValue {
-                complete(reason: .requestedExercisesCompleted)
-            } else {
-                guard opponentAfterCurrentExercise() != nil else {
-                    throw TrainingSessionEngineError.sourceTimelineMismatch(
-                        ply: currentExercise?.record.ply ?? 0
-                    )
-                }
-                feedback = nil
-                phase = .replayingOpponent
-            }
+            feedback = nil
+            transitionAfterCompletedExercise()
 
         case .replayingOpponent:
-            let currentIndex = input.exerciseIndices[currentExerciseOffset]
-            try applySourceRecord(at: currentIndex + 1)
-            currentExerciseOffset += 1
-            attemptsForCurrentExercise = []
-            feedback = nil
-            phase = .presentingLearnerMove
+            guard appliedRecordCount <= input.sessionEndIndex else {
+                complete(reason: .requestedExercisesCompleted)
+                return
+            }
+            try applySourceRecord(at: appliedRecordCount)
+            transitionAfterAutomaticMove()
 
         default:
             throw TrainingSessionEngineError.invalidTransition(
@@ -339,7 +351,7 @@ public struct TrainingSessionEngine: Sendable {
     /// Grades an exact SAN submission without advancing on an incorrect answer.
     @discardableResult
     public mutating func submitSAN(_ submission: String) throws -> SANAssessment {
-        guard configuration.direction == .boardToSAN,
+        guard currentExercise?.direction == .boardToSAN,
               phase == .awaitingSAN || phase == .showingCorrection,
               let exercise = currentExercise
         else {
@@ -370,7 +382,7 @@ public struct TrainingSessionEngine: Sendable {
     /// board for wrong or illegal attempts.
     @discardableResult
     public mutating func submitBoardMove(_ move: Move) throws -> TrainingBoardMoveAssessment {
-        guard configuration.direction == .sanToBoard,
+        guard currentExercise?.direction == .sanToBoard,
               phase == .awaitingBoardMove || phase == .showingCorrection,
               let exercise = currentExercise
         else {
@@ -420,7 +432,7 @@ public struct TrainingSessionEngine: Sendable {
             )
         }
 
-        if configuration.direction == .sanToBoard {
+        if exercise.direction == .sanToBoard {
             try applySourceRecord(at: input.exerciseIndices[currentExerciseOffset])
         }
         finishCurrentExercise(exercise, resolution: .answerRevealed)
@@ -446,7 +458,7 @@ public struct TrainingSessionEngine: Sendable {
     /// Safely terminates from any nonterminal state and preserves completed results.
     public mutating func finishEarly() {
         guard phase != .completed else { return }
-        let reason: TrainingCompletionReason = results.count == configuration.moveCount.rawValue
+        let reason: TrainingCompletionReason = appliedRecordCount > input.sessionEndIndex
             ? .requestedExercisesCompleted
             : .stoppedEarly
         complete(reason: reason)
@@ -459,8 +471,8 @@ public struct TrainingSessionEngine: Sendable {
         results.append(
             TrainingExerciseResult(
                 exercise: exercise,
-                direction: configuration.direction,
-                answerMethod: configuration.answerMethod,
+                direction: exercise.direction,
+                answerMethod: exercise.answerMethod,
                 resolution: resolution,
                 attempts: attemptsForCurrentExercise
             )
@@ -494,18 +506,54 @@ public struct TrainingSessionEngine: Sendable {
         appliedRecordCount = index + 1
     }
 
-    private func opponentAfterCurrentExercise() -> ValidatedTrainingPly? {
-        let opponentIndex = input.exerciseIndices[currentExerciseOffset] + 1
-        guard input.game.plies.indices.contains(opponentIndex) else { return nil }
-        let opponent = input.game.plies[opponentIndex]
-        guard opponent.record.side == boardOrientation.opposite else { return nil }
-        return opponent
+    private mutating func transitionAfterCompletedExercise() {
+        let nextOffset = currentExerciseOffset + 1
+        if input.exercises.indices.contains(nextOffset) {
+            let nextExerciseIndex = input.exerciseIndices[nextOffset]
+            if appliedRecordCount < nextExerciseIndex {
+                phase = .replayingOpponent
+            } else {
+                currentExerciseOffset = nextOffset
+                attemptsForCurrentExercise = []
+                phase = .presentingLearnerMove
+            }
+        } else if appliedRecordCount <= input.sessionEndIndex {
+            phase = .replayingOpponent
+        } else {
+            complete(reason: .requestedExercisesCompleted)
+        }
+    }
+
+    private mutating func transitionAfterAutomaticMove() {
+        let nextOffset = currentExerciseOffset + 1
+        if input.exercises.indices.contains(nextOffset),
+           input.exerciseIndices[nextOffset] == appliedRecordCount {
+            currentExerciseOffset = nextOffset
+            attemptsForCurrentExercise = []
+            feedback = nil
+            phase = .presentingLearnerMove
+        } else if !input.exercises.indices.contains(nextOffset),
+                  appliedRecordCount > input.sessionEndIndex {
+            complete(reason: .requestedExercisesCompleted)
+        } else {
+            feedback = nil
+            phase = .replayingOpponent
+        }
+    }
+
+    private func nextAutomaticRecord() -> ValidatedTrainingPly? {
+        guard input.game.plies.indices.contains(appliedRecordCount),
+              appliedRecordCount <= input.sessionEndIndex
+        else { return nil }
+        return input.game.plies[appliedRecordCount]
     }
 
     private mutating func complete(reason: TrainingCompletionReason) {
         completion = TrainingSessionCompletion(
             reason: reason,
-            requestedExerciseCount: configuration.moveCount.rawValue,
+            requestedRoundCount: input.requestedRoundCount,
+            completedRoundCount: completedRoundCount,
+            requestedExerciseCount: input.exercises.count,
             results: results
         )
         feedback = nil

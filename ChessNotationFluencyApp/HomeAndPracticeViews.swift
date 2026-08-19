@@ -27,12 +27,12 @@ struct HomeView: View {
                 )
 
                 Button {
-                    model.quickPractice()
+                    model.startRememberedPractice()
                 } label: {
                     PrimaryActionLabel(
-                        "Quick Practice",
-                        subtitle: model.practiceSummary,
-                        symbol: "bolt.fill"
+                        "Start Practice",
+                        subtitle: model.rememberedPracticeSummary,
+                        symbol: "play.fill"
                     )
                 }
                 .buttonStyle(.borderedProminent)
@@ -135,7 +135,7 @@ struct PracticeConfigurationView: View {
             FluencyPageHeader(
                 eyebrow: "Practice",
                 title: "Choose how you want to think.",
-                detail: "Your choices become the next Quick Practice setup."
+                detail: "A successful start becomes the setup shown on Home."
             )
 
             if model.isPracticeUnavailable {
@@ -156,18 +156,30 @@ struct PracticeConfigurationView: View {
                     perspectivePicker
                 }
 
-                if model.direction == .boardToSAN {
+                if model.direction != .sanToBoard {
                     FluencySection("Answer") {
                         answerPicker
                     }
                 }
 
                 FluencySection("Starting phase") {
-                    phasePicker
+                    if model.practiceLength == .fullGame {
+                        Label(
+                            "Full Game always begins at the initial position.",
+                            systemImage: "flag.checkered"
+                        )
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    } else {
+                        phasePicker
+                    }
                 }
 
                 FluencySection("Length") {
                     lengthPicker
+                    Text("One round follows a White move and Black move when both exist in the source game.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
             .disabled(model.isPracticeUnavailable)
@@ -309,17 +321,17 @@ struct PracticeConfigurationView: View {
     @ViewBuilder
     private var lengthPicker: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            Picker("Learner moves", selection: $model.moveCount) {
-                Text("3 moves").tag(3)
-                Text("5 moves").tag(5)
-                Text("10 moves").tag(10)
+            Picker("Session length", selection: $model.practiceLength) {
+                ForEach(PracticeLength.allCases) { length in
+                    Text(length.rawValue).tag(length)
+                }
             }
             .pickerStyle(.menu)
         } else {
-            Picker("Learner moves", selection: $model.moveCount) {
-                Text("3 moves").tag(3)
-                Text("5 moves").tag(5)
-                Text("10 moves").tag(10)
+            Picker("Session length", selection: $model.practiceLength) {
+                ForEach(PracticeLength.allCases) { length in
+                    Text(length.rawValue).tag(length)
+                }
             }
             .pickerStyle(.segmented)
         }
@@ -334,7 +346,7 @@ private struct DirectionChoice: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: direction == .boardToSAN ? "eye" : "hand.tap")
+                Image(systemName: direction.symbol)
                     .font(.title3)
                     .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     .frame(width: 34)
@@ -360,10 +372,6 @@ private struct DirectionChoice: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier(
-            direction == .boardToSAN
-                ? "direction-board-to-san"
-                : "direction-san-to-board"
-        )
+        .accessibilityIdentifier(direction.accessibilityIdentifier)
     }
 }

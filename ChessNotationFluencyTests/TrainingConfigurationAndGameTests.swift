@@ -5,6 +5,7 @@ import XCTest
 final class TrainingConfigurationAndGameTests: XCTestCase {
     func testConfigurationEnumsHaveStableCodableValuesAndSupportedCounts() throws {
         XCTAssertEqual(TrainingDirection.allCases, [.boardToSAN, .sanToBoard])
+        XCTAssertEqual(TrainingMode.allCases, [.mixed, .boardToSAN, .sanToBoard])
         XCTAssertEqual(TrainingPerspective.allCases, [.white, .black])
         XCTAssertEqual(TrainingAnswerMethod.allCases, [.typed, .multipleChoice])
         XCTAssertEqual(TrainingPhase.allCases, [.any, .opening, .middlegame, .endgame])
@@ -23,6 +24,20 @@ final class TrainingConfigurationAndGameTests: XCTestCase {
         XCTAssertEqual(
             try JSONDecoder().decode(TrainingSessionConfiguration.self, from: encoded),
             configuration
+        )
+
+        let mixed = CoreTestSupport.configuration(
+            mode: .mixed,
+            answerMethod: .multipleChoice,
+            length: .fullGame
+        )
+        XCTAssertEqual(mixed.phase, .any)
+        XCTAssertEqual(
+            try JSONDecoder().decode(
+                TrainingSessionConfiguration.self,
+                from: JSONEncoder().encode(mixed)
+            ),
+            mixed
         )
     }
 
@@ -139,8 +154,61 @@ final class TrainingConfigurationAndGameTests: XCTestCase {
         ) { error in
             XCTAssertEqual(
                 error as? TrainingSessionInputError,
-                .insufficientLearnerMoves(requested: 10, available: 9)
+                .insufficientRounds(requested: 10, available: 9)
             )
         }
+    }
+
+    func testMixedSessionPlansBothDirectionsAcrossCompleteRounds() throws {
+        let input = try TrainingSessionInput(
+            game: CoreTestSupport.trainingGame(),
+            configuration: CoreTestSupport.configuration(
+                mode: .mixed,
+                perspective: .white,
+                answerMethod: .multipleChoice,
+                length: .rounds(.three)
+            )
+        )
+
+        XCTAssertEqual(input.requestedRoundCount, 3)
+        XCTAssertEqual(input.exercises.map(\.record.ply), [1, 2, 3, 4, 5, 6])
+        XCTAssertEqual(input.exercises.map(\.roundNumber), [1, 1, 2, 2, 3, 3])
+        XCTAssertEqual(input.exercises.map(\.direction), [
+            .sanToBoard, .boardToSAN,
+            .sanToBoard, .boardToSAN,
+            .sanToBoard, .boardToSAN,
+        ])
+        XCTAssertEqual(input.exercises.map(\.answerMethod), [
+            .typed, .multipleChoice,
+            .typed, .multipleChoice,
+            .typed, .multipleChoice,
+        ])
+    }
+
+    func testFullGameStartsAtInitialPositionAndAllowsWhiteOnlyFinalRound() throws {
+        let pgn = """
+        [Event "White Final Move"]
+        [Result "*"]
+
+        1. e4 e5 2. Nf3 *
+        """
+        let game = try TrainingGame(
+            identifier: "white-final",
+            pgnGame: PGNSerializer().game(from: pgn)
+        )
+        let input = try TrainingSessionInput(
+            game: game,
+            configuration: CoreTestSupport.configuration(
+                mode: .mixed,
+                perspective: .black,
+                length: .fullGame
+            )
+        )
+
+        XCTAssertNil(input.orientationMove)
+        XCTAssertEqual(input.requestedRoundCount, 2)
+        XCTAssertEqual(input.exercises.map(\.record.canonicalSAN), ["e4", "e5", "Nf3"])
+        XCTAssertEqual(input.exercises.map(\.roundNumber), [1, 1, 2])
+        XCTAssertEqual(input.exercises.map(\.direction), [.boardToSAN, .sanToBoard, .boardToSAN])
     }
 }

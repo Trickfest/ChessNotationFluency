@@ -46,6 +46,7 @@ enum LiveMoveReplayStage: String {
 }
 
 enum PracticeDirection: String, CaseIterable, Identifiable {
+    case mixed = "Mixed"
     case boardToSAN = "Board to SAN"
     case sanToBoard = "SAN to Board"
 
@@ -53,8 +54,52 @@ enum PracticeDirection: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
+        case .mixed: "Read and play your moves; watch and write the opponent’s."
         case .boardToSAN: "Watch the move, then write its notation."
         case .sanToBoard: "Read the notation, then play the move."
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .mixed: "arrow.left.arrow.right"
+        case .boardToSAN: "eye"
+        case .sanToBoard: "hand.tap"
+        }
+    }
+
+    var accessibilityIdentifier: String {
+        switch self {
+        case .mixed: "direction-mixed"
+        case .boardToSAN: "direction-board-to-san"
+        case .sanToBoard: "direction-san-to-board"
+        }
+    }
+}
+
+enum PracticeLength: String, CaseIterable, Identifiable {
+    case threeRounds = "3 rounds"
+    case fiveRounds = "5 rounds"
+    case tenRounds = "10 rounds"
+    case fullGame = "Full Game"
+
+    var id: String { rawValue }
+
+    var coreLength: TrainingSessionLength {
+        switch self {
+        case .threeRounds: .rounds(.three)
+        case .fiveRounds: .rounds(.five)
+        case .tenRounds: .rounds(.ten)
+        case .fullGame: .fullGame
+        }
+    }
+
+    init(_ length: TrainingSessionLength) {
+        switch length {
+        case .rounds(.three): self = .threeRounds
+        case .rounds(.five): self = .fiveRounds
+        case .rounds(.ten): self = .tenRounds
+        case .fullGame: self = .fullGame
         }
     }
 }
@@ -95,11 +140,29 @@ final class FluencyPrototypeModel {
     var isProfileManagementPresented = false
     var isDesignBrowserPresented = false
 
-    var direction: PracticeDirection = .boardToSAN
+    var direction: PracticeDirection = .mixed
     var perspective: PracticePerspective = .white
     var answerMethod: PracticeAnswerMethod = .type
     var phase: PracticePhase = .any
-    var moveCount = 3
+    var practiceLength: PracticeLength = .threeRounds
+    var moveCount: Int {
+        get {
+            switch practiceLength {
+            case .threeRounds: 3
+            case .fiveRounds: 5
+            case .tenRounds: 10
+            case .fullGame: 0
+            }
+        }
+        set {
+            practiceLength = switch newValue {
+            case 5: .fiveRounds
+            case 10: .tenRounds
+            case 0: .fullGame
+            default: .threeRounds
+            }
+        }
+    }
     var sanEntry = ""
     var isKeypadVisible = true
     var selectedChoice: String?
@@ -124,12 +187,14 @@ final class FluencyPrototypeModel {
     private(set) var isReplayingLiveMove = false
     private(set) var liveMoveReplayStage: LiveMoveReplayStage = .idle
     private(set) var liveInputState = SANInputState()
+    private(set) var rememberedPracticeState = RememberedPracticeState.initial
+    private(set) var completedPracticeSession: CompletedPracticeSession?
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
     @ObservationIgnored private var boardReplayTask: Task<Void, Never>?
     @ObservationIgnored private var correctAdvanceTask: Task<Void, Never>?
-    @ObservationIgnored private var lastSelectedGameID: String?
+    @ObservationIgnored private var practiceStore = RememberedPracticeStore()
     @ObservationIgnored private var functionalGameID: String?
     @ObservationIgnored private var functionalCheckpointID: String?
     @ObservationIgnored private var forcedPhysicalKeyboardAvailability: Bool?
@@ -138,7 +203,7 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var correctAdvanceDelayOverride: Duration?
     @ObservationIgnored private var isVoiceOverEnabled = false
     @ObservationIgnored private var liveSessionGeneration: UInt64 = 0
-    @ObservationIgnored private let sessionSeed: UInt64 = 0x434E_4601
+    @ObservationIgnored private var currentSessionSeed: UInt64 = 0x434E_4601
 
     var designScenario: DesignScenario = .home
     var designColorScheme: DesignColorScheme = .system
@@ -157,6 +222,24 @@ final class FluencyPrototypeModel {
         liveEngine?.phase.rawValue ?? "none"
     }
 
+    var liveProgressTitle: String? {
+        guard let engine = liveEngine,
+              let exercise = engine.currentExercise
+        else { return nil }
+        return "Round \(exercise.roundNumber) of \(engine.requestedRoundCount)"
+    }
+
+    var liveProgressSubtitle: String? {
+        guard let engine = liveEngine else { return nil }
+        let exerciseNumber = min(engine.results.count + 1, engine.requestedExerciseCount)
+        let phaseLabel = engine.configuration.length.isFullGame
+            ? "Full Game"
+            : (liveSelection.map { practicePhase($0.checkpoint.phase).rawValue }
+                ?? practicePhase(engine.configuration.phase).rawValue)
+        let side = engine.configuration.perspective == .white ? "White" : "Black"
+        return "Exercise \(exerciseNumber) of \(engine.requestedExerciseCount) · \(phaseLabel) · \(side)"
+    }
+
     var liveDisplayedBoardFEN: String {
         if let liveBoardFENOverride { return liveBoardFENOverride }
         guard let position = liveEngine?.position else { return "none" }
@@ -168,12 +251,33 @@ final class FluencyPrototypeModel {
     }
 
     var completedLiveResults: [TrainingExerciseResult] {
-        liveEngine?.completion?.results ?? liveEngine?.results ?? []
+        completedPracticeSession?.completion.results
+            ?? liveEngine?.completion?.results
+            ?? liveEngine?.results
+            ?? []
+    }
+
+    var completedRoundCount: Int {
+        completedPracticeSession?.completion.completedRoundCount
+            ?? liveEngine?.completion?.completedRoundCount
+            ?? liveEngine?.completedRoundCount
+            ?? 0
+    }
+
+    var completedSessionWasFullGame: Bool {
+        completedPracticeSession?.configuration.length.isFullGame == true
+    }
+
+    var completedDirectionBreakdown: String? {
+        guard !isUsingDesignFixtures else { return nil }
+        let boardToSAN = completedLiveResults.filter { $0.direction == .boardToSAN }.count
+        let sanToBoard = completedLiveResults.filter { $0.direction == .sanToBoard }.count
+        return "\(boardToSAN) Watch & Write · \(sanToBoard) Read & Play"
     }
 
     var canReplayLiveMove: Bool {
         guard let engine = liveEngine,
-              engine.configuration.direction == .boardToSAN
+              engine.currentDirection == .boardToSAN
         else { return false }
         switch engine.phase {
         case .awaitingSAN, .showingCorrection:
@@ -190,7 +294,7 @@ final class FluencyPrototypeModel {
     }
 
     var liveRevealActionTitle: String {
-        liveEngine?.configuration.direction == .sanToBoard ? "Show Move" : "Show Answer"
+        liveEngine?.currentDirection == .sanToBoard ? "Show Move" : "Show Answer"
     }
 
     var liveRevealedSAN: String? {
@@ -216,7 +320,7 @@ final class FluencyPrototypeModel {
 
     var liveRevealedContinuationTitle: String {
         guard let engine = liveEngine else { return "Continue" }
-        return engine.results.count == engine.configuration.moveCount.rawValue
+        return engine.results.count == engine.requestedExerciseCount
             ? "View Summary"
             : "Continue"
     }
@@ -260,12 +364,25 @@ final class FluencyPrototypeModel {
     }
 
     var practiceSummary: String {
-        var values = [direction.rawValue, perspective.rawValue]
-        if direction == .boardToSAN {
-            values.append(answerMethod.rawValue)
+        practiceSummary(for: coreConfiguration)
+    }
+
+    var rememberedPracticeSummary: String {
+        practiceSummary(for: rememberedPracticeState.configuration)
+    }
+
+    private func practiceSummary(for configuration: TrainingSessionConfiguration) -> String {
+        var values = [practiceDirection(configuration.mode).rawValue,
+                      configuration.perspective == .white ? "White" : "Black"]
+        if configuration.mode != .sanToBoard {
+            values.append(configuration.answerMethod == .typed ? "Type" : "Multiple Choice")
         }
-        values.append(phase.rawValue)
-        values.append("\(moveCount) moves")
+        if configuration.length.isFullGame {
+            values.append("Full Game")
+        } else {
+            values.append(practicePhase(configuration.phase).rawValue)
+            values.append(PracticeLength(configuration.length).rawValue)
+        }
         return values.joined(separator: " · ")
     }
 
@@ -282,7 +399,26 @@ final class FluencyPrototypeModel {
             startFixturePractice()
             return
         }
-        startLivePractice()
+        startLivePractice(configuration: coreConfiguration)
+    }
+
+    func startRememberedPractice() {
+        guard hasProfile, journey == .browsing else { return }
+        if isUsingDesignFixtures {
+            applyDesignScenario(.trainingKeypadWhiteMiddlegame)
+        } else {
+            startLivePractice(configuration: rememberedPracticeState.configuration)
+        }
+    }
+
+    func practiceAgain() {
+        guard !isUsingDesignFixtures else {
+            startPractice()
+            return
+        }
+        let configuration = completedPracticeSession?.configuration
+            ?? rememberedPracticeState.configuration
+        startLivePractice(configuration: configuration)
     }
 
     private func startFixturePractice() {
@@ -349,8 +485,7 @@ final class FluencyPrototypeModel {
 
             let endedEarly = liveEngine?.completion?.reason == .stoppedEarly
             isPausePresented = false
-            designScenario = endedEarly ? .summaryEarly : .summaryComplete
-            journey = .summary(endedEarly: endedEarly)
+            showLiveSummary(endedEarly: endedEarly)
             return
         }
         isPausePresented = false
@@ -388,19 +523,14 @@ final class FluencyPrototypeModel {
 
     func configurePractice() {
         guard journey == .browsing else { return }
-        designScenario = direction == .boardToSAN
-            ? .practiceBoardToSAN
-            : .practiceSANToBoard
+        designScenario = direction == .sanToBoard
+            ? .practiceSANToBoard
+            : .practiceBoardToSAN
         selectedDestination = .practice
     }
 
     func quickPractice() {
-        guard hasProfile, journey == .browsing else { return }
-        if isUsingDesignFixtures {
-            applyDesignScenario(.trainingKeypadWhiteMiddlegame)
-        } else {
-            startLivePractice()
-        }
+        startRememberedPractice()
     }
 
     func appendSAN(_ component: String) {
@@ -643,10 +773,10 @@ final class FluencyPrototypeModel {
         cancelLiveMoveReplay()
         do {
             let canonicalSAN = try liveEngine?.revealAnswer()
-            selectedChoice = engine.configuration.answerMethod == .multipleChoice
+            selectedChoice = exercise.answerMethod == .multipleChoice
                 ? canonicalSAN
                 : selectedChoice
-            liveAnimatedMove = engine.configuration.direction == .sanToBoard
+            liveAnimatedMove = exercise.direction == .sanToBoard
                 ? exercise.record.move
                 : nil
             liveBoardRevision += 1
@@ -710,6 +840,7 @@ final class FluencyPrototypeModel {
 
         #if DEBUG
         let isFunctionalTest = arguments.contains("-functionalUITest")
+        practiceStore = isFunctionalTest ? .ephemeral : RememberedPracticeStore()
         functionalGameID = Self.argumentValue(after: "-functionalGameID", in: arguments)
         functionalCheckpointID = Self.argumentValue(after: "-functionalCheckpointID", in: arguments)
         if arguments.contains("-functionalKeyboardConnected") {
@@ -728,7 +859,12 @@ final class FluencyPrototypeModel {
             .flatMap(Double.init) {
             correctAdvanceDelayOverride = .milliseconds(Int64(max(0, delay) * 1_000))
         }
+        #else
+        practiceStore = RememberedPracticeStore()
         #endif
+
+        rememberedPracticeState = practiceStore.load()
+        applyDraftConfiguration(rememberedPracticeState.configuration)
 
         do {
             let catalog = try TrainingCatalog.bundled()
@@ -758,7 +894,7 @@ final class FluencyPrototypeModel {
         isKeypadVisible = liveInputState.isAppKeypadVisible
     }
 
-    private func startLivePractice() {
+    private func startLivePractice(configuration requestedConfiguration: TrainingSessionConfiguration) {
         cancelAutomaticCorrectAdvance()
         liveSessionGeneration &+= 1
         guard let trainingCatalog else {
@@ -778,25 +914,28 @@ final class FluencyPrototypeModel {
         liveBoardFENOverride = nil
 
         do {
-            let requestedConfiguration = coreConfiguration
+            currentSessionSeed = functionalGameID == nil && functionalCheckpointID == nil
+                ? UInt64.random(in: UInt64.min...UInt64.max)
+                : 0x434E_4601
             let selection = try selectedCatalogEntry(
                 from: trainingCatalog,
                 configuration: requestedConfiguration
             )
-            let effectiveConfiguration = TrainingSessionConfiguration(
-                direction: requestedConfiguration.direction,
-                perspective: requestedConfiguration.perspective,
-                answerMethod: requestedConfiguration.answerMethod,
-                phase: selection.checkpoint.phase,
-                moveCount: requestedConfiguration.moveCount
-            )
-            let input = try selection.sessionInput(configuration: effectiveConfiguration)
+            let input = try selection.sessionInput(configuration: requestedConfiguration)
             liveSelection = selection
-            lastSelectedGameID = selection.game.id
             liveEngine = TrainingSessionEngine(input: input)
+            completedPracticeSession = nil
             journey = .training
             isPausePresented = false
             liveBoardRevision += 1
+
+            rememberedPracticeState = RememberedPracticeState(
+                schemaVersion: RememberedPracticeState.currentSchemaVersion,
+                configuration: requestedConfiguration,
+                lastSelectedGameID: selection.game.id
+            )
+            practiceStore.save(rememberedPracticeState)
+            applyDraftConfiguration(requestedConfiguration)
 
             let physicalKeyboard = forcedPhysicalKeyboardAvailability
                 ?? physicalKeyboardMonitor.isPhysicalKeyboardAvailable
@@ -811,7 +950,9 @@ final class FluencyPrototypeModel {
             liveSelection = nil
             journey = .browsing
             selectedDestination = .practice
-            isPracticeUnavailable = true
+            // The catalog is still healthy; this particular configuration has no
+            // eligible game. Keep the form usable so the learner can adjust it.
+            isPracticeUnavailable = false
             liveSessionError = "No included game supports that practice setup. \(error)"
         }
     }
@@ -826,7 +967,8 @@ final class FluencyPrototypeModel {
            let checkpoint = game.checkpoints.first(where: {
                $0.id == checkpointID
                     && $0.perspective == configuration.perspective
-                    && $0.supportedMoveCounts.contains(configuration.moveCount)
+                    && (configuration.length.isFullGame
+                        || $0.supportedMoveCounts.contains(configuration.moveCount))
                     && (configuration.phase == .any || $0.phase == configuration.phase)
            }) {
             return TrainingCatalogSelection(game: game, checkpoint: checkpoint)
@@ -835,20 +977,23 @@ final class FluencyPrototypeModel {
         return try TrainingCatalogSelector().select(
             from: catalog,
             configuration: configuration,
-            excludingImmediateRepeat: lastSelectedGameID,
-            seed: sessionSeed
+            excludingImmediateRepeat: rememberedPracticeState.lastSelectedGameID,
+            seed: currentSessionSeed
         )
     }
 
     private var coreConfiguration: TrainingSessionConfiguration {
-        TrainingSessionConfiguration(
-            direction: direction == .boardToSAN ? .boardToSAN : .sanToBoard,
+        let mode: TrainingMode = switch direction {
+            case .mixed: .mixed
+            case .boardToSAN: .boardToSAN
+            case .sanToBoard: .sanToBoard
+        }
+        return TrainingSessionConfiguration(
+            mode: mode,
             perspective: perspective == .white ? .white : .black,
-            answerMethod: direction == .sanToBoard
-                ? .typed
-                : (answerMethod == .type ? .typed : .multipleChoice),
+            answerMethod: answerMethod == .type ? .typed : .multipleChoice,
             phase: corePhase(phase),
-            moveCount: TrainingMoveCount(rawValue: moveCount) ?? .three
+            length: practiceLength.coreLength
         )
     }
 
@@ -871,7 +1016,7 @@ final class FluencyPrototypeModel {
                     || engine.phase == .presentingLearnerMove
                     || engine.phase == .replayingOpponent {
                 if engine.phase == .presentingLearnerMove,
-                   engine.configuration.direction == .sanToBoard {
+                   engine.currentDirection == .sanToBoard {
                     do {
                         try self.liveEngine?.advancePresentation()
                     } catch {
@@ -888,7 +1033,7 @@ final class FluencyPrototypeModel {
                     try Task.checkCancellation()
                     try self.liveEngine?.advancePresentation()
                     if self.liveEngine?.phase == .presentingLearnerMove,
-                       self.liveEngine?.configuration.direction == .sanToBoard {
+                       self.liveEngine?.currentDirection == .sanToBoard {
                         // Read & Play has no learner-move presentation. Enter
                         // the interactive prompt before publishing the one
                         // revision that animates the opponent/orientation move.
@@ -904,7 +1049,11 @@ final class FluencyPrototypeModel {
                 self.liveAnimatedMove = move
                 self.liveBoardRevision += 1
             }
-            self.prepareLiveInputIfNeeded()
+            if self.liveEngine?.phase == .completed {
+                self.showLiveSummary(endedEarly: false)
+            } else {
+                self.prepareLiveInputIfNeeded()
+            }
         }
     }
 
@@ -914,13 +1063,13 @@ final class FluencyPrototypeModel {
             sanEntry = ""
             liveInputState.clear()
             selectedChoice = nil
-            if engine.configuration.answerMethod == .multipleChoice,
+            if engine.currentExercise?.answerMethod == .multipleChoice,
                let exercise = engine.currentExercise {
                 do {
                     liveChoiceSet = try SANDistractorGenerator().choices(
                         for: exercise.record.move,
                         in: exercise.preMovePosition,
-                        seed: sessionSeed &+ UInt64(exercise.record.ply)
+                        seed: currentSessionSeed &+ UInt64(exercise.record.ply)
                     )
                 } catch {
                     liveChoiceSet = nil
@@ -934,7 +1083,7 @@ final class FluencyPrototypeModel {
 
     private func submitLiveSAN(_ submission: String) {
         guard let engine = liveEngine,
-              engine.configuration.direction == .boardToSAN,
+              engine.currentDirection == .boardToSAN,
               engine.phase == .awaitingSAN || engine.phase == .showingCorrection,
               !isReplayingLiveMove
         else { return }
@@ -963,7 +1112,7 @@ final class FluencyPrototypeModel {
             liveBoardRevision += 1
             if liveEngine?.phase == .completed {
                 presentationTask?.cancel()
-                journey = .summary(endedEarly: false)
+                showLiveSummary(endedEarly: false)
             } else {
                 scheduleAutomaticPresentationIfNeeded()
             }
@@ -1038,6 +1187,40 @@ final class FluencyPrototypeModel {
         }
     }
 
+    private func practiceDirection(_ mode: TrainingMode) -> PracticeDirection {
+        switch mode {
+        case .mixed: .mixed
+        case .boardToSAN: .boardToSAN
+        case .sanToBoard: .sanToBoard
+        }
+    }
+
+    private func applyDraftConfiguration(_ configuration: TrainingSessionConfiguration) {
+        direction = practiceDirection(configuration.mode)
+        perspective = configuration.perspective == .white ? .white : .black
+        answerMethod = configuration.answerMethod == .typed ? .type : .multipleChoice
+        phase = practicePhase(configuration.phase)
+        practiceLength = PracticeLength(configuration.length)
+    }
+
+    private func showLiveSummary(endedEarly: Bool) {
+        guard let engine = liveEngine,
+              let completion = engine.completion,
+              let gameID = liveSelection?.game.id
+        else {
+            journey = .summary(endedEarly: endedEarly)
+            return
+        }
+        completedPracticeSession = CompletedPracticeSession(
+            configuration: engine.configuration,
+            gameID: gameID,
+            completion: completion,
+            completedAt: Date()
+        )
+        designScenario = endedEarly ? .summaryEarly : .summaryComplete
+        journey = .summary(endedEarly: endedEarly)
+    }
+
     func practicePhase(_ phase: TrainingPhase) -> PracticePhase {
         switch phase {
         case .any: .any
@@ -1060,6 +1243,7 @@ final class FluencyPrototypeModel {
         liveSessionGeneration &+= 1
         isUsingDesignFixtures = true
         liveEngine = nil
+        completedPracticeSession = nil
         liveSelection = nil
         liveChoiceSet = nil
         liveAnimatedMove = nil

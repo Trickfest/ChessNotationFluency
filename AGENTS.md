@@ -18,13 +18,13 @@ the complete 35-state fixture-driven UI, and the user approved the iPhone,
 iPad, and Mac design on August 13, 2026. Step 7 is complete. Phase 4 through
 Phase 6, Steps 8 through 15, implement the first catalog-backed functional
 learning loop. The user completed hands-on review across iPhone, iPad, and Mac
-and approved that checkpoint on August 16, 2026. Step 16 is next in the plan but
-has not started; do not begin Step 16 or later work without an explicit new
-implementation instruction. The user approved a documentation-only Step 16
-product plan on August 18, 2026 covering remembered Start Practice, Mixed and
-focused modes, full-move rounds, Full Game, and no restoration of unfinished
-sessions after process termination; that planning approval is not implementation
-authorization.
+and approved that checkpoint on August 16, 2026. Step 16 was explicitly
+authorized and implemented as a hands-on review candidate on August 19, 2026.
+It covers remembered Start Practice, Mixed and focused modes, full-move rounds,
+Full Game, and no restoration of unfinished sessions after process termination.
+The user requested focused tests and quiet build checks only before manual
+review; the broad validation gate is still pending. Do not begin Step 17 without
+explicit authorization.
 
 ## Approved Design Contract
 
@@ -60,12 +60,16 @@ to the approved layout or interaction model require renewed user review.
 
 ## Validation
 
-Run `Scripts/validate.sh` after UI, test, or project-configuration changes. It
+Normally run `Scripts/validate.sh` after UI, test, or project-configuration changes. It
 executes the full iPhone unit/UI suite, compact-iPhone and representative iPad
 UI/layout checks, Mac unit tests/build, and runtime framework-layout checks.
 Follow `Docs/Validation.md` for direct-launch review commands. Local validation
 is required; GitHub-hosted workflows are optional diagnostics and must not
 become a release gate.
+
+For the current Step 16 review candidate, the user explicitly deferred that
+broad gate until after hands-on review. Do not describe focused tests or build
+checks as the complete gate.
 
 Keep generated products, DerivedData, SwiftPM caches, signing material, and
 Xcode user state untracked. Update product and validation documentation when

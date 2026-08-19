@@ -212,6 +212,10 @@ final class TrainingSessionEngineTests: XCTestCase {
         ])
 
         try engine.advancePresentation()
+        XCTAssertEqual(engine.phase, .replayingOpponent)
+        XCTAssertEqual(engine.presentationMove?.canonicalSAN, "Nf6")
+
+        try engine.advancePresentation()
         XCTAssertEqual(engine.phase, .completed)
         XCTAssertEqual(engine.completion?.reason, .requestedExercisesCompleted)
         XCTAssertEqual(engine.completion?.completedExerciseCount, 3)
@@ -310,6 +314,60 @@ final class TrainingSessionEngineTests: XCTestCase {
 
         XCTAssertEqual(engine.completion?.reason, .requestedExercisesCompleted)
         XCTAssertEqual(engine.results.map { $0.exercise.record.canonicalSAN }, ["e5", "Nc6", "Nf6"])
+    }
+
+    func testMixedSessionAlternatesReadPlayAndWatchWriteWithoutTimelineGaps() throws {
+        let input = try TrainingSessionInput(
+            game: CoreTestSupport.trainingGame(),
+            configuration: CoreTestSupport.configuration(
+                mode: .mixed,
+                perspective: .white,
+                answerMethod: .typed,
+                length: .rounds(.three)
+            )
+        )
+        var engine = TrainingSessionEngine(input: input)
+
+        while engine.phase != .completed {
+            switch engine.phase {
+            case .presentingLearnerMove, .completedExercise, .replayingOpponent, .orienting:
+                try engine.advancePresentation()
+            case .awaitingBoardMove:
+                XCTAssertEqual(engine.currentExercise?.record.side, .white)
+                XCTAssertEqual(engine.currentDirection, .sanToBoard)
+                _ = try engine.submitBoardMove(try XCTUnwrap(engine.currentExercise?.record.move))
+            case .awaitingSAN:
+                XCTAssertEqual(engine.currentExercise?.record.side, .black)
+                XCTAssertEqual(engine.currentDirection, .boardToSAN)
+                _ = try engine.submitSAN(try XCTUnwrap(engine.currentExercise?.record.canonicalSAN))
+            case .showingCorrection, .paused:
+                XCTFail("Unexpected mixed-session phase \(engine.phase)")
+                return
+            case .completed:
+                break
+            }
+        }
+
+        XCTAssertEqual(engine.results.map(\.direction), [
+            .sanToBoard, .boardToSAN,
+            .sanToBoard, .boardToSAN,
+            .sanToBoard, .boardToSAN,
+        ])
+        XCTAssertEqual(engine.completion?.requestedRoundCount, 3)
+        XCTAssertEqual(engine.completion?.completedRoundCount, 3)
+        XCTAssertEqual(engine.completion?.requestedExerciseCount, 6)
+        XCTAssertEqual(engine.completion?.completedExerciseCount, 6)
+    }
+
+    func testFocusedSessionCountsRoundsAfterAutomatedOpponentReplies() throws {
+        var engine = try makeEngine(direction: .boardToSAN, perspective: .white)
+
+        try engine.advancePresentation()
+        try engine.submitSAN("e4")
+        XCTAssertEqual(engine.completedRoundCount, 0)
+        try engine.advancePresentation()
+        try engine.advancePresentation()
+        XCTAssertEqual(engine.completedRoundCount, 1)
     }
 
     func testInvalidActionsAreRejectedWithoutMutation() throws {

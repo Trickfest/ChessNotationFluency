@@ -59,12 +59,12 @@ struct ProgressPreviewView: View {
                     }
 
                     Button {
-                        model.quickPractice()
+                    model.startRememberedPractice()
                     } label: {
                         PrimaryActionLabel(
-                            "Quick Practice",
-                            subtitle: "Board to SAN · White · 3 moves",
-                            symbol: "bolt.fill"
+                            "Start Practice",
+                            subtitle: model.rememberedPracticeSummary,
+                            symbol: "play.fill"
                         )
                     }
                     .buttonStyle(.borderedProminent)

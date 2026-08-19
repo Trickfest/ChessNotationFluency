@@ -8,6 +8,10 @@ struct SessionSummaryView: View {
         model.isUsingDesignFixtures ? (endedEarly ? 2 : 3) : model.completedLiveResults.count
     }
 
+    private var completedRounds: Int {
+        model.isUsingDesignFixtures ? (endedEarly ? 2 : 3) : model.completedRoundCount
+    }
+
     private var firstTryCount: Int {
         model.isUsingDesignFixtures
             ? (endedEarly ? 1 : 2)
@@ -28,7 +32,8 @@ struct SessionSummaryView: View {
 
     private var summaryMetrics: [FluencyMetricValue] {
         var metrics = [
-            FluencyMetricValue("\(completedMoveCount)", label: "Moves"),
+            FluencyMetricValue("\(completedRounds)", label: "Rounds"),
+            FluencyMetricValue("\(completedMoveCount)", label: "Exercises"),
             FluencyMetricValue("\(firstTryCount)", label: "First try"),
             FluencyMetricValue("\(attemptCount)", label: "Attempts"),
         ]
@@ -39,7 +44,7 @@ struct SessionSummaryView: View {
     }
 
     private var summaryAccessibilityValue: String {
-        let base = "\(completedMoveCount) moves, \(firstTryCount) first try, \(attemptCount) attempts"
+        let base = "\(completedRounds) rounds, \(completedMoveCount) exercises, \(firstTryCount) first try, \(attemptCount) attempts"
         return shownCount > 0 ? "\(base), \(shownCount) shown" : base
     }
 
@@ -53,7 +58,11 @@ struct SessionSummaryView: View {
                         .foregroundStyle(.tint)
 
                     VStack(spacing: 8) {
-                        Text(endedEarly ? "Practice ended" : "\(completedMoveCount) moves complete")
+                        Text(endedEarly
+                            ? "Practice ended"
+                            : (model.completedSessionWasFullGame
+                                ? "Full game complete"
+                                : "\(completedRounds) rounds complete"))
                             .font(.largeTitle.bold())
                             .multilineTextAlignment(.center)
                             .accessibilityIdentifier("summary-title")
@@ -71,6 +80,13 @@ struct SessionSummaryView: View {
                     .accessibilityValue(summaryAccessibilityValue)
                     .accessibilityIdentifier("session-summary-metrics")
 
+                    if let breakdown = model.completedDirectionBreakdown {
+                        Text(breakdown)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("session-direction-breakdown")
+                    }
+
                     VStack(spacing: 10) {
                         Button {
                             model.finishSummary()
@@ -83,7 +99,7 @@ struct SessionSummaryView: View {
                         .accessibilityIdentifier("summary-done")
 
                         Button {
-                            model.startPractice()
+                            model.practiceAgain()
                         } label: {
                             Text("Practice Again")
                                 .frame(maxWidth: .infinity, minHeight: 22)

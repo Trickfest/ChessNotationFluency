@@ -216,6 +216,60 @@ final class TrainingCatalogTests: XCTestCase {
         }
     }
 
+    func testFullGameSelectionAlwaysBuildsFromTheInitialPosition() throws {
+        let catalog = try TrainingCatalog.bundled()
+        let configuration = TrainingSessionConfiguration(
+            mode: .mixed,
+            perspective: .black,
+            answerMethod: .typed,
+            phase: .endgame,
+            length: .fullGame
+        )
+        let selection = try TrainingCatalogSelector().select(
+            from: catalog,
+            configuration: configuration,
+            seed: 17
+        )
+        let input = try selection.sessionInput(configuration: configuration)
+
+        XCTAssertEqual(configuration.phase, .any)
+        XCTAssertEqual(input.exercises.first?.record.ply, 1)
+        XCTAssertNil(input.orientationMove)
+        XCTAssertEqual(input.exercises.first?.direction, .boardToSAN)
+        XCTAssertEqual(input.exercises.dropFirst().first?.direction, .sanToBoard)
+    }
+
+    func testValidatorRejectsOpeningCheckpointThatDoesNotStartTheGame() throws {
+        let catalog = try TrainingCatalog.bundled()
+        let source = try XCTUnwrap(catalog.games.first)
+        let invalid = TrainingCheckpoint(
+            id: "opening-white-late",
+            phase: .opening,
+            perspective: .white,
+            firstLearnerPly: 3,
+            supportedMoveCounts: [.three]
+        )
+        let replacement = replacingCheckpoints(
+            in: source,
+            with: source.checkpoints + [invalid]
+        )
+        var games = catalog.games
+        games[0] = replacement
+
+        XCTAssertThrowsError(
+            try TrainingCatalogValidator().validate(
+                TrainingCatalog(schemaVersion: catalog.schemaVersion, games: games)
+            )
+        ) { error in
+            guard case let TrainingCatalogError.invalidCheckpoint(gameID, checkpointID, reason) = error else {
+                return XCTFail("Expected invalid opening checkpoint, got \(error).")
+            }
+            XCTAssertEqual(gameID, source.id)
+            XCTAssertEqual(checkpointID, invalid.id)
+            XCTAssertTrue(reason.contains("initial position"))
+        }
+    }
+
     private func game(_ identifier: String, catalog: TrainingCatalog) -> TrainingCatalogGame {
         guard let game = catalog.games.first(where: { $0.id == identifier }) else {
             XCTFail("Missing game \(identifier)")

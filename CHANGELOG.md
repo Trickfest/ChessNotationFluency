@@ -6,9 +6,18 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
-- Recorded the August 16, 2026 hands-on approval of the complete Step 15
-  learning loop across iPhone, iPad, and Mac. Step 16 remains unstarted pending
-  a separate implementation instruction.
+- Clarified Read & Play by removing the duplicated SAN from the response-bar
+  row and placing it directly in the board instruction, such as `Move the piece
+  to e4`, while retaining the pointing-hand symbol and move-strip notation.
+- Implemented the Step 16 review candidate: Home now uses remembered `Start
+  Practice`; Customize Practice adds Mixed, full-move rounds, and Full Game;
+  successful starts persist their configuration locally; Practice Again avoids
+  the previous game when possible; and unfinished sessions are never restored
+  after process termination. Broad validation remains pending hands-on review.
+- Alternated SAN-to-Board selected-side exercises with Board-to-SAN opponent
+  exercises in Mixed practice while reserving stable fixed-stage geometry,
+  enforcing initial-position Opening starts, and reporting rounds, exercises,
+  and per-direction results truthfully.
 - Squared the fixed response deck so its outer surface aligns with the chessboard
   and no longer clips edge controls. It matches the board width whenever the
   complete stacked stage fits; on a height-constrained standard-size iPhone it

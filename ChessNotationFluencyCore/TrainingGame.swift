@@ -220,17 +220,36 @@ public struct TrainingGame: Equatable, Sendable {
     }
 }
 
+/// One graded source-game ply in the session plan. Direction is attached to
+/// the exercise rather than the whole session so Mixed can alternate naturally.
+public struct PlannedTrainingExercise: Identifiable, Equatable, Sendable {
+    public let ply: ValidatedTrainingPly
+    public let direction: TrainingDirection
+    public let answerMethod: TrainingAnswerMethod
+    public let roundNumber: Int
+    public let isSelectedSide: Bool
+
+    public var id: Int { ply.id }
+    public var record: TrainingMoveRecord { ply.record }
+    public var preMovePosition: Position { ply.preMovePosition }
+    public var features: Set<SANFeature> { ply.features }
+}
+
 /// A selected and validated consecutive slice of a real game.
 public struct TrainingSessionInput: Equatable, Sendable {
     public let game: TrainingGame
     public let configuration: TrainingSessionConfiguration
     public let firstLearnerPly: Int
-    public let exercises: [ValidatedTrainingPly]
+    public let exercises: [PlannedTrainingExercise]
+    public let requestedRoundCount: Int
+    public let sourceRoundCount: Int
 
-    /// The opponent move replayed immediately before the first exercise, if one exists.
+    /// The source move replayed immediately before the first exercise, if one exists.
     public let orientationMove: ValidatedTrainingPly?
 
     internal let exerciseIndices: [Int]
+    internal let sessionEndIndex: Int
+    internal let roundEndIndices: [Int]
 
     public init(
         game: TrainingGame,
@@ -243,46 +262,122 @@ public struct TrainingSessionInput: Equatable, Sendable {
         else {
             throw TrainingSessionInputError.noMovesForPerspective(configuration.perspective)
         }
-        guard let firstIndex = game.plies.firstIndex(where: { $0.record.ply == selectedFirstPly }) else {
+        guard let firstLearnerIndex = game.plies.firstIndex(where: {
+            $0.record.ply == selectedFirstPly
+        }) else {
             throw TrainingSessionInputError.firstLearnerPlyOutOfRange(selectedFirstPly)
         }
-        guard game.plies[firstIndex].record.side == learnerColor else {
+        guard game.plies[firstLearnerIndex].record.side == learnerColor else {
             throw TrainingSessionInputError.firstPlyBelongsToOpponent(
                 ply: selectedFirstPly,
                 expected: learnerColor,
-                actual: game.plies[firstIndex].record.side
+                actual: game.plies[firstLearnerIndex].record.side
             )
         }
 
-        let indices = game.plies.indices
-            .dropFirst(firstIndex)
-            .filter { game.plies[$0].record.side == learnerColor }
-            .prefix(configuration.moveCount.rawValue)
-        let selectedIndices = Array(indices)
-        guard selectedIndices.count == configuration.moveCount.rawValue else {
-            throw TrainingSessionInputError.insufficientLearnerMoves(
-                requested: configuration.moveCount.rawValue,
-                available: selectedIndices.count
-            )
-        }
-
-        let orientationMove: ValidatedTrainingPly?
-        if firstIndex > 0 {
-            let predecessor = game.plies[firstIndex - 1]
-            guard predecessor.record.side == learnerColor.opposite else {
-                throw TrainingSessionInputError.missingPrecedingOpponentMove(selectedFirstPly)
+        let roundStartIndex: Int
+        let requestedRoundCount: Int
+        switch configuration.length {
+        case .fullGame:
+            roundStartIndex = 0
+            requestedRoundCount = Set(game.plies.map { $0.record.fullMoveNumber }).count
+        case let .rounds(count):
+            if game.plies[firstLearnerIndex].record.side == .white {
+                roundStartIndex = firstLearnerIndex
+            } else {
+                guard firstLearnerIndex > 0,
+                      game.plies[firstLearnerIndex - 1].record.side == .white,
+                      game.plies[firstLearnerIndex - 1].record.fullMoveNumber
+                        == game.plies[firstLearnerIndex].record.fullMoveNumber
+                else {
+                    throw TrainingSessionInputError.invalidRoundStart(selectedFirstPly)
+                }
+                roundStartIndex = firstLearnerIndex - 1
             }
-            orientationMove = predecessor
-        } else {
-            orientationMove = nil
+            requestedRoundCount = count.rawValue
         }
+
+        let availableRoundNumbers = game.plies[roundStartIndex...].reduce(into: [Int]()) {
+            if $0.last != $1.record.fullMoveNumber {
+                $0.append($1.record.fullMoveNumber)
+            }
+        }
+        let selectedRoundNumbers: [Int]
+        switch configuration.length {
+        case .fullGame:
+            selectedRoundNumbers = availableRoundNumbers
+        case .rounds:
+            selectedRoundNumbers = Array(availableRoundNumbers.prefix(requestedRoundCount))
+            guard selectedRoundNumbers.count == requestedRoundCount else {
+                throw TrainingSessionInputError.insufficientRounds(
+                    requested: requestedRoundCount,
+                    available: selectedRoundNumbers.count
+                )
+            }
+        }
+
+        let selectedRoundSet = Set(selectedRoundNumbers)
+        let sessionIndices = game.plies.indices.filter { index in
+            index >= roundStartIndex
+                && selectedRoundSet.contains(game.plies[index].record.fullMoveNumber)
+        }
+        guard let sessionEndIndex = sessionIndices.last else {
+            throw TrainingSessionInputError.noExercises
+        }
+
+        let exerciseIndices: [Int]
+        switch configuration.mode {
+        case .mixed:
+            exerciseIndices = sessionIndices
+        case .boardToSAN, .sanToBoard:
+            exerciseIndices = sessionIndices.filter {
+                game.plies[$0].record.side == learnerColor
+            }
+        }
+        guard !exerciseIndices.isEmpty else {
+            throw TrainingSessionInputError.noExercises
+        }
+
+        let firstRoundNumber = selectedRoundNumbers[0]
+        let exercises = exerciseIndices.map { index -> PlannedTrainingExercise in
+            let ply = game.plies[index]
+            let isSelectedSide = ply.record.side == learnerColor
+            let direction: TrainingDirection = switch configuration.mode {
+            case .mixed:
+                isSelectedSide ? .sanToBoard : .boardToSAN
+            case .boardToSAN:
+                .boardToSAN
+            case .sanToBoard:
+                .sanToBoard
+            }
+            return PlannedTrainingExercise(
+                ply: ply,
+                direction: direction,
+                answerMethod: direction == .boardToSAN ? configuration.answerMethod : .typed,
+                roundNumber: ply.record.fullMoveNumber - firstRoundNumber + 1,
+                isSelectedSide: isSelectedSide
+            )
+        }
+
+        let firstExerciseIndex = exerciseIndices[0]
+        let orientationMove = firstExerciseIndex > 0
+            ? game.plies[firstExerciseIndex - 1]
+            : nil
 
         self.game = game
         self.configuration = configuration
         self.firstLearnerPly = selectedFirstPly
-        self.exercises = selectedIndices.map { game.plies[$0] }
+        self.exercises = exercises
+        self.requestedRoundCount = requestedRoundCount
+        self.sourceRoundCount = selectedRoundNumbers.count
         self.orientationMove = orientationMove
-        self.exerciseIndices = selectedIndices
+        self.exerciseIndices = exerciseIndices
+        self.sessionEndIndex = sessionEndIndex
+        self.roundEndIndices = selectedRoundNumbers.compactMap { roundNumber in
+            sessionIndices.last(where: {
+                game.plies[$0].record.fullMoveNumber == roundNumber
+            })
+        }
     }
 }
 
@@ -293,4 +388,7 @@ public enum TrainingSessionInputError: Error, Equatable, Sendable {
     case firstPlyBelongsToOpponent(ply: Int, expected: PieceColor, actual: PieceColor)
     case missingPrecedingOpponentMove(Int)
     case insufficientLearnerMoves(requested: Int, available: Int)
+    case invalidRoundStart(Int)
+    case insufficientRounds(requested: Int, available: Int)
+    case noExercises
 }

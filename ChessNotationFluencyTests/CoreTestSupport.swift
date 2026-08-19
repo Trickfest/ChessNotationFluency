@@ -33,6 +33,22 @@ enum CoreTestSupport {
         )
     }
 
+    static func configuration(
+        mode: TrainingMode,
+        perspective: TrainingPerspective = .white,
+        answerMethod: TrainingAnswerMethod = .typed,
+        phase: TrainingPhase = .opening,
+        length: TrainingSessionLength = .rounds(.three)
+    ) -> TrainingSessionConfiguration {
+        TrainingSessionConfiguration(
+            mode: mode,
+            perspective: perspective,
+            answerMethod: answerMethod,
+            phase: phase,
+            length: length
+        )
+    }
+
     static func position(_ fen: String) throws -> Position {
         try FENSerializer().position(from: fen)
     }

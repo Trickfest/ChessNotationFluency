@@ -296,6 +296,12 @@ public struct TrainingCatalogSelection: Equatable, Sendable {
     public func sessionInput(
         configuration: TrainingSessionConfiguration
     ) throws -> TrainingSessionInput {
+        if configuration.length.isFullGame {
+            return try TrainingSessionInput(
+                game: game.trainingGame,
+                configuration: configuration
+            )
+        }
         guard configuration.perspective == checkpoint.perspective,
               configuration.phase == .any || configuration.phase == checkpoint.phase,
               checkpoint.supportedMoveCounts.contains(configuration.moveCount)
@@ -320,8 +326,16 @@ public struct TrainingCatalogSelector: Sendable {
         in catalog: TrainingCatalog,
         configuration: TrainingSessionConfiguration
     ) -> [TrainingCatalogSelection] {
-        catalog.games.flatMap { game in
-            game.checkpoints.compactMap { checkpoint in
+        if configuration.length.isFullGame {
+            return catalog.games.compactMap { game in
+                guard let opening = game.checkpoints.first(where: {
+                    $0.phase == .opening && $0.perspective == configuration.perspective
+                }) else { return nil }
+                return TrainingCatalogSelection(game: game, checkpoint: opening)
+            }
+        }
+        return catalog.games.flatMap { game -> [TrainingCatalogSelection] in
+            game.checkpoints.compactMap { checkpoint -> TrainingCatalogSelection? in
                 let phaseMatches = configuration.phase == .any
                     || checkpoint.phase == configuration.phase
                 guard phaseMatches,
@@ -414,6 +428,16 @@ public struct TrainingCatalogValidator: Sendable {
             }
 
             for checkpoint in game.checkpoints {
+                if checkpoint.phase == .opening {
+                    let expectedOpeningPly = checkpoint.perspective == .white ? 1 : 2
+                    guard checkpoint.firstLearnerPly == expectedOpeningPly else {
+                        throw TrainingCatalogError.invalidCheckpoint(
+                            gameID: game.id,
+                            checkpointID: checkpoint.id,
+                            reason: "Opening must begin at the initial position."
+                        )
+                    }
+                }
                 for moveCount in checkpoint.supportedMoveCounts {
                     let configuration = TrainingSessionConfiguration(
                         direction: .boardToSAN,
@@ -435,6 +459,18 @@ public struct TrainingCatalogValidator: Sendable {
                                 reason: "Later-phase checkpoints require a preceding opponent move."
                             )
                         }
+                        let mixedConfiguration = TrainingSessionConfiguration(
+                            mode: .mixed,
+                            perspective: checkpoint.perspective,
+                            answerMethod: .typed,
+                            phase: checkpoint.phase,
+                            length: .rounds(moveCount)
+                        )
+                        _ = try TrainingSessionInput(
+                            game: game.trainingGame,
+                            configuration: mixedConfiguration,
+                            firstLearnerPly: checkpoint.firstLearnerPly
+                        )
                     } catch {
                         if let catalogError = error as? TrainingCatalogError {
                             throw catalogError

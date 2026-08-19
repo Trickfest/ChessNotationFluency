@@ -42,10 +42,34 @@ struct TrainingPrototypeView: View {
     }
 
     private var responseDeckKind: TrainingResponseDeckKind {
-        if model.direction == .sanToBoard {
-            return .boardMove
+        if let configuration = model.liveEngine?.configuration {
+            switch configuration.mode {
+            case .mixed:
+                return configuration.answerMethod == .multipleChoice
+                    ? .multipleChoice
+                    : .typedSAN
+            case .boardToSAN:
+                return configuration.answerMethod == .multipleChoice
+                    ? .multipleChoice
+                    : .typedSAN
+            case .sanToBoard:
+                return .boardMove
+            }
         }
+        if model.direction == .sanToBoard { return .boardMove }
         return model.answerMethod == .multipleChoice ? .multipleChoice : .typedSAN
+    }
+
+    private var responseContentKind: TrainingResponseDeckKind {
+        if model.isLiveTrainingSession {
+            if model.liveEngine?.currentDirection == .sanToBoard {
+                return .boardMove
+            }
+            return model.liveEngine?.currentExercise?.answerMethod == .multipleChoice
+                ? .multipleChoice
+                : .typedSAN
+        }
+        return responseDeckKind
     }
 
     var body: some View {
@@ -150,9 +174,10 @@ struct TrainingPrototypeView: View {
 
         ToolbarItem(placement: .principal) {
             VStack(spacing: 1) {
-                Text("Move \(fixture.exerciseNumber) of \(fixture.exerciseCount)")
+                Text(model.liveProgressTitle ?? "Move \(fixture.exerciseNumber) of \(fixture.exerciseCount)")
                     .font(.headline)
-                Text("\(fixture.phase.rawValue) · \(fixture.perspective.rawValue)")
+                Text(model.liveProgressSubtitle
+                    ?? "\(fixture.phase.rawValue) · \(fixture.perspective.rawValue)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -175,7 +200,8 @@ struct TrainingPrototypeView: View {
             FixedTrainingResponsePanel(
                 model: model,
                 fixture: fixture,
-                kind: responseDeckKind,
+                kind: responseContentKind,
+                reservedKind: responseDeckKind,
                 isSANFieldFocused: $isSANFieldFocused,
                 isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
             )
@@ -191,7 +217,8 @@ struct TrainingPrototypeView: View {
             FixedTrainingResponsePanel(
                 model: model,
                 fixture: fixture,
-                kind: responseDeckKind,
+                kind: responseContentKind,
+                reservedKind: responseDeckKind,
                 isSANFieldFocused: $isSANFieldFocused,
                 isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
             )
@@ -209,7 +236,8 @@ struct TrainingPrototypeView: View {
             FixedTrainingResponsePanel(
                 model: model,
                 fixture: fixture,
-                kind: responseDeckKind,
+                kind: responseContentKind,
+                reservedKind: responseDeckKind,
                 isSANFieldFocused: $isSANFieldFocused,
                 isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
             )
@@ -252,7 +280,8 @@ struct TrainingPrototypeView: View {
                     FixedTrainingResponsePanel(
                         model: model,
                         fixture: fixture,
-                        kind: .boardMove,
+                        kind: responseContentKind,
+                        reservedKind: .boardMove,
                         isSANFieldFocused: $isSANFieldFocused,
                         isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
                     )
@@ -347,7 +376,8 @@ struct TrainingPrototypeView: View {
         FixedTrainingResponsePanel(
             model: model,
             fixture: fixture,
-            kind: responseDeckKind,
+            kind: responseContentKind,
+            reservedKind: responseDeckKind,
             isSANFieldFocused: $isSANFieldFocused,
             isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
         )

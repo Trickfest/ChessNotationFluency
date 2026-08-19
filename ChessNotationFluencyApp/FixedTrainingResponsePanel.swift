@@ -9,7 +9,10 @@ import SwiftUI
 struct FixedTrainingResponsePanel: View {
     @Bindable var model: FluencyPrototypeModel
     let fixture: TrainingDesignFixture
+    /// Content currently shown. Mixed practice changes this per exercise.
     let kind: TrainingResponseDeckKind
+    /// Largest deck reserved for the full session so the stage never jumps.
+    let reservedKind: TrainingResponseDeckKind
     let isSANFieldFocused: FocusState<Bool>.Binding
     let isSANHardwareCaptureFocused: FocusState<Bool>.Binding
 
@@ -65,7 +68,7 @@ struct FixedTrainingResponsePanel: View {
 
                     responseDeck
                         .frame(height: Self.bodyHeight(
-                            for: kind,
+                            for: reservedKind,
                             isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
                         ))
                 }
@@ -73,7 +76,7 @@ struct FixedTrainingResponsePanel: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: Self.requiredHeight(
-            for: kind,
+            for: reservedKind,
             isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
         ))
         .background(.background.secondary)
@@ -132,11 +135,7 @@ struct FixedTrainingResponsePanel: View {
             .accessibilityIdentifier("training-prompt")
         case .boardMove:
             HStack(spacing: 4) {
-                Text(boardPromptText)
-                    .font(.system(.title3, design: .monospaced, weight: .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.72)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Spacer(minLength: 0)
                 if !isRevealedResult {
                     compactResultIcon
                 }
@@ -459,7 +458,7 @@ struct FixedTrainingResponsePanel: View {
                 .controlSize(.large)
                 .accessibilityIdentifier("training-primary-action")
         } else if model.isLiveBoardInputEnabled || isFixtureBoardInput {
-            Label("Move the piece on the board", systemImage: "hand.tap")
+            Label("Move the piece to \(boardPromptText)", systemImage: "hand.tap")
                 .font(.subheadline.weight(.medium))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityIdentifier("board-move-instruction")
