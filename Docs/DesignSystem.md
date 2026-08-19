@@ -39,7 +39,8 @@ web dashboard, or collection of mini-games.
 
 The design follows these principles:
 
-1. Make one useful action obvious, especially Quick Practice.
+1. Make one useful action obvious, especially the planned remembered `Start
+   Practice` action (currently `Quick Practice` in the Step 15 build).
 2. Keep the board and current notation task visually dominant during practice.
 3. Use progressive disclosure for configuration, metadata, storage, and future
    features.
@@ -103,13 +104,21 @@ starting system, not a ban on context-specific native spacing.
   notation in the UI copy.
 - Board-to-SAN and SAN-to-Board remain distinct in both the preserved fixtures
   and the working catalog-backed training path.
+- Step 16 adds Mixed as a third mode without removing either focused mode.
+  Mixed alternates the existing Read & Play and Watch & Write presentations in
+  the same fixed training geometry; it must not introduce a layout jump when
+  the task direction changes.
 
 ### Actions And Feedback
 
 - Each task screen has one visually dominant bordered-prominent action.
 - A bordered action is secondary; a plain action is tertiary.
 - Destructive or safe-exit choices never compete visually with Resume or Retry.
-- Quick Practice remains the dominant re-entry action on Home and empty Progress.
+- The planned Step 16 `Start Practice` action replaces the current `Quick
+  Practice` wording on Home and empty Progress while preserving the same
+  dominant one-action placement. Its adjacent summary exposes the remembered
+  mode, perspective, answer method, phase when applicable, and round count or
+  Full Game.
 - Routine success is deliberately terse: one green checkmark with `Correct`,
   followed by a short perceptible hold and automatic advancement. It does not
   repeat the SAN, instruct experienced learners to continue, or require another
@@ -290,7 +299,7 @@ composition instead.
 - The typed-answer fixture establishes the placement of the shared SAN buffer.
   Ordinary touch-only iPhone and iPad practice uses the app keypad; ordinary
   hardware-keyboard practice and Mac expose the focusable entry path.
-- Mac menus expose Quick Practice, practice configuration, pause/resume, Game
+- After Step 16, Mac menus expose Start Practice, practice configuration, pause/resume, Game
   Info, Replay Move with Command-R, answer/move reveal, keypad visibility, and
   destination navigation.
 - Plain custom rows must still show understandable pressed, selected, hover, and

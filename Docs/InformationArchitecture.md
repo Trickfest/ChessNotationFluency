@@ -17,16 +17,20 @@ Steps 5 and 6 implemented this structure as the design fixture reviewed at Step
 SAN logic, both training directions, input paths, and in-memory summaries into
 ordinary launches. The explicit design-fixture mode remains available for
 visual regression review. Persistence, iCloud access, and PGN import remain
-later work.
+later work. On August 18, 2026, the user approved a Step 16 planning amendment:
+the Home action becomes `Start Practice`, Mixed joins the two focused modes,
+length is expressed in full-move rounds or Full Game, and unfinished sessions
+are not restored after process termination. The current Step 15 application is
+unchanged until Step 16 is explicitly authorized and implemented.
 
 ## Architectural Principles
 
-1. **Quick Practice is the dominant path.** Once a usable Fluency Profile has
+1. **Start Practice is the dominant path.** Once a usable Fluency Profile has
    been selected, Home reaches the first exercise with one action and no setup
    interstitial.
 2. **Configuration is available without becoming a tollbooth.** Practice is a
    peer browsing destination for deliberately changing session settings; it is
-   not inserted into Quick Practice.
+   not inserted into Start Practice.
 3. **Training is a focused mode, not another tab.** Starting a session replaces
    the browsing shell so the board, prompt, and answer controls receive the
    available canvas. Pause is the safe way out.
@@ -78,7 +82,7 @@ flowchart TD
     Unavailable -->|"Retry succeeds"| Home
     Unavailable -->|"Explicit profile or storage choice"| ProfileChoice
 
-    Home -->|"One-action Quick Practice"| Training["Training"]
+    Home -->|"One-action Start Practice"| Training["Training"]
     Home -->|"Customize"| Practice["Practice Configuration"]
     Practice -->|"Start Practice"| Training
     Training --> Pause["Paused"]
@@ -155,12 +159,12 @@ The browsing shell has four peer destinations:
 
 | Destination | Purpose | Primary action |
 | --- | --- | --- |
-| Home | Fast reentry, remembered-session summary, and recent context | `Quick Practice` |
+| Home | Fast reentry, remembered-session summary, and recent context | `Start Practice` |
 | Practice | Full session configuration | `Start Practice` |
-| Progress | Overview and session history, including the empty state | Contextual; `Quick Practice` when empty |
+| Progress | Overview and session history, including the empty state | Contextual; `Start Practice` when empty |
 | Library | Browse the included games and open their metadata | Select a game for `Game Info` |
 
-`Quick Practice` is an action on Home, not a fifth navigation destination.
+`Start Practice` is an action on Home, not a fifth navigation destination.
 `Settings` is secondary utility navigation and therefore is not a fifth iPhone
 tab. The active profile and its storage location appear in Settings rather than
 occupying permanent space on every content screen.
@@ -170,40 +174,47 @@ occupying permanent space on every content screen.
 Permanent placement:
 
 - page title and compact active-profile status at the top
-- a single visually dominant `Quick Practice` action
-- one line summarizing the remembered direction, perspective, answer method,
-  phase, and move count; a new profile begins with three moves
+- a single visually dominant `Start Practice` action
+- one line summarizing the remembered mode, perspective, Board-to-SAN answer
+  method, phase when applicable, and round count or Full Game; a new profile
+  begins with Mixed, White, Type, Any, and 3 rounds
 - `Customize Practice` immediately below; it selects the Practice destination
   rather than presenting a duplicate configuration screen
 - a restrained recent-practice/progress preview below the primary actions
 - Settings access in the compact-platform toolbar
 
-Quick Practice starts Training immediately when remembered settings and the
+Start Practice starts a fresh Training session immediately when remembered settings and the
 active profile are valid. Profile recovery, not a configuration sheet, handles
-invalid prerequisites.
+invalid prerequisites. The remembered setup changes only when the learner
+actually starts a configured session; casually editing and leaving Practice does
+not change Home. `Practice Again` reuses the same setup and chooses a different
+eligible game when possible.
 
 ### Full practice configuration
 
 Practice is a stable top-level destination. It groups the independent choices
 in this order:
 
-1. direction: `Board to SAN` or `SAN to Board`
+1. mode: `Mixed`, `Board to SAN`, or `SAN to Board`
 2. perspective: `White` or `Black`
 3. answer method for Board to SAN: `Type` or `Multiple Choice`
 4. phase: `Any`, `Opening`, `Middlegame`, or `Endgame`
-5. session length: 3, 5, or 10 learner moves
+5. session length: 3, 5, or 10 full-move rounds, or `Full Game`
 
 The source remains `Random Included Game` in version 1. Answer method is hidden
-when SAN to Board is selected because it does not apply. `Start Practice` is
+when SAN to Board is selected because it does not apply. Phase is disabled or
+omitted for Full Game because a complete game always starts at the initial
+position. `Start Practice` is
 the one primary action and stays reachable without scrolling through unrelated
 settings. Configuration changes do not alter the active profile or Library.
+Starting a session commits the valid configuration as the next Home preset.
 
 ### Progress
 
 Empty and populated progress are two states of the same destination, not
 separate routes.
 
-- The empty state explains what will be recorded and offers `Quick Practice`.
+- The empty state explains what will be recorded and offers `Start Practice`.
 - The populated state leads with concise accuracy and response-time trends,
   then recent sessions.
 - A session summary can route directly here after practice without losing the
@@ -266,6 +277,14 @@ Permanent controls:
   `Show Keypad` or `Hide Keypad` override may change which controls occupy the
   fixed response deck without changing the board or clearing the answer
 
+Mixed practice alternates the task within this same fixed composition. From a
+White perspective, the learner reads and plays White's SAN and then watches and
+records Black's source move. From a Black perspective, the learner watches and
+records White and then reads and plays Black. The focused modes grade only the
+selected side's ply while the app presents the opponent's ply automatically.
+Switching between Read & Play and Watch & Write must not move or resize the
+board, move strip, or response deck.
+
 Training has no standard Back button. Escape pauses on Mac; touch platforms use
 the visible Pause control. External-keyboard discovery determines the keypad's
 automatic presentation. Touch-only iPhone and iPad training never instantiates
@@ -298,10 +317,18 @@ This makes the saved result visible and prevents an ambiguous destructive
 dismissal. Interactive dismissal of Training is disabled; dismissing the Pause
 sheet means resume.
 
+This `Resume Practice` is strictly an in-session pause action. Normal
+background/foreground transitions retain the live process state, but version 1
+does not persist an unfinished session after process termination and does not
+offer a Home resume action. `Start Practice` always begins a fresh session.
+
 ### Session Summary
 
 Session Summary succeeds Training in the same focused journey. It is concise
-whether the configured session completed or ended early.
+whether the configured session completed or ended early. It reports completed
+full-move rounds and completed exercises separately when Mixed makes those
+counts differ, and it remains truthful when the session ends midway through a
+round.
 
 Permanent actions:
 
@@ -323,9 +350,9 @@ hierarchy is:
   profile selection, and the move-between-locations action
 - **About:** version, acknowledgements, privacy, and content attribution
 
-Direction, perspective, answer method, phase, and move count are not duplicated
+Mode, perspective, answer method, phase, and session length are not duplicated
 as Settings controls; the most recent valid choices in Practice become the next
-Quick Practice configuration. Keypad visibility is likewise controlled in the
+Start Practice configuration only after a session actually starts. Keypad visibility is likewise controlled in the
 typed training surface rather than duplicated as an app-wide setting.
 
 Profile & Storage is a pushed detail from compact Settings, a Settings detail
@@ -346,7 +373,7 @@ last-save-wins.
   details preserve their own history.
 - A Settings toolbar button is available from the four root screens and opens a
   navigation sheet.
-- Quick Practice and configured practice enter a full-screen focused journey;
+- remembered Start Practice and configured practice enter a full-screen focused journey;
   the tab bar is not visible during Training or Session Summary.
 - Game Info and Import PGN use sheets when they are contextual; Game Info pushes
   when opened from Library.
@@ -397,7 +424,7 @@ last-save-wins.
 | App | Settings… | Command-Comma | Opens the native Settings window |
 | File | Import PGN… | Shift-Command-I | Opens the future-update explanation |
 | File | Manage Fluency Profile… | None | Opens Profile & Storage settings |
-| Practice | Quick Practice | Shift-Command-P | Reopens the single main window and starts immediately when the active profile is usable |
+| Practice | Start Practice | Shift-Command-P | Reopens the single main window and starts a fresh session from the remembered configuration when the active profile is usable |
 | Practice | Configure Practice… | None | Reopens the single main window and selects Practice |
 | Practice | Pause Practice / Resume Practice | Escape | Toggles the contextual pause state during Training |
 | Practice | End Practice… | None | Opens the safe early-exit choice; enabled only during Training |
@@ -440,8 +467,8 @@ does not create additional product windows or documents.
 | --- | --- |
 | First launch | Welcome followed by an explicit open-or-create profile gate |
 | Local-or-iCloud profile selection | Open an existing profile or create one in an explicit local/iCloud location; recover later through Profile & Storage |
-| Home | First browsing destination with dominant one-action Quick Practice |
-| Quick Practice | Home action that bypasses configuration and enters Training |
+| Home | First browsing destination with dominant one-action Start Practice |
+| Start Practice | Home action that uses the displayed remembered configuration, bypasses configuration, and enters a fresh Training session |
 | Full practice configuration | Stable Practice destination with five ordered dimensions |
 | Training screen | Focused journey replacing tabs/sidebar, with an in-session keypad visibility override |
 | Pause and safe early exit | Leading toolbar Pause; modal Resume or End Practice; early exit proceeds to Summary |
@@ -469,7 +496,7 @@ Step 5 implements this structure with shared route types and fixture data:
 - debug-only launch/state selection sufficient to inspect every fixture state
 
 Later refinement may adjust a presentation when actual platform testing reveals a native
-behavioral conflict, but changing a primary destination, moving Quick Practice
+behavioral conflict, but changing a primary destination, moving Start Practice
 behind configuration, making Training ordinary tab content, changing the
 profile gate, or relocating Import PGN requires renewed architecture review.
 

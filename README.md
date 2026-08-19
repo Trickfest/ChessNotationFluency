@@ -13,6 +13,13 @@ provide the first complete in-memory learning loop. The user completed hands-on
 review on all three platforms and approved Step 15 on August 16, 2026. Step 16
 has not started; persistence and supporting-screen data flows remain later work.
 
+The approved but unimplemented Step 16 plan renames Home's one-action entry to
+`Start Practice`, remembers the last successfully started configuration, and
+adds Mixed beside the two focused modes. Mixed uses SAN-to-Board for the selected
+side and Board-to-SAN for the opponent. Length becomes 3, 5, or 10 full-move
+rounds, plus Full Game from the initial position. Version 1 does not restore an
+unfinished session after process termination or add a Home resume action.
+
 The implemented checkpoint includes a four-game training catalog;
 deterministic session sequencing; exact canonical SAN assessment;
 plausible multiple-choice answers; both Board-to-SAN and SAN-to-Board practice;

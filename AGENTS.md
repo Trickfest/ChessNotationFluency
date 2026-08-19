@@ -20,7 +20,11 @@ Phase 6, Steps 8 through 15, implement the first catalog-backed functional
 learning loop. The user completed hands-on review across iPhone, iPad, and Mac
 and approved that checkpoint on August 16, 2026. Step 16 is next in the plan but
 has not started; do not begin Step 16 or later work without an explicit new
-implementation instruction.
+implementation instruction. The user approved a documentation-only Step 16
+product plan on August 18, 2026 covering remembered Start Practice, Mixed and
+focused modes, full-move rounds, Full Game, and no restoration of unfinished
+sessions after process termination; that planning approval is not implementation
+authorization.
 
 ## Approved Design Contract
 
