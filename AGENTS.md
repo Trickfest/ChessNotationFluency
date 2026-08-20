@@ -22,9 +22,9 @@ and approved that checkpoint on August 16, 2026. Step 16 was explicitly
 authorized and implemented as a hands-on review candidate on August 19, 2026.
 It covers remembered Start Practice, Mixed and focused modes, full-move rounds,
 Full Game, and no restoration of unfinished sessions after process termination.
-The user requested focused tests and quiet build checks only before manual
-review; the broad validation gate is still pending. Do not begin Step 17 without
-explicit authorization.
+The user completed hands-on review across iPhone, iPad, and Mac, and the full
+cross-platform gate passed on August 19, 2026. Step 16 is complete. Do not begin
+Step 17 without explicit authorization.
 
 ## Approved Design Contract
 
@@ -67,9 +67,10 @@ Follow `Docs/Validation.md` for direct-launch review commands. Local validation
 is required; GitHub-hosted workflows are optional diagnostics and must not
 become a release gate.
 
-For the current Step 16 review candidate, the user explicitly deferred that
-broad gate until after hands-on review. Do not describe focused tests or build
-checks as the complete gate.
+The completed Step 16 gate passed 108 tests on the primary iPhone destination
+(74 unit and 34 UI), 12 compact-iPhone UI checks, eight iPad UI checks, 74 Mac
+unit tests, and the optional representative Mac UI test. Keep those exact
+counts and the current result-bundle paths in `Docs/Validation.md`.
 
 Keep generated products, DerivedData, SwiftPM caches, signing material, and
 Xcode user state untracked. Update product and validation documentation when

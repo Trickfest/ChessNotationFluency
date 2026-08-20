@@ -4,6 +4,7 @@ enum FluencyDesign {
     static let pagePadding: CGFloat = 22
     static let sectionSpacing: CGFloat = 22
     static let contentWidth: CGFloat = 760
+    static let practiceContentWidth: CGFloat = 1_040
     static let compactRadius: CGFloat = 18
     static let largeRadius: CGFloat = 26
 
@@ -34,10 +35,12 @@ struct FluencyPageHeader: View {
                 .font(.largeTitle.weight(.bold))
                 .accessibilityAddTraits(.isHeader)
 
-            Text(detail)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if !detail.isEmpty {
+                Text(detail)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

@@ -206,7 +206,9 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     func testProgressLibraryImportGameInfoAndSettingsSurfaces() {
         let emptyProgressApp = launchDesignState("progress-empty")
         XCTAssertTrue(element(in: emptyProgressApp, identifier: "progress-empty").waitForExistence(timeout: 5))
-        XCTAssertTrue(button(in: emptyProgressApp, containing: "Quick Practice").exists)
+        let startPractice = button(in: emptyProgressApp, containing: "Start Practice")
+        XCTAssertTrue(startPractice.exists)
+        XCTAssertTrue(startPractice.label.hasPrefix("Start Practice"))
         emptyProgressApp.terminate()
 
         let populatedProgressApp = launchDesignState("progress-populated")
@@ -487,7 +489,30 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             ]
         )
         defer { trainingApp.terminate() }
-        assertTrainingGeometry(in: trainingApp)
+        let pagedStage = element(in: trainingApp, identifier: "training-paged-stage")
+        if pagedStage.waitForExistence(timeout: 1) {
+            let window = trainingApp.windows.firstMatch
+            let board = element(in: trainingApp, identifier: "training-board")
+            let moveStrip = element(in: trainingApp, identifier: "training-move-strip")
+            let openAnswer = trainingApp.buttons["open-training-answer"]
+            XCTAssertTrue(window.waitForExistence(timeout: 3))
+            XCTAssertTrue(board.exists)
+            XCTAssertTrue(moveStrip.exists)
+            XCTAssertTrue(openAnswer.isHittable)
+            XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(board.frame))
+            XCTAssertEqual(moveStrip.frame.minX, board.frame.minX, accuracy: 2)
+            XCTAssertEqual(moveStrip.frame.width, board.frame.width, accuracy: 2)
+
+            openAnswer.tap()
+            XCTAssertTrue(
+                element(in: trainingApp, identifier: "training-answer-stage")
+                    .waitForExistence(timeout: 3)
+            )
+            XCTAssertTrue(element(in: trainingApp, identifier: "training-response-deck").exists)
+            XCTAssertTrue(element(in: trainingApp, identifier: "training-prompt").exists)
+        } else {
+            assertTrainingGeometry(in: trainingApp)
+        }
         XCTAssertTrue(element(in: trainingApp, identifier: "san-keypad").exists)
     }
 
@@ -575,7 +600,11 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         let landscapeApp = launchDesignState("practice-board-to-san")
         let landscapeWindow = landscapeApp.windows.firstMatch
         XCTAssertTrue(landscapeWindow.waitForExistence(timeout: 3))
-        assertDirectionChoicesShareRow(in: landscapeApp)
+        if landscapeWindow.frame.width >= 1_100 {
+            assertDirectionChoicesShareRow(in: landscapeApp)
+        } else {
+            assertDirectionChoicesStack(in: landscapeApp)
+        }
         let startPractice = button(in: landscapeApp, containing: "Start Practice")
         if landscapeWindow.frame.height >= 700 {
             assertFullyVisibleAndHittable(
@@ -769,14 +798,25 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
+        let mixed = button(in: app, containing: "Mixed")
         let boardToSAN = button(in: app, containing: "Board to SAN")
         let sanToBoard = button(in: app, containing: "SAN to Board")
+        XCTAssertTrue(mixed.waitForExistence(timeout: 3), file: file, line: line)
         XCTAssertTrue(boardToSAN.waitForExistence(timeout: 3), file: file, line: line)
         XCTAssertTrue(sanToBoard.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertFalse(mixed.frame.intersects(boardToSAN.frame), file: file, line: line)
+        XCTAssertFalse(mixed.frame.intersects(sanToBoard.frame), file: file, line: line)
         XCTAssertFalse(boardToSAN.frame.intersects(sanToBoard.frame), file: file, line: line)
         XCTAssertLessThanOrEqual(
-            abs(boardToSAN.frame.midY - sanToBoard.frame.midY),
-            3,
+            mixed.frame.maxX,
+            boardToSAN.frame.minX + 1,
+            "Wide Direction choices should share one row",
+            file: file,
+            line: line
+        )
+        XCTAssertLessThanOrEqual(
+            boardToSAN.frame.maxX,
+            sanToBoard.frame.minX + 1,
             "Wide Direction choices should share one row",
             file: file,
             line: line
@@ -789,11 +829,22 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
+        let mixed = button(in: app, containing: "Mixed")
         let boardToSAN = button(in: app, containing: "Board to SAN")
         let sanToBoard = button(in: app, containing: "SAN to Board")
+        XCTAssertTrue(mixed.waitForExistence(timeout: 3), file: file, line: line)
         XCTAssertTrue(boardToSAN.waitForExistence(timeout: 3), file: file, line: line)
         XCTAssertTrue(sanToBoard.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertFalse(mixed.frame.intersects(boardToSAN.frame), file: file, line: line)
+        XCTAssertFalse(mixed.frame.intersects(sanToBoard.frame), file: file, line: line)
         XCTAssertFalse(boardToSAN.frame.intersects(sanToBoard.frame), file: file, line: line)
+        XCTAssertLessThanOrEqual(
+            mixed.frame.maxY,
+            boardToSAN.frame.minY + 1,
+            "Narrow or accessibility Direction choices should remain stacked",
+            file: file,
+            line: line
+        )
         XCTAssertLessThanOrEqual(
             boardToSAN.frame.maxY,
             sanToBoard.frame.minY + 1,

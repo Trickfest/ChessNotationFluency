@@ -864,6 +864,29 @@ final class FluencyPrototypeModel {
         #endif
 
         rememberedPracticeState = practiceStore.load()
+
+        #if DEBUG
+        // Functional tests force a direction so their focused assertions do
+        // not depend on the product's remembered/default Step 16 mode.
+        if let functionalMode = Self.argumentValue(after: "-functionalMode", in: arguments) {
+            let mode: TrainingMode? = switch functionalMode.lowercased() {
+            case "mixed": .mixed
+            case "boardtosan", "board-to-san": .boardToSAN
+            case "santoboard", "san-to-board": .sanToBoard
+            default: nil
+            }
+            if let mode {
+                let configuration = rememberedPracticeState.configuration
+                rememberedPracticeState.configuration = TrainingSessionConfiguration(
+                    mode: mode,
+                    perspective: configuration.perspective,
+                    answerMethod: configuration.answerMethod,
+                    phase: configuration.phase,
+                    length: configuration.length
+                )
+            }
+        }
+        #endif
         applyDraftConfiguration(rememberedPracticeState.configuration)
 
         do {

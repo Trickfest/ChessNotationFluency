@@ -44,26 +44,35 @@ and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
 
-The fixed-stage Steps 8–15 candidate passed the complete gate on August 15,
-2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
+The completed Step 16 candidate passed the complete gate on August 19, 2026,
+with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
 
-- iPhone 17 Pro simulator, iOS 26.5: 100 of 100 tests passed, comprising 67
-  unit tests and 33 UI tests
+- iPhone 17 Pro simulator, iOS 26.5: 108 of 108 tests passed, comprising 74
+  unit tests and 34 UI tests
 - iPhone 17e simulator, iOS 26.5: 12 of 12 compact portrait/landscape
   fixed-stage, keypad, move-strip, multiple-choice, recovery, and adaptive
   Practice tests passed
 - iPad Pro 13-inch (M5) simulator, iPadOS 26.5: eight of eight fixed-stage,
   actual-pane, move-strip, keypad, recovery, and adaptive Practice tests passed
-- arm64 Mac, macOS 26.5.2: 67 of 67 unit tests passed while building the app
+- arm64 Mac, macOS 26.5.2: 74 of 74 unit tests passed while building the app
+- the optional representative Mac fixed-stage UI test passed one of one
 - every framework embedding, Mac runpath, Icon Composer resource, bundle
   declaration, and generated Debug build-identity assertion passed
 
-After the required gate, the separately authorized representative Mac UI test
-also passed one of one. It reopened the single main window through the permanent
-Go command when XCTest supplied a menu-only launch, entered a real session in
+The authorized representative Mac UI test reopened the single main window
+through the permanent Go command when XCTest supplied a menu-only launch,
+entered a real session in
 the physical-keyboard-first layout, toggled the optional keypad through the
 native Practice menu, and verified that the board and response-deck frames did
 not change.
+
+The result bundles are:
+
+- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-21-02--0400.xcresult`
+- `.build/xcode-validation/compact-iphone/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-42-54--0400.xcresult`
+- `.build/xcode-validation/ipad/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-52-55--0400.xcresult`
+- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-59-10--0400.xcresult`
+- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-59-52--0400.xcresult`
 
 Each Debug target build generates a fresh UTC timestamp and eight-character
 random token in `DevelopmentBuildIdentity.plist` inside the built app bundle.
@@ -100,26 +109,10 @@ test-initiated scroll, and confirm that the choices plus `Replay Move` and
 Accessibility 3 layouts deliberately open a complete answer presentation
 rather than shrinking the board or making the standard stage scroll.
 
-This evidence supersedes the August 14 pre-refinement baseline. It does not
-replace the hands-on Step 15 review or the deferred physical iPhone/iPad and
-real external-keyboard checks.
-
-After the move-strip attachment and initial-attached-keyboard refinement later
-on August 15, deliberately focused validation was run instead of repeating the
-complete gate: all 14 `TrainingStageLayoutTests` passed; a compact-iPhone test
-kept the typed-SAN board, full keypad, and response deck on one fixed screen;
-the iPad external-keyboard UI test accepted text before any answer-field tap,
-preserved the buffer while switching the app keypad, and verified separation
-between the answer, keyboard toggle, and recovery action; and the iPad pause
-fixture kept its two equal-size actions visible and hittable. The arm64 Mac
-application also built successfully. The full-gate counts above remain the last
-complete baseline and predate this focused refinement.
-
-The subsequent icon-only recovery refinement was checked with the focused
-iPhone replay/reveal journey: Replay retained its frame, the highlighted
-answer-detail control occupied Reveal's former frame, all three revealed moves
-still produced an honest `Shown` summary, and the arm64 Mac app built
-successfully. The complete gate was not repeated for this visual-only change.
+This evidence supersedes the August 15 Step 15 baseline and every focused
+refinement run that followed it. Automated iPhone and iPad evidence remains
+simulator-based; the user's hands-on Step 16 review covered iPhone, iPad, Mac,
+and the iPad Magic Keyboard path before the gate was run.
 
 ## Direct-Launch And Design-State Checks
 
@@ -157,15 +150,13 @@ open -n \
 ```
 
 The default launch opens Home in the live, catalog-backed application path.
-Use that ordinary launch for the Step 15 functional review described below.
+Use that ordinary launch for the Step 16 regression review described below.
 
 ## Step 16 Hands-On Review
 
-Status: Implementation candidate ready on August 19, 2026. At the user's
-request, broad automated validation is deliberately paused until this manual
-review is complete. Focused configuration, catalog, and session-engine tests
-and quiet platform build checks are the only pre-review evidence; do not treat
-them as the complete gate.
+Status: Complete on August 19, 2026. The user completed hands-on review across
+iPhone, iPad, and Mac, including the iPad Magic Keyboard path. The full gate
+then passed with the exact evidence recorded above.
 
 Review an ordinary launch on the available platforms:
 
@@ -196,8 +187,8 @@ Review an ordinary launch on the available platforms:
    fresh session; no persistent Resume Practice action or unfinished-session
    restoration should appear.
 
-After hands-on approval, run `Scripts/validate.sh` and reconcile any existing UI
-tests with the approved Step 16 wording and behavior before closing the step.
+This review and the complete `Scripts/validate.sh` gate are the Step 16 closing
+evidence. Step 17 remains unstarted and requires separate authorization.
 
 ## Step 15 Functional Learning-Loop Review
 

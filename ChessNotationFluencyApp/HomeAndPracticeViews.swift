@@ -99,15 +99,21 @@ struct PracticeConfigurationView: View {
             ViewThatFits(in: .vertical) {
                 practiceContent(
                     sectionSpacing: FluencyDesign.sectionSpacing,
-                    verticalPadding: FluencyDesign.pagePadding
+                    verticalPadding: FluencyDesign.pagePadding,
+                    compactVertically: false
                 )
 
-                practiceContent(sectionSpacing: 10, verticalPadding: 12)
+                practiceContent(
+                    sectionSpacing: 8,
+                    verticalPadding: 8,
+                    compactVertically: true
+                )
 
                 ScrollView {
                     practiceContent(
                         sectionSpacing: FluencyDesign.sectionSpacing,
-                        verticalPadding: FluencyDesign.pagePadding
+                        verticalPadding: FluencyDesign.pagePadding,
+                        compactVertically: false
                     )
                 }
             }
@@ -121,7 +127,8 @@ struct PracticeConfigurationView: View {
         ScrollView {
             practiceContent(
                 sectionSpacing: FluencyDesign.sectionSpacing,
-                verticalPadding: FluencyDesign.pagePadding
+                verticalPadding: FluencyDesign.pagePadding,
+                compactVertically: false
             )
         }
         #endif
@@ -129,13 +136,14 @@ struct PracticeConfigurationView: View {
 
     private func practiceContent(
         sectionSpacing: CGFloat,
-        verticalPadding: CGFloat
+        verticalPadding: CGFloat,
+        compactVertically: Bool
     ) -> some View {
         VStack(alignment: .leading, spacing: sectionSpacing) {
             FluencyPageHeader(
                 eyebrow: "Practice",
                 title: "Choose how you want to think.",
-                detail: "A successful start becomes the setup shown on Home."
+                detail: compactVertically ? "" : "A successful start becomes the setup shown on Home."
             )
 
             if model.isPracticeUnavailable {
@@ -177,30 +185,34 @@ struct PracticeConfigurationView: View {
 
                 FluencySection("Length") {
                     lengthPicker
-                    Text("One round follows a White move and Black move when both exist in the source game.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    if !compactVertically {
+                        Text("One round follows a White move and Black move when both exist in the source game.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .disabled(model.isPracticeUnavailable)
             .opacity(model.isPracticeUnavailable ? 0.58 : 1)
 
-            if model.isUsingDesignFixtures {
-                Label {
-                    Text("These controls open representative design fixtures for each practice mode. They do not yet select source games, sequence moves, or evaluate answers.")
-                } icon: {
-                    Image(systemName: "paintbrush.pointed")
+            if !compactVertically {
+                if model.isUsingDesignFixtures {
+                    Label {
+                        Text("These controls open representative design fixtures for each practice mode. They do not yet select source games, sequence moves, or evaluate answers.")
+                    } icon: {
+                        Image(systemName: "paintbrush.pointed")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                } else {
+                    Label {
+                        Text("A validated real game and phase checkpoint will be selected from the included offline catalog.")
+                    } icon: {
+                        Image(systemName: "checkmark.seal")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            } else {
-                Label {
-                    Text("A validated real game and phase checkpoint will be selected from the included offline catalog.")
-                } icon: {
-                    Image(systemName: "checkmark.seal")
-                }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
             }
 
             Button {
@@ -213,7 +225,7 @@ struct PracticeConfigurationView: View {
             .disabled(model.isPracticeUnavailable)
             .accessibilityIdentifier("start-practice")
         }
-        .frame(maxWidth: FluencyDesign.contentWidth)
+        .frame(maxWidth: FluencyDesign.practiceContentWidth)
         .padding(.horizontal, FluencyDesign.pagePadding)
         .padding(.vertical, verticalPadding)
         .frame(maxWidth: .infinity)
@@ -228,7 +240,7 @@ struct PracticeConfigurationView: View {
                 HStack(alignment: .top, spacing: 10) {
                     ForEach(PracticeDirection.allCases) { direction in
                         directionChoice(direction)
-                            .frame(minWidth: 320, idealWidth: 320, maxWidth: .infinity)
+                            .frame(width: 300)
                     }
                 }
 

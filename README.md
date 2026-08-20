@@ -11,11 +11,11 @@ Phase 3 Steps 4 through 7 are complete. The iPhone, iPad, and Mac design was
 approved on August 13, 2026. Phase 4 through Phase 6, Steps 8 through 15, now
 provide the first complete in-memory learning loop. The user completed hands-on
 review on all three platforms and approved Step 15 on August 16, 2026. Step 16
-was implemented on August 19, 2026 and is ready for hands-on review. Its broad
-cross-platform validation gate is intentionally deferred until after that
-review; Step 17 and profile-backed history remain later work.
+was implemented, reviewed, and fully validated on August 19, 2026. Step 16 is
+complete; Step 17 and profile-backed history remain later work and are not yet
+authorized.
 
-The Step 16 review candidate renames Home's one-action entry to
+Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the last successfully started configuration, and
 adds Mixed beside the two focused modes. Mixed uses SAN-to-Board for the selected
 side and Board-to-SAN for the opponent. Length becomes 3, 5, or 10 full-move
@@ -139,10 +139,9 @@ Run the complete local gate:
 Scripts/validate.sh
 ```
 
-The last complete-gate evidence is the approved Step 15 baseline. For the Step
-16 review candidate, only the affected core tests plus quiet Mac and iOS build
-checks are being run before hands-on review, as requested; the full gate above
-remains pending.
+The current Step 16 gate passed on August 19, 2026: 108 tests on the primary
+iPhone destination (74 unit and 34 UI), 12 compact-iPhone UI checks, eight iPad
+UI checks, 74 Mac unit tests, and the optional representative Mac UI test.
 
 It runs the full iPhone unit/UI suite, targeted compact-iPhone and iPad adaptive
 UI checks, Mac unit tests/build, and embedded-framework layout checks. Fixed-

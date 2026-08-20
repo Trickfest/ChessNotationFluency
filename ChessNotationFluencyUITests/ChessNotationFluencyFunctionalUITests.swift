@@ -344,7 +344,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(metrics.exists)
         XCTAssertTrue(
             waitForValue(
-                "3 moves, 0 first try, 0 attempts, 3 shown",
+                "3 rounds, 3 exercises, 0 first try, 0 attempts, 3 shown",
                 on: metrics,
                 timeout: 3
             )
@@ -401,8 +401,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         submitSAN(in: app)
 
         assertImmediateLivePhase("completedExercise", in: app)
-        XCTAssertTrue(element(in: app, identifier: "training-feedback").exists)
-        XCTAssertTrue(app.staticTexts["Correct"].exists)
+        let correctFeedback = element(in: app, identifier: "training-feedback")
+        XCTAssertTrue(correctFeedback.exists)
+        XCTAssertEqual(correctFeedback.label, "Correct")
         XCTAssertFalse(app.staticTexts["Move accepted"].exists)
         XCTAssertFalse(app.staticTexts["Continue when you are ready for the opponent’s reply."].exists)
         XCTAssertFalse(app.buttons["training-primary-action"].exists)
@@ -425,7 +426,13 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(app.buttons["summary-done"].exists)
         let metrics = element(in: app, identifier: "session-summary-metrics")
         XCTAssertTrue(metrics.exists)
-        XCTAssertTrue(waitForValue("3 moves, 2 first try, 4 attempts", on: metrics, timeout: 3))
+        XCTAssertTrue(
+            waitForValue(
+                "3 rounds, 3 exercises, 2 first try, 4 attempts",
+                on: metrics,
+                timeout: 3
+            )
+        )
     }
 
     @MainActor
@@ -528,7 +535,21 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         app.buttons["quick-practice"].tap()
         assertLivePhase("awaitingSAN", in: app)
+        let portraitPagedStage = element(in: app, identifier: "training-paged-stage")
+        if portraitPagedStage.waitForExistence(timeout: 1) {
+            let openAnswer = app.buttons["open-training-answer"]
+            XCTAssertTrue(openAnswer.waitForExistence(timeout: 3))
+            openAnswer.tap()
+            XCTAssertTrue(element(in: app, identifier: "training-answer-stage").waitForExistence(timeout: 3))
+        }
         assertLiveRecoveryGeometry(in: app)
+
+        if portraitPagedStage.exists || element(in: app, identifier: "training-answer-stage").exists {
+            let closeAnswer = app.buttons["close-training-answer"]
+            XCTAssertTrue(closeAnswer.waitForExistence(timeout: 3))
+            closeAnswer.tap()
+            XCTAssertTrue(element(in: app, identifier: "training-board").waitForExistence(timeout: 3))
+        }
 
         XCUIDevice.shared.orientation = .landscapeLeft
         let pagedStage = element(in: app, identifier: "training-paged-stage")
@@ -673,6 +694,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     private func launchFunctionalApp(
         gameID: String = "giuoco-en-passant",
         checkpointID: String = "opening-white",
+        modeArgument: String = "board-to-san",
         keyboardArgument: String = "-functionalKeyboardDisconnected",
         reducesMotion: Bool = true,
         correctAdvanceDelay: Double = 0.8,
@@ -685,6 +707,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             "-functionalUITest",
             "-functionalGameID", gameID,
             "-functionalCheckpointID", checkpointID,
+            "-functionalMode", modeArgument,
             "-functionalCorrectAdvanceDelay", String(correctAdvanceDelay),
             keyboardArgument,
         ] + additionalArguments
