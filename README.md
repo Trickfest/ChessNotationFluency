@@ -12,8 +12,9 @@ approved on August 13, 2026. Phase 4 through Phase 6, Steps 8 through 15, now
 provide the first complete in-memory learning loop. The user completed hands-on
 review on all three platforms and approved Step 15 on August 16, 2026. Step 16
 was implemented, reviewed, and fully validated on August 19, 2026. Step 16 is
-complete; Step 17 and profile-backed history remain later work and are not yet
-authorized.
+complete. Step 17 is now implemented as a focused-review candidate with a
+48-game offline catalog and live supporting screens; profile-backed history
+remains later work.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the last successfully started configuration, and
@@ -22,7 +23,7 @@ side and Board-to-SAN for the opponent. Length becomes 3, 5, or 10 full-move
 rounds, plus Full Game from the initial position. Version 1 does not restore an
 unfinished session after process termination or add a Home resume action.
 
-The implemented checkpoint includes a four-game training catalog;
+The implemented checkpoint includes a 48-game training catalog;
 deterministic session sequencing; exact canonical SAN assessment;
 plausible multiple-choice answers; both Board-to-SAN and SAN-to-Board practice;
 White and Black perspectives; phase checkpoints; the SAN keypad and physical
@@ -117,8 +118,11 @@ Settings and storage management, adaptive iPhone/iPad/Mac placement, and native
   source or the App Store version and build numbers.
 - `Design/AppIcon`: selected concept source plus prior editable SVG and
   flattened design references retained for future icon iteration.
-- `ChessNotationFluencyCore/Resources/TrainingCatalog`: the manifest and four
+- `ChessNotationFluencyCore/Resources/TrainingCatalog`: the manifest and 48
   bundled Lichess PGNs used by live training.
+- `Tools/CatalogCurator`: an offline Swift tool that turns a Lichess CC0
+  archive into reviewable PGN and manifest candidates without coupling content
+  additions to session code.
 - `Fixtures`: the approved visual-state catalog, kept separate from live
   training behavior.
 - `BundledContent` and `TestResources`: content guidance and test-only support.
@@ -153,7 +157,7 @@ selection, canonical correction, automatic correct-answer handoff,
 SAN-to-Board attempts, and a complete three-move summary. Functional coverage
 also checks compact multiple-choice answer visibility, capture replay,
 touch-only keypad enforcement plus injected external-keyboard visibility and
-shared-buffer policy, `Show Answer`/`Show Move`, separate `Shown` summary
+shared-buffer policy, `Show Answer`/`Show Move`, separate `Revealed` summary
 accounting, and matching Home/About development identities. The gate verifies
 that Xcode generated and declared the shared application icon and a fresh Debug
 development identity inside all three platform bundles.

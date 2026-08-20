@@ -3,12 +3,13 @@ import XCTest
 @testable import ChessNotationFluencyCore
 
 final class TrainingCatalogTests: XCTestCase {
-    func testBundledCatalogLoadsFourLegallyReplayedGames() throws {
+    func testBundledCatalogLoadsFortyEightAuditedGameEntries() throws {
         let catalog = try TrainingCatalog.bundled()
 
         XCTAssertEqual(catalog.schemaVersion, 1)
+        XCTAssertEqual(catalog.games.count, 48)
         XCTAssertEqual(
-            catalog.games.map(\.id),
+            Array(catalog.games.prefix(4).map(\.id)),
             [
                 "giuoco-en-passant",
                 "sicilian-long-endgame",
@@ -16,7 +17,10 @@ final class TrainingCatalogTests: XCTestCase {
                 "sicilian-en-passant-mate",
             ]
         )
-        XCTAssertEqual(catalog.games.map(\.trainingGame.plies.count), [49, 117, 69, 61])
+        XCTAssertEqual(
+            try catalog.games.prefix(4).map { try $0.loadTrainingGame().plies.count },
+            [49, 117, 69, 61]
+        )
         XCTAssertTrue(catalog.games.allSatisfy { $0.sourceLicense == "CC0-1.0" })
         XCTAssertTrue(catalog.games.allSatisfy { $0.sourceURL.host == "lichess.org" })
         XCTAssertEqual(catalog.games.first?.whiteRating, "1656")
@@ -31,15 +35,15 @@ final class TrainingCatalogTests: XCTestCase {
 
         XCTAssertEqual(actual, Set(SANFeature.allCases))
         XCTAssertEqual(
-            feature(atPly: 27, in: game("giuoco-en-passant", catalog: catalog)),
+            try feature(atPly: 27, in: game("giuoco-en-passant", catalog: catalog)),
             [.capture, .enPassant]
         )
         XCTAssertTrue(
-            feature(atPly: 98, in: game("sicilian-long-endgame", catalog: catalog))
+            try feature(atPly: 98, in: game("sicilian-long-endgame", catalog: catalog))
                 .contains(.promotion)
         )
         XCTAssertTrue(
-            feature(atPly: 61, in: game("sicilian-en-passant-mate", catalog: catalog))
+            try feature(atPly: 61, in: game("sicilian-en-passant-mate", catalog: catalog))
                 .isSuperset(of: [.check, .mate])
         )
     }
@@ -72,6 +76,72 @@ final class TrainingCatalogTests: XCTestCase {
                 }
             }
         }
+    }
+
+    func testEveryShortSessionCombinationHasAtLeastTwoDistinctGames() throws {
+        let catalog = try TrainingCatalog.bundled()
+        let selector = TrainingCatalogSelector()
+
+        for phase in [TrainingPhase.opening, .middlegame, .endgame] {
+            for perspective in TrainingPerspective.allCases {
+                for moveCount in TrainingMoveCount.allCases {
+                    let configuration = TrainingSessionConfiguration(
+                        direction: .boardToSAN,
+                        perspective: perspective,
+                        answerMethod: .typed,
+                        phase: phase,
+                        moveCount: moveCount
+                    )
+                    let eligibleGames = Set(selector.eligibleSelections(
+                        in: catalog,
+                        configuration: configuration
+                    ).map(\.game.id))
+                    XCTAssertGreaterThanOrEqual(eligibleGames.count, 2)
+                }
+            }
+        }
+    }
+
+    func testMetadataValidatorRejectsCoverageFromOnlyOneDistinctGame() throws {
+        let catalog = try TrainingCatalog.bundled()
+        let endgameGameID = try XCTUnwrap(
+            catalog.games.first(where: { game in
+                game.checkpoints.contains(where: { $0.phase == .endgame })
+            })?.id
+        )
+        let games = catalog.games.map { game in
+            guard game.id != endgameGameID else { return game }
+            return replacingCheckpoints(
+                in: game,
+                with: game.checkpoints.filter { $0.phase != .endgame }
+            )
+        }
+
+        XCTAssertThrowsError(
+            try TrainingCatalogValidator().validateMetadata(
+                TrainingCatalog(schemaVersion: catalog.schemaVersion, games: games)
+            )
+        ) { error in
+            guard case let TrainingCatalogError.insufficientDistinctGameCoverage(
+                phase,
+                perspective,
+                moveCount,
+                required,
+                actual
+            ) = error else {
+                return XCTFail("Expected distinct-game coverage failure, got \(error).")
+            }
+            XCTAssertEqual(phase, .endgame)
+            XCTAssertEqual(perspective, .white)
+            XCTAssertEqual(moveCount, .three)
+            XCTAssertEqual(required, 2)
+            XCTAssertEqual(actual, 1)
+        }
+    }
+
+    func testCompleteCatalogPassesFullPGNReplayAudit() throws {
+        let catalog = try TrainingCatalog.bundled()
+        try TrainingCatalogValidator().validate(catalog)
     }
 
     func testAnyPhaseSelectsAConcreteCheckpoint() throws {
@@ -150,9 +220,11 @@ final class TrainingCatalogTests: XCTestCase {
         )
         let input = try selection.sessionInput(configuration: configuration)
 
-        XCTAssertEqual(selection.game.id, "sicilian-long-endgame")
-        XCTAssertEqual(input.firstLearnerPly, 62)
-        XCTAssertEqual(input.orientationMove?.record.ply, 61)
+        XCTAssertEqual(input.firstLearnerPly, selection.checkpoint.firstLearnerPly)
+        XCTAssertEqual(
+            input.orientationMove?.record.ply,
+            selection.checkpoint.firstLearnerPly - 1
+        )
         XCTAssertEqual(input.orientationMove?.record.side, .white)
     }
 
@@ -278,8 +350,9 @@ final class TrainingCatalogTests: XCTestCase {
         return game
     }
 
-    private func feature(atPly ply: Int, in game: TrainingCatalogGame) -> Set<SANFeature> {
-        guard let target = game.trainingGame.plies.first(where: { $0.record.ply == ply }) else {
+    private func feature(atPly ply: Int, in game: TrainingCatalogGame) throws -> Set<SANFeature> {
+        let trainingGame = try game.loadTrainingGame()
+        guard let target = trainingGame.plies.first(where: { $0.record.ply == ply }) else {
             XCTFail("Missing ply \(ply) in \(game.id)")
             return []
         }
@@ -292,6 +365,7 @@ final class TrainingCatalogTests: XCTestCase {
     ) -> TrainingCatalogGame {
         TrainingCatalogGame(
             id: game.id,
+            pgnResource: game.pgnResource,
             sourceURL: game.sourceURL,
             sourceLicense: game.sourceLicense,
             summary: game.summary,
@@ -307,7 +381,7 @@ final class TrainingCatalogTests: XCTestCase {
             featureTags: game.featureTags,
             featureOccurrences: game.featureOccurrences,
             checkpoints: checkpoints,
-            trainingGame: game.trainingGame
+            sourcePGN: game.sourcePGN
         )
     }
 
@@ -317,6 +391,7 @@ final class TrainingCatalogTests: XCTestCase {
     ) -> TrainingCatalogGame {
         TrainingCatalogGame(
             id: identifier,
+            pgnResource: game.pgnResource,
             sourceURL: game.sourceURL,
             sourceLicense: game.sourceLicense,
             summary: game.summary,
@@ -332,7 +407,7 @@ final class TrainingCatalogTests: XCTestCase {
             featureTags: game.featureTags,
             featureOccurrences: game.featureOccurrences,
             checkpoints: game.checkpoints,
-            trainingGame: game.trainingGame
+            sourcePGN: game.sourcePGN
         )
     }
 }

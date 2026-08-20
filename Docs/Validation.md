@@ -188,7 +188,76 @@ Review an ordinary launch on the available platforms:
    restoration should appear.
 
 This review and the complete `Scripts/validate.sh` gate are the Step 16 closing
-evidence. Step 17 remains unstarted and requires separate authorization.
+evidence. Step 17 has since been authorized; its focused catalog and
+supporting-screen checks are recorded separately until hands-on review permits
+the next complete gate.
+
+## Step 17 Focused Catalog And Supporting-Screen Evidence
+
+Status: Implemented as a focused-review candidate on August 20, 2026. This is
+not the Step 17 closing gate. Hands-on review and a later complete
+`Scripts/validate.sh` run remain required before marking the step complete.
+
+The candidate expands the offline catalog from four to 48 complete CC0 Lichess
+games. The 44 additions were selected from the January 2013 standard rated
+archive with the offline `Tools/CatalogCurator` workflow. Across the complete
+catalog there are 45 distinct opening tags, both-player ratings range from 1613
+through 2113, all 48 manifest resources have a matching PGN, and the catalog
+declares 96 Opening, 96 Middlegame, and 90 Endgame perspective-specific
+checkpoints. Runtime loading parses manifest/header metadata first and replays
+only the game selected for practice; the integrity audit still parses and
+replays every game.
+
+Focused evidence:
+
+- the release `CatalogCurator` build passed, and a streaming rerun against the
+  January 2013 archive reproduced all 44 added manifest entries and PGNs
+  byte-for-byte
+- all 14 `TrainingCatalogTests` passed on Mac, including the complete 48-game
+  legality/provenance/feature/checkpoint replay audit and distinct-game coverage
+  for every short-session combination
+- the all-bundled-ply distractor-generation sweep passed for the expanded
+  catalog
+- a generic iOS Simulator `build-for-testing` and the arm64 Mac Debug app build
+  succeeded
+- the focused iPhone 17 Pro live-screen test passed, verifying the 48-game Home
+  count, truthful empty Progress boundary, Library search into an added game,
+  catalog-backed Game Info, and the permanent Import PGN explanation
+- focused regular-width Library checks passed on iPad Pro 13-inch and Mac,
+  verifying the initial bounded sidebar/game-list/detail geometry and the same
+  stable geometry after navigating away from and back to Library; the Mac test
+  additionally selected the second catalog game without permitting a divider
+  jump, then resized the live window and verified that neither Library pane
+  disappeared
+- the same focused Library check passed on iPad mini portrait, verifying that
+  the narrow actual Library pane presents a single game list and that selecting
+  a different game pushes directly to Game Info instead of requiring the user
+  to reveal a hidden detail column
+- the focused Mac Settings-discovery check activated the separated sidebar row
+  and verified that the native Settings window opened with its live settings
+  content
+
+The focused result bundles are:
+
+- `.build/xcode-step17/Logs/Test/Test-ChessNotationFluency-2026.08.20_08-01-26--0400.xcresult`
+  — 14 of 14 catalog tests passed
+- `.build/xcode-step17/Logs/Test/Test-ChessNotationFluency-2026.08.20_08-08-25--0400.xcresult`
+  — one of one all-bundled-ply distractor sweep passed
+- `.build/xcode-step17-ui/Logs/Test/Test-ChessNotationFluency-2026.08.20_08-07-11--0400.xcresult`
+  — one of one focused live supporting-screen UI test passed
+- `.build/xcode-step17-library-ipad/Logs/Test/Test-ChessNotationFluency-2026.08.20_13-06-34--0400.xcresult`
+  — one of one focused regular-width iPad Library geometry test passed
+- `.build/xcode-step17-library-ipad-mini/Logs/Test/Test-ChessNotationFluency-2026.08.20_13-04-48--0400.xcresult`
+  — one of one focused iPad mini actual-pane Library navigation test passed
+- `.build/xcode-step17-library-mac-selection/Logs/Test/Test-ChessNotationFluency-2026.08.20_12-45-00--0400.xcresult`
+  — one of one focused Mac selection-stability, resize, sidebar, and Library split-restoration test passed
+- `.build/xcode-step17-mac-settings/Logs/Test/Test-ChessNotationFluency-2026.08.20_12-56-56--0400.xcresult`
+  — one of one focused Mac sidebar-to-native-Settings test passed
+
+The catalog resource README and `Tools/CatalogCurator/README.md` document the
+data-only addition path. The complete cross-platform gate is deliberately
+deferred until the user has reviewed catalog variety and the live Home,
+Library, Game Info, Progress, and Settings boundaries.
 
 ## Step 15 Functional Learning-Loop Review
 
@@ -204,7 +273,7 @@ argument so the review exercises product behavior rather than a visual fixture.
 On at least one iPhone simulator:
 
 1. From Home, choose `Quick Practice` and confirm one action reaches a real
-   three-move exercise backed by one of the four bundled games.
+   three-move exercise backed by one of the 48 bundled games.
 2. In touch-only typed Board-to-SAN practice, confirm the app keypad and its
    integrated Check action are immediately available without summoning Apple's
    software keyboard. Enter an intentionally noncanonical answer. Confirm the
@@ -224,7 +293,7 @@ On at least one iPhone simulator:
    move strip should advance in White/Black order and follow the current move.
 5. In another Watch & Write exercise, choose `Show Answer`. Confirm the
    canonical SAN appears as an answer rather than green `Correct`, Continue
-   remains explicit, and the summary counts the exercise as `Shown` without an
+   remains explicit, and the summary counts the exercise as `Revealed` without an
    attempt or first-try credit when nothing was submitted.
 6. Complete all three learner moves and open the concise session summary. Check
    its completed-move, first-attempt, and attempt totals against what you just
@@ -258,13 +327,15 @@ keyboard entry surface can type, delete, and submit immediately after a cold
 launch; manually showing the app
 keypad must retain the partial answer and keep physical input working.
 
-The Step 15 review is deliberately an in-memory functional checkpoint. Do not
-interpret the sample Home statistics, Progress, Library browsing,
-profile/storage, or Settings values as live data. Profile persistence, Progress
-history, iCloud coordination, PGN import, purchases, and relaunch recovery
-remain later implementation phases. Contextual Game Info opened from a live
-training session does use the selected catalog game's metadata. The permanent
-`Import PGN` control should still present the future-feature explanation.
+The current review remains an in-memory profile checkpoint. Ordinary Home and
+Library now use the real 48-game catalog, and Library/contextual Game Info use
+retained source metadata. Progress and profile Settings deliberately show a
+truthful first-use boundary rather than sample history. Profile persistence,
+Progress history, iCloud coordination, PGN import, purchases, and relaunch
+recovery remain later implementation phases. The permanent `Import PGN`
+control should still present the future-feature explanation, and Reset
+Statistics must remain unavailable outside its explicit design preview until
+the profile implementation can perform it safely.
 
 ### Deferred Physical-Device And Keyboard Checks
 
@@ -314,7 +385,7 @@ The functional replay test selects the same game with
 automation can prove that replay restores the captured knight on `d4`, returns
 to the same post-capture position, and preserves a partially entered `B`. The
 functional suite also verifies that three revealed answers produce `0` first
-tries, `0` attempts, and `3` shown, and that Read & Play's `Show Move` continues
+tries, `0` attempts, and `3` revealed, and that Read & Play's `Show Move` continues
 into the real opponent reply.
 
 Additional DEBUG keyboard-state arguments support deterministic visibility

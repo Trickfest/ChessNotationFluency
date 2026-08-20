@@ -7,22 +7,111 @@
       "sourceURL": "https://lichess.org/iinnkv77",
       "sourceLicense": "CC0-1.0",
       "summary": "A compact Giuoco Piano with both sides castling, an en-passant capture, several disambiguated knight and rook moves, and a checking finish.",
-      "featureTags": ["quiet", "capture", "check", "castling", "enPassant", "disambiguation"],
+      "featureTags": [
+        "quiet",
+        "capture",
+        "check",
+        "castling",
+        "enPassant",
+        "disambiguation"
+      ],
       "featureOccurrences": [
-        {"ply": 14, "features": ["disambiguation"]},
-        {"ply": 15, "features": ["castling"]},
-        {"ply": 16, "features": ["castling"]},
-        {"ply": 27, "features": ["capture", "enPassant"]},
-        {"ply": 34, "features": ["disambiguation"]},
-        {"ply": 37, "features": ["disambiguation"]},
-        {"ply": 41, "features": ["disambiguation"]},
-        {"ply": 49, "features": ["capture", "check"]}
+        {
+          "ply": 14,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 15,
+          "features": [
+            "castling"
+          ]
+        },
+        {
+          "ply": 16,
+          "features": [
+            "castling"
+          ]
+        },
+        {
+          "ply": 27,
+          "features": [
+            "capture",
+            "enPassant"
+          ]
+        },
+        {
+          "ply": 34,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 37,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 41,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 49,
+          "features": [
+            "capture",
+            "check"
+          ]
+        }
       ],
       "checkpoints": [
-        {"id": "opening-white", "phase": "opening", "perspective": "white", "startingPly": 1, "sessionLengths": [3, 5, 10]},
-        {"id": "opening-black", "phase": "opening", "perspective": "black", "startingPly": 2, "sessionLengths": [3, 5, 10]},
-        {"id": "middlegame-white", "phase": "middlegame", "perspective": "white", "startingPly": 21, "sessionLengths": [3, 5, 10]},
-        {"id": "middlegame-black", "phase": "middlegame", "perspective": "black", "startingPly": 22, "sessionLengths": [3, 5, 10]}
+        {
+          "id": "opening-white",
+          "phase": "opening",
+          "perspective": "white",
+          "startingPly": 1,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "opening-black",
+          "phase": "opening",
+          "perspective": "black",
+          "startingPly": 2,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "middlegame-white",
+          "phase": "middlegame",
+          "perspective": "white",
+          "startingPly": 21,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "middlegame-black",
+          "phase": "middlegame",
+          "perspective": "black",
+          "startingPly": 22,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        }
       ]
     },
     {
@@ -31,21 +120,113 @@
       "sourceURL": "https://lichess.org/vb3w3rmn",
       "sourceLicense": "CC0-1.0",
       "summary": "A long Sicilian struggle that reaches a genuine rook-and-pawn ending, with queenside castling, disambiguation, two promotions, and enough play for ten-move endgame sessions from either side.",
-      "featureTags": ["quiet", "capture", "check", "castling", "promotion", "disambiguation"],
+      "featureTags": [
+        "quiet",
+        "capture",
+        "check",
+        "castling",
+        "promotion",
+        "disambiguation"
+      ],
       "featureOccurrences": [
-        {"ply": 27, "features": ["castling"]},
-        {"ply": 28, "features": ["castling"]},
-        {"ply": 35, "features": ["disambiguation"]},
-        {"ply": 98, "features": ["promotion"]},
-        {"ply": 115, "features": ["promotion"]}
+        {
+          "ply": 27,
+          "features": [
+            "castling"
+          ]
+        },
+        {
+          "ply": 28,
+          "features": [
+            "castling"
+          ]
+        },
+        {
+          "ply": 35,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 98,
+          "features": [
+            "promotion"
+          ]
+        },
+        {
+          "ply": 115,
+          "features": [
+            "promotion"
+          ]
+        }
       ],
       "checkpoints": [
-        {"id": "opening-white", "phase": "opening", "perspective": "white", "startingPly": 1, "sessionLengths": [3, 5, 10]},
-        {"id": "opening-black", "phase": "opening", "perspective": "black", "startingPly": 2, "sessionLengths": [3, 5, 10]},
-        {"id": "middlegame-white", "phase": "middlegame", "perspective": "white", "startingPly": 29, "sessionLengths": [3, 5, 10]},
-        {"id": "middlegame-black", "phase": "middlegame", "perspective": "black", "startingPly": 30, "sessionLengths": [3, 5, 10]},
-        {"id": "endgame-white", "phase": "endgame", "perspective": "white", "startingPly": 61, "sessionLengths": [3, 5, 10]},
-        {"id": "endgame-black", "phase": "endgame", "perspective": "black", "startingPly": 62, "sessionLengths": [3, 5, 10]}
+        {
+          "id": "opening-white",
+          "phase": "opening",
+          "perspective": "white",
+          "startingPly": 1,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "opening-black",
+          "phase": "opening",
+          "perspective": "black",
+          "startingPly": 2,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "middlegame-white",
+          "phase": "middlegame",
+          "perspective": "white",
+          "startingPly": 29,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "middlegame-black",
+          "phase": "middlegame",
+          "perspective": "black",
+          "startingPly": 30,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "endgame-white",
+          "phase": "endgame",
+          "perspective": "white",
+          "startingPly": 61,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "endgame-black",
+          "phase": "endgame",
+          "perspective": "black",
+          "startingPly": 62,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        }
       ]
     },
     {
@@ -54,18 +235,85 @@
       "sourceURL": "https://lichess.org/rgzzk0ax",
       "sourceLicense": "CC0-1.0",
       "summary": "A Queen’s Gambit Declined that moves from normal development into a passed-pawn race, covering both castling, rook disambiguation, promotion, and repeated checks.",
-      "featureTags": ["quiet", "capture", "check", "castling", "promotion", "disambiguation"],
+      "featureTags": [
+        "quiet",
+        "capture",
+        "check",
+        "castling",
+        "promotion",
+        "disambiguation"
+      ],
       "featureOccurrences": [
-        {"ply": 21, "features": ["castling"]},
-        {"ply": 24, "features": ["castling"]},
-        {"ply": 34, "features": ["disambiguation"]},
-        {"ply": 67, "features": ["promotion"]}
+        {
+          "ply": 21,
+          "features": [
+            "castling"
+          ]
+        },
+        {
+          "ply": 24,
+          "features": [
+            "castling"
+          ]
+        },
+        {
+          "ply": 34,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 67,
+          "features": [
+            "promotion"
+          ]
+        }
       ],
       "checkpoints": [
-        {"id": "opening-white", "phase": "opening", "perspective": "white", "startingPly": 1, "sessionLengths": [3, 5, 10]},
-        {"id": "opening-black", "phase": "opening", "perspective": "black", "startingPly": 2, "sessionLengths": [3, 5, 10]},
-        {"id": "middlegame-white", "phase": "middlegame", "perspective": "white", "startingPly": 29, "sessionLengths": [3, 5, 10]},
-        {"id": "middlegame-black", "phase": "middlegame", "perspective": "black", "startingPly": 30, "sessionLengths": [3, 5, 10]}
+        {
+          "id": "opening-white",
+          "phase": "opening",
+          "perspective": "white",
+          "startingPly": 1,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "opening-black",
+          "phase": "opening",
+          "perspective": "black",
+          "startingPly": 2,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "middlegame-white",
+          "phase": "middlegame",
+          "perspective": "white",
+          "startingPly": 29,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "middlegame-black",
+          "phase": "middlegame",
+          "perspective": "black",
+          "startingPly": 30,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        }
       ]
     },
     {
@@ -74,23 +322,4631 @@
       "sourceURL": "https://lichess.org/8aeug3yh",
       "sourceLicense": "CC0-1.0",
       "summary": "A sharp Sicilian featuring an early en-passant capture, castling by both players, repeated rook disambiguation, forcing checks, and checkmate.",
-      "featureTags": ["quiet", "capture", "check", "mate", "castling", "enPassant", "disambiguation"],
+      "featureTags": [
+        "quiet",
+        "capture",
+        "check",
+        "mate",
+        "castling",
+        "enPassant",
+        "disambiguation"
+      ],
       "featureOccurrences": [
-        {"ply": 11, "features": ["capture", "enPassant"]},
-        {"ply": 26, "features": ["castling"]},
-        {"ply": 27, "features": ["castling"]},
-        {"ply": 38, "features": ["disambiguation"]},
-        {"ply": 39, "features": ["disambiguation"]},
-        {"ply": 44, "features": ["disambiguation"]},
-        {"ply": 49, "features": ["disambiguation"]},
-        {"ply": 61, "features": ["check", "mate"]}
+        {
+          "ply": 11,
+          "features": [
+            "capture",
+            "enPassant"
+          ]
+        },
+        {
+          "ply": 26,
+          "features": [
+            "castling"
+          ]
+        },
+        {
+          "ply": 27,
+          "features": [
+            "castling"
+          ]
+        },
+        {
+          "ply": 38,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 39,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 44,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 49,
+          "features": [
+            "disambiguation"
+          ]
+        },
+        {
+          "ply": 61,
+          "features": [
+            "check",
+            "mate"
+          ]
+        }
       ],
       "checkpoints": [
-        {"id": "opening-white", "phase": "opening", "perspective": "white", "startingPly": 1, "sessionLengths": [3, 5, 10]},
-        {"id": "opening-black", "phase": "opening", "perspective": "black", "startingPly": 2, "sessionLengths": [3, 5, 10]},
-        {"id": "middlegame-white", "phase": "middlegame", "perspective": "white", "startingPly": 29, "sessionLengths": [3, 5, 10]},
-        {"id": "middlegame-black", "phase": "middlegame", "perspective": "black", "startingPly": 30, "sessionLengths": [3, 5, 10]}
+        {
+          "id": "opening-white",
+          "phase": "opening",
+          "perspective": "white",
+          "startingPly": 1,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "opening-black",
+          "phase": "opening",
+          "perspective": "black",
+          "startingPly": 2,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "middlegame-white",
+          "phase": "middlegame",
+          "perspective": "white",
+          "startingPly": 29,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        },
+        {
+          "id": "middlegame-black",
+          "phase": "middlegame",
+          "perspective": "black",
+          "startingPly": 30,
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ]
+        }
       ]
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 47
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 48
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 10
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-rklpc7mk",
+      "pgnResource": "lichess-rklpc7mk.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/rklpc7mk",
+      "summary": "A Caro-Kann Defense: Goldman Variation game with curated middlegame and clear queenless endgame starts across 94 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 47
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 48
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 12
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 25
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 82
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "quiet"
+      ],
+      "id": "lichess-h6veisdc",
+      "pgnResource": "lichess-h6veisdc.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/h6veisdc",
+      "summary": "A Van Geet Opening game with curated middlegame and clear queenless endgame starts across 82 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 59
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 60
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 15
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 19
+        },
+        {
+          "features": [
+            "enPassant"
+          ],
+          "ply": 69
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 75
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 81
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "enPassant",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-j1o1ksyt",
+      "pgnResource": "lichess-j1o1ksyt.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/j1o1ksyt",
+      "summary": "A Caro-Kann Defense: Panov Attack, Gunderam Attack game with curated middlegame and clear queenless endgame starts across 81 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 89
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 90
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 15
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 16
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 122
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 148
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-1xbgqkqe",
+      "pgnResource": "lichess-1xbgqkqe.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/1xbgqkqe",
+      "summary": "A Sicilian Defense: Smith-Morra Gambit #2 game with curated middlegame and clear queenless endgame starts across 148 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 45
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 46
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 13
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 15
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-ajb2av2i",
+      "pgnResource": "lichess-ajb2av2i.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/ajb2av2i",
+      "summary": "A Old Benoni Defense game with curated middlegame and clear queenless endgame starts across 117 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 29
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 30
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 41
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 42
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 31
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 32
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 79
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "quiet"
+      ],
+      "id": "lichess-pl0mbfcr",
+      "pgnResource": "lichess-pl0mbfcr.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/pl0mbfcr",
+      "summary": "A Russian Game: Modern Attack, Center Variation game with curated middlegame and clear queenless endgame starts across 79 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 81
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 82
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 10
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 14
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 96
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 112
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-diqhnj15",
+      "pgnResource": "lichess-diqhnj15.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/diqhnj15",
+      "summary": "A Queen's Gambit Declined: Harrwitz Attack, Orthodox Defense game with curated middlegame and clear queenless endgame starts across 112 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 79
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 80
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 16
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 23
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 91
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 103
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-gwt40kz8",
+      "pgnResource": "lichess-gwt40kz8.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/gwt40kz8",
+      "summary": "A Sicilian Defense: French Variation game with curated middlegame and clear queenless endgame starts across 103 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 69
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 70
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 25
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 47
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 97
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 133
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-har9zm09",
+      "pgnResource": "lichess-har9zm09.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/har9zm09",
+      "summary": "A French Defense: La Bourdonnais Variation game with curated middlegame and clear queenless endgame starts across 133 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 65
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 66
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 14
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 18
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 79
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 89
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-hye2na95",
+      "pgnResource": "lichess-hye2na95.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/hye2na95",
+      "summary": "A Benoni Defense: King's Pawn Line game with curated middlegame and clear queenless endgame starts across 89 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 69
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 70
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 10
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 13
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-g91s0oxx",
+      "pgnResource": "lichess-g91s0oxx.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/g91s0oxx",
+      "summary": "A French Defense: La Bourdonnais Variation game with curated middlegame and clear queenless endgame starts across 92 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 61
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 62
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 8
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 38
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 107
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 121
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-u1fbpv1e",
+      "pgnResource": "lichess-u1fbpv1e.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/u1fbpv1e",
+      "summary": "A Nimzo-Indian Defense: Normal Variation game with curated middlegame and clear queenless endgame starts across 121 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 25
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 26
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 49
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 50
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 13
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 43
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 97
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-rqxo56ar",
+      "pgnResource": "lichess-rqxo56ar.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/rqxo56ar",
+      "summary": "A Sicilian Defense: Bowdler Attack game with curated middlegame and clear queenless endgame starts across 102 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 67
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 68
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 20
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 34
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-2tqqbxca",
+      "pgnResource": "lichess-2tqqbxca.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/2tqqbxca",
+      "summary": "A Modern Defense: Averbakh System, Kotov Variation game with curated middlegame and clear queenless endgame starts across 109 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 59
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 60
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 16
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 47
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-861hwj54",
+      "pgnResource": "lichess-861hwj54.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/861hwj54",
+      "summary": "A Rat Defense: English Rat game with curated middlegame and clear queenless endgame starts across 86 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 73
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 74
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 14
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 24
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 116
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 122
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-14zuyrm5",
+      "pgnResource": "lichess-14zuyrm5.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/14zuyrm5",
+      "summary": "A Sicilian Defense: McDonnell Attack game with curated middlegame and clear queenless endgame starts across 122 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 67
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 68
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 11
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 23
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-0jrx9g2b",
+      "pgnResource": "lichess-0jrx9g2b.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/0jrx9g2b",
+      "summary": "A Sicilian Defense: Old Sicilian game with curated middlegame and clear queenless endgame starts across 90 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 63
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 64
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 17
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 58
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-awljc558",
+      "pgnResource": "lichess-awljc558.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/awljc558",
+      "summary": "A French Defense: Advance Variation, Nimzowitsch System game with curated middlegame and clear queenless endgame starts across 118 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 55
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 56
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 8
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 36
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 102
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 120
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-o322qqsx",
+      "pgnResource": "lichess-o322qqsx.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/o322qqsx",
+      "summary": "A French Defense: Tarrasch Variation, Closed Variation, Main Line game with curated middlegame and clear queenless endgame starts across 120 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 89
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 90
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 23
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 24
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 103
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-ea7nz6ph",
+      "pgnResource": "lichess-ea7nz6ph.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/ea7nz6ph",
+      "summary": "A King's Gambit Accepted, Fischer Defense game with curated middlegame and clear queenless endgame starts across 118 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 69
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 70
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 9
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 50
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 75
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 159
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-w502z2m8",
+      "pgnResource": "lichess-w502z2m8.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/w502z2m8",
+      "summary": "A King's Pawn Game: Leonardis Variation game with curated middlegame and clear queenless endgame starts across 159 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 29
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 30
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 57
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 58
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 18
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 19
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-rfadu3q0",
+      "pgnResource": "lichess-rfadu3q0.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/rfadu3q0",
+      "summary": "A Scandinavian Defense: Mieses-Kotroc Variation game with curated middlegame and clear queenless endgame starts across 93 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 65
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 66
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 22
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "quiet"
+      ],
+      "id": "lichess-mjck3dqo",
+      "pgnResource": "lichess-mjck3dqo.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/mjck3dqo",
+      "summary": "A Horwitz Defense game with curated middlegame and clear queenless endgame starts across 113 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 63
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 64
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 11
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 58
+        },
+        {
+          "features": [
+            "enPassant"
+          ],
+          "ply": 122
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 124
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "enPassant",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-ojhalzb6",
+      "pgnResource": "lichess-ojhalzb6.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/ojhalzb6",
+      "summary": "A English Defense #2 game with curated middlegame and clear queenless endgame starts across 127 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 53
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 54
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 21
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 34
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-4kuwwl1d",
+      "pgnResource": "lichess-4kuwwl1d.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/4kuwwl1d",
+      "summary": "A Queen's Gambit Declined: Semi-Tarrasch Defense, Pillsbury Variation game with curated middlegame and clear queenless endgame starts across 179 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 59
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 60
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 34
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 52
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 87
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-nzw26o43",
+      "pgnResource": "lichess-nzw26o43.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/nzw26o43",
+      "summary": "A Sicilian Defense: Myers Attack #2 game with curated middlegame and clear queenless endgame starts across 97 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 47
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 48
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 17
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 25
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 110
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 118
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-ywuyip5e",
+      "pgnResource": "lichess-ywuyip5e.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/ywuyip5e",
+      "summary": "A Caro-Kann Defense: Classical Variation game with curated middlegame and clear queenless endgame starts across 118 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 47
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 48
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 13
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 29
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-rl7lm5f1",
+      "pgnResource": "lichess-rl7lm5f1.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/rl7lm5f1",
+      "summary": "A Modern Defense game with curated middlegame and clear queenless endgame starts across 77 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 57
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 58
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 13
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 18
+        },
+        {
+          "features": [
+            "enPassant"
+          ],
+          "ply": 36
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 98
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 126
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "enPassant",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-ewo2wb8i",
+      "pgnResource": "lichess-ewo2wb8i.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/ewo2wb8i",
+      "summary": "A Benoni Defense game with curated middlegame and clear queenless endgame starts across 126 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 67
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 68
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 9
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 32
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 97
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 113
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-y52hrg16",
+      "pgnResource": "lichess-y52hrg16.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/y52hrg16",
+      "summary": "A Four Knights Game: Italian Variation game with curated middlegame and clear queenless endgame starts across 113 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 61
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 62
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 12
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 51
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-q88393ag",
+      "pgnResource": "lichess-q88393ag.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/q88393ag",
+      "summary": "A King's Pawn Game game with curated middlegame and clear queenless endgame starts across 93 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 59
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 60
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 11
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 12
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-rjzktqk2",
+      "pgnResource": "lichess-rjzktqk2.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/rjzktqk2",
+      "summary": "A Philidor Defense: Hanham Variation game with curated middlegame and clear queenless endgame starts across 96 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 55
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 56
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 12
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 19
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 99
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-qrlw1ru1",
+      "pgnResource": "lichess-qrlw1ru1.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/qrlw1ru1",
+      "summary": "A Vienna Game: Max Lange Defense game with curated middlegame and clear queenless endgame starts across 108 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 59
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 60
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 18
+        },
+        {
+          "features": [
+            "enPassant"
+          ],
+          "ply": 21
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 39
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "enPassant",
+        "quiet"
+      ],
+      "id": "lichess-tjumkiy3",
+      "pgnResource": "lichess-tjumkiy3.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/tjumkiy3",
+      "summary": "A Queen's Pawn Game #2 game with curated middlegame and clear queenless endgame starts across 103 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 71
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 72
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 9
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 15
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 131
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-q34l39as",
+      "pgnResource": "lichess-q34l39as.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/q34l39as",
+      "summary": "A Queen's Pawn Game game with curated middlegame and clear queenless endgame starts across 141 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 49
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 50
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 14
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 33
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-8u7zrm6t",
+      "pgnResource": "lichess-8u7zrm6t.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/8u7zrm6t",
+      "summary": "A Scandinavian Defense: Mieses-Kotroc Variation game with curated middlegame and clear queenless endgame starts across 121 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 25
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 26
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 59
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 60
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 33
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 45
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-xezr2a7k",
+      "pgnResource": "lichess-xezr2a7k.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/xezr2a7k",
+      "summary": "A King's Gambit Declined, Keene Defense game with curated middlegame and clear queenless endgame starts across 98 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 51
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 52
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 13
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 14
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-ybiecn4l",
+      "pgnResource": "lichess-ybiecn4l.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/ybiecn4l",
+      "summary": "A Indian Game game with curated middlegame and clear queenless endgame starts across 116 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 41
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 42
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 22
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "quiet"
+      ],
+      "id": "lichess-1fnm2cq7",
+      "pgnResource": "lichess-1fnm2cq7.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/1fnm2cq7",
+      "summary": "A Queen's Gambit Refused: Marshall Defense game with curated middlegame and clear queenless endgame starts across 144 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 67
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 68
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 19
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 45
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 77
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-a65nuic0",
+      "pgnResource": "lichess-a65nuic0.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/a65nuic0",
+      "summary": "A Italian Game game with curated middlegame and clear queenless endgame starts across 90 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 53
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 54
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 22
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 47
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 115
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 133
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-4f8y25at",
+      "pgnResource": "lichess-4f8y25at.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/4f8y25at",
+      "summary": "A Queen's Pawn Game: Veresov Attack, Classical Defense game with curated middlegame and clear queenless endgame starts across 133 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 27
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 28
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 57
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 58
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 34
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 40
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 136
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 152
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-gwzui3va",
+      "pgnResource": "lichess-gwzui3va.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/gwzui3va",
+      "summary": "A Nimzo-Indian Defense game with curated middlegame and clear queenless endgame starts across 152 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 105
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 106
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 9
+        },
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 25
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "quiet"
+      ],
+      "id": "lichess-grlbwrz4",
+      "pgnResource": "lichess-grlbwrz4.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/grlbwrz4",
+      "summary": "A Ruy Lopez: Closed Variations, Chigorin Defense game with curated middlegame and clear queenless endgame starts across 142 plies."
+    },
+    {
+      "checkpoints": [
+        {
+          "id": "opening-white",
+          "perspective": "white",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 1
+        },
+        {
+          "id": "opening-black",
+          "perspective": "black",
+          "phase": "opening",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 2
+        },
+        {
+          "id": "middlegame-white",
+          "perspective": "white",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 31
+        },
+        {
+          "id": "middlegame-black",
+          "perspective": "black",
+          "phase": "middlegame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 32
+        },
+        {
+          "id": "endgame-white",
+          "perspective": "white",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 57
+        },
+        {
+          "id": "endgame-black",
+          "perspective": "black",
+          "phase": "endgame",
+          "sessionLengths": [
+            3,
+            5,
+            10
+          ],
+          "startingPly": 58
+        }
+      ],
+      "featureOccurrences": [
+        {
+          "features": [
+            "disambiguation"
+          ],
+          "ply": 23
+        },
+        {
+          "features": [
+            "castling"
+          ],
+          "ply": 31
+        },
+        {
+          "features": [
+            "promotion"
+          ],
+          "ply": 136
+        },
+        {
+          "features": [
+            "mate"
+          ],
+          "ply": 154
+        }
+      ],
+      "featureTags": [
+        "capture",
+        "castling",
+        "check",
+        "disambiguation",
+        "mate",
+        "promotion",
+        "quiet"
+      ],
+      "id": "lichess-b4yyjmjx",
+      "pgnResource": "lichess-b4yyjmjx.pgn",
+      "sourceLicense": "CC0-1.0",
+      "sourceURL": "https://lichess.org/b4yyjmjx",
+      "summary": "A Caro-Kann Defense: Advance Variation game with curated middlegame and clear queenless endgame starts across 154 plies."
     }
   ]
 }

@@ -3,6 +3,10 @@ import SwiftUI
 struct BrowsingShellView: View {
     @Bindable var model: FluencyPrototypeModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #if os(macOS)
+    @Environment(\.openSettings) private var openSettings
+    #endif
+    @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
 
     private var usesCompactTabs: Bool {
         #if os(macOS)
@@ -91,7 +95,7 @@ struct BrowsingShellView: View {
     }
 
     private var regularSidebar: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $regularColumnVisibility) {
             List(selection: sidebarSelection) {
                 Section {
                     ForEach(FluencyDestination.allCases.filter { $0 != .settings }) { destination in
@@ -100,7 +104,19 @@ struct BrowsingShellView: View {
                     }
                 }
 
-                #if !os(macOS)
+                #if os(macOS)
+                Section {
+                    Button {
+                        openSettings()
+                    } label: {
+                        Label(FluencyDestination.settings.title, systemImage: FluencyDestination.settings.symbol)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("sidebar-settings")
+                }
+                #else
                 Section {
                     Label(FluencyDestination.settings.title, systemImage: FluencyDestination.settings.symbol)
                         .tag(FluencyDestination.settings)
@@ -108,6 +124,7 @@ struct BrowsingShellView: View {
                 #endif
             }
             .navigationTitle("Fluency")
+            .mainSidebarColumnWidth()
             .accessibilityIdentifier("regular-sidebar")
         } detail: {
             NavigationStack {
@@ -148,6 +165,15 @@ struct BrowsingShellView: View {
 }
 
 private extension View {
+    @ViewBuilder
+    func mainSidebarColumnWidth() -> some View {
+        #if os(macOS)
+        navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 260)
+        #else
+        navigationSplitViewColumnWidth(320)
+        #endif
+    }
+
     func compactRootToolbar(model: FluencyPrototypeModel, showsImport: Bool = false) -> some View {
         toolbar {
             ToolbarItem(placement: .navigation) {

@@ -10,7 +10,8 @@ Everything in the design-state catalog remains available as an explicit
 fixture-driven surface. Those fixtures deliberately use in-memory sample data
 and deterministic transitions so every important screen and state can be
 inspected independently from the product engine. Ordinary launches now use the
-catalog-backed Steps 8–15 training path.
+catalog-backed training path and Step 17's live 48-game Library/supporting-
+screen boundaries.
 
 The fixture catalog does **not** by itself prove:
 
@@ -152,7 +153,8 @@ starting system, not a ban on context-specific native spacing.
   Both use a neutral tinted answer treatment and an ordinary Continue action,
   never the green `Correct` treatment.
 - Revealed exercises retain prior wrong attempts but receive no correct or
-  first-try credit. Session summaries identify them separately as `Shown`.
+  first-try credit. Session summaries always identify them separately as
+  `Revealed`, including a zero value when none were revealed.
 - Correct, incorrect, wrong legal move, and illegal move remain distinguishable
   through symbols and text without relying on red, green, or orange alone.
 - The SAN keypad uses a stable five-row response deck rather than an adaptive
@@ -223,9 +225,9 @@ layout everywhere.
 | --- | --- | --- | --- |
 | Compact iPhone | Four native tabs, each with its own navigation stack; toolbar Settings | Fixed stacked board and response deck; an extreme short pane may use the dedicated answer presentation | Game Info pushes from Library; contextual information and Settings use sheets |
 | Large or landscape iPhone | Compact shell remains; the current pane may enable a side-by-side or short-wide practice composition | Board stays square and does not resize as the exercise changes state | Native adaptive sheets; no fixed desktop-width panel |
-| Regular iPad | Sidebar/detail split with visually separated Settings | Fixed side-by-side stage when the detail pane permits; stacked or dedicated-answer adaptation in narrower panes | Library uses list/detail; narrow multitasking collapses to the compact shell |
+| Regular iPad | Stable-width sidebar/detail split with visually separated Settings | Fixed side-by-side stage when the detail pane permits; stacked or dedicated-answer adaptation in narrower panes | Wide Library panes open the game list at its supported maximum width beside Game Info; narrower Library panes push the selected game to Game Info even when the enclosing iPad retains a regular sidebar |
 | iPad multitasking | Available pane geometry, not device identity, determines the shell and training composition | Narrow scenes use fixed stacked or dedicated-answer presentation; wider scenes preserve board dominance side by side | Sheets and popovers retain native adaptation |
-| Mac | Single resizable main window with sidebar; native Settings scene | Fixed side-by-side stage in ordinary windows, with actual-pane adaptation as the window narrows | Native menus, keyboard shortcuts, list/detail Library, and resizable panes |
+| Mac | Single resizable main window with a bounded navigation sidebar and separated shortcut to the native Settings scene | Fixed side-by-side stage in ordinary windows, with actual-pane adaptation as the window narrows | Native menus and shortcuts; Library keeps a persistent resizable game-list/detail split that cannot auto-collapse during ordinary resizing |
 
 Browsing pages scroll and cap their readable content width. Metric collections
 fall back from a horizontal row to a vertical stack when accessibility text
@@ -335,7 +337,7 @@ or silently reclassify any of the 35 preserved fixture scenarios below.
 | `practice-unavailable` | Practice Disabled | Disabled practice plus recovery explanation |
 | `progress-empty` | Progress — Empty | First-use explanation and dominant Quick Practice |
 | `progress-populated` | Progress — Populated | Metrics and recent sample sessions |
-| `library-populated` | Game Library | Four coverage fixtures and permanent Import PGN affordance |
+| `library-populated` | Game Library | Four preserved design fixtures and permanent Import PGN affordance; ordinary mode uses the live 48-game catalog |
 | `game-info-library` | Game Info — Library | Metadata reached from Library push or list/detail selection |
 | `game-info-contextual` | Game Info — Contextual | Metadata over focused practice without losing the session |
 | `import-pgn` | Import PGN Explanation | Permanent future-feature explanation |

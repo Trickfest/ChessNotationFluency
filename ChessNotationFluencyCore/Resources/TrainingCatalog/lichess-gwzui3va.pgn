@@ -1,0 +1,17 @@
+[Event "Rated Classical game"]
+[Site "https://lichess.org/gwzui3va"]
+[White "MOMAKIZI"]
+[Black "balex"]
+[Result "0-1"]
+[UTCDate "2013.01.01"]
+[UTCTime "13:49:49"]
+[WhiteElo "1642"]
+[BlackElo "1705"]
+[WhiteRatingDiff "-107"]
+[BlackRatingDiff "+7"]
+[ECO "E20"]
+[Opening "Nimzo-Indian Defense"]
+[TimeControl "480+8"]
+[Termination "Normal"]
+
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Bd2 c5 5. d5 d6 6. a3 Bxc3 7. bxc3 exd5 8. cxd5 Nxd5 9. Bh6 Nxc3 10. Qd3 Qf6 11. Qe3+ Be6 12. Bg5 Nd5 13. Qc1 Qc3+ 14. Bd2 Qxc1+ 15. Rxc1 Nc6 16. e3 a6 17. Bc4 O-O 18. Nf3 b5 19. Bd3 c4 20. Be4 Rac8 21. Ng5 h6 22. Nxe6 fxe6 23. Bxd5 exd5 24. Bc3 Ne5 25. O-O Nd3 26. Rcd1 Rce8 27. Bd4 Rf7 28. Rxd3 cxd3 29. Rd1 Ref8 30. f3 Rf5 31. Rxd3 Kh7 32. Kf2 g5 33. h3 h5 34. Rc3 g4 35. f4 gxh3 36. gxh3 Kg6 37. h4 a5 38. Rc6 Rd8 39. Rb6 b4 40. axb4 axb4 41. Rxb4 Ra8 42. Rb6 Ra2+ 43. Kf3 Kf7 44. Rxd6 Ke7 45. Rh6 Rh2 46. Kg3 Rh1 47. Bc5+ Kd7 48. Rh7+ Kc6 49. Bd4 Kb5 50. Rd7 Kc4 51. Rc7+ Kd3 52. Rc3+ Ke4 53. Rc5 Rg1+ 54. Kh2 Rg4 55. Kh3 Kf3 56. Rc2 Rg3+ 57. Kh2 Kg4 58. Re2 Kxh4 59. e4 dxe4 60. Bf2 Kg4 61. Bxg3 h4 62. Be1 Rxf4 63. Rg2+ Kf3 64. Kh3 e3 65. Bxh4 Rxh4+ 66. Kxh4 Kxg2 67. Kg4 e2 68. Kf4 e1=Q 69. Kf5 Kg3 70. Kg5 Qf2 71. Kh5 Qf4 72. Kg6 Kg4 73. Kh7 Kg5 74. Kh8 Kg6 75. Kg8 Qf7+ 76. Kh8 Qg7# 0-1

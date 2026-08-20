@@ -58,6 +58,7 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testInjectedPhysicalKeyboardStateTogglesKeypadWithoutMovingStageAndPreservesBuffer \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMoveStripRedactsCurrentSANAndRevealsOnlyPlayedMoves \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testTouchOnlyTypedPracticeAlwaysUsesAppKeypadWithoutSoftwareKeyboard \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testRegularLibraryOpensWithStableReadableColumns \
     test
 
 if [[ "${RUN_MAC_UI_TESTS:-0}" == "1" ]]; then
@@ -67,6 +68,8 @@ if [[ "${RUN_MAC_UI_TESTS:-0}" == "1" ]]; then
         -derivedDataPath "$VALIDATION_ROOT/macos-ui" \
         -clonedSourcePackagesDirPath "$VALIDATION_ROOT/macos-ui/SourcePackages" \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacWideStageUsesPhysicalKeyboardFirstWithoutOverlap \
+        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testRegularLibraryOpensWithStableReadableColumns \
+        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacSidebarSettingsOpensNativeSettingsWindow \
         test
 else
     echo "Skipping optional macOS UI automation (set RUN_MAC_UI_TESTS=1 to enable)"

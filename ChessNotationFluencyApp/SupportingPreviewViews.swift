@@ -14,14 +14,22 @@ struct ProgressPreviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
-                switch model.progressState {
-                case .empty:
+                if !model.isUsingDesignFixtures {
                     emptyProgress
-                case .populated:
-                    populatedProgress
+                } else {
+                    switch model.progressState {
+                    case .empty:
+                        emptyProgress
+                    case .populated:
+                        populatedProgress
+                    }
                 }
 
-                fixtureProfileNote
+                if model.isUsingDesignFixtures {
+                    fixtureProfileNote
+                } else {
+                    liveProfileBoundaryNote
+                }
             }
             .frame(maxWidth: FluencyDesign.contentWidth)
             .padding(FluencyDesign.pagePadding)
@@ -34,9 +42,11 @@ struct ProgressPreviewView: View {
     private var emptyProgress: some View {
         Group {
             FluencyPageHeader(
-                eyebrow: "Progress preview",
+                eyebrow: model.isUsingDesignFixtures ? "Progress preview" : "Progress",
                 title: "Your first few moves start the story.",
-                detail: "Practice briefly whenever you have a minute. Your completed moves will collect here over time."
+                detail: model.isUsingDesignFixtures
+                    ? "Practice briefly whenever you have a minute. Your completed moves will collect here over time."
+                    : "Saved practice history becomes available when Fluency Profiles are implemented."
             )
 
             FluencySection {
@@ -52,7 +62,9 @@ struct ProgressPreviewView: View {
                             .font(.title2.bold())
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
-                        Text("A three-move session is enough to begin building fluency.")
+                        Text(model.isUsingDesignFixtures
+                            ? "A three-move session is enough to begin building fluency."
+                            : "You can practice now; this screen remains empty until profile-backed history is available.")
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -126,6 +138,17 @@ struct ProgressPreviewView: View {
         .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityLabel("Design fixture. Sample history stored in \(model.profileLocation.rawValue).")
     }
+
+    private var liveProfileBoundaryNote: some View {
+        Label(
+            "No Fluency Profile history is being stored yet.",
+            systemImage: "person.crop.circle.badge.clock"
+        )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .accessibilityIdentifier("progress-profile-boundary")
+    }
 }
 
 private struct ProgressSessionFixture: Identifiable {
@@ -193,6 +216,10 @@ struct LibraryPreviewView: View {
     @Bindable var model: FluencyPrototypeModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var isCompactGameInfoPresented = false
+    @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
+    @State private var searchText = ""
+
+    private let minimumListDetailWidth: CGFloat = 720
 
     private var usesCompactNavigation: Bool {
         #if os(macOS)
@@ -202,48 +229,167 @@ struct LibraryPreviewView: View {
         #endif
     }
 
-    private var selectedGame: GameFixture {
+    private var selectedFixtureGame: GameFixture {
         GameFixture.game(withID: model.selectedLibraryGameID)
     }
 
+    private var catalogGames: [TrainingCatalogGame] {
+        model.trainingCatalog?.games ?? []
+    }
+
+    private var filteredCatalogGames: [TrainingCatalogGame] {
+        guard !searchText.isEmpty else { return catalogGames }
+        return catalogGames.filter { game in
+            [game.white, game.black, game.opening, game.event, game.summary]
+                .contains { $0.localizedCaseInsensitiveContains(searchText) }
+        }
+    }
+
+    private var selectedCatalogGame: TrainingCatalogGame? {
+        catalogGames.first(where: { $0.id == model.selectedCatalogLibraryGameID })
+            ?? catalogGames.first
+    }
+
     var body: some View {
-        Group {
-            if usesCompactNavigation {
-                compactLibrary
-            } else {
-                regularLibrary
+        GeometryReader { geometry in
+            let usesSingleColumnLibrary = usesCompactNavigation
+                || geometry.size.width < minimumListDetailWidth
+
+            Group {
+                if usesSingleColumnLibrary {
+                    model.isUsingDesignFixtures ? AnyView(compactFixtureLibrary) : AnyView(compactCatalogLibrary)
+                } else {
+                    model.isUsingDesignFixtures ? AnyView(regularFixtureLibrary) : AnyView(regularCatalogLibrary)
+                }
+            }
+            .onAppear {
+                if usesSingleColumnLibrary, model.designScenario == .gameInfoLibrary {
+                    isCompactGameInfoPresented = true
+                } else if !usesSingleColumnLibrary {
+                    regularColumnVisibility = .all
+                }
+            }
+            .onChange(of: model.designScenario) { _, scenario in
+                if usesSingleColumnLibrary, scenario == .gameInfoLibrary {
+                    isCompactGameInfoPresented = true
+                }
+            }
+            .onChange(of: usesSingleColumnLibrary) { _, usesSingleColumn in
+                if !usesSingleColumn {
+                    isCompactGameInfoPresented = false
+                    regularColumnVisibility = .all
+                }
             }
         }
         .navigationTitle("Library")
         .accessibilityIdentifier("library-root")
-        .onAppear {
-            if usesCompactNavigation, model.designScenario == .gameInfoLibrary {
-                isCompactGameInfoPresented = true
-            }
-        }
-        .onChange(of: model.designScenario) { _, scenario in
-            if usesCompactNavigation, scenario == .gameInfoLibrary {
-                isCompactGameInfoPresented = true
-            }
-        }
-        .onChange(of: usesCompactNavigation) { _, isCompact in
-            if !isCompact {
-                isCompactGameInfoPresented = false
-            }
-        }
+        .searchable(
+            text: $searchText,
+            placement: .automatic,
+            prompt: "Players or opening"
+        )
         .navigationDestination(isPresented: $isCompactGameInfoPresented) {
-            GameInfoPreviewView(
-                gameID: model.selectedLibraryGameID,
-                showsDismissButton: false
-            )
+            if model.isUsingDesignFixtures {
+                GameInfoPreviewView(
+                    gameID: model.selectedLibraryGameID,
+                    showsDismissButton: false
+                )
+            } else {
+                GameInfoPreviewView(
+                    showsDismissButton: false,
+                    catalogGame: selectedCatalogGame
+                )
+            }
         }
     }
 
-    private var compactLibrary: some View {
+    private var compactCatalogLibrary: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
                 libraryHeader
 
+                FluencySection {
+                    VStack(spacing: 0) {
+                        ForEach(Array(filteredCatalogGames.enumerated()), id: \.element.id) { index, game in
+                            Button {
+                                model.selectedCatalogLibraryGameID = game.id
+                                isCompactGameInfoPresented = true
+                            } label: {
+                                CatalogGameRow(game: game, showsChevron: true)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("library-game-\(game.id)")
+
+                            if index < filteredCatalogGames.count - 1 {
+                                Divider()
+                                    .padding(.leading, 48)
+                            }
+                        }
+                    }
+                }
+
+                importButton
+                catalogNote
+            }
+            .frame(maxWidth: FluencyDesign.contentWidth)
+            .padding(FluencyDesign.pagePadding)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var regularCatalogLibrary: some View {
+        #if os(macOS)
+        HSplitView {
+            catalogGameList
+                .frame(minWidth: 320, idealWidth: 400, maxWidth: 400)
+
+            catalogGameDetail
+                .frame(minWidth: 240, maxWidth: .infinity, maxHeight: .infinity)
+        }
+        #else
+        NavigationSplitView(columnVisibility: $regularColumnVisibility) {
+            catalogGameList
+                .libraryListColumnWidth()
+        } detail: {
+            catalogGameDetail
+        }
+        .navigationSplitViewStyle(.balanced)
+        #endif
+    }
+
+    private var catalogGameList: some View {
+        List(selection: $model.selectedCatalogLibraryGameID) {
+            Section {
+                ForEach(filteredCatalogGames) { game in
+                    CatalogGameRow(game: game, showsChevron: false)
+                        .tag(game.id)
+                        .accessibilityIdentifier("library-game-\(game.id)")
+                }
+            } header: {
+                Text("Included games · \(catalogGames.count)")
+            } footer: {
+                Text("CC0 games selected for notation and phase coverage.")
+            }
+
+            Section {
+                importButton
+            }
+        }
+        .navigationTitle("Game Library")
+        .accessibilityIdentifier("library-game-list")
+    }
+
+    private var catalogGameDetail: some View {
+        GameInfoPreviewView(
+            showsDismissButton: false,
+            catalogGame: selectedCatalogGame
+        )
+    }
+
+    private var compactFixtureLibrary: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
+                libraryHeader
                 FluencySection {
                     VStack(spacing: 0) {
                         ForEach(Array(GameFixture.samples.enumerated()), id: \.element.id) { index, game in
@@ -255,15 +401,12 @@ struct LibraryPreviewView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("library-game-\(game.id)")
-
                             if index < GameFixture.samples.count - 1 {
-                                Divider()
-                                    .padding(.leading, 48)
+                                Divider().padding(.leading, 48)
                             }
                         }
                     }
                 }
-
                 importButton
                 fixtureCatalogNote
             }
@@ -273,42 +416,59 @@ struct LibraryPreviewView: View {
         }
     }
 
-    private var regularLibrary: some View {
-        NavigationSplitView {
-            List(selection: $model.selectedLibraryGameID) {
-                Section {
-                    ForEach(GameFixture.samples) { game in
-                        GameFixtureRow(game: game, showsChevron: false)
-                            .tag(game.id)
-                            .accessibilityIdentifier("library-game-\(game.id)")
-                    }
-                } header: {
-                    Text("Included games")
-                } footer: {
-                    Text("Selected for notation-training coverage.")
-                }
+    private var regularFixtureLibrary: some View {
+        #if os(macOS)
+        HSplitView {
+            fixtureGameList
+                .frame(minWidth: 320, idealWidth: 400, maxWidth: 400)
 
-                Section {
-                    importButton
-                }
-            }
-            .navigationTitle("Game Library")
-            .accessibilityIdentifier("library-game-list")
+            fixtureGameDetail
+                .frame(minWidth: 240, maxWidth: .infinity, maxHeight: .infinity)
+        }
+        #else
+        NavigationSplitView(columnVisibility: $regularColumnVisibility) {
+            fixtureGameList
+                .libraryListColumnWidth()
         } detail: {
-            GameInfoPreviewView(
-                gameID: selectedGame.id,
-                showsDismissButton: false
-            )
-            .id(selectedGame.id)
+            fixtureGameDetail
         }
         .navigationSplitViewStyle(.balanced)
+        #endif
+    }
+
+    private var fixtureGameList: some View {
+        List(selection: $model.selectedLibraryGameID) {
+            Section {
+                ForEach(GameFixture.samples) { game in
+                    GameFixtureRow(game: game, showsChevron: false)
+                        .tag(game.id)
+                        .accessibilityIdentifier("library-game-\(game.id)")
+                }
+            } header: {
+                Text("Included games")
+            } footer: {
+                Text("Selected for notation-training coverage.")
+            }
+            Section { importButton }
+        }
+        .navigationTitle("Game Library")
+        .accessibilityIdentifier("library-game-list")
+    }
+
+    private var fixtureGameDetail: some View {
+        GameInfoPreviewView(
+            gameID: selectedFixtureGame.id,
+            showsDismissButton: false
+        )
     }
 
     private var libraryHeader: some View {
         FluencyPageHeader(
             eyebrow: "Included games",
             title: "Real positions, chosen for coverage.",
-            detail: "The initial library favors useful notation situations over famous names."
+            detail: model.isUsingDesignFixtures
+                ? "The initial library favors useful notation situations over famous names."
+                : "\(catalogGames.count) complete games provide varied opening, middlegame, and endgame practice."
         )
     }
 
@@ -326,6 +486,83 @@ struct LibraryPreviewView: View {
         Text("Game names and coverage labels are design fixtures, not the selected v1 catalog.")
             .font(.footnote)
             .foregroundStyle(.secondary)
+    }
+
+    private var catalogNote: some View {
+        Label(
+            "\(catalogGames.count) included CC0 games · available offline",
+            systemImage: "checkmark.seal"
+        )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .accessibilityIdentifier("library-catalog-count")
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func libraryListColumnWidth() -> some View {
+        #if os(macOS)
+        navigationSplitViewColumnWidth(min: 320, ideal: 400, max: 400)
+        #else
+        // The full-width iPad presentation has room for the list's maximum
+        // supported width. Starting there keeps player names readable and
+        // avoids making the learner resize a newly opened Library.
+        navigationSplitViewColumnWidth(400)
+        #endif
+    }
+}
+
+private struct CatalogGameRow: View {
+    let game: TrainingCatalogGame
+    let showsChevron: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: "checkerboard.rectangle")
+                .font(.title3)
+                .foregroundStyle(.tint)
+                .frame(width: 34)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(game.white) – \(game.black)")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Text("\(game.result) · \(game.opening)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(phaseSummary)
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+
+            Spacer(minLength: 8)
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .contentShape(Rectangle())
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "\(game.white) versus \(game.black), \(game.result), \(game.opening). \(phaseSummary)."
+        )
+        .accessibilityHint(showsChevron ? "Shows game information" : "Selects this game")
+    }
+
+    private var phaseSummary: String {
+        let phases = Set(game.checkpoints.map(\.phase))
+        return [
+            phases.contains(.opening) ? "Opening" : nil,
+            phases.contains(.middlegame) ? "Middlegame" : nil,
+            phases.contains(.endgame) ? "Endgame" : nil,
+        ].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -483,7 +720,13 @@ struct GameInfoPreviewView: View {
         List {
             Section("Players") {
                 LabeledContent("White", value: catalogGame?.white ?? game.white)
+                if let rating = catalogGame?.whiteRating {
+                    LabeledContent("White rating", value: rating)
+                }
                 LabeledContent("Black", value: catalogGame?.black ?? game.black)
+                if let rating = catalogGame?.blackRating {
+                    LabeledContent("Black rating", value: rating)
+                }
                 LabeledContent("Result", value: catalogGame?.result ?? game.result)
             }
 
@@ -492,6 +735,7 @@ struct GameInfoPreviewView: View {
                 LabeledContent("Date", value: catalogGame?.date ?? game.date)
                 LabeledContent("Opening", value: catalogGame?.opening ?? "Not listed")
                 if let catalogGame {
+                    LabeledContent("Time control", value: catalogGame.timeControl)
                     Link("Open source game", destination: catalogGame.sourceURL)
                     LabeledContent("License", value: catalogGame.sourceLicense)
                 } else {
@@ -502,6 +746,11 @@ struct GameInfoPreviewView: View {
             Section("Notation coverage") {
                 Text(catalogGame.map(catalogCoverageDescription) ?? game.coverageDetail)
                     .fixedSize(horizontal: false, vertical: true)
+                if let catalogGame {
+                    Text(catalogPhaseDescription(catalogGame))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             if let catalogGame {
@@ -526,6 +775,16 @@ struct GameInfoPreviewView: View {
             .map(\.rawValue)
             .sorted()
             .joined(separator: ", ")
+    }
+
+    private func catalogPhaseDescription(_ game: TrainingCatalogGame) -> String {
+        let phases = Set(game.checkpoints.map(\.phase))
+        let labels = [
+            phases.contains(.opening) ? "Opening" : nil,
+            phases.contains(.middlegame) ? "Middlegame" : nil,
+            phases.contains(.endgame) ? "Endgame" : nil,
+        ].compactMap { $0 }
+        return "Practice starts: \(labels.joined(separator: ", "))"
     }
 }
 

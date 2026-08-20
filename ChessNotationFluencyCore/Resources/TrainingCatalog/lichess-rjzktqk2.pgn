@@ -1,0 +1,17 @@
+[Event "Rated Classical game"]
+[Site "https://lichess.org/rjzktqk2"]
+[White "bert"]
+[Black "sossos"]
+[Result "1-0"]
+[UTCDate "2013.01.01"]
+[UTCTime "11:40:16"]
+[WhiteElo "1907"]
+[BlackElo "1767"]
+[WhiteRatingDiff "+7"]
+[BlackRatingDiff "-7"]
+[ECO "C41"]
+[Opening "Philidor Defense: Hanham Variation"]
+[TimeControl "720+0"]
+[Termination "Normal"]
+
+1. e4 e5 2. Nf3 d6 3. d4 Nd7 4. Bc4 h6 5. dxe5 dxe5 6. O-O Ngf6 7. Bd3 a6 8. Be3 b5 9. Nc3 Bb7 10. a3 Bd6 11. h3 Qe7 12. Qe2 Bc5 13. Rfd1 Bxe3 14. Qxe3 Nc5 15. Re1 Nxd3 16. cxd3 O-O 17. Nd5 Nxd5 18. exd5 Bxd5 19. Nxe5 Rfe8 20. d4 f6 21. Nd3 Qxe3 22. fxe3 Re7 23. Rac1 Rf8 24. Nc5 Rfe8 25. Kf2 Bf7 26. Nxa6 Ra8 27. Nxc7 Rc8 28. Nxb5 Rxc1 29. Rxc1 Rb7 30. Rc5 Be8 31. a4 Kf8 32. d5 Rb6 33. e4 Bxb5 34. Rxb5 Ra6 35. b3 g5 36. Ke3 Ke7 37. a5 Ra7 38. b4 Rc7 39. Rc5 Rb7 40. b5 Kd6 41. Kd4 Ra7 42. a6 Re7 43. g4 h5 44. Rc6+ Kd7 45. Rxf6 hxg4 46. hxg4 Rg7 47. a7 Rg8 48. b6 Ke7 1-0

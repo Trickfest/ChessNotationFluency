@@ -49,29 +49,45 @@ struct HomeView: View {
                 .controlSize(.large)
                 .accessibilityIdentifier("customize-practice")
 
-                FluencySection("Your recent rhythm") {
-                    AdaptiveMetricRow(metrics: [
-                        FluencyMetricValue("86%", label: "First try"),
-                        FluencyMetricValue("4.8s", label: "Median"),
-                        FluencyMetricValue("12", label: "Moves today"),
-                    ])
+                if model.isUsingDesignFixtures {
+                    FluencySection("Your recent rhythm") {
+                        AdaptiveMetricRow(metrics: [
+                            FluencyMetricValue("86%", label: "First try"),
+                            FluencyMetricValue("4.8s", label: "Median"),
+                            FluencyMetricValue("12", label: "Moves today"),
+                        ])
 
-                    Divider()
+                        Divider()
 
-                    HStack {
-                        Label("Last practiced", systemImage: "clock")
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text("Watch & Write · White")
-                            .font(.subheadline.weight(.medium))
+                        HStack {
+                            Label("Last practiced", systemImage: "clock")
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text("Watch & Write · White")
+                                .font(.subheadline.weight(.medium))
+                        }
+                        .font(.subheadline)
                     }
-                    .font(.subheadline)
-                }
 
-                Text("Sample statistics for design review")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    Text("Sample statistics for design review")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                } else {
+                    FluencySection("Ready for practice") {
+                        Label(
+                            "\(model.trainingCatalog?.games.count ?? 0) included games are available offline.",
+                            systemImage: "books.vertical"
+                        )
+                        .font(.headline)
+
+                        Text("Saved history and long-term statistics arrive with Fluency Profiles. Until then, each completed session still has an accurate summary.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("home-catalog-summary")
+                }
             }
             .frame(maxWidth: FluencyDesign.contentWidth)
             .padding(FluencyDesign.pagePadding)

@@ -46,7 +46,8 @@ final class SANFeatureAndDistractorTests: XCTestCase {
         let catalog = try TrainingCatalog.bundled()
 
         for game in catalog.games {
-            for ply in game.trainingGame.plies {
+            let trainingGame = try game.loadTrainingGame()
+            for ply in trainingGame.plies {
                 let set = try generator.choices(
                     for: ply.record.move,
                     in: ply.preMovePosition,

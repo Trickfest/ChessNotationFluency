@@ -118,6 +118,40 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
     #if os(iOS)
     @MainActor
+    func testExpandedCatalogAndTruthfulSupportingScreensUseLiveData() {
+        let app = launchFunctionalApp()
+        defer { app.terminate() }
+
+        let homeCatalog = element(in: app, identifier: "home-catalog-summary")
+        XCTAssertTrue(homeCatalog.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["48 included games are available offline."].exists)
+
+        app.buttons["Progress"].tap()
+        XCTAssertTrue(element(in: app, identifier: "progress-empty").waitForExistence(timeout: 3))
+        XCTAssertTrue(element(in: app, identifier: "progress-profile-boundary").exists)
+        XCTAssertFalse(element(in: app, identifier: "progress-populated").exists)
+
+        app.buttons["Library"].tap()
+        XCTAssertTrue(element(in: app, identifier: "library-root").waitForExistence(timeout: 3))
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("Goldman")
+
+        let curatedGame = app.buttons["library-game-lichess-rklpc7mk"]
+        XCTAssertTrue(curatedGame.waitForExistence(timeout: 3))
+        curatedGame.tap()
+        XCTAssertTrue(app.navigationBars["Game Info"].waitForExistence(timeout: 3))
+
+        app.navigationBars["Game Info"].buttons.firstMatch.tap()
+        let importButton = app.buttons["import-pgn-action"]
+        scrollUntilHittable(importButton, in: app)
+        XCTAssertTrue(importButton.isHittable)
+        importButton.tap()
+        XCTAssertTrue(element(in: app, identifier: "import-pgn-explanation").waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testCompactMultipleChoiceKeepsAllFourAnswersVisible() {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
@@ -328,7 +362,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(continueAfterReveal.isEnabled)
         continueToNextExercise(in: app)
 
-        // Reveal the next two source moves as well so the summary proves shown
+        // Reveal the next two source moves as well so the summary proves revealed
         // answers count as completed work, but not attempts or first tries.
         for _ in 0..<2 {
             assertLivePhase("awaitingSAN", in: app)
@@ -344,7 +378,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(metrics.exists)
         XCTAssertTrue(
             waitForValue(
-                "3 rounds, 3 exercises, 0 first try, 0 attempts, 3 shown",
+                "3 rounds, 3 exercises, 0 first try, 0 attempts, 3 revealed",
                 on: metrics,
                 timeout: 3
             )
@@ -428,7 +462,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(metrics.exists)
         XCTAssertTrue(
             waitForValue(
-                "3 rounds, 3 exercises, 2 first try, 4 attempts",
+                "3 rounds, 3 exercises, 2 first try, 4 attempts, 0 revealed",
                 on: metrics,
                 timeout: 3
             )
@@ -500,6 +534,107 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         #endif
         assertFixedStageFrames(initialFrames, in: app)
     }
+
+    @MainActor
+    func testRegularLibraryOpensWithStableReadableColumns() throws {
+        let app = launchFunctionalApp()
+        defer { app.terminate() }
+
+        let sidebar = element(in: app, identifier: "regular-sidebar")
+        guard sidebar.waitForExistence(timeout: 2) else {
+            throw XCTSkip("Compact iPhone navigation intentionally has no regular split columns")
+        }
+
+        tapSidebarDestination("Library", in: app)
+        let gameList = element(in: app, identifier: "library-game-list")
+        let gameInfo = element(in: app, identifier: "game-info-root")
+
+        #if os(iOS)
+        if !gameInfo.waitForExistence(timeout: 1) {
+            let secondGame = element(in: app, identifier: "library-game-sicilian-long-endgame")
+            XCTAssertTrue(secondGame.waitForExistence(timeout: 3))
+            XCTAssertTrue(secondGame.isHittable)
+            secondGame.tap()
+            XCTAssertTrue(gameInfo.waitForExistence(timeout: 5))
+            XCTAssertFalse(
+                gameList.exists,
+                "A narrow Library pane should navigate from the game list to Game Info"
+            )
+            return
+        }
+        #endif
+
+        XCTAssertTrue(gameList.waitForExistence(timeout: 5))
+        XCTAssertTrue(gameInfo.waitForExistence(timeout: 5))
+
+        XCTAssertLessThanOrEqual(sidebar.frame.width, 322)
+        XCTAssertGreaterThanOrEqual(gameList.frame.width, 318)
+        XCTAssertLessThanOrEqual(gameList.frame.width, 412)
+        XCTAssertGreaterThan(gameInfo.frame.width, 200)
+
+        #if os(macOS)
+        let initialSelectionListFrame = gameList.frame
+        let secondGame = element(in: app, identifier: "library-game-sicilian-long-endgame")
+        XCTAssertTrue(secondGame.waitForExistence(timeout: 3))
+        secondGame.tap()
+        XCTAssertTrue(app.staticTexts["1940"].waitForExistence(timeout: 3))
+        assertFrame(
+            gameList.frame,
+            approximatelyEquals: initialSelectionListFrame,
+            message: "Selecting the first different game must not renegotiate the Library divider"
+        )
+
+        let window = app.windows.firstMatch
+        let initialWindowFrame = window.frame
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.995, dy: 0.995))
+            .press(
+                forDuration: 0.2,
+                thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.95))
+            )
+        XCTAssertLessThan(
+            window.frame.width,
+            initialWindowFrame.width - 10,
+            "The focused Mac regression must actually resize the window"
+        )
+        XCTAssertTrue(gameList.waitForExistence(timeout: 3))
+        XCTAssertTrue(gameInfo.waitForExistence(timeout: 3))
+        XCTAssertGreaterThanOrEqual(gameList.frame.width, 318)
+        XCTAssertGreaterThan(gameInfo.frame.width, 200)
+        #endif
+
+        let initialSidebarFrame = sidebar.frame
+        let initialGameListFrame = gameList.frame
+        tapSidebarDestination("Home", in: app)
+        XCTAssertTrue(element(in: app, identifier: "home-root").waitForExistence(timeout: 3))
+        tapSidebarDestination("Library", in: app)
+        XCTAssertTrue(gameList.waitForExistence(timeout: 3))
+        XCTAssertTrue(gameInfo.waitForExistence(timeout: 3))
+        assertFrame(
+            sidebar.frame,
+            approximatelyEquals: initialSidebarFrame,
+            message: "Returning to Library must not resize the main navigation sidebar"
+        )
+        assertFrame(
+            gameList.frame,
+            approximatelyEquals: initialGameListFrame,
+            message: "Returning to Library must restore the complete game-list column"
+        )
+    }
+
+    #if os(macOS)
+    @MainActor
+    func testMacSidebarSettingsOpensNativeSettingsWindow() {
+        let app = launchFunctionalApp()
+        defer { app.terminate() }
+
+        XCTAssertTrue(element(in: app, identifier: "regular-sidebar").waitForExistence(timeout: 3))
+        let settings = app.buttons["sidebar-settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 3))
+        XCTAssertTrue(settings.isHittable)
+        settings.tap()
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
+    }
+    #endif
 
     #if os(iOS)
     @MainActor
@@ -741,6 +876,19 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             line: line
         )
         return app
+    }
+
+    @MainActor
+    private func tapSidebarDestination(
+        _ title: String,
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let destinationText = app.staticTexts[title].firstMatch
+        XCTAssertTrue(destinationText.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(destinationText.isHittable, file: file, line: line)
+        destinationText.tap()
     }
 
     @MainActor

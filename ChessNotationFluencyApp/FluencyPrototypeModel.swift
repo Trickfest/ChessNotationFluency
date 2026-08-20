@@ -167,6 +167,7 @@ final class FluencyPrototypeModel {
     var isKeypadVisible = true
     var selectedChoice: String?
     var selectedLibraryGameID: Int? = 1
+    var selectedCatalogLibraryGameID: String?
 
     var progressState: ProgressDesignState = .populated
     var profileLocation: ProfileLocation = .iCloud
@@ -892,6 +893,10 @@ final class FluencyPrototypeModel {
         do {
             let catalog = try TrainingCatalog.bundled()
             trainingCatalog = catalog
+            if selectedCatalogLibraryGameID == nil
+                || !catalog.games.contains(where: { $0.id == selectedCatalogLibraryGameID }) {
+                selectedCatalogLibraryGameID = catalog.games.first?.id
+            }
             isPracticeUnavailable = false
 
             if let forcedGameID = functionalGameID,

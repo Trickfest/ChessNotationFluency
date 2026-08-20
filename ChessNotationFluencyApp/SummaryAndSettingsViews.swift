@@ -24,28 +24,24 @@ struct SessionSummaryView: View {
             : model.completedLiveResults.reduce(0) { $0 + $1.attempts.count }
     }
 
-    private var shownCount: Int {
+    private var revealedCount: Int {
         model.isUsingDesignFixtures
             ? 0
             : model.completedLiveResults.filter(\.answerWasRevealed).count
     }
 
     private var summaryMetrics: [FluencyMetricValue] {
-        var metrics = [
+        [
             FluencyMetricValue("\(completedRounds)", label: "Rounds"),
             FluencyMetricValue("\(completedMoveCount)", label: "Exercises"),
             FluencyMetricValue("\(firstTryCount)", label: "First try"),
             FluencyMetricValue("\(attemptCount)", label: "Attempts"),
+            FluencyMetricValue("\(revealedCount)", label: "Revealed"),
         ]
-        if shownCount > 0 {
-            metrics.append(FluencyMetricValue("\(shownCount)", label: "Shown"))
-        }
-        return metrics
     }
 
     private var summaryAccessibilityValue: String {
-        let base = "\(completedRounds) rounds, \(completedMoveCount) exercises, \(firstTryCount) first try, \(attemptCount) attempts"
-        return shownCount > 0 ? "\(base), \(shownCount) shown" : base
+        "\(completedRounds) rounds, \(completedMoveCount) exercises, \(firstTryCount) first try, \(attemptCount) attempts, \(revealedCount) revealed"
     }
 
     var body: some View {
@@ -74,7 +70,7 @@ struct SessionSummaryView: View {
                     FluencySection("This session") {
                         AdaptiveMetricRow(metrics: summaryMetrics)
                     }
-                    .frame(maxWidth: 560)
+                    .frame(maxWidth: FluencyDesign.contentWidth)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("Session summary metrics")
                     .accessibilityValue(summaryAccessibilityValue)
@@ -150,17 +146,40 @@ struct SessionSummaryView: View {
 
 struct PrototypeSettingsView: View {
     @Bindable var model: FluencyPrototypeModel
+    @State private var isResetStatisticsConfirmationPresented = false
     private let buildIdentity = ApplicationBuildIdentity.current
 
     var body: some View {
         Form {
             Section("Profile & Storage") {
-                LabeledContent("Active profile", value: "Mark’s Fluency Profile")
-                LabeledContent("Location", value: model.profileLocation.rawValue)
+                if model.isUsingDesignFixtures {
+                    LabeledContent("Active profile", value: "Mark’s Fluency Profile")
+                    LabeledContent("Location", value: model.profileLocation.rawValue)
+                } else {
+                    LabeledContent("Practice history", value: "Not configured")
+                    Text("Fluency Profile storage is implemented in the next milestone. Current practice remains in memory only.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
 
                 Button("Manage Fluency Profile…") {
                     model.isProfileManagementPresented = true
                 }
+                .disabled(!model.isUsingDesignFixtures)
+            }
+
+            Section {
+                Button("Reset Statistics…", role: .destructive) {
+                    isResetStatisticsConfirmationPresented = true
+                }
+                .disabled(!model.isUsingDesignFixtures)
+                .accessibilityIdentifier("reset-statistics-action")
+            } header: {
+                Text("Practice Data")
+            } footer: {
+                Text(model.isUsingDesignFixtures
+                    ? "This fixture previews the future active-profile reset. It does not delete data."
+                    : "Reset becomes available after profile-backed practice history is implemented.")
             }
 
             Section("About") {
@@ -187,7 +206,9 @@ struct PrototypeSettingsView: View {
             }
 
             Section {
-                Text("No settings or profile changes are saved in this design checkpoint.")
+                Text(model.isUsingDesignFixtures
+                    ? "No settings or profile changes are saved in this design checkpoint."
+                    : "Practice choices are remembered on this device; profile and statistics storage are not active yet.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -197,6 +218,16 @@ struct PrototypeSettingsView: View {
         .accessibilityIdentifier("settings-root")
         .sheet(isPresented: $model.isProfileManagementPresented) {
             ProfileManagementPreviewView(model: model)
+        }
+        .confirmationDialog(
+            "Reset statistics for “Mark’s Fluency Profile”?",
+            isPresented: $isResetStatisticsConfirmationPresented,
+            titleVisibility: .visible
+        ) {
+            Button("Reset Statistics", role: .destructive) {}
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone. This design fixture does not delete data.")
         }
     }
 }

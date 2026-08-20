@@ -6,6 +6,33 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Expanded the bundled offline catalog from four to 48 complete CC0 Lichess
+  games. Runtime catalog loading now parses lightweight manifest/header metadata
+  and replays only the selected practice game, while a focused integrity audit
+  still replays all 48 games and validates every feature and phase checkpoint.
+- Connected ordinary Home, Library, Game Info, Progress, and Settings to live
+  catalog/current-session truth: Library searches and browses all included
+  games, Game Info shows retained ratings/provenance/phase coverage, and
+  Progress/profile surfaces remain explicit empty boundaries until Fluency
+  Profiles exist. The permanent Import PGN explanation and future Reset
+  Statistics location are present without pretending either feature works yet.
+- Stabilized regular-width browsing columns. Full-screen iPad Library now opens
+  its game list at the supported maximum width, while Mac keeps the main
+  navigation sidebar and Library game list within readable bounds. The Mac
+  Library uses a persistent two-pane split, so routine window resizing cannot
+  collapse the game list, and changing the selected game no longer causes the
+  divider to jump from its initial position; both panes also remain present
+  after navigation. When the actual Library pane is too narrow for useful
+  list-and-detail columns—even if the enclosing iPad still has a regular size
+  class—selecting a game now pushes directly to Game Info instead of leaving
+  the detail hidden behind a column toggle.
+- Added a visually separated Settings row to the Mac browsing sidebar. It opens
+  the same native Settings window as the application-menu command and
+  Command-Comma, improving discoverability without turning Settings into a
+  main-window destination.
+- Widened the Session Summary metric card to the standard readable-content
+  width so five-metric Mixed summaries keep labels such as `Exercises`
+  readable on iPad instead of forcing an awkward mid-word wrap.
 - Clarified Read & Play by removing the duplicated SAN from the response-bar
   row and placing it directly in the board instruction, such as `Move the piece
   to e4`. The instruction is more prominent across platforms—with an additional
@@ -86,10 +113,14 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   targets across iPhone, iPad, and Mac layouts.
 - Distinguished exercises resolved with `Show Answer` or `Show Move` from
   correctly answered exercises so they receive no false first-try credit and
-  appear separately as `Shown` in the live session summary.
+  appear separately as `Revealed` in the live session summary. The metric stays
+  visible as zero when no answers were revealed, keeping summaries consistent.
 
 ### Added
 
+- An offline Swift `CatalogCurator` that filters an official Lichess archive,
+  emits complete candidate PGNs plus reviewable manifest entries and phase FENs,
+  and keeps future catalog additions independent of practice-session code.
 - Automatic per-build Debug identities combining a UTC timestamp with a short
   random token, shown discreetly on Home and in full alongside the canonical
   version in About without modifying tracked source or App Store numbering.

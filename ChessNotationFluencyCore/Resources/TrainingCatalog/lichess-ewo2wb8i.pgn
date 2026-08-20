@@ -1,0 +1,17 @@
+[Event "Rated Bullet game"]
+[Site "https://lichess.org/ewo2wb8i"]
+[White "ThePersianGulf"]
+[Black "dek"]
+[Result "0-1"]
+[UTCDate "2013.01.01"]
+[UTCTime "11:16:02"]
+[WhiteElo "2113"]
+[BlackElo "1851"]
+[WhiteRatingDiff "-24"]
+[BlackRatingDiff "+24"]
+[ECO "A56"]
+[Opening "Benoni Defense"]
+[TimeControl "120+0"]
+[Termination "Normal"]
+
+1. d4 Nf6 2. c4 c5 3. dxc5 e5 4. Nc3 Bxc5 5. e3 a6 6. Bd3 d6 7. Nge2 Be6 8. Qc2 g6 9. a3 O-O 10. b4 Bb6 11. Bb2 Qe7 12. Ng3 Nbd7 13. Nce4 Nxe4 14. Nxe4 f5 15. Nd2 e4 16. Be2 Rac8 17. Qc3 Ne5 18. f4 exf3 19. Nxf3 Bxc4 20. Nxe5 dxe5 21. Bxc4+ Kg7 22. Qxe5+ Qxe5 23. Bxe5+ Kh6 24. Bf4+ Kg7 25. Rc1 Rfe8 26. Kf2 Re4 27. Be6 Rxc1 28. Rxc1 Rxe6 29. Kf3 h6 30. h4 Kf6 31. Rc8 g5 32. hxg5+ hxg5 33. Bc7 Bxe3 34. Bd8+ Kg6 35. Rc7 g4+ 36. Kg3 b5 37. Rb7 Bc1 38. a4 bxa4 39. Rc7 Bb2 40. Rc2 a3 41. Bc7 Kg5 42. Bf4+ Kf6 43. Kh4 Ke7 44. Kg5 Rf6 45. Rc7+ Ke6 46. Rc6+ Kf7 47. Rxf6+ Bxf6+ 48. Kxf5 a2 49. Kxg4 a1=Q 50. g3 Qd1+ 51. Kf5 Qh5+ 52. Ke4 Qg4 53. Kd5 Qe6+ 54. Kc5 Qe2 55. Kb6 Qb5+ 56. Kc7 Qxb4 57. Kc6 a5 58. Kd5 a4 59. Be3 a3 60. Bd2 Qxd2+ 61. Ke4 a2 62. Kf5 a1=Q 63. g4 Qe5# 0-1

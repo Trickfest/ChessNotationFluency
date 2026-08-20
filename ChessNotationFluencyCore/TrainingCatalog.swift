@@ -38,6 +38,7 @@ public struct TrainingFeatureOccurrence: Equatable, Sendable {
 /// Display metadata and validated training data for one bundled real game.
 public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
     public let id: String
+    public let pgnResource: String
     public let sourceURL: URL
     public let sourceLicense: String
     public let summary: String
@@ -53,10 +54,11 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
     public let featureTags: Set<SANFeature>
     public let featureOccurrences: [TrainingFeatureOccurrence]
     public let checkpoints: [TrainingCheckpoint]
-    public let trainingGame: TrainingGame
+    let sourcePGN: String
 
     public init(
         id: String,
+        pgnResource: String,
         sourceURL: URL,
         sourceLicense: String,
         summary: String,
@@ -72,9 +74,10 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
         featureTags: Set<SANFeature>,
         featureOccurrences: [TrainingFeatureOccurrence],
         checkpoints: [TrainingCheckpoint],
-        trainingGame: TrainingGame
+        sourcePGN: String
     ) {
         self.id = id
+        self.pgnResource = pgnResource
         self.sourceURL = sourceURL
         self.sourceLicense = sourceLicense
         self.summary = summary
@@ -90,7 +93,31 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
         self.featureTags = featureTags
         self.featureOccurrences = featureOccurrences
         self.checkpoints = checkpoints
-        self.trainingGame = trainingGame
+        self.sourcePGN = sourcePGN
+    }
+
+    /// Parses and validates this game's PGN only when a session actually uses it.
+    ///
+    /// Keeping source replay lazy lets a large bundled catalog appear instantly
+    /// while the catalog-integrity suite can still audit every complete game.
+    public func loadTrainingGame() throws -> TrainingGame {
+        let parsedGame: PGNGame
+        do {
+            parsedGame = try PGNSerializer().game(from: sourcePGN)
+        } catch {
+            throw TrainingCatalogError.invalidPGN(
+                gameID: id,
+                message: error.localizedDescription
+            )
+        }
+        do {
+            return try TrainingGame(identifier: id, pgnGame: parsedGame)
+        } catch {
+            throw TrainingCatalogError.invalidTrainingGame(
+                gameID: id,
+                message: String(describing: error)
+            )
+        }
     }
 }
 
@@ -156,7 +183,6 @@ public struct TrainingCatalog: Equatable, Sendable {
             throw TrainingCatalogError.unsupportedSchemaVersion(manifest.schemaVersion)
         }
 
-        let serializer = PGNSerializer()
         let catalogGames = try manifest.games.map { entry -> TrainingCatalogGame in
             guard !entry.id.isEmpty else {
                 throw TrainingCatalogError.emptyGameIdentifier
@@ -168,31 +194,12 @@ public struct TrainingCatalog: Equatable, Sendable {
             }
 
             let sourcePGN = try pgnText(entry.pgnResource)
-            let parsedGame: PGNGame
-            do {
-                parsedGame = try serializer.game(from: sourcePGN)
-            } catch {
-                throw TrainingCatalogError.invalidPGN(
-                    gameID: entry.id,
-                    message: error.localizedDescription
-                )
-            }
-
-            if let variant = parsedGame.tagValue(for: "Variant"), variant != "Standard" {
+            let tags = PGNHeader.tags(in: sourcePGN)
+            if let variant = tags["Variant"], variant != "Standard" {
                 throw TrainingCatalogError.unsupportedVariant(gameID: entry.id, variant: variant)
             }
-            guard parsedGame.tagValue(for: "Site") == entry.sourceURL else {
+            guard tags["Site"] == entry.sourceURL else {
                 throw TrainingCatalogError.sourceMismatch(gameID: entry.id)
-            }
-
-            let game: TrainingGame
-            do {
-                game = try TrainingGame(identifier: entry.id, pgnGame: parsedGame)
-            } catch {
-                throw TrainingCatalogError.invalidTrainingGame(
-                    gameID: entry.id,
-                    message: String(describing: error)
-                )
             }
 
             let featureTags = try Set(entry.featureTags.map { rawValue in
@@ -253,24 +260,25 @@ public struct TrainingCatalog: Equatable, Sendable {
 
             return TrainingCatalogGame(
                 id: entry.id,
+                pgnResource: entry.pgnResource,
                 sourceURL: sourceURL,
                 sourceLicense: entry.sourceLicense,
                 summary: entry.summary,
-                event: parsedGame.tagValue(for: "Event") ?? "Chess game",
-                date: parsedGame.tagValue(for: "UTCDate")
-                    ?? parsedGame.tagValue(for: "Date")
+                event: tags["Event"] ?? "Chess game",
+                date: tags["UTCDate"]
+                    ?? tags["Date"]
                     ?? "Unknown date",
-                white: parsedGame.tagValue(for: "White") ?? "White",
-                black: parsedGame.tagValue(for: "Black") ?? "Black",
-                whiteRating: parsedGame.tagValue(for: "WhiteElo"),
-                blackRating: parsedGame.tagValue(for: "BlackElo"),
-                result: parsedGame.result.rawValue,
-                opening: parsedGame.tagValue(for: "Opening") ?? "Standard chess",
-                timeControl: parsedGame.tagValue(for: "TimeControl") ?? "Unknown",
+                white: tags["White"] ?? "White",
+                black: tags["Black"] ?? "Black",
+                whiteRating: tags["WhiteElo"],
+                blackRating: tags["BlackElo"],
+                result: tags["Result"] ?? "*",
+                opening: tags["Opening"] ?? "Standard chess",
+                timeControl: tags["TimeControl"] ?? "Unknown",
                 featureTags: featureTags,
                 featureOccurrences: occurrences,
                 checkpoints: checkpoints,
-                trainingGame: game
+                sourcePGN: sourcePGN
             )
         }
 
@@ -278,7 +286,7 @@ public struct TrainingCatalog: Equatable, Sendable {
             schemaVersion: manifest.schemaVersion,
             games: catalogGames
         )
-        try TrainingCatalogValidator().validate(catalog)
+        try TrainingCatalogValidator().validateMetadata(catalog)
         return catalog
     }
 }
@@ -297,8 +305,9 @@ public struct TrainingCatalogSelection: Equatable, Sendable {
         configuration: TrainingSessionConfiguration
     ) throws -> TrainingSessionInput {
         if configuration.length.isFullGame {
+            let trainingGame = try game.loadTrainingGame()
             return try TrainingSessionInput(
-                game: game.trainingGame,
+                game: trainingGame,
                 configuration: configuration
             )
         }
@@ -310,8 +319,9 @@ public struct TrainingCatalogSelection: Equatable, Sendable {
                 checkpointID: checkpoint.id
             )
         }
+        let trainingGame = try game.loadTrainingGame()
         return try TrainingSessionInput(
-            game: game.trainingGame,
+            game: trainingGame,
             configuration: configuration,
             firstLearnerPly: checkpoint.firstLearnerPly
         )
@@ -372,7 +382,9 @@ public struct TrainingCatalogSelector: Sendable {
 public struct TrainingCatalogValidator: Sendable {
     public init() {}
 
-    public func validate(_ catalog: TrainingCatalog) throws {
+    /// Validates the lightweight manifest contract without replaying every PGN.
+    /// This is the runtime loading path for the bundled catalog.
+    public func validateMetadata(_ catalog: TrainingCatalog) throws {
         guard !catalog.games.isEmpty else {
             throw TrainingCatalogError.emptyCatalog
         }
@@ -387,7 +399,8 @@ public struct TrainingCatalogValidator: Sendable {
         }
 
         var catalogFeatures = Set<SANFeature>()
-        var coverage = Set<CoverageKey>()
+        var coverage = [CoverageKey: Set<String>]()
+        var fullGameCoverage = [TrainingPerspective: Set<String>]()
 
         for game in catalog.games {
             guard game.sourceLicense == "CC0-1.0" else {
@@ -398,34 +411,7 @@ public struct TrainingCatalogValidator: Sendable {
                 throw TrainingCatalogError.duplicateCheckpointIdentifier(gameID: game.id)
             }
 
-            let analyzedFeatures = game.trainingGame.plies.reduce(into: Set<SANFeature>()) {
-                $0.formUnion($1.features)
-            }
-            guard analyzedFeatures == game.featureTags else {
-                throw TrainingCatalogError.featureTagMismatch(
-                    gameID: game.id,
-                    expected: analyzedFeatures,
-                    actual: game.featureTags
-                )
-            }
-            catalogFeatures.formUnion(analyzedFeatures)
-
-            for occurrence in game.featureOccurrences {
-                guard let ply = game.trainingGame.plies.first(where: {
-                    $0.record.ply == occurrence.ply
-                }) else {
-                    throw TrainingCatalogError.featureOccurrenceOutOfRange(
-                        gameID: game.id,
-                        ply: occurrence.ply
-                    )
-                }
-                guard occurrence.features.isSubset(of: ply.features) else {
-                    throw TrainingCatalogError.featureOccurrenceMismatch(
-                        gameID: game.id,
-                        ply: occurrence.ply
-                    )
-                }
-            }
+            catalogFeatures.formUnion(game.featureTags)
 
             for checkpoint in game.checkpoints {
                 if checkpoint.phase == .opening {
@@ -439,53 +425,15 @@ public struct TrainingCatalogValidator: Sendable {
                     }
                 }
                 for moveCount in checkpoint.supportedMoveCounts {
-                    let configuration = TrainingSessionConfiguration(
-                        direction: .boardToSAN,
-                        perspective: checkpoint.perspective,
-                        answerMethod: .typed,
+                    let key = CoverageKey(
                         phase: checkpoint.phase,
+                        perspective: checkpoint.perspective,
                         moveCount: moveCount
                     )
-                    do {
-                        let input = try TrainingSessionInput(
-                            game: game.trainingGame,
-                            configuration: configuration,
-                            firstLearnerPly: checkpoint.firstLearnerPly
-                        )
-                        if checkpoint.phase != .opening, input.orientationMove == nil {
-                            throw TrainingCatalogError.invalidCheckpoint(
-                                gameID: game.id,
-                                checkpointID: checkpoint.id,
-                                reason: "Later-phase checkpoints require a preceding opponent move."
-                            )
-                        }
-                        let mixedConfiguration = TrainingSessionConfiguration(
-                            mode: .mixed,
-                            perspective: checkpoint.perspective,
-                            answerMethod: .typed,
-                            phase: checkpoint.phase,
-                            length: .rounds(moveCount)
-                        )
-                        _ = try TrainingSessionInput(
-                            game: game.trainingGame,
-                            configuration: mixedConfiguration,
-                            firstLearnerPly: checkpoint.firstLearnerPly
-                        )
-                    } catch {
-                        if let catalogError = error as? TrainingCatalogError {
-                            throw catalogError
-                        }
-                        throw TrainingCatalogError.invalidCheckpoint(
-                            gameID: game.id,
-                            checkpointID: checkpoint.id,
-                            reason: String(describing: error)
-                        )
-                    }
-                    coverage.insert(CoverageKey(
-                        phase: checkpoint.phase,
-                        perspective: checkpoint.perspective,
-                        moveCount: moveCount
-                    ))
+                    coverage[key, default: []].insert(game.id)
+                }
+                if checkpoint.phase == .opening {
+                    fullGameCoverage[checkpoint.perspective, default: []].insert(game.id)
                 }
             }
         }
@@ -504,11 +452,110 @@ public struct TrainingCatalogValidator: Sendable {
                         perspective: perspective,
                         moveCount: moveCount
                     )
-                    guard coverage.contains(key) else {
-                        throw TrainingCatalogError.incompleteCheckpointCoverage(
+                    let eligibleGameCount = coverage[key]?.count ?? 0
+                    guard eligibleGameCount >= 2 else {
+                        throw TrainingCatalogError.insufficientDistinctGameCoverage(
                             phase: phase,
                             perspective: perspective,
-                            moveCount: moveCount
+                            moveCount: moveCount,
+                            required: 2,
+                            actual: eligibleGameCount
+                        )
+                    }
+                }
+            }
+        }
+
+        for perspective in TrainingPerspective.allCases {
+            let eligibleGameCount = fullGameCoverage[perspective]?.count ?? 0
+            guard eligibleGameCount >= 2 else {
+                throw TrainingCatalogError.insufficientFullGameCoverage(
+                    perspective: perspective,
+                    required: 2,
+                    actual: eligibleGameCount
+                )
+            }
+        }
+    }
+
+    /// Performs the complete provenance/content audit by parsing and replaying
+    /// every PGN. Keep this in curator and focused integrity checks rather than
+    /// on the app's launch path.
+    public func validate(_ catalog: TrainingCatalog) throws {
+        try validateMetadata(catalog)
+
+        for game in catalog.games {
+            let trainingGame = try game.loadTrainingGame()
+            let analyzedFeatures = trainingGame.plies.reduce(into: Set<SANFeature>()) {
+                $0.formUnion($1.features)
+            }
+            guard analyzedFeatures == game.featureTags else {
+                throw TrainingCatalogError.featureTagMismatch(
+                    gameID: game.id,
+                    expected: analyzedFeatures,
+                    actual: game.featureTags
+                )
+            }
+
+            for occurrence in game.featureOccurrences {
+                guard let ply = trainingGame.plies.first(where: {
+                    $0.record.ply == occurrence.ply
+                }) else {
+                    throw TrainingCatalogError.featureOccurrenceOutOfRange(
+                        gameID: game.id,
+                        ply: occurrence.ply
+                    )
+                }
+                guard occurrence.features.isSubset(of: ply.features) else {
+                    throw TrainingCatalogError.featureOccurrenceMismatch(
+                        gameID: game.id,
+                        ply: occurrence.ply
+                    )
+                }
+            }
+
+            for checkpoint in game.checkpoints {
+                for moveCount in checkpoint.supportedMoveCounts {
+                    let configuration = TrainingSessionConfiguration(
+                        direction: .boardToSAN,
+                        perspective: checkpoint.perspective,
+                        answerMethod: .typed,
+                        phase: checkpoint.phase,
+                        moveCount: moveCount
+                    )
+                    do {
+                        let input = try TrainingSessionInput(
+                            game: trainingGame,
+                            configuration: configuration,
+                            firstLearnerPly: checkpoint.firstLearnerPly
+                        )
+                        if checkpoint.phase != .opening, input.orientationMove == nil {
+                            throw TrainingCatalogError.invalidCheckpoint(
+                                gameID: game.id,
+                                checkpointID: checkpoint.id,
+                                reason: "Later-phase checkpoints require a preceding opponent move."
+                            )
+                        }
+                        let mixedConfiguration = TrainingSessionConfiguration(
+                            mode: .mixed,
+                            perspective: checkpoint.perspective,
+                            answerMethod: .typed,
+                            phase: checkpoint.phase,
+                            length: .rounds(moveCount)
+                        )
+                        _ = try TrainingSessionInput(
+                            game: trainingGame,
+                            configuration: mixedConfiguration,
+                            firstLearnerPly: checkpoint.firstLearnerPly
+                        )
+                    } catch {
+                        if let catalogError = error as? TrainingCatalogError {
+                            throw catalogError
+                        }
+                        throw TrainingCatalogError.invalidCheckpoint(
+                            gameID: game.id,
+                            checkpointID: checkpoint.id,
+                            reason: String(describing: error)
                         )
                     }
                 }
@@ -539,10 +586,17 @@ public enum TrainingCatalogError: Error, Equatable, Sendable {
     case featureOccurrenceMismatch(gameID: String, ply: Int)
     case invalidCheckpoint(gameID: String, checkpointID: String, reason: String)
     case incompleteFeatureCoverage(missing: Set<SANFeature>)
-    case incompleteCheckpointCoverage(
+    case insufficientDistinctGameCoverage(
         phase: TrainingPhase,
         perspective: TrainingPerspective,
-        moveCount: TrainingMoveCount
+        moveCount: TrainingMoveCount,
+        required: Int,
+        actual: Int
+    )
+    case insufficientFullGameCoverage(
+        perspective: TrainingPerspective,
+        required: Int,
+        actual: Int
     )
     case selectionConfigurationMismatch(checkpointID: String)
     case noEligibleCheckpoint
@@ -554,6 +608,27 @@ private struct CoverageKey: Hashable {
     let phase: TrainingPhase
     let perspective: TrainingPerspective
     let moveCount: TrainingMoveCount
+}
+
+private enum PGNHeader {
+    static func tags(in pgn: String) -> [String: String] {
+        var tags = [String: String]()
+        for line in pgn.split(separator: "\n", omittingEmptySubsequences: false) {
+            if line.isEmpty { break }
+            guard line.first == "[",
+                  line.last == "]",
+                  let separator = line.firstIndex(of: " ")
+            else { continue }
+            let name = String(line[line.index(after: line.startIndex)..<separator])
+            let valueStart = line.index(after: separator)
+            let rawValue = line[valueStart..<line.index(before: line.endIndex)]
+            guard rawValue.first == "\"", rawValue.last == "\"" else { continue }
+            tags[name] = String(rawValue.dropFirst().dropLast())
+                .replacingOccurrences(of: "\\\"", with: "\"")
+                .replacingOccurrences(of: "\\\\", with: "\\")
+        }
+        return tags
+    }
 }
 
 private enum StableCatalogGenerator {

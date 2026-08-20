@@ -20,9 +20,10 @@ visual regression review. Persistence, iCloud access, and PGN import remain
 later work. On August 18, 2026, the user approved a Step 16 planning amendment:
 the Home action becomes `Start Practice`, Mixed joins the two focused modes,
 length is expressed in full-move rounds or Full Game, and unfinished sessions
-are not restored after process termination. That contract was implemented on
-August 19, 2026 and is awaiting hands-on review. Profile-backed history and the
-Step 17 catalog/supporting-screen milestone remain later work.
+are not restored after process termination. That contract was implemented,
+approved, and fully validated on August 19, 2026. Step 17 now supplies the
+48-game live Library and truthful current-data supporting screens as a focused-
+review candidate. Profile-backed history and storage remain later work.
 
 ## Architectural Principles
 
@@ -213,7 +214,9 @@ Starting a session commits the valid configuration as the next Home preset.
 ### Progress
 
 Empty and populated progress are two states of the same destination, not
-separate routes.
+separate routes. Until the profile store exists, ordinary launches always show
+the truthful empty boundary; the populated fixture remains available only for
+design regression review.
 
 - The empty state explains what will be recorded and offers `Start Practice`.
 - The populated state leads with concise accuracy and response-time trends,
@@ -223,7 +226,7 @@ separate routes.
 
 ### Game Library and Game Info
 
-Library contains the bundled catalog and permanently owns the Import PGN
+Library contains the searchable 48-game bundled catalog and permanently owns the Import PGN
 affordance. Selecting a game opens Game Info; it does not start practice
 immediately or add another configuration path.
 
@@ -232,7 +235,10 @@ coverage features, and any later historical note. Its presentation depends on
 context:
 
 - pushed from Library on iPhone
-- shown in Library's detail column on regular-width iPad and Mac
+- pushed from Library when the actual iPad Library pane cannot comfortably fit
+  both the game list and Game Info, including iPad mini portrait with the main
+  sidebar visible
+- shown in Library's detail column on sufficiently wide iPad panes and Mac
 - shown as a sheet from Training or Session Summary so the current practice
   journey remains intact
 
@@ -384,10 +390,16 @@ last-save-wins.
 ### iPad
 
 - At regular width, a system `NavigationSplitView` sidebar contains Home,
-  Practice, Progress, Library, and a visually separated Settings item.
-- Library can use a list and detail column so Game Info benefits from the larger
-  canvas. Progress uses the full detail area for its overview and recent
-  sessions.
+  Practice, Progress, Library, and a visually separated Settings item. The
+  sidebar uses a stable regular-width column instead of inheriting an arbitrary
+  restored split.
+- Library uses a list and detail column when its actual content pane can fit
+  both usefully. At full-screen regular width, the game list opens at its
+  supported maximum width and both Library columns are restored when the user
+  returns to the destination. When the main sidebar leaves a narrower Library
+  pane, selecting a game pushes to Game Info with standard back navigation
+  rather than hiding the detail behind a column toggle. Progress uses the full
+  detail area for its overview and recent sessions.
 - In narrow multitasking widths, the shell collapses to the compact four-tab
   structure and toolbar Settings access rather than squeezing a permanent
   sidebar beside unusable content.
@@ -401,14 +413,21 @@ last-save-wins.
 
 ### Mac
 
-- The main resizable window uses a sidebar for Home, Practice, Progress, and
-  Library, with list/detail treatment for Library.
+- The main resizable window uses a bounded navigation sidebar for Home,
+  Practice, Progress, and Library, plus a visually separated Settings action
+  that opens the native Settings scene. Library uses a separately bounded
+  game-list column beside Game Info in a persistent two-pane split. Ordinary window
+  resizing cannot collapse the game list, selecting another game does not move
+  the divider, and returning to Library restores both panes instead of allowing
+  a previously extreme split to dominate the screen.
 - Starting practice replaces the browsing split view inside that window with a
   focused, resizable Training surface. Completion or safe exit returns the same
   window to the browsing shell; `Done` selects Home and `View Progress` selects
   Progress.
 - Settings uses SwiftUI's native `Settings` scene and the standard App menu
-  command with Command-Comma. It is not placed in the main toolbar.
+  command with Command-Comma. The separated sidebar row is a discoverability
+  shortcut to that same window; Settings is not placed in the main toolbar or
+  treated as another browsing destination.
 - Menu commands expose the important actions, remain discoverable when
   unavailable, and become disabled when their prerequisites are unresolved.
 - Standard focus rings, hover states, pointer interactions, Full Keyboard

@@ -23,8 +23,10 @@ authorized and implemented as a hands-on review candidate on August 19, 2026.
 It covers remembered Start Practice, Mixed and focused modes, full-move rounds,
 Full Game, and no restoration of unfinished sessions after process termination.
 The user completed hands-on review across iPhone, iPad, and Mac, and the full
-cross-platform gate passed on August 19, 2026. Step 16 is complete. Do not begin
-Step 17 without explicit authorization.
+cross-platform gate passed on August 19, 2026. Step 16 is complete. Step 17 was
+authorized and implemented as a 48-game catalog/supporting-screen focused-
+review candidate on August 20, 2026; hands-on approval and the complete gate
+remain pending. Do not begin Step 18 without explicit user authorization.
 
 ## Approved Design Contract
 
