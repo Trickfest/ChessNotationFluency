@@ -21,9 +21,10 @@ later work. On August 18, 2026, the user approved a Step 16 planning amendment:
 the Home action becomes `Start Practice`, Mixed joins the two focused modes,
 length is expressed in full-move rounds or Full Game, and unfinished sessions
 are not restored after process termination. That contract was implemented,
-approved, and fully validated on August 19, 2026. Step 17 now supplies the
-48-game live Library and truthful current-data supporting screens as a focused-
-review candidate. Profile-backed history and storage remain later work.
+approved, and fully validated on August 19, 2026. Step 17's 48-game live
+Library and truthful current-data supporting screens received hands-on review
+and passed the complete cross-platform gate on August 20, 2026. Profile-backed
+history and storage remain later work.
 
 ## Architectural Principles
 
@@ -335,7 +336,9 @@ Session Summary succeeds Training in the same focused journey. It is concise
 whether the configured session completed or ended early. It reports completed
 full-move rounds and completed exercises separately when Mixed makes those
 counts differ, and it remains truthful when the session ends midway through a
-round.
+round. Its stable metric card always reports Rounds, Exercises, First try,
+Attempts, and Revealed; zero values remain visible so sessions are directly
+comparable.
 
 Permanent actions:
 

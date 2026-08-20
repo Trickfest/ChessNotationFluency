@@ -12,9 +12,9 @@ approved on August 13, 2026. Phase 4 through Phase 6, Steps 8 through 15, now
 provide the first complete in-memory learning loop. The user completed hands-on
 review on all three platforms and approved Step 15 on August 16, 2026. Step 16
 was implemented, reviewed, and fully validated on August 19, 2026. Step 16 is
-complete. Step 17 is now implemented as a focused-review candidate with a
-48-game offline catalog and live supporting screens; profile-backed history
-remains later work.
+complete. Step 17's 48-game offline catalog and live supporting screens were
+reviewed and passed the complete cross-platform gate on August 20, 2026. Step
+17 is complete; profile-backed history remains later work.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the last successfully started configuration, and

@@ -27,10 +27,13 @@ The script performs:
   immediately available multiple-choice answers, touch-only keypad, move-strip,
   and recovery-control UI tests
 - representative iPad fixed-stage, portrait and landscape actual-pane layout,
-  adaptive Practice, move-strip, keypad, and recovery-control UI tests
+  adaptive Practice, move-strip, keypad, recovery-control, and regular-width
+  Library navigation/column UI tests
 - live correct-answer automatic advancement plus touch-only app-keypad and
   injected external-keyboard visibility/shared-buffer policy
 - Mac unit tests while building the Mac application
+- when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, stable Library
+  column, and sidebar-to-Settings UI tests
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
 - a Mac runtime-search-path check for the embedded framework
 - generated Icon Composer resources and bundle declarations for iPhone, iPad,
@@ -44,35 +47,39 @@ and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
 
-The completed Step 16 candidate passed the complete gate on August 19, 2026,
+The completed Step 17 implementation passed the complete gate on August 20, 2026,
 with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
 
-- iPhone 17 Pro simulator, iOS 26.5: 108 of 108 tests passed, comprising 74
-  unit tests and 34 UI tests
+- iPhone 17 Pro simulator, iOS 26.5: 112 tests passed and one intentionally
+  skipped regular-column Library assertion because compact iPhone navigation
+  has no regular split columns, comprising 77 unit tests and 36 UI cases
 - iPhone 17e simulator, iOS 26.5: 12 of 12 compact portrait/landscape
   fixed-stage, keypad, move-strip, multiple-choice, recovery, and adaptive
   Practice tests passed
-- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: eight of eight fixed-stage,
-  actual-pane, move-strip, keypad, recovery, and adaptive Practice tests passed
-- arm64 Mac, macOS 26.5.2: 74 of 74 unit tests passed while building the app
-- the optional representative Mac fixed-stage UI test passed one of one
+- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: nine of nine fixed-stage,
+  actual-pane, move-strip, keypad, recovery, adaptive Practice, and Library
+  tests passed
+- arm64 Mac, macOS 26.5.2: 77 of 77 unit tests passed while building the app
+- the optional Mac UI suite passed three of three representative training,
+  Library, and Settings tests
 - every framework embedding, Mac runpath, Icon Composer resource, bundle
   declaration, and generated Debug build-identity assertion passed
 
-The authorized representative Mac UI test reopened the single main window
-through the permanent Go command when XCTest supplied a menu-only launch,
-entered a real session in
-the physical-keyboard-first layout, toggled the optional keypad through the
-native Practice menu, and verified that the board and response-deck frames did
-not change.
+The authorized Mac UI suite reopened the single main window through the
+permanent Go command when XCTest supplied a menu-only launch, entered a real
+session in the physical-keyboard-first layout, toggled the optional keypad
+through the native Practice menu, and verified that the board and response-deck
+frames did not change. It also proved that Library keeps its game-list and
+detail columns through selection and window resizing, and that the separated
+Mac Settings row opens the native Settings window.
 
 The result bundles are:
 
-- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-21-02--0400.xcresult`
-- `.build/xcode-validation/compact-iphone/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-42-54--0400.xcresult`
-- `.build/xcode-validation/ipad/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-52-55--0400.xcresult`
-- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-59-10--0400.xcresult`
-- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.19_19-59-52--0400.xcresult`
+- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_15-52-43--0400.xcresult`
+- `.build/xcode-validation/compact-iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_16-14-57--0400.xcresult`
+- `.build/xcode-validation/ipad/Logs/Test/Test-ChessNotationFluency-2026.08.20_16-24-43--0400.xcresult`
+- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.20_16-31-13--0400.xcresult`
+- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.20_16-32-37--0400.xcresult`
 
 Each Debug target build generates a fresh UTC timestamp and eight-character
 random token in `DevelopmentBuildIdentity.plist` inside the built app bundle.
@@ -109,10 +116,11 @@ test-initiated scroll, and confirm that the choices plus `Replay Move` and
 Accessibility 3 layouts deliberately open a complete answer presentation
 rather than shrinking the board or making the standard stage scroll.
 
-This evidence supersedes the August 15 Step 15 baseline and every focused
-refinement run that followed it. Automated iPhone and iPad evidence remains
-simulator-based; the user's hands-on Step 16 review covered iPhone, iPad, Mac,
-and the iPad Magic Keyboard path before the gate was run.
+This evidence supersedes the August 19 Step 16 baseline and every focused
+Step 17 refinement run that followed it. Automated iPhone and iPad evidence
+remains simulator-based; the user's hands-on Step 17 review covered the live
+iPhone, iPad, and Mac supporting screens and Library adaptations before the
+gate was run.
 
 ## Direct-Launch And Design-State Checks
 
@@ -187,18 +195,18 @@ Review an ordinary launch on the available platforms:
    fresh session; no persistent Resume Practice action or unfinished-session
    restoration should appear.
 
-This review and the complete `Scripts/validate.sh` gate are the Step 16 closing
-evidence. Step 17 has since been authorized; its focused catalog and
-supporting-screen checks are recorded separately until hands-on review permits
-the next complete gate.
+This review and its August 19 `Scripts/validate.sh` gate remain the Step 16
+closing evidence. Step 17 has since completed with the newer full-gate evidence
+recorded above.
 
-## Step 17 Focused Catalog And Supporting-Screen Evidence
+## Step 17 Catalog And Supporting-Screen Evidence
 
-Status: Implemented as a focused-review candidate on August 20, 2026. This is
-not the Step 17 closing gate. Hands-on review and a later complete
-`Scripts/validate.sh` run remain required before marking the step complete.
+Status: Complete on August 20, 2026. The user completed hands-on review of the
+live supporting screens and platform-specific Library behavior, then authorized
+the complete `Scripts/validate.sh` gate. The gate passed with the exact evidence
+recorded above. Step 18 has not started and remains separately authorized work.
 
-The candidate expands the offline catalog from four to 48 complete CC0 Lichess
+Step 17 expands the offline catalog from four to 48 complete CC0 Lichess
 games. The 44 additions were selected from the January 2013 standard rated
 archive with the offline `Tools/CatalogCurator` workflow. Across the complete
 catalog there are 45 distinct opening tags, both-player ratings range from 1613
@@ -255,9 +263,9 @@ The focused result bundles are:
   — one of one focused Mac sidebar-to-native-Settings test passed
 
 The catalog resource README and `Tools/CatalogCurator/README.md` document the
-data-only addition path. The complete cross-platform gate is deliberately
-deferred until the user has reviewed catalog variety and the live Home,
-Library, Game Info, Progress, and Settings boundaries.
+data-only addition path. The focused bundles above remain useful diagnostic
+evidence; the complete cross-platform results in Last Recorded Baseline Evidence
+are the Step 17 closing gate.
 
 ## Step 15 Functional Learning-Loop Review
 
@@ -296,8 +304,9 @@ On at least one iPhone simulator:
    remains explicit, and the summary counts the exercise as `Revealed` without an
    attempt or first-try credit when nothing was submitted.
 6. Complete all three learner moves and open the concise session summary. Check
-   its completed-move, first-attempt, and attempt totals against what you just
-   did. Confirm `Done` and `Practice Again` have equal button frames and that the
+   its Rounds, Exercises, First try, Attempts, and Revealed totals against what
+   you just did; Revealed must remain visible when it is zero. Confirm `Done`
+   and `Practice Again` have equal button frames and that the
    secondary action remains visibly button-like in dark mode, then return Home.
 7. Open `Customize Practice` and sample both perspectives, all four phase
    choices, 3/5/10-move lengths, multiple choice, and SAN-to-Board. For

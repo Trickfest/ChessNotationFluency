@@ -10,6 +10,8 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   games. Runtime catalog loading now parses lightweight manifest/header metadata
   and replays only the selected practice game, while a focused integrity audit
   still replays all 48 games and validates every feature and phase checkpoint.
+  Hands-on review and the complete cross-platform validation gate passed on
+  August 20, 2026, completing Step 17.
 - Connected ordinary Home, Library, Game Info, Progress, and Settings to live
   catalog/current-session truth: Library searches and browses all included
   games, Game Info shows retained ratings/provenance/phase coverage, and
