@@ -16,23 +16,24 @@ Steps 5 and 6 implemented this structure as the design fixture reviewed at Step
 7. Steps 8 through 15 subsequently integrated the bundled catalog, session and
 SAN logic, both training directions, input paths, and in-memory summaries into
 ordinary launches. The explicit design-fixture mode remains available for
-visual regression review. Persistence, iCloud access, and PGN import remain
-later work. On August 18, 2026, the user approved a Step 16 planning amendment:
+visual regression review. At that checkpoint, persistence, iCloud access, and
+PGN import remained later work. On August 18, 2026, the user approved a Step 16 planning amendment:
 the Home action becomes `Start Practice`, Mixed joins the two focused modes,
 length is expressed in full-move rounds or Full Game, and unfinished sessions
 are not restored after process termination. That contract was implemented,
 approved, and fully validated on August 19, 2026. Step 17's 48-game live
 Library and truthful current-data supporting screens received hands-on review
-and passed the complete cross-platform gate on August 20, 2026. Step 18 adds
-the schema-versioned profile model and records live history in a temporary
-in-memory profile. Steps 19 and 20 still own profile-file placement, coordinated
-saving, conflict resolution, relaunch recovery, and activation of durable
-history-backed screens.
+and passed the complete cross-platform gate on August 20, 2026. Step 18 added
+the schema-versioned profile model. Step 19 makes that one profile durable in
+hidden app-managed storage, reopens it automatically, uses private iCloud when
+available, falls back privately on-device when iCloud is disabled, saves every
+completed exercise, and activates real history-backed screens. Step 20 still
+owns same-document iCloud version-conflict cleanup and Reset Statistics.
 
 ## Architectural Principles
 
-1. **Start Practice is the dominant path.** Once a usable Fluency Profile has
-   been selected, Home reaches the first exercise with one action and no setup
+1. **Start Practice is the dominant path.** Once the app has prepared the
+   Fluency Profile, Home reaches the first exercise with one action and no setup
    interstitial.
 2. **Configuration is available without becoming a tollbooth.** Practice is a
    peer browsing destination for deliberately changing session settings; it is
@@ -41,13 +42,13 @@ history-backed screens.
    the browsing shell so the board, prompt, and answer controls receive the
    available canvas. Pause is the safe way out.
 4. **Secondary material stays discoverable but quiet.** Progress, Library,
-   Game Info, Settings, and storage management do not compete with the active
+   Game Info, and Settings do not compete with the active
    exercise.
-5. **One active profile gates the product shell.** The profile format is
-   storage-neutral. A valid profile opens automatically on later launches,
-   whether its selected location is local or in iCloud Drive. A missing or
-   unavailable active profile never causes the app to create a second history
-   silently.
+5. **One app-managed profile gates the product shell.** There is no user-facing
+   profile file or local/iCloud choice. The app opens the same hidden profile
+   automatically, prefers its private iCloud container, and uses private local
+   storage only when iCloud is disabled or signed out. Temporary uncertainty
+   never causes a second history to be created silently.
 6. **The product model is shared; the navigation chrome is not forced to be
    identical.** Compact iPhone navigation, an adaptive iPad sidebar, and native
    Mac windows and menus express the same hierarchy in platform-appropriate
@@ -80,13 +81,11 @@ top-level destinations.
 ```mermaid
 flowchart TD
     Launch["Launch"] --> Resolve["Resolve active Fluency Profile"]
-    Resolve -->|"First launch or no profile"| Welcome["Welcome"]
-    Welcome --> ProfileChoice["Open or create a Fluency Profile"]
-    ProfileChoice --> Home["Home"]
+    Resolve -->|"First launch; profile prepared"| Welcome["Welcome"]
+    Welcome --> Home["Home"]
     Resolve -->|"Usable profile"| Home
     Resolve -->|"Active profile unavailable"| Unavailable["Active Profile Unavailable"]
     Unavailable -->|"Retry succeeds"| Home
-    Unavailable -->|"Explicit profile or storage choice"| ProfileChoice
 
     Home -->|"One-action Start Practice"| Training["Training"]
     Home -->|"Customize"| Practice["Practice Configuration"]
@@ -105,7 +104,6 @@ flowchart TD
     Library --> GameInfo["Game Info"]
     Library --> Import["Import PGN — future update"]
     Home --> Settings["Settings"]
-    Settings --> Storage["Profile & Storage"]
     Training --> GameInfo
     Summary --> GameInfo
 ```
@@ -114,48 +112,42 @@ flowchart TD
 
 ### First launch
 
-First launch is a short, two-screen flow with no account creation, tutorial,
-or automatically presented document browser:
-
-1. **Welcome** explains the two-way notation practice in one concise statement.
-   `Choose a Fluency Profile` is the only primary action.
-2. **Open or Create Fluency Profile** offers `Open Existing Profile…` and a
-   `Create New Profile` section comparing `On This Device` with `iCloud Drive`.
-   Local storage is described as device-only; iCloud is described as the shared
-   choice for iPhone, iPad, and Mac.
-
-A useful default profile name is supplied so naming does not delay the first
-practice. Creating or opening a profile presents the native document-location
-interface only after the learner requests it. This allows a second device to
-open the same existing iCloud profile without making every normal launch a
-document-browser workflow. The storage choice is explicit even if only one
-choice is presently available.
+First launch has no account creation, tutorial, profile naming, storage picker,
+or document browser. The app first prepares its one hidden profile, using the
+private iCloud container when available or private on-device storage when
+iCloud is disabled. **Welcome** then explains the two-way notation practice and
+offers `Start Practicing` as its only primary action.
 
 ### Returning launch
 
 Normal launches briefly resolve the previously active profile and open Home
 directly. They do not show onboarding, a document picker, or practice
-configuration. The last valid practice choices appear beneath the Quick
+configuration. The last valid practice choices appear beneath the Start
 Practice action so the learner knows what one tap will start.
+
+A downloaded iCloud representation remains active during normal offline use or
+temporary availability uncertainty. If iCloud later becomes definitively
+disabled or signed out, the app carries the validated active/downloaded profile
+into private Application Support storage and reconciles it with any preexisting
+local profile using the app-recorded history timestamp and deterministic UUID
+tie breaker. When iCloud becomes available again, the winning local history is
+validated and promoted automatically.
 
 ### Temporarily unavailable active profile
 
 An unavailable active profile is a blocking recovery surface, not a toast over
-an empty Home screen. The profile document itself has the same format in every
-location; the application reacts to whether its selected document can be
-opened, not to a distinct kind of cloud profile. The recovery surface contains:
+an empty Home screen. It appears when iCloud is enabled but the app cannot yet
+confirm either the private cloud profile or a legitimate existing local
+fallback. The recovery surface contains:
 
 - `Retry` as the primary action
-- the expected profile name and selected location
-- `Choose Existing Profile…`
-- `Choose Different Storage…`
-- a plain warning that choosing local storage creates a separate device-local
-  history unless the existing profile is moved later
+- a plain explanation that no replacement local profile was created
 
-If the selected document is in iCloud Drive, the system document infrastructure
-owns synchronization. A missing network connection alone does not trigger this
-surface when a usable local copy is available. The app never interprets an
-actual open failure as permission to create a replacement local profile.
+The system document infrastructure owns iCloud synchronization. A missing
+network connection alone does not trigger this surface when the downloaded
+iCloud representation or a legitimate local fallback is usable. The app never
+interprets a temporary resolution failure as permission to create a replacement
+local profile.
 Loading and profile-resolution failures use this same structural location, with
 location- and state-specific fixture copy.
 
@@ -353,14 +345,15 @@ Permanent actions:
 The fixture presentation and summary metrics implement this structure. The route
 does not assume that every configured exercise was completed.
 
-## Settings And Profile Management
+## Settings And Profile Status
 
 Settings is deliberately sparse. Task-specific choices remain in Practice,
 where they are used and remembered automatically. The version 1 settings
 hierarchy is:
 
-- **Profile & Storage:** active profile, current local or iCloud location,
-  profile selection, and the move-between-locations action
+- **Profile & Storage:** active profile, automatic private local/iCloud status,
+  saved exercise count, recent-session count, and schema version
+- **Practice Data:** the future Reset Statistics action, disabled until Step 20
 - **About:** version, acknowledgements, privacy, and content attribution
 
 Mode, perspective, answer method, phase, and session length are not duplicated
@@ -368,14 +361,11 @@ as Settings controls; the most recent valid choices in Practice become the next
 Start Practice configuration only after a session actually starts. Keypad visibility is likewise controlled in the
 typed training surface rather than duplicated as an app-wide setting.
 
-Profile & Storage is a pushed detail from compact Settings, a Settings detail
-on iPad, and a pane in the native Mac Settings window. It is not a recurring
-launch-time document browser.
-
-Potentially disruptive profile changes require confirmation and clearly state
-whether the result will share history across devices. There is no automatic
-merge option because the approved persistence direction is coordinated
-last-save-wins.
+There is no profile-management detail, document browser, or move control. The
+app promotes a legitimate local fallback automatically when iCloud becomes
+available. Settings reports that outcome without making the learner manage a
+file. Step 20's destructive reset will require confirmation and conflict-aware
+coordination; there is no record-level automatic merge.
 
 ## Platform Placement
 
@@ -449,7 +439,6 @@ last-save-wins.
 | --- | --- | --- | --- |
 | App | Settings… | Command-Comma | Opens the native Settings window |
 | File | Import PGN… | Shift-Command-I | Opens the future-update explanation |
-| File | Manage Fluency Profile… | None | Opens Profile & Storage settings |
 | Practice | Start Practice | Shift-Command-P | Reopens the single main window and starts a fresh session from the remembered configuration when the active profile is usable |
 | Practice | Configure Practice… | None | Reopens the single main window and selects Practice |
 | Practice | Pause Practice / Resume Practice | Escape | Toggles the contextual pause state during Training |
@@ -473,8 +462,8 @@ does not create additional product windows or documents.
 | Surface | Structural role | iPhone | iPad | Mac | Exit behavior |
 | --- | --- | --- | --- | --- | --- |
 | Welcome | Profile gate | Root | Root | Root window content | Continue only |
-| Open or Create Fluency Profile | Profile gate | Push plus requested document picker | Centered detail plus requested document picker | Centered content plus requested open/save panel | Back to Welcome |
-| Active Profile Unavailable | Blocking recovery | Root | Root detail | Root window content | Retry or explicit profile choice |
+| Preparing Fluency Profile | Profile gate | Root | Root detail | Root window content | Automatic |
+| Active Profile Unavailable | Blocking recovery | Root | Root detail | Root window content | Retry |
 | Home | Browsing root | Tab | Sidebar detail | Sidebar detail | Remains root |
 | Practice | Browsing root | Tab | Sidebar detail | Sidebar detail | Start enters Training |
 | Progress | Browsing root | Tab | Sidebar detail | Sidebar detail | Remains root |
@@ -485,14 +474,13 @@ does not create additional product windows or documents.
 | Game Info | Contextual/detail | Push from Library; otherwise sheet | Detail from Library; otherwise sheet | Detail from Library; otherwise sheet | Standard back/dismiss |
 | Import PGN | Future explanation | Sheet | Sheet | Sheet from toolbar/menu | Done |
 | Settings | Utility | Navigation sheet | Sidebar detail | Native Settings window | Standard dismiss/window close |
-| Profile & Storage | Utility detail | Push in Settings | Settings detail | Settings pane | Standard back/window close |
 
 ## Requirement Crosswalk
 
 | Step 4 requirement | Permanent architectural decision |
 | --- | --- |
-| First launch | Welcome followed by an explicit open-or-create profile gate |
-| Local-or-iCloud profile selection | Open an existing profile or create one in an explicit local/iCloud location; recover later through Profile & Storage |
+| First launch | Automatic hidden profile preparation followed by Welcome |
+| Profile placement | One app-managed profile; private iCloud when available and private local fallback only when iCloud is disabled |
 | Home | First browsing destination with dominant one-action Start Practice |
 | Start Practice | Home action that uses the displayed remembered configuration, bypasses configuration, and enters a fresh Training session |
 | Full practice configuration | Stable Practice destination with five ordered dimensions |
@@ -504,7 +492,7 @@ does not create additional product windows or documents.
 | Game library | Peer browsing destination with game list/detail |
 | Permanent PGN Import affordance | Library toolbar plus Mac File menu; version 1 explanation sheet |
 | Settings | Compact sheet, iPad detail, native Mac Settings scene |
-| Profile and storage management | Dedicated Settings detail/pane plus explicit unavailable-profile recovery |
+| Profile and storage status | Read-only status in Settings plus Retry-only unavailable-profile recovery |
 | Native Mac menus and commands | App/File/Practice/Go/View command map above |
 | iPhone intent | Four-tab touch-first shell and full-screen focused practice |
 | iPad intent | Adaptive sidebar/list/detail shell that collapses in multitasking |

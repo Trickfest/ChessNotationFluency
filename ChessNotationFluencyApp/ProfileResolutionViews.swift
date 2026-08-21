@@ -12,28 +12,32 @@ struct ProfileResolvingView: View {
 
                         ProgressView()
                             .controlSize(.large)
-                            .accessibilityLabel("Opening Fluency Profile")
+                            .accessibilityLabel("Preparing Fluency Profile")
                             .accessibilityIdentifier("profile-loading-indicator")
 
                         VStack(spacing: 9) {
-                            Text("Opening your Fluency Profile")
+                            Text("Preparing your Fluency Profile")
                                 .font(.largeTitle.bold())
                                 .multilineTextAlignment(.center)
                                 .accessibilityAddTraits(.isHeader)
 
-                            Text("Your practice history will appear as soon as the selected profile is ready.")
+                            Text("The app is opening your private practice history and checking iCloud availability.")
                                 .font(.title3)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
-                        selectedProfileCard
+                        Label("One profile, managed automatically", systemImage: "person.crop.circle.badge.checkmark")
+                            .font(.headline)
+                            .foregroundStyle(.tint)
 
-                        Text("This is a loading-state design fixture. It does not open a file or contact iCloud.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+                        if model.isUsingDesignFixtures {
+                            Text("This is a loading-state design fixture. It does not open local or iCloud storage.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
 
                         Spacer(minLength: 36)
                     }
@@ -50,16 +54,6 @@ struct ProfileResolvingView: View {
             }
         }
         .accessibilityIdentifier("profile-resolving-root")
-    }
-
-    private var selectedProfileCard: some View {
-        FluencySection("Selected profile") {
-            LabeledContent("Name", value: "Mark’s Fluency Profile")
-            Divider()
-            LabeledContent("Location", value: "iCloud Drive")
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Selected profile, Mark’s Fluency Profile, location iCloud Drive")
     }
 }
 
@@ -80,59 +74,40 @@ struct ProfileUnavailableView: View {
                             .accessibilityHidden(true)
 
                         VStack(spacing: 9) {
-                            Text("Your Fluency Profile isn’t available")
+                            Text("Your Fluency Profile isn’t available yet")
                                 .font(.largeTitle.bold())
                                 .multilineTextAlignment(.center)
                                 .accessibilityAddTraits(.isHeader)
                                 .accessibilityIdentifier("profile-error-title")
 
-                            Text("Chess Notation Fluency could not open the profile you selected. Your practice history remains with that profile.")
+                            Text("iCloud is enabled, but the app could not confirm a usable profile copy. Check your connection and try again.")
                                 .font(.title3)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
-                        selectedProfileCard
-
-                        VStack(spacing: 10) {
-                            Button {
+                        Button {
+                            if model.isUsingDesignFixtures {
                                 model.useFixtureProfile()
-                            } label: {
-                                PrimaryActionLabel("Retry", symbol: "arrow.clockwise")
+                            } else {
+                                model.retryProfileResolution()
                             }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.large)
-                            .accessibilityHint("Retries opening the selected profile")
-                            .accessibilityIdentifier("profile-retry")
-
-                            Button {
-                                model.applyDesignScenario(.profileChoice)
-                            } label: {
-                                Label("Choose Existing Profile…", systemImage: "doc.badge.ellipsis")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.large)
-                            .accessibilityIdentifier("profile-choose-existing")
-
-                            Button {
-                                model.applyDesignScenario(.profileChoice)
-                            } label: {
-                                Label("Choose Different Storage…", systemImage: "internaldrive")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.large)
-                            .accessibilityIdentifier("profile-choose-storage")
+                        } label: {
+                            PrimaryActionLabel("Retry", symbol: "arrow.clockwise")
                         }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .accessibilityHint("Retries the automatic profile check")
+                        .accessibilityIdentifier("profile-retry")
 
                         warning
 
-                        Text("These recovery actions change design fixtures only. No profile is opened, created, or moved.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+                        if model.isUsingDesignFixtures {
+                            Text("This recovery action changes the design fixture only.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
 
                         Spacer(minLength: 20)
                     }
@@ -151,23 +126,13 @@ struct ProfileUnavailableView: View {
         .accessibilityIdentifier("profile-unavailable-root")
     }
 
-    private var selectedProfileCard: some View {
-        FluencySection("Expected profile") {
-            LabeledContent("Name", value: "Mark’s Fluency Profile")
-            Divider()
-            LabeledContent("Location", value: "iCloud Drive")
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Expected profile, Mark’s Fluency Profile, location iCloud Drive")
-    }
-
     private var warning: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: "checkmark.shield.fill")
                 .foregroundStyle(.orange)
                 .accessibilityHidden(true)
 
-            Text("Choosing On This Device would create a separate device-local history unless you move the existing profile later. The app will never create a replacement local profile silently.")
+            Text("No replacement local profile was created, so retrying cannot split your practice history.")
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
         }

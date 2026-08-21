@@ -11,7 +11,6 @@ enum DesignStateGroup: String, CaseIterable, Identifiable {
 
 enum DesignScenario: String, CaseIterable, Identifiable {
     case welcome = "welcome"
-    case profileChoice = "profile-choice"
     case profileResolving = "profile-resolving"
     case profileUnavailable = "profile-unavailable-icloud"
     case home = "home"
@@ -26,8 +25,6 @@ enum DesignScenario: String, CaseIterable, Identifiable {
     case importPGN = "import-pgn"
     case settingsICloud = "settings-icloud-profile"
     case settingsLocal = "settings-local-profile"
-    case profileManagementICloud = "profile-management-icloud"
-    case profileManagementLocal = "profile-management-local"
     case trainingTypedWhiteOpening = "training-b2san-typed-white-opening"
     case trainingKeypadWhiteMiddlegame = "training-b2san-keypad-white-middlegame"
     case trainingKeypadBlackMiddlegame = "training-b2san-keypad-black-middlegame"
@@ -50,9 +47,8 @@ enum DesignScenario: String, CaseIterable, Identifiable {
 
     var group: DesignStateGroup {
         switch self {
-        case .welcome, .profileChoice, .profileResolving, .profileUnavailable,
-             .settingsICloud, .settingsLocal, .profileManagementICloud,
-             .profileManagementLocal:
+        case .welcome, .profileResolving, .profileUnavailable,
+             .settingsICloud, .settingsLocal:
             .launchAndProfiles
         case .home, .practiceBoardToSAN, .practiceSANToBoard,
              .practiceUnavailable, .progressEmpty, .progressPopulated,
@@ -74,7 +70,6 @@ enum DesignScenario: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .welcome: "Welcome"
-        case .profileChoice: "Open or Create Profile"
         case .profileResolving: "Resolving Profile"
         case .profileUnavailable: "Profile Unavailable"
         case .home: "Home"
@@ -89,8 +84,6 @@ enum DesignScenario: String, CaseIterable, Identifiable {
         case .importPGN: "Import PGN Explanation"
         case .settingsICloud: "Settings — iCloud Profile"
         case .settingsLocal: "Settings — Local Profile"
-        case .profileManagementICloud: "Profile Management — iCloud"
-        case .profileManagementLocal: "Profile Management — Local"
         case .trainingTypedWhiteOpening: "Watch & Write — Keyboard"
         case .trainingKeypadWhiteMiddlegame: "Watch & Write — Keypad"
         case .trainingKeypadBlackMiddlegame: "Watch & Write — Black"
@@ -113,10 +106,9 @@ enum DesignScenario: String, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
-        case .welcome: "First launch, before a profile is selected."
-        case .profileChoice: "Open an existing profile or choose local/iCloud storage."
-        case .profileResolving: "Blocking launch state while the selected document opens."
-        case .profileUnavailable: "Recover from a selected profile that cannot be opened."
+        case .welcome: "First launch after the automatic profile is prepared."
+        case .profileResolving: "Blocking launch state while private profile storage opens."
+        case .profileUnavailable: "Retry without creating a replacement during a temporary iCloud failure."
         case .home: "One-action reentry with remembered practice choices."
         case .practiceBoardToSAN: "All Board-to-SAN configuration choices."
         case .practiceSANToBoard: "Configuration with the inapplicable answer method hidden."
@@ -129,8 +121,6 @@ enum DesignScenario: String, CaseIterable, Identifiable {
         case .importPGN: "Permanent future-feature explanation."
         case .settingsICloud: "Utility hierarchy with a shared profile location."
         case .settingsLocal: "Utility hierarchy with device-local storage copy."
-        case .profileManagementICloud: "Profile actions and shared-history explanation."
-        case .profileManagementLocal: "Move-to-iCloud placement and device-local warning."
         case .trainingTypedWhiteOpening: "Keypad-hidden, focusable SAN entry for a keyboard."
         case .trainingKeypadWhiteMiddlegame: "App-owned canonical SAN keypad."
         case .trainingKeypadBlackMiddlegame: "Black perspective and selected-side language."
@@ -195,7 +185,6 @@ enum DesignTypeSize: String, CaseIterable, Identifiable {
 
 enum ProfileGateState: Equatable {
     case welcome
-    case choice
     case resolving
     case unavailable
 }

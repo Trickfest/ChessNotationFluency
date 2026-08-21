@@ -28,7 +28,6 @@ struct ChessNotationFluencyApp: App {
 #if os(macOS)
 private struct ChessNotationFluencyCommands: Commands {
     let model: FluencyPrototypeModel
-    @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
@@ -39,10 +38,6 @@ private struct ChessNotationFluencyCommands: Commands {
             }
             .keyboardShortcut("i", modifiers: [.command, .shift])
 
-            Button("Manage Fluency Profile…") {
-                openSettings()
-                model.isProfileManagementPresented = true
-            }
         }
 
         CommandMenu("Practice") {
@@ -143,7 +138,10 @@ private struct ChessNotationFluencyCommands: Commands {
             model.selectedDestination = destination
         }
         .keyboardShortcut(shortcut, modifiers: .command)
-        .disabled(!model.hasProfile || model.journey != .browsing)
+        // Keep these commands available even when macOS restores the app with
+        // its single main window closed. Opening Home must be able to create
+        // that window so profile resolution can begin.
+        .disabled(model.journey != .browsing)
     }
 
     private func openMainWindow() {

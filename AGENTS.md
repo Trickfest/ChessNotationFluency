@@ -14,7 +14,7 @@ GitHub remote, and keep the GitHub repository private throughout development
 and through the first App Store release.
 
 Phase 2, Step 3 established the universal Xcode scaffold. Steps 5 and 6 provide
-the complete 35-state fixture-driven UI, and the user approved the iPhone,
+the complete fixture-driven UI, and the user approved the iPhone,
 iPad, and Mac design on August 13, 2026. Step 7 is complete. Phase 4 through
 Phase 6, Steps 8 through 15, implement the first catalog-backed functional
 learning loop. The user completed hands-on review across iPhone, iPad, and Mac
@@ -30,8 +30,16 @@ Step 18 was explicitly authorized and implemented on August 20, 2026: the
 schema-versioned profile domain, detailed records, reproducible aggregates,
 guarded reset semantics, and temporary in-memory live integration are present,
 and the complete cross-platform gate passed. The user completed its hands-on
-review and approved Step 18 on August 21, 2026. Durable profile-file storage
-remains Step 19 and conflict-aware activation remains Step 20.
+review and approved Step 18 on August 21, 2026. Step 19 now implements one
+hidden app-managed profile with coordinated atomic saves, automatic private
+iCloud placement, private local fallback, promotion, deterministic protection
+against independently created duplicate profiles, relaunch recovery, and
+durable Progress history. Its complete automated cross-platform gate passed on
+August 21, 2026. Hands-on same-account review then confirmed iPhone-to-iPad-to-
+Mac history synchronization, offline iPad practice and later synchronization,
+and accurate aggregate counts. The user approved Step 19 on August 21, 2026;
+Step 19 is complete. Same-document iCloud conflict handling and Reset Statistics
+activation remain Step 20.
 
 ## Approved Design Contract
 
@@ -46,8 +54,9 @@ Step 15 checkpoint includes:
 - app-keypad and physical-keyboard input
 
 The approved design fixtures remain available as an explicit debug mode while
-ordinary launches use live catalog-backed behavior. Persistence, supporting
-screen data flows, file coordination, iCloud behavior, purchases, and content
+ordinary launches use live catalog-backed behavior. Step 19 owns durable profile
+placement and ordinary history-backed supporting screens; Step 20 owns iCloud
+version-conflict cleanup and Reset Statistics activation. Purchases and content
 unlocks remain deferred until their later documented phases. Material changes
 to the approved layout or interaction model require renewed user review.
 

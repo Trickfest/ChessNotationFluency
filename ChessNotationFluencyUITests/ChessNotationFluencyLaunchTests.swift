@@ -3,7 +3,6 @@ import XCTest
 final class ChessNotationFluencyLaunchTests: XCTestCase {
     private let designStates = [
         "welcome",
-        "profile-choice",
         "profile-resolving",
         "profile-unavailable-icloud",
         "home",
@@ -18,8 +17,6 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         "import-pgn",
         "settings-icloud-profile",
         "settings-local-profile",
-        "profile-management-icloud",
-        "profile-management-local",
         "training-b2san-typed-white-opening",
         "training-b2san-keypad-white-middlegame",
         "training-b2san-keypad-black-middlegame",
@@ -40,8 +37,8 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     ]
 
     @MainActor
-    func testDesignStateBrowserListsAllThirtyFiveFixtures() {
-        XCTAssertEqual(designStates.count, 35)
+    func testDesignStateBrowserListsAllThirtyTwoFixtures() {
+        XCTAssertEqual(designStates.count, 32)
 
         let app = launchDesignState("home")
         defer { app.terminate() }
@@ -54,7 +51,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Design States"].waitForExistence(timeout: 3))
 
-        XCTAssertTrue(app.staticTexts["5 of 35"].exists)
+        XCTAssertTrue(app.staticTexts["4 of 32"].exists)
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 3))
         searchField.tap()
@@ -80,11 +77,6 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["app-title"].waitForExistence(timeout: 5))
 
         app.buttons["onboarding-continue"].tap()
-        XCTAssertTrue(app.buttons["profile-create-icloud"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["profile-create-local"].exists)
-        XCTAssertTrue(app.buttons["profile-open-existing"].exists)
-
-        app.buttons["profile-create-icloud"].tap()
         XCTAssertTrue(element(in: app, identifier: "home-root").waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["quick-practice"].exists)
         assertDesignState("home", in: app)
@@ -180,20 +172,15 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     func testProfileResolutionAndUnavailableRecoveryStates() {
         let resolvingApp = launchDesignState("profile-resolving")
         XCTAssertTrue(element(in: resolvingApp, identifier: "profile-loading-indicator").waitForExistence(timeout: 5))
-        XCTAssertTrue(resolvingApp.staticTexts["Opening your Fluency Profile"].exists)
-        XCTAssertTrue(
-            labeledElement(
-                in: resolvingApp,
-                containing: "Selected profile, Mark’s Fluency Profile, location iCloud Drive"
-            ).exists
-        )
+        XCTAssertTrue(resolvingApp.staticTexts["Preparing your Fluency Profile"].exists)
+        XCTAssertTrue(resolvingApp.staticTexts["One profile, managed automatically"].exists)
         resolvingApp.terminate()
 
         let unavailableApp = launchDesignState("profile-unavailable-icloud")
         XCTAssertTrue(unavailableApp.staticTexts["profile-error-title"].waitForExistence(timeout: 5))
         XCTAssertTrue(unavailableApp.buttons["profile-retry"].isHittable)
-        XCTAssertTrue(unavailableApp.buttons["profile-choose-existing"].exists)
-        XCTAssertTrue(unavailableApp.buttons["profile-choose-storage"].exists)
+        XCTAssertFalse(unavailableApp.buttons["profile-choose-existing"].exists)
+        XCTAssertFalse(unavailableApp.buttons["profile-choose-storage"].exists)
         XCTAssertTrue(element(in: unavailableApp, identifier: "profile-history-warning").exists)
 
         unavailableApp.buttons["profile-retry"].tap()
@@ -242,10 +229,8 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
         settingsButton.tap()
         XCTAssertTrue(element(in: settingsApp, identifier: "settings-root").waitForExistence(timeout: 3))
-        XCTAssertTrue(labeledElement(in: settingsApp, containing: "iCloud Drive").exists)
-        XCTAssertTrue(settingsApp.buttons["Manage Fluency Profile…"].exists)
-        settingsApp.buttons["Manage Fluency Profile…"].tap()
-        XCTAssertTrue(settingsApp.navigationBars["Profile & Storage"].waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: settingsApp, containing: "iCloud").exists)
+        XCTAssertFalse(settingsApp.buttons["Manage Fluency Profile…"].exists)
         settingsApp.terminate()
 
         let localSettingsApp = launchDesignState("settings-local-profile")
@@ -253,19 +238,10 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         XCTAssertTrue(labeledElement(in: localSettingsApp, containing: "On This Device").exists)
         localSettingsApp.terminate()
 
-        let localManagementApp = launchDesignState("profile-management-local")
-        XCTAssertTrue(localManagementApp.navigationBars["Profile & Storage"].waitForExistence(timeout: 5))
-        XCTAssertTrue(localManagementApp.buttons["Move to iCloud Drive…"].exists)
-        localManagementApp.terminate()
     }
 
     @MainActor
     func testDirectSupportingFixtureLaunches() {
-        let profileChoiceApp = launchDesignState("profile-choice")
-        XCTAssertTrue(profileChoiceApp.navigationBars["Fluency Profile"].waitForExistence(timeout: 5))
-        XCTAssertTrue(profileChoiceApp.buttons["profile-open-existing"].exists)
-        profileChoiceApp.terminate()
-
         let sanToBoardPracticeApp = launchDesignState("practice-san-to-board")
         XCTAssertTrue(element(in: sanToBoardPracticeApp, identifier: "practice-root").waitForExistence(timeout: 5))
         XCTAssertFalse(element(in: sanToBoardPracticeApp, identifier: "answer-method").exists)
@@ -285,10 +261,6 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         XCTAssertTrue(labeledElement(in: cloudSettingsApp, containing: "iCloud Drive").exists)
         cloudSettingsApp.terminate()
 
-        let cloudManagementApp = launchDesignState("profile-management-icloud")
-        XCTAssertTrue(cloudManagementApp.navigationBars["Profile & Storage"].waitForExistence(timeout: 5))
-        XCTAssertTrue(cloudManagementApp.buttons["Move Profile…"].exists)
-        cloudManagementApp.terminate()
     }
 
     @MainActor

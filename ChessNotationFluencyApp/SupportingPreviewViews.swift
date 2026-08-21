@@ -5,17 +5,64 @@ struct ProgressPreviewView: View {
     @Bindable var model: FluencyPrototypeModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let metrics = [
+    private let fixtureMetrics = [
         FluencyMetricValue("87%", label: "First try"),
         FluencyMetricValue("96%", label: "After correction"),
         FluencyMetricValue("4.6s", label: "Median"),
     ]
 
+    private var liveMetrics: [FluencyMetricValue] {
+        let statistics = model.activeProfile.statistics
+        let count = max(1, statistics.completedExerciseCount)
+        let firstTry = Int((Double(statistics.firstTryCount) / Double(count) * 100).rounded())
+        let answered = Int((Double(statistics.answeredCorrectlyCount) / Double(count) * 100).rounded())
+        let median = statistics.medianResponseTimeSeconds
+            .map { String(format: "%.1fs", $0) }
+            ?? "—"
+        return [
+            FluencyMetricValue("\(firstTry)%", label: "First try"),
+            FluencyMetricValue("\(answered)%", label: "Answered"),
+            FluencyMetricValue(median, label: "Median"),
+        ]
+    }
+
+    private var displayedMetrics: [FluencyMetricValue] {
+        model.isUsingDesignFixtures ? fixtureMetrics : liveMetrics
+    }
+
+    private var liveSessions: [ProgressSessionFixture] {
+        let records = Dictionary(uniqueKeysWithValues: model.activeProfile.exerciseRecords.map { ($0.id, $0) })
+        return model.activeProfile.recentSessions
+            .sorted { $0.completedAt > $1.completedAt }
+            .prefix(10)
+            .enumerated()
+            .map { index, session in
+                let sessionRecords = session.exerciseRecordIdentifiers.compactMap { records[$0] }
+                let firstTry = sessionRecords.filter(\.firstAttemptWasCorrect).count
+                let direction = switch session.configuration.mode {
+                case .mixed: "Mixed"
+                case .boardToSAN: "Watch & Write"
+                case .sanToBoard: "Read & Play"
+                }
+                let side = session.configuration.perspective == .white ? "White" : "Black"
+                return ProgressSessionFixture(
+                    id: index,
+                    date: session.completedAt.formatted(date: .abbreviated, time: .shortened),
+                    description: "\(direction) · \(side)",
+                    result: "\(firstTry) of \(sessionRecords.count) first try"
+                )
+            }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
                 if !model.isUsingDesignFixtures {
-                    emptyProgress
+                    if model.activeProfile.hasPracticeHistory {
+                        populatedProgress
+                    } else {
+                        emptyProgress
+                    }
                 } else {
                     switch model.progressState {
                     case .empty:
@@ -46,7 +93,7 @@ struct ProgressPreviewView: View {
                 title: "Your first few moves start the story.",
                 detail: model.isUsingDesignFixtures
                     ? "Practice briefly whenever you have a minute. Your completed moves will collect here over time."
-                    : "Saved practice history becomes available after the temporary profile can be stored across app launches."
+                    : "Practice briefly whenever you have a minute. Your saved exercises and sessions will collect here over time."
             )
 
             FluencySection {
@@ -64,7 +111,7 @@ struct ProgressPreviewView: View {
                             .accessibilityAddTraits(.isHeader)
                         Text(model.isUsingDesignFixtures
                             ? "A three-move session is enough to begin building fluency."
-                            : "You can practice now; this screen remains a saved-history boundary until profile file storage is available.")
+                            : "A three-round session is enough to begin building fluency.")
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -94,31 +141,32 @@ struct ProgressPreviewView: View {
     private var populatedProgress: some View {
         Group {
             FluencyPageHeader(
-                eyebrow: "Progress preview",
+                eyebrow: model.isUsingDesignFixtures ? "Progress preview" : "Progress",
                 title: "Accuracy before speed.",
                 detail: "A quiet view of the habits your short sessions are building."
             )
 
-            FluencySection("Last 30 moves") {
+            FluencySection(model.isUsingDesignFixtures ? "Last 30 moves" : "All saved exercises") {
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 12) {
-                        ForEach(Array(metrics.enumerated()), id: \.element.id) { index, metric in
+                        ForEach(Array(displayedMetrics.enumerated()), id: \.element.id) { index, metric in
                             FluencyMetric(value: metric.value, label: metric.label)
-                            if index < metrics.count - 1 {
+                            if index < displayedMetrics.count - 1 {
                                 Divider()
                             }
                         }
                     }
                 } else {
-                    AdaptiveMetricRow(metrics: metrics)
+                    AdaptiveMetricRow(metrics: displayedMetrics)
                 }
             }
 
             FluencySection("Recent sessions") {
                 VStack(spacing: 0) {
-                    ForEach(Array(ProgressSessionFixture.samples.enumerated()), id: \.element.id) { index, session in
+                    let sessions = model.isUsingDesignFixtures ? ProgressSessionFixture.samples : liveSessions
+                    ForEach(Array(sessions.enumerated()), id: \.element.id) { index, session in
                         AdaptiveProgressSessionRow(session: session)
-                        if index < ProgressSessionFixture.samples.count - 1 {
+                        if index < sessions.count - 1 {
                             Divider()
                         }
                     }
@@ -140,9 +188,11 @@ struct ProgressPreviewView: View {
     }
 
     private var liveProfileBoundaryNote: some View {
-        Label(
-            "Temporary profile: \(model.activeProfile.statistics.completedExerciseCount) exercises recorded in memory, not saved across launches.",
-            systemImage: "person.crop.circle.badge.clock"
+        let sessionCount = model.activeProfile.recentSessions.count
+        let sessionLabel = sessionCount == 1 ? "1 recent session" : "\(sessionCount) recent sessions"
+        return Label(
+            "\(model.activeProfile.statistics.completedExerciseCount) saved exercises · \(sessionLabel) · \(model.profileStorageDescription)",
+            systemImage: model.profileStoragePlacement == .iCloud ? "icloud" : "internaldrive"
         )
         .font(.footnote)
         .foregroundStyle(.secondary)

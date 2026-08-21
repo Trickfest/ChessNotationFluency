@@ -208,6 +208,7 @@ final class FluencyProfileTests: XCTestCase {
         object["schemaVersion"] = 0
         object.removeValue(forKey: "historyGeneration")
         object.removeValue(forKey: "modifiedAt")
+        object.removeValue(forKey: "historyModifiedAt")
         let legacyData = try JSONSerialization.data(withJSONObject: object)
 
         let migrated = try JSONDecoder().decode(FluencyProfile.self, from: legacyData)
@@ -215,6 +216,7 @@ final class FluencyProfileTests: XCTestCase {
         XCTAssertEqual(migrated.schemaVersion, FluencyProfile.currentSchemaVersion)
         XCTAssertEqual(migrated.historyGeneration, 0)
         XCTAssertEqual(migrated.modifiedAt, migrated.createdAt)
+        XCTAssertEqual(migrated.historyModifiedAt, migrated.createdAt)
         XCTAssertEqual(migrated.identifier, profile.identifier)
     }
 

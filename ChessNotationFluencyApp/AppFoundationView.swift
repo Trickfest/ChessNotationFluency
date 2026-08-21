@@ -7,7 +7,7 @@ struct AppFoundationView: View {
         Group {
             if let profileGateState = model.profileGateState {
                 switch profileGateState {
-                case .welcome, .choice:
+                case .welcome:
                     PrototypeOnboardingView(model: model)
                 case .resolving:
                     ProfileResolvingView(model: model)
@@ -27,6 +27,14 @@ struct AppFoundationView: View {
         }
         .tint(FluencyDesign.accent)
         .designPreviewEnvironment(model: model)
+        .task {
+            await model.prepareProfileIfNeeded()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSUbiquityIdentityDidChange)) { _ in
+            Task { @MainActor in
+                await model.prepareProfileIfNeeded(forceRefresh: true)
+            }
+        }
         #if os(macOS)
         .frame(minWidth: 760, minHeight: 520)
         #endif

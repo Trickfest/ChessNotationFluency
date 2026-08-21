@@ -3,7 +3,7 @@ import XCTest
 /// Focused coverage for the ordinary, catalog-backed application path.
 ///
 /// The larger launch-test suite intentionally remains fixture-driven so the
-/// approved 35-state visual contract stays independently reviewable.
+/// approved fixture-driven visual contract stays independently reviewable.
 final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     @MainActor
     func testCatalogBackedConfigurationStartsARealSANToBoardSession() {
@@ -383,7 +383,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
                 timeout: 3
             )
         )
-        let profileHistory = element(in: app, identifier: "profile-in-memory-history")
+        let profileHistory = element(in: app, identifier: "profile-saved-history")
         XCTAssertTrue(profileHistory.waitForExistence(timeout: 3))
         XCTAssertTrue(profileHistory.label.contains("3 completed exercises"))
         XCTAssertTrue(profileHistory.label.contains("1 session"))
@@ -471,10 +471,50 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
                 timeout: 3
             )
         )
-        let profileHistory = element(in: app, identifier: "profile-in-memory-history")
+        let profileHistory = element(in: app, identifier: "profile-saved-history")
         XCTAssertTrue(profileHistory.waitForExistence(timeout: 3))
         XCTAssertTrue(profileHistory.label.contains("3 completed exercises"))
         XCTAssertTrue(profileHistory.label.contains("1 session"))
+    }
+
+    @MainActor
+    func testCompletedHistoryReopensInProgressAfterRelaunch() {
+        let profileIdentity = "RelaunchPersistence"
+        var app = launchFunctionalApp(
+            additionalArguments: ["-functionalProfileIdentity", profileIdentity]
+        )
+
+        app.buttons["quick-practice"].tap()
+        for _ in 0..<3 {
+            assertLivePhase("awaitingSAN", in: app)
+            let reveal = app.buttons["show-answer"]
+            XCTAssertTrue(reveal.waitForExistence(timeout: 3))
+            reveal.tap()
+            assertLivePhase("completedExercise", in: app)
+            continueToNextExercise(in: app)
+        }
+        XCTAssertTrue(app.staticTexts["summary-title"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        app = launchFunctionalApp(
+            additionalArguments: [
+                "-functionalProfileIdentity", profileIdentity,
+                "-functionalPreserveProfile",
+            ]
+        )
+        defer { app.terminate() }
+
+        let progressButton = app.buttons["Progress"].firstMatch
+        if progressButton.exists {
+            progressButton.tap()
+        } else {
+            tapSidebarDestination("Progress", in: app)
+        }
+        XCTAssertTrue(element(in: app, identifier: "progress-populated").waitForExistence(timeout: 5))
+        let savedBoundary = element(in: app, identifier: "progress-profile-boundary")
+        XCTAssertTrue(savedBoundary.exists)
+        XCTAssertTrue(savedBoundary.label.contains("3 saved exercises"))
+        XCTAssertTrue(savedBoundary.label.contains("1 recent session"))
     }
 
     @MainActor

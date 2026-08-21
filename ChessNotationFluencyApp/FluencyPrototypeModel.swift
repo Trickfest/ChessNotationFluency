@@ -163,7 +163,6 @@ final class FluencyPrototypeModel {
     var isGameInfoPresented = false
     var isImportExplanationPresented = false
     var isMobileSettingsPresented = false
-    var isProfileManagementPresented = false
     var isDesignBrowserPresented = false
 
     var direction: PracticeDirection = .mixed
@@ -216,6 +215,8 @@ final class FluencyPrototypeModel {
     private(set) var liveInputState = SANInputState()
     private(set) var rememberedPracticeState = RememberedPracticeState.initial
     private(set) var activeProfile: FluencyProfile
+    private(set) var profileStoragePlacement: FluencyProfileStoragePlacement?
+    private(set) var isProfileWaitingForICloud = false
     private(set) var completedPracticeSession: CompletedPracticeSession?
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
@@ -223,6 +224,9 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var boardReplayTask: Task<Void, Never>?
     @ObservationIgnored private var correctAdvanceTask: Task<Void, Never>?
     @ObservationIgnored private var practiceStore = RememberedPracticeStore()
+    @ObservationIgnored private var profileStore: FluencyProfileDocumentStore?
+    @ObservationIgnored private var isFunctionalTest = false
+    @ObservationIgnored private var isPreparingProfile = false
     @ObservationIgnored private var functionalGameID: String?
     @ObservationIgnored private var functionalCheckpointID: String?
     @ObservationIgnored private var forcedPhysicalKeyboardAvailability: Bool?
@@ -243,6 +247,31 @@ final class FluencyPrototypeModel {
     var designReduceMotion = false
 
     var hasProfile: Bool { profileGateState == nil }
+
+    var profileStorageDescription: String {
+        if isProfileWaitingForICloud {
+            return "On This Device · waiting for iCloud"
+        }
+        return switch profileStoragePlacement {
+        case .iCloud: "iCloud"
+        case .local: "On This Device"
+        case nil: "Preparing"
+        }
+    }
+
+    var profileStorageDetail: String {
+        if isProfileWaitingForICloud {
+            return "This existing local profile remains available. It will move to the app’s private iCloud storage automatically when iCloud is ready."
+        }
+        return switch profileStoragePlacement {
+        case .iCloud:
+            "Practice history is saved in the app’s private iCloud storage and is not exposed as a file in iCloud Drive."
+        case .local:
+            "iCloud is disabled or signed out, so practice history is saved privately on this device."
+        case nil:
+            "The app is preparing its private profile storage."
+        }
+    }
 
     var isLiveTrainingSession: Bool {
         !isUsingDesignFixtures && liveEngine != nil
@@ -357,10 +386,10 @@ final class FluencyPrototypeModel {
 
     init() {
         activeProfile = try! FluencyProfile(
-            displayName: "Temporary Profile",
+            displayName: "Fluency Profile",
             rememberedPracticeConfiguration: RememberedPracticeState.initial.configuration
         )
-        profileGateState = nil
+        profileGateState = .resolving
 
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
@@ -422,10 +451,6 @@ final class FluencyPrototypeModel {
 
     func useFixtureProfile() {
         applyDesignScenario(.home)
-    }
-
-    func showProfileChoice() {
-        applyDesignScenario(.profileChoice)
     }
 
     func startPractice() {
@@ -743,8 +768,9 @@ final class FluencyPrototypeModel {
             liveAnimatedMove = assessment == .correct ? attempt.move : nil
             liveBoardRevision += 1
             if assessment == .correct {
-                recordLatestCompletedExerciseIfNeeded()
-                scheduleAutomaticCorrectAdvanceIfNeeded()
+                if recordLatestCompletedExerciseIfNeeded() {
+                    scheduleAutomaticCorrectAdvanceIfNeeded()
+                }
             }
         } catch {
             liveSessionError = String(describing: error)
@@ -819,7 +845,7 @@ final class FluencyPrototypeModel {
                 ? exercise.record.move
                 : nil
             liveBoardRevision += 1
-            recordLatestCompletedExerciseIfNeeded()
+            _ = recordLatestCompletedExerciseIfNeeded()
         } catch {
             liveSessionError = String(describing: error)
         }
@@ -874,12 +900,12 @@ final class FluencyPrototypeModel {
     private func initializeLiveExperience(arguments: [String]) {
         isUsingDesignFixtures = false
         designScenario = .home
-        profileGateState = nil
+        profileGateState = .resolving
         selectedDestination = .home
         journey = .browsing
 
         #if DEBUG
-        let isFunctionalTest = arguments.contains("-functionalUITest")
+        isFunctionalTest = arguments.contains("-functionalUITest")
         practiceStore = isFunctionalTest ? .ephemeral : RememberedPracticeStore()
         functionalGameID = Self.argumentValue(after: "-functionalGameID", in: arguments)
         functionalCheckpointID = Self.argumentValue(after: "-functionalCheckpointID", in: arguments)
@@ -904,10 +930,6 @@ final class FluencyPrototypeModel {
         #endif
 
         rememberedPracticeState = practiceStore.load()
-        activeProfile.updateRememberedPracticeConfiguration(
-            rememberedPracticeState.configuration
-        )
-
         #if DEBUG
         // Functional tests force a direction so their focused assertions do
         // not depend on the product's remembered/default Step 16 mode.
@@ -964,6 +986,94 @@ final class FluencyPrototypeModel {
         isKeypadVisible = liveInputState.isAppKeypadVisible
     }
 
+    func prepareProfileIfNeeded(forceRefresh: Bool = false) async {
+        guard !isUsingDesignFixtures,
+              !isPreparingProfile,
+              journey == .browsing,
+              forceRefresh || profileStore == nil
+        else { return }
+
+        isPreparingProfile = true
+        if profileStore == nil {
+            profileGateState = .resolving
+        }
+        defer { isPreparingProfile = false }
+
+        do {
+            let environment = try await FluencyProfileRuntimeEnvironment.resolve(
+                functionalTest: isFunctionalTest
+            )
+
+            // An already-open iCloud document is a usable downloaded copy.
+            // Keep it available through a temporary account/network outage;
+            // only a cold launch with no usable profile should show Retry.
+            if case .temporarilyUnavailable = environment.cloudAvailability,
+               profileStore != nil {
+                isProfileWaitingForICloud = true
+                liveSessionError = nil
+                return
+            }
+
+            let rememberedConfiguration = rememberedPracticeState.configuration
+            let continuityProfile = profileStore == nil ? nil : activeProfile
+            let store = try await Task.detached {
+                try FluencyProfileDocumentStore.open(
+                    localDirectory: environment.localDirectory,
+                    cloudAvailability: environment.cloudAvailability,
+                    continuityProfile: continuityProfile
+                ) {
+                    try FluencyProfile(
+                        displayName: "Fluency Profile",
+                        rememberedPracticeConfiguration: rememberedConfiguration
+                    )
+                }
+            }.value
+
+            profileStore = store
+            activeProfile = store.profile
+            profileStoragePlacement = store.placement
+            isProfileWaitingForICloud = store.isAwaitingICloud
+
+            rememberedPracticeState.configuration = activeProfile.rememberedPracticeConfiguration
+            practiceStore.save(rememberedPracticeState)
+            applyDraftConfiguration(rememberedPracticeState.configuration)
+            liveSessionError = nil
+            profileGateState = store.wasCreated && !isFunctionalTest ? .welcome : nil
+        } catch FluencyProfileDocumentStoreError.cloudTemporarilyUnavailable {
+            profileGateState = .unavailable
+            liveSessionError = "iCloud is temporarily unavailable. No replacement profile was created."
+        } catch {
+            profileGateState = .unavailable
+            liveSessionError = "The Fluency Profile could not be opened. \(error)"
+        }
+    }
+
+    func retryProfileResolution() {
+        Task { @MainActor [weak self] in
+            await self?.prepareProfileIfNeeded(forceRefresh: true)
+        }
+    }
+
+    func completeOnboarding() {
+        if isUsingDesignFixtures {
+            applyDesignScenario(.home)
+            return
+        }
+        guard profileStore != nil else { return }
+        profileGateState = nil
+    }
+
+    private func updatePersistedProfile(
+        _ mutation: (inout FluencyProfile) throws -> Void
+    ) throws {
+        var candidate = activeProfile
+        try mutation(&candidate)
+        if let profileStore {
+            try profileStore.save(candidate)
+        }
+        activeProfile = candidate
+    }
+
     private func startLivePractice(configuration requestedConfiguration: TrainingSessionConfiguration) {
         cancelAutomaticCorrectAdvance()
         liveSessionGeneration &+= 1
@@ -1013,11 +1123,13 @@ final class FluencyPrototypeModel {
                 configuration: requestedConfiguration,
                 lastSelectedGameID: selection.game.id
             )
+            try updatePersistedProfile { profile in
+                profile.updateRememberedPracticeConfiguration(
+                    requestedConfiguration,
+                    at: startedAt
+                )
+            }
             practiceStore.save(rememberedPracticeState)
-            activeProfile.updateRememberedPracticeConfiguration(
-                requestedConfiguration,
-                at: startedAt
-            )
             applyDraftConfiguration(requestedConfiguration)
 
             let physicalKeyboard = forcedPhysicalKeyboardAvailability
@@ -1187,8 +1299,9 @@ final class FluencyPrototypeModel {
             liveAnimatedMove = nil
             liveBoardRevision += 1
             if assessment?.isCorrect == true {
-                recordLatestCompletedExerciseIfNeeded()
-                scheduleAutomaticCorrectAdvanceIfNeeded()
+                if recordLatestCompletedExerciseIfNeeded() {
+                    scheduleAutomaticCorrectAdvanceIfNeeded()
+                }
             }
         } catch {
             liveSessionError = String(describing: error)
@@ -1199,7 +1312,8 @@ final class FluencyPrototypeModel {
         cancelAutomaticCorrectAdvance()
         guard let engine = liveEngine,
               engine.phase == .completedExercise,
-              !isReplayingLiveMove
+              !isReplayingLiveMove,
+              recordLatestCompletedExerciseIfNeeded()
         else { return }
         do {
             try liveEngine?.advancePresentation()
@@ -1297,10 +1411,11 @@ final class FluencyPrototypeModel {
         practiceLength = PracticeLength(configuration.length)
     }
 
-    private func recordLatestCompletedExerciseIfNeeded() {
+    @discardableResult
+    private func recordLatestCompletedExerciseIfNeeded() -> Bool {
         guard let context = activeProfileSessionContext,
               let result = liveEngine?.results.last
-        else { return }
+        else { return false }
 
         let identifier = FluencyExerciseRecord.identifier(
             sessionID: context.id,
@@ -1310,14 +1425,14 @@ final class FluencyPrototypeModel {
             if activeExerciseTiming?.exerciseIdentifier == result.exercise.id {
                 activeExerciseTiming = nil
             }
-            return
+            return true
         }
 
         guard let timing = activeExerciseTiming,
               timing.exerciseIdentifier == result.exercise.id
         else {
-            liveSessionError = "The temporary profile could not measure this exercise."
-            return
+            liveSessionError = "The Fluency Profile could not measure this exercise."
+            return false
         }
 
         let completedAt = Date()
@@ -1328,10 +1443,14 @@ final class FluencyPrototypeModel {
             responseTimeSeconds: timing.elapsed(at: completedAt)
         )
         do {
-            try activeProfile.recordExercise(record, at: completedAt)
+            try updatePersistedProfile { profile in
+                try profile.recordExercise(record, at: completedAt)
+            }
             activeExerciseTiming = nil
+            return true
         } catch {
-            liveSessionError = "The temporary profile could not record this exercise. \(error)"
+            liveSessionError = "The Fluency Profile could not save this exercise. You can retry without leaving the current screen. \(error)"
+            return false
         }
     }
 
@@ -1344,21 +1463,27 @@ final class FluencyPrototypeModel {
             journey = .summary(endedEarly: endedEarly)
             return
         }
-        recordLatestCompletedExerciseIfNeeded()
+        if !engine.results.isEmpty,
+           !recordLatestCompletedExerciseIfNeeded() {
+            return
+        }
         let completedAt = Date()
         do {
             if !activeProfile.recentSessions.contains(where: { $0.id == profileSessionContext.id }) {
-                try activeProfile.recordSession(
-                    FluencySessionRecord(
-                        context: profileSessionContext,
-                        completion: completion,
-                        completedAt: completedAt
-                    ),
-                    at: completedAt
-                )
+                try updatePersistedProfile { profile in
+                    try profile.recordSession(
+                        FluencySessionRecord(
+                            context: profileSessionContext,
+                            completion: completion,
+                            completedAt: completedAt
+                        ),
+                        at: completedAt
+                    )
+                }
             }
         } catch {
-            liveSessionError = "The temporary profile could not record this session. \(error)"
+            liveSessionError = "The Fluency Profile could not save this session. \(error)"
+            return
         }
         activeExerciseTiming = nil
         completedPracticeSession = CompletedPracticeSession(
@@ -1408,7 +1533,6 @@ final class FluencyPrototypeModel {
         isGameInfoPresented = false
         isImportExplanationPresented = false
         isMobileSettingsPresented = false
-        isProfileManagementPresented = false
         isDesignBrowserPresented = false
         isPracticeUnavailable = false
         progressState = .populated
@@ -1428,8 +1552,6 @@ final class FluencyPrototypeModel {
         switch scenario {
         case .welcome:
             profileGateState = .welcome
-        case .profileChoice:
-            profileGateState = .choice
         case .profileResolving:
             profileGateState = .resolving
         case .profileUnavailable:
@@ -1467,13 +1589,6 @@ final class FluencyPrototypeModel {
         case .settingsLocal:
             selectedDestination = .settings
             profileLocation = .local
-        case .profileManagementICloud:
-            selectedDestination = .settings
-            isProfileManagementPresented = true
-        case .profileManagementLocal:
-            selectedDestination = .settings
-            profileLocation = .local
-            isProfileManagementPresented = true
         case .trainingTypedWhiteOpening:
             setTrainingState(.typedWhiteOpening)
             isKeypadVisible = false

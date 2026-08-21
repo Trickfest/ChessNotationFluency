@@ -6,12 +6,40 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
-- Implemented the Step 18 Fluency Profile domain with a schema-versioned JSON
+- Implemented Step 19 as one automatic, hidden Fluency Profile rather than a
+  user-selected local/iCloud document. The app uses private iCloud storage when
+  available, falls back to private device storage only when iCloud is disabled
+  or signed out, reopens the same profile automatically, and promotes a local
+  profile after iCloud becomes available without exposing a Files/Finder
+  document or location picker. If iCloud later becomes definitively unavailable,
+  the validated active/downloaded profile is carried into Application Support
+  and reconciled with any preexisting local history before it becomes active.
+- Added coordinated atomic profile writes with round-trip verification after
+  each completed exercise, completed or early-ended session, and remembered
+  practice update. Progress, Settings, and summaries now read actual durable
+  history. Temporary iCloud uncertainty blocks replacement-profile creation and
+  offers Retry, preserving the single-history contract.
+- The complete Step 19 automated gate and signed-device checkpoint passed on
+  August 21, 2026. Hands-on review confirmed iPhone-to-iPad-to-Mac history
+  synchronization, offline iPad practice followed by reconnection sync, and
+  accurate session, exercise, attempt, and progress totals. The disruptive
+  sign-out/reenable and temporary-unavailability paths were accepted through
+  focused automated coverage rather than forced on the user's iCloud devices.
+- Added deterministic protection for independently created local and iCloud
+  profiles: the copy with the latest app-recorded history timestamp wins, with
+  UUID ordering as the exact-timestamp tie breaker. The winner is validated and
+  verified in iCloud before the losing local copy is removed. Same-document
+  `NSFileVersion` conflict resolution and Reset Statistics activation remain
+  Step 20.
+- Simplified first launch and profile recovery by removing explicit create,
+  open, move, and storage-choice surfaces. The preserved Debug catalog now has
+  32 states covering automatic preparation, welcome, unavailable/retry, and
+  local/iCloud Settings representations.
+- Step 18 introduced the Fluency Profile domain with a schema-versioned JSON
   contract, detailed per-exercise and recent-session records, stable record
   identifiers, legacy-schema defaults, and statistics rebuilt entirely from
-  detailed records. Live sessions now populate a temporary profile for the
-  current app run while Progress and Settings continue to state clearly that
-  durable file storage begins in Steps 19 and 20.
+  detailed records. Step 19 now persists those records through the automatic
+  private profile store described above.
 - Added reset-statistics domain safety: reset clears detailed history rather
   than cached totals, preserves profile identity and remembered practice
   choices, rejects stale-profile and active-session requests, requires a
@@ -45,6 +73,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   the same native Settings window as the application-menu command and
   Command-Comma, improving discoverability without turning Settings into a
   main-window destination.
+- Kept Mac Go-menu navigation available while the singleton main window is
+  closed so Home can reopen the window and profile resolution can resume,
+  avoiding a menu-only launch deadlock during restoration and UI testing.
 - Widened the Session Summary metric card to the standard readable-content
   width so five-metric Mixed summaries keep labels such as `Exercises`
   readable on iPad instead of forcing an awkward mid-word wrap.

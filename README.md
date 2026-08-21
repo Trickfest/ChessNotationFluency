@@ -18,8 +18,19 @@ reviewed and passed the complete cross-platform gate on August 20, 2026. Step
 exercise/session records, reproducible statistics, guarded reset semantics,
 and in-memory live integration passed the complete cross-platform gate on
 August 20, 2026. The user completed its hands-on review and approved Step 18 on
-August 21, 2026. Step 18 is complete. Durable profile files, Progress history,
-and local/iCloud coordination remain Steps 19 and 20.
+August 21, 2026. Step 18 is complete. Step 19 now provides one hidden,
+app-managed profile, coordinated atomic saving after each completed exercise,
+automatic private iCloud placement when available, private device-local fallback
+when iCloud is disabled, continuity of the validated active profile when iCloud
+is later disabled or signed out, automatic promotion, deterministic
+duplicate-profile selection, relaunch recovery, and durable Progress history.
+Its complete automated cross-platform gate passed on August 21, 2026. Hands-on
+review with signed iPhone, iPad, and Mac builds using the same iCloud account
+then confirmed relaunch persistence, sequential cross-device synchronization,
+offline iPad practice, reconnection synchronization, and accurate aggregate
+counts. The user approved Step 19 on August 21, 2026, so it is complete. Step 20
+still owns same-document iCloud version-conflict cleanup and activation of Reset
+Statistics.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the last successfully started configuration, and
@@ -64,7 +75,7 @@ ownership, presentation behavior, and Mac command structure were approved on
 August 12, 2026, and are specified in
 [`Docs/InformationArchitecture.md`](Docs/InformationArchitecture.md).
 
-Steps 5 and 6 now form a complete fixture-driven review candidate. Its 35-state
+Steps 5 and 6 now form a complete fixture-driven review candidate. Its 32-state
 catalog covers launch and profile recovery, the adaptive browsing shell,
 practice configuration, both training directions, White and Black perspectives,
 keyboard/keypad/multiple-choice inputs, feedback and completion, supporting
@@ -95,13 +106,19 @@ App Store release. No license or public reuse grant is offered at this stage.
   UI stay in this repository.
 
 Step 16 stores the last successfully started practice configuration and last
-selected game locally for predictable Start Practice and immediate-repeat
-avoidance. Step 18 records completed exercises and session summaries into a
-schema-versioned temporary profile during the current app run, including exact
-answer, attempt, timing, feature, and error facts from which statistics are
-reconstructed. The temporary profile is deliberately not written to disk yet,
-and unfinished sessions are not restored. Durable Progress history, local and
-iCloud document coordination, PGN import, and purchases remain later phases.
+selected game for predictable Start Practice and immediate-repeat avoidance.
+Steps 18 and 19 record completed exercises and session summaries into one
+schema-versioned profile, including exact answer, attempt, timing, feature, and
+error facts from which statistics are reconstructed. The profile is saved
+atomically after each exercise and session in app-private iCloud storage when
+available, or private Application Support storage when iCloud is disabled.
+If iCloud becomes definitively unavailable after a cloud profile was active,
+the app carries the validated downloaded profile into Application Support and
+reconciles it with any existing local copy by history timestamp and UUID. The
+app reopens the resulting profile automatically; no user-visible profile file
+or location picker is exposed. Unfinished sessions are not restored.
+Same-document iCloud conflict cleanup, Reset Statistics activation, PGN import,
+and purchases remain later phases.
 
 ## Information Architecture
 
@@ -151,17 +168,22 @@ Run the complete local gate:
 Scripts/validate.sh
 ```
 
-The current Step 18 gate passed on August 20, 2026: 126 cases on the primary
-iPhone destination (125 passed and one intentional destination-specific skip),
-12 compact-iPhone UI checks, nine iPad UI checks, 90 Mac unit tests, and three
-optional Mac UI tests.
+The Step 19 automated gate passed on August 21, 2026: 138 cases on the primary
+iPhone destination (137 passed and one intentional destination-specific skip),
+12 compact-iPhone UI checks, nine iPad UI checks, 101 Mac unit tests, and three
+optional Mac UI tests. The signed physical-device checkpoint verified the same
+private iCloud profile sequentially across iPhone, iPad, and Mac. That checkpoint
+passed on August 21, including offline iPad practice followed by successful
+reconnection synchronization. The deliberately
+disruptive sign-out/reenable and temporary-unavailability paths were accepted
+through focused automated coverage rather than forced on the user's devices.
 
 It runs the full iPhone unit/UI suite, targeted compact-iPhone and iPad adaptive
 UI checks, Mac unit tests/build, and embedded-framework layout checks. Fixed-
 stage UI coverage verifies stable board and response-deck geometry,
 the one-line redaction-safe move strip, touch-only keypad availability, and the
 actual-pane layout choices without relying on a device model. The UI
-suite preserves the 35-state design catalog and also exercises live catalog
+suite preserves the 32-state design catalog and also exercises live catalog
 selection, canonical correction, automatic correct-answer handoff,
 SAN-to-Board attempts, and a complete three-move summary. Functional coverage
 also checks compact multiple-choice answer visibility, capture replay,

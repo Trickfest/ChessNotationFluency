@@ -336,13 +336,18 @@ public enum FluencyProfileResetOutcome: Equatable, Sendable {
 /// coordinated writes, and conflict-version discovery are supplied by Steps 19
 /// and 20 rather than being hidden inside this value type.
 public struct FluencyProfile: Codable, Equatable, Sendable {
-    public static let currentSchemaVersion = 1
+    public static let currentSchemaVersion = 2
 
     public private(set) var schemaVersion: Int
     public let identifier: UUID
     public private(set) var displayName: String
     public let createdAt: Date
     public private(set) var modifiedAt: Date
+    /// The last app-recorded change to practice history. Unlike `modifiedAt`,
+    /// changing remembered practice choices does not advance this value. Step
+    /// 19 uses it to choose between independently created local and iCloud
+    /// profiles without mistaking a settings change for newer learning data.
+    public private(set) var historyModifiedAt: Date
     public private(set) var historyGeneration: UInt64
     public private(set) var rememberedPracticeConfiguration: TrainingSessionConfiguration
     public private(set) var exerciseRecords: [FluencyExerciseRecord]
@@ -360,6 +365,7 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
         identifier: UUID = UUID(),
         displayName: String,
         createdAt: Date = Date(),
+        historyModifiedAt: Date? = nil,
         historyGeneration: UInt64 = 0,
         rememberedPracticeConfiguration: TrainingSessionConfiguration,
         exerciseRecords: [FluencyExerciseRecord] = [],
@@ -370,6 +376,11 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
         self.displayName = displayName
         self.createdAt = createdAt
         modifiedAt = createdAt
+        self.historyModifiedAt = historyModifiedAt ?? Self.latestHistoryDate(
+            createdAt: createdAt,
+            exerciseRecords: exerciseRecords,
+            recentSessions: recentSessions
+        )
         self.historyGeneration = historyGeneration
         self.rememberedPracticeConfiguration = rememberedPracticeConfiguration
         self.exerciseRecords = exerciseRecords
@@ -398,6 +409,7 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
         try Self.validate(record)
         exerciseRecords.append(record)
         modifiedAt = date
+        historyModifiedAt = date
     }
 
     public mutating func recordSession(
@@ -418,6 +430,7 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
         try Self.validate(session, against: exerciseRecords)
         recentSessions.append(session)
         modifiedAt = date
+        historyModifiedAt = date
     }
 
     @discardableResult
@@ -454,6 +467,7 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
         exerciseRecords.removeAll()
         recentSessions.removeAll()
         modifiedAt = date
+        historyModifiedAt = date
         return .reset(newHistoryGeneration: historyGeneration)
     }
 
@@ -574,6 +588,7 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
         case displayName
         case createdAt
         case modifiedAt
+        case historyModifiedAt
         case historyGeneration
         case rememberedPracticeConfiguration
         case exerciseRecords
@@ -605,6 +620,12 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
             [FluencySessionRecord].self,
             forKey: .recentSessions
         ) ?? []
+        historyModifiedAt = try container.decodeIfPresent(Date.self, forKey: .historyModifiedAt)
+            ?? Self.latestHistoryDate(
+                createdAt: createdAt,
+                exerciseRecords: exerciseRecords,
+                recentSessions: recentSessions
+            )
         try validate()
     }
 
@@ -615,10 +636,20 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
         try container.encode(displayName, forKey: .displayName)
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(modifiedAt, forKey: .modifiedAt)
+        try container.encode(historyModifiedAt, forKey: .historyModifiedAt)
         try container.encode(historyGeneration, forKey: .historyGeneration)
         try container.encode(rememberedPracticeConfiguration, forKey: .rememberedPracticeConfiguration)
         try container.encode(exerciseRecords, forKey: .exerciseRecords)
         try container.encode(recentSessions, forKey: .recentSessions)
+    }
+
+    private static func latestHistoryDate(
+        createdAt: Date,
+        exerciseRecords: [FluencyExerciseRecord],
+        recentSessions: [FluencySessionRecord]
+    ) -> Date {
+        (exerciseRecords.map(\.completedAt) + recentSessions.map(\.completedAt)).max()
+            ?? createdAt
     }
 }
 

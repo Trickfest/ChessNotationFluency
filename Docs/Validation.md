@@ -47,34 +47,35 @@ and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
 
-The completed Step 18 implementation passed the complete gate on August 20, 2026,
-with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
+The Step 19 implementation passed the complete automated gate on August 21,
+2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
 
-- iPhone 17 Pro simulator, iOS 26.5: 126 total cases, with 125 passed and one
+- iPhone 17 Pro simulator, iOS 26.5: 138 total cases, with 137 passed and one
   intentionally skipped regular-column Library assertion because compact
-  iPhone navigation has no regular split columns, comprising 90 unit tests and
-  36 UI cases
+  iPhone navigation has no regular split columns
 - iPhone 17e simulator, iOS 26.5: 12 of 12 compact portrait/landscape
   fixed-stage, keypad, move-strip, multiple-choice, recovery, and adaptive
   Practice tests passed
 - iPad Pro 13-inch (M5) simulator, iPadOS 26.5: nine of nine fixed-stage,
   actual-pane, move-strip, keypad, recovery, adaptive Practice, and Library
   tests passed
-- arm64 Mac, macOS 26.5.2: 90 of 90 unit tests passed while building the app
+- arm64 Mac, macOS 26.5.2: 101 of 101 unit tests passed while building the app
 - the optional Mac UI suite passed three of three representative training,
   Library, and Settings tests
 - every framework embedding, Mac runpath, Icon Composer resource, bundle
   declaration, and generated Debug build-identity assertion passed
 
 The authorized Mac UI suite reopened the single main window through the
-permanent Go command when XCTest supplied a menu-only launch, entered a real
-session in the physical-keyboard-first layout, toggled the optional keypad
+permanent Go command when XCTest supplied a menu-only launch. Step 19 keeps that
+command available while the profile is still resolving, which prevents the
+closed-window restoration deadlock found during this gate. The suite entered a
+real session in the physical-keyboard-first layout, toggled the optional keypad
 through the native Practice menu, and verified that the board and response-deck
 frames did not change. It also proved that Library keeps its game-list and
 detail columns through selection and window resizing, and that the separated
 Mac Settings row opens the native Settings window.
 
-The user completed the Step 18 hands-on review on August 21, 2026. The review
+The user completed the Step 18 hands-on review on August 21, 2026. That review
 confirmed that a completed session updates the real temporary exercise/session
 counts in Session Summary and Settings, Progress remains a truthful saved-
 history boundary, Reset Statistics remains disabled, and relaunch clears the
@@ -82,11 +83,11 @@ temporary history as documented. Step 18 is approved and complete.
 
 The result bundles are:
 
-- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_17-35-23--0400.xcresult`
-- `.build/xcode-validation/compact-iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_17-57-50--0400.xcresult`
-- `.build/xcode-validation/ipad/Logs/Test/Test-ChessNotationFluency-2026.08.20_18-07-37--0400.xcresult`
-- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.20_18-14-09--0400.xcresult`
-- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.20_18-15-33--0400.xcresult`
+- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.21_09-48-01--0400.xcresult`
+- `.build/xcode-validation/compact-iphone/Logs/Test/Test-ChessNotationFluency-2026.08.21_10-10-30--0400.xcresult`
+- `.build/xcode-validation/ipad/Logs/Test/Test-ChessNotationFluency-2026.08.21_10-20-18--0400.xcresult`
+- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.21_10-42-55--0400.xcresult`
+- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.21_10-44-15--0400.xcresult`
 
 Each Debug target build generates a fresh UTC timestamp and eight-character
 random token in `DevelopmentBuildIdentity.plist` inside the built app bundle.
@@ -344,17 +345,19 @@ keyboard entry surface can type, delete, and submit immediately after a cold
 launch; manually showing the app
 keypad must retain the partial answer and keep physical input working.
 
-Step 18 retains the deliberate in-memory boundary while replacing the absence
-of a profile domain with a real schema-versioned temporary profile. Ordinary
-live exercises and completed/early sessions populate detailed records during
-the current app run, and summary/Settings surfaces report those real temporary
-counts. Progress remains a saved-history boundary because no profile file is
-written yet. Profile persistence, durable Progress history, iCloud
-coordination, PGN import, purchases, and relaunch recovery remain later phases.
+Step 19 replaces Step 18's deliberate in-memory boundary with one durable,
+hidden app-managed profile. Ordinary live exercises and completed/early
+sessions are saved with coordinated atomic writes, and Progress, summary, and
+Settings surfaces reopen the resulting history. iCloud-capable launches use the
+private ubiquity container automatically; signed-out or iCloud-disabled launches
+use private Application Support storage. An indeterminate iCloud state with no
+usable local profile must show Retry and must not create a replacement history.
+Same-document iCloud conflict cleanup, PGN import, purchases, and Reset
+Statistics activation remain later phases.
 The permanent `Import PGN` control should still present the future-feature
 explanation. Reset Statistics must remain unavailable outside its explicit
-design preview until Steps 19 and 20 can coordinate, save, and resolve the
-latest profile safely.
+design preview until Step 20 can inspect and resolve the latest iCloud file
+version safely.
 
 ## Step 18 Profile-Domain Evidence
 
@@ -377,6 +380,64 @@ session. The complete cross-platform gate then passed the exact primary-iPhone,
 compact-iPhone, iPad, Mac UI, and Mac unit counts recorded above, together with
 all framework-embedding, Mac-runpath, icon, bundle, and generated build-identity
 checks.
+
+## Step 19 Durable-Profile Evidence
+
+Status: Implemented and through the complete automated cross-platform gate on
+August 21, 2026. The signed-device, same-account iCloud checkpoint also passed
+hands-on review that day, and the user approved Step 19 as complete.
+
+Twenty-four focused Mac tests cover creation and automatic reopening in private
+local storage, creation in the private iCloud location, verified local-to-iCloud
+promotion, newest-history selection for independently created profiles,
+deterministic UUID tie breaking, temporary-cloud refusal without replacement
+creation, legitimate local fallback during a temporary outage, round-trip save
+verification, failed-save rollback, corrupt-cloud protection, definitive
+sign-out continuity from an active downloaded cloud profile, and schema
+migration of the dedicated history timestamp. A focused iPhone functional UI
+test completed a session, terminated the process, relaunched the same functional
+profile, and verified one durable session plus three exercises in Progress. A
+signed Mac build also passed and its embedded entitlements were inspected for
+the expected application identifier, private iCloud container, CloudDocuments
+service, ubiquity container, team identifier, and Debug entitlement.
+
+The complete automated gate passed with the exact counts and result bundles in
+Last Recorded Baseline Evidence. In the signed checkpoint, the user completed a
+session on iPhone, verified it appeared on iPad, completed a second session on
+the iPad in Airplane Mode, and confirmed that session synchronized back to the
+iPhone after reconnection. The Mac then opened with both sessions, contributed
+a third session, and all three platforms reported the expected three sessions
+and accurate exercise, attempt, and progress totals.
+
+The user chose not to sign out of iCloud merely to force the disruptive local
+fallback/reenable path and did not deliberately manufacture the transient
+indeterminate state. The focused automated coverage for sign-out continuity,
+local-to-iCloud promotion, and temporary-cloud refusal was accepted for those
+low-frequency recovery paths. This is the approved Step 19 boundary.
+
+For a future signed regression pass, verify in order:
+
+1. Finish a short session on the first device and confirm Progress retains it
+   after force-quitting and relaunching.
+2. Open the app on the second and third devices and confirm the same saved
+   exercise/session counts appear without a picker or profile choice.
+3. Add one session sequentially on each device and confirm the next device sees
+   it after iCloud synchronization.
+4. Make an iCloud representation available offline, disconnect networking,
+   complete a session, relaunch, and confirm the history remains usable.
+5. After cloud history exists, sign out of or disable iCloud and confirm the
+   validated active/downloaded history carries into one private local profile
+   and persists across relaunch. A clean local-only first launch should also
+   create exactly one private local profile.
+6. Re-enable iCloud and confirm that local history promotes automatically and
+   Settings reports iCloud without exposing a user-visible file.
+7. If iCloud resolution is temporarily indeterminate before any usable profile
+   is available, confirm the app presents Retry and never creates a second local
+   history.
+
+Do not treat these sequential checks as Step 20 conflict validation. Concurrent
+offline edits, `NSFileVersion` conflict selection/cleanup, history-generation
+precedence, and enabled Reset Statistics remain Step 20.
 
 ### Deferred Physical-Device And Keyboard Checks
 
@@ -453,7 +514,7 @@ or the Debug launch contract:
 -designReduceMotion
 ```
 
-See `DesignSystem.md` for the exact 35-state catalog. These compatibility
+See `DesignSystem.md` for the exact 32-state catalog. These compatibility
 arguments also remain available:
 
 - `-prototypeOnboarding`

@@ -312,20 +312,17 @@ composition instead.
 `DesignScenario` is the single ordered catalog used by the debug browser,
 launch arguments, and automation. Raw identifiers are stable review contracts.
 Replay and reveal are catalog-backed integration behaviors; they do not replace
-or silently reclassify any of the 35 preserved fixture scenarios below.
+or silently reclassify any of the 32 preserved fixture scenarios below.
 
 ### Launch & Profiles
 
 | Raw identifier | Browser title | Fixture intent |
 | --- | --- | --- |
-| `welcome` | Welcome | First launch before a profile is selected |
-| `profile-choice` | Open or Create Profile | Existing-profile and local/iCloud placement choices |
-| `profile-resolving` | Resolving Profile | Blocking state while the selected document appears to open |
-| `profile-unavailable-icloud` | Profile Unavailable | Recovery from a selected profile that cannot be opened |
-| `settings-icloud-profile` | Settings — iCloud Profile | Utility hierarchy with a shared profile location |
+| `welcome` | Welcome | First launch after the app creates its one private profile |
+| `profile-resolving` | Resolving Profile | Automatic private-profile and iCloud availability check |
+| `profile-unavailable-icloud` | Profile Unavailable | Retry state that never creates a replacement history |
+| `settings-icloud-profile` | Settings — iCloud Profile | Utility hierarchy with automatic private iCloud placement |
 | `settings-local-profile` | Settings — Local Profile | Utility hierarchy with a device-local profile |
-| `profile-management-icloud` | Profile Management — iCloud | Shared-profile management placement |
-| `profile-management-local` | Profile Management — Local | Move-to-iCloud placement and local-history warning |
 
 ### Browsing
 
@@ -369,12 +366,11 @@ or silently reclassify any of the 35 preserved fixture scenarios below.
 | `summary-complete` | Session Summary | Completed-session fixture result |
 | `summary-ended-early` | Early-Exit Summary | Completed fixture work retained after safe exit |
 
-There are 35 scenarios. The tables above mirror the browser's visual grouping.
+There are 32 scenarios. The tables above mirror the browser's visual grouping.
 Previous and Next use this exact declaration order:
 
 ```text
 welcome
-profile-choice
 profile-resolving
 profile-unavailable-icloud
 home
@@ -389,8 +385,6 @@ game-info-contextual
 import-pgn
 settings-icloud-profile
 settings-local-profile
-profile-management-icloud
-profile-management-local
 training-b2san-typed-white-opening
 training-b2san-keypad-white-middlegame
 training-b2san-keypad-black-middlegame
@@ -418,7 +412,7 @@ matrix, relevant UI tests, and launch examples in the same change.
 The design browser and design launch arguments are available only in Debug
 builds. In the app, activate the paintbrush fixture badge from a browsing,
 launch/profile, or summary screen. On Mac, use **Design > State Browser…** or
-Shift-Command-D. The browser supports search, Previous/Next traversal, all 35
+Shift-Command-D. The browser supports search, Previous/Next traversal, all 32
 scenarios, and appearance controls.
 
 Use a direct launch for repeatable review:

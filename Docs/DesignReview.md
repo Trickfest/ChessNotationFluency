@@ -65,8 +65,8 @@ open -n .build/xcode-validation/macos/Build/Products/Debug/ChessNotationFluency.
   -designDynamicType accessibility3
 ```
 
-On Mac, direct `settings-*` and `profile-management-*` launches preview the
-settings content inside the main fixture host. Review and approve the permanent
+On Mac, direct `settings-*` launches preview the settings content inside the
+main fixture host. Review and approve the permanent
 Mac placement through the native **Chess Notation Fluency > Settings…** command
 (Command-Comma), which opens the app's Settings scene.
 
@@ -74,7 +74,7 @@ Available overrides are:
 
 | Argument | Values or effect |
 | --- | --- |
-| `-designState` | Any of the 35 raw identifiers in `DesignSystem.md` |
+| `-designState` | Any of the 32 raw identifiers in `DesignSystem.md` |
 | `-designColorScheme` | `system`, `light`, or `dark` |
 | `-designDynamicType` | `xxxlarge`, `xxxl`, or `accessibility3` |
 | `-designContrastIncreased` | Records the increased-contrast fixture intent |
@@ -109,13 +109,10 @@ is genuinely platform-specific, it must be reviewed on all three platforms.
 | Scenario identifier | iPhone | iPad | Mac | Evidence or issue |
 | --- | --- | --- | --- | --- |
 | `welcome` | [ ] | [ ] | [ ] | |
-| `profile-choice` | [ ] | [ ] | [ ] | |
 | `profile-resolving` | [ ] | [ ] | [ ] | |
 | `profile-unavailable-icloud` | [ ] | [ ] | [ ] | |
 | `settings-icloud-profile` | [ ] | [ ] | [ ] | |
 | `settings-local-profile` | [ ] | [ ] | [ ] | |
-| `profile-management-icloud` | [ ] | [ ] | [ ] | |
-| `profile-management-local` | [ ] | [ ] | [ ] | |
 | `home` | [ ] | [ ] | [ ] | |
 | `practice-board-to-san` | [ ] | [ ] | [ ] | |
 | `practice-san-to-board` | [ ] | [ ] | [ ] | |

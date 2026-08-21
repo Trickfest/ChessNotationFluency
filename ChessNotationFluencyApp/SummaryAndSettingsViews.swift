@@ -44,11 +44,11 @@ struct SessionSummaryView: View {
         "\(completedRounds) rounds, \(completedMoveCount) exercises, \(firstTryCount) first try, \(attemptCount) attempts, \(revealedCount) revealed"
     }
 
-    private var temporaryProfileHistoryDescription: String {
+    private var savedProfileHistoryDescription: String {
         let exerciseCount = model.activeProfile.statistics.completedExerciseCount
         let sessionCount = model.activeProfile.recentSessions.count
         let sessionLabel = sessionCount == 1 ? "session" : "sessions"
-        return "The temporary profile now contains \(exerciseCount) completed exercises across \(sessionCount) \(sessionLabel) in memory. Closing the app clears this history until profile file storage is added."
+        return "Your Fluency Profile now contains \(exerciseCount) completed exercises across \(sessionCount) \(sessionLabel). This history has been saved."
     }
 
     var body: some View {
@@ -124,11 +124,11 @@ struct SessionSummaryView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text(temporaryProfileHistoryDescription)
+                        Text(savedProfileHistoryDescription)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
-                            .accessibilityIdentifier("profile-in-memory-history")
+                            .accessibilityIdentifier("profile-saved-history")
                     }
                 }
                 .padding(FluencyDesign.pagePadding)
@@ -165,7 +165,7 @@ struct PrototypeSettingsView: View {
                     LabeledContent("Location", value: model.profileLocation.rawValue)
                 } else {
                     LabeledContent("Active profile", value: model.activeProfile.displayName)
-                    LabeledContent("Location", value: "Temporary memory")
+                    LabeledContent("Location", value: model.profileStorageDescription)
                     LabeledContent(
                         "Practice history",
                         value: "\(model.activeProfile.statistics.completedExerciseCount) exercises"
@@ -178,15 +178,10 @@ struct PrototypeSettingsView: View {
                         "Profile format",
                         value: "Version \(model.activeProfile.schemaVersion)"
                     )
-                    Text("Completed exercises now use the versioned Fluency Profile format, but the temporary profile is not saved across app launches yet.")
+                    Text(model.profileStorageDetail)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
-
-                Button("Manage Fluency Profile…") {
-                    model.isProfileManagementPresented = true
-                }
-                .disabled(!model.isUsingDesignFixtures)
             }
 
             Section {
@@ -200,7 +195,7 @@ struct PrototypeSettingsView: View {
             } footer: {
                 Text(model.isUsingDesignFixtures
                     ? "This fixture previews the future active-profile reset. It does not delete data."
-                    : "Reset remains unavailable until profile files can be saved and checked for cross-device conflicts safely.")
+                    : "Reset remains unavailable until Step 20 can check every iCloud file version and commit the reset safely across devices.")
             }
 
             Section("About") {
@@ -221,7 +216,7 @@ struct PrototypeSettingsView: View {
                         .padding()
                 }
                 NavigationLink("Privacy") {
-                    Text("Practice data stays in the active Fluency Profile. File placement and sharing are not active yet.")
+                    Text("Practice data stays in one app-managed Fluency Profile. It is stored privately in iCloud when available, or privately on this device when iCloud is disabled. The profile is not exposed in Files or Finder.")
                         .padding()
                 }
             }
@@ -229,7 +224,7 @@ struct PrototypeSettingsView: View {
             Section {
                 Text(model.isUsingDesignFixtures
                     ? "No settings or profile changes are saved in this design checkpoint."
-                    : "Practice choices are remembered on this device. Detailed exercise history and statistics are currently retained only for this app run.")
+                    : "Practice choices, detailed exercise history, and recent sessions are saved after each completed exercise. There is no profile file to manage manually.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -237,9 +232,6 @@ struct PrototypeSettingsView: View {
         .formStyle(.grouped)
         .navigationTitle("Settings")
         .accessibilityIdentifier("settings-root")
-        .sheet(isPresented: $model.isProfileManagementPresented) {
-            ProfileManagementPreviewView(model: model)
-        }
         .confirmationDialog(
             "Reset statistics for “Mark’s Fluency Profile”?",
             isPresented: $isResetStatisticsConfirmationPresented,
@@ -249,61 +241,6 @@ struct PrototypeSettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone. This design fixture does not delete data.")
-        }
-    }
-}
-
-struct ProfileManagementPreviewView: View {
-    @Bindable var model: FluencyPrototypeModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var isMoveConfirmationPresented = false
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section("Active profile") {
-                    LabeledContent("Name", value: "Mark’s Fluency Profile")
-                    LabeledContent("Location", value: model.profileLocation.rawValue)
-                }
-
-                Section {
-                    Button("Choose Existing Profile…") {}
-                    Button(
-                        model.profileLocation == .local
-                            ? "Move to iCloud Drive…"
-                            : "Move Profile…"
-                    ) {
-                        isMoveConfirmationPresented = true
-                    }
-                } footer: {
-                    Text(
-                        model.profileLocation == .local
-                            ? "Moving this profile to iCloud Drive will make one history available to your iPhone, iPad, and Mac. No file operation occurs in this fixture."
-                            : "Profile selection and coordinated file moves are not implemented in this design fixture."
-                    )
-                }
-            }
-            .navigationTitle("Profile & Storage")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-        #if os(macOS)
-        .frame(minWidth: 390, minHeight: 400)
-        #else
-        .presentationDetents([.medium, .large])
-        #endif
-        .confirmationDialog(
-            "Move Mark’s Fluency Profile?",
-            isPresented: $isMoveConfirmationPresented,
-            titleVisibility: .visible
-        ) {
-            Button("Preview Move") {}
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Completed practice history stays together in one profile document. This design action does not move a file.")
         }
     }
 }
