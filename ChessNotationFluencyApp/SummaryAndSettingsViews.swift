@@ -44,6 +44,13 @@ struct SessionSummaryView: View {
         "\(completedRounds) rounds, \(completedMoveCount) exercises, \(firstTryCount) first try, \(attemptCount) attempts, \(revealedCount) revealed"
     }
 
+    private var temporaryProfileHistoryDescription: String {
+        let exerciseCount = model.activeProfile.statistics.completedExerciseCount
+        let sessionCount = model.activeProfile.recentSessions.count
+        let sessionLabel = sessionCount == 1 ? "session" : "sessions"
+        return "The temporary profile now contains \(exerciseCount) completed exercises across \(sessionCount) \(sessionLabel) in memory. Closing the app clears this history until profile file storage is added."
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -117,10 +124,11 @@ struct SessionSummaryView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text("This summary covers the current in-memory session. Profile history is added in the next implementation milestone.")
+                        Text(temporaryProfileHistoryDescription)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
+                            .accessibilityIdentifier("profile-in-memory-history")
                     }
                 }
                 .padding(FluencyDesign.pagePadding)
@@ -156,8 +164,21 @@ struct PrototypeSettingsView: View {
                     LabeledContent("Active profile", value: "Mark’s Fluency Profile")
                     LabeledContent("Location", value: model.profileLocation.rawValue)
                 } else {
-                    LabeledContent("Practice history", value: "Not configured")
-                    Text("Fluency Profile storage is implemented in the next milestone. Current practice remains in memory only.")
+                    LabeledContent("Active profile", value: model.activeProfile.displayName)
+                    LabeledContent("Location", value: "Temporary memory")
+                    LabeledContent(
+                        "Practice history",
+                        value: "\(model.activeProfile.statistics.completedExerciseCount) exercises"
+                    )
+                    LabeledContent(
+                        "Recent sessions",
+                        value: "\(model.activeProfile.recentSessions.count)"
+                    )
+                    LabeledContent(
+                        "Profile format",
+                        value: "Version \(model.activeProfile.schemaVersion)"
+                    )
+                    Text("Completed exercises now use the versioned Fluency Profile format, but the temporary profile is not saved across app launches yet.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -179,7 +200,7 @@ struct PrototypeSettingsView: View {
             } footer: {
                 Text(model.isUsingDesignFixtures
                     ? "This fixture previews the future active-profile reset. It does not delete data."
-                    : "Reset becomes available after profile-backed practice history is implemented.")
+                    : "Reset remains unavailable until profile files can be saved and checked for cross-device conflicts safely.")
             }
 
             Section("About") {
@@ -200,7 +221,7 @@ struct PrototypeSettingsView: View {
                         .padding()
                 }
                 NavigationLink("Privacy") {
-                    Text("Practice remains local to your chosen profile document.")
+                    Text("Practice data stays in the active Fluency Profile. File placement and sharing are not active yet.")
                         .padding()
                 }
             }
@@ -208,7 +229,7 @@ struct PrototypeSettingsView: View {
             Section {
                 Text(model.isUsingDesignFixtures
                     ? "No settings or profile changes are saved in this design checkpoint."
-                    : "Practice choices are remembered on this device; profile and statistics storage are not active yet.")
+                    : "Practice choices are remembered on this device. Detailed exercise history and statistics are currently retained only for this app run.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

@@ -6,6 +6,19 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Implemented the Step 18 Fluency Profile domain with a schema-versioned JSON
+  contract, detailed per-exercise and recent-session records, stable record
+  identifiers, legacy-schema defaults, and statistics rebuilt entirely from
+  detailed records. Live sessions now populate a temporary profile for the
+  current app run while Progress and Settings continue to state clearly that
+  durable file storage begins in Steps 19 and 20.
+- Added reset-statistics domain safety: reset clears detailed history rather
+  than cached totals, preserves profile identity and remembered practice
+  choices, rejects stale-profile and active-session requests, requires a
+  verified writable/conflict-free latest generation, and advances the history
+  generation so stale records cannot later be mistaken for current history.
+  The visible action remains disabled until coordinated atomic saves and
+  conflict discovery are implemented in Steps 19 and 20.
 - Expanded the bundled offline catalog from four to 48 complete CC0 Lichess
   games. Runtime catalog loading now parses lightweight manifest/header metadata
   and replays only the selected practice game, while a focused integrity audit

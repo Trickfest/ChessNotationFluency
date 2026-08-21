@@ -23,8 +23,11 @@ length is expressed in full-move rounds or Full Game, and unfinished sessions
 are not restored after process termination. That contract was implemented,
 approved, and fully validated on August 19, 2026. Step 17's 48-game live
 Library and truthful current-data supporting screens received hands-on review
-and passed the complete cross-platform gate on August 20, 2026. Profile-backed
-history and storage remain later work.
+and passed the complete cross-platform gate on August 20, 2026. Step 18 adds
+the schema-versioned profile model and records live history in a temporary
+in-memory profile. Steps 19 and 20 still own profile-file placement, coordinated
+saving, conflict resolution, relaunch recovery, and activation of durable
+history-backed screens.
 
 ## Architectural Principles
 

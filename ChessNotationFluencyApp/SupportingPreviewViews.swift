@@ -46,7 +46,7 @@ struct ProgressPreviewView: View {
                 title: "Your first few moves start the story.",
                 detail: model.isUsingDesignFixtures
                     ? "Practice briefly whenever you have a minute. Your completed moves will collect here over time."
-                    : "Saved practice history becomes available when Fluency Profiles are implemented."
+                    : "Saved practice history becomes available after the temporary profile can be stored across app launches."
             )
 
             FluencySection {
@@ -64,7 +64,7 @@ struct ProgressPreviewView: View {
                             .accessibilityAddTraits(.isHeader)
                         Text(model.isUsingDesignFixtures
                             ? "A three-move session is enough to begin building fluency."
-                            : "You can practice now; this screen remains empty until profile-backed history is available.")
+                            : "You can practice now; this screen remains a saved-history boundary until profile file storage is available.")
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -141,7 +141,7 @@ struct ProgressPreviewView: View {
 
     private var liveProfileBoundaryNote: some View {
         Label(
-            "No Fluency Profile history is being stored yet.",
+            "Temporary profile: \(model.activeProfile.statistics.completedExerciseCount) exercises recorded in memory, not saved across launches.",
             systemImage: "person.crop.circle.badge.clock"
         )
         .font(.footnote)

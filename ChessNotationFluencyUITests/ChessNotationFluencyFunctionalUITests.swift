@@ -383,6 +383,10 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
                 timeout: 3
             )
         )
+        let profileHistory = element(in: app, identifier: "profile-in-memory-history")
+        XCTAssertTrue(profileHistory.waitForExistence(timeout: 3))
+        XCTAssertTrue(profileHistory.label.contains("3 completed exercises"))
+        XCTAssertTrue(profileHistory.label.contains("1 session"))
     }
 
     @MainActor
@@ -467,6 +471,10 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
                 timeout: 3
             )
         )
+        let profileHistory = element(in: app, identifier: "profile-in-memory-history")
+        XCTAssertTrue(profileHistory.waitForExistence(timeout: 3))
+        XCTAssertTrue(profileHistory.label.contains("3 completed exercises"))
+        XCTAssertTrue(profileHistory.label.contains("1 session"))
     }
 
     @MainActor

@@ -26,7 +26,11 @@ The user completed hands-on review across iPhone, iPad, and Mac, and the full
 cross-platform gate passed on August 19, 2026. Step 16 is complete. Step 17's
 48-game catalog and live supporting screens received hands-on review, and its
 complete cross-platform gate passed on August 20, 2026. Step 17 is complete.
-Do not begin Step 18 without explicit user authorization.
+Step 18 was explicitly authorized and completed on August 20, 2026: the
+schema-versioned profile domain, detailed records, reproducible aggregates,
+guarded reset semantics, and temporary in-memory live integration are present,
+and the complete cross-platform gate passed. Durable profile-file storage
+remains Step 19 and conflict-aware activation remains Step 20.
 
 ## Approved Design Contract
 
@@ -69,10 +73,11 @@ Follow `Docs/Validation.md` for direct-launch review commands. Local validation
 is required; GitHub-hosted workflows are optional diagnostics and must not
 become a release gate.
 
-The completed Step 16 gate passed 108 tests on the primary iPhone destination
-(74 unit and 34 UI), 12 compact-iPhone UI checks, eight iPad UI checks, 74 Mac
-unit tests, and the optional representative Mac UI test. Keep those exact
-counts and the current result-bundle paths in `Docs/Validation.md`.
+The completed Step 18 gate ran 126 cases on the primary iPhone destination
+(125 passed and one intentional destination-specific skip), 12 compact-iPhone
+UI checks, nine iPad UI checks, 90 Mac unit tests, and three optional Mac UI
+tests. Keep those exact counts and the current result-bundle paths in
+`Docs/Validation.md`.
 
 Keep generated products, DerivedData, SwiftPM caches, signing material, and
 Xcode user state untracked. Update product and validation documentation when

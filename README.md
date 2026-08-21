@@ -14,7 +14,11 @@ review on all three platforms and approved Step 15 on August 16, 2026. Step 16
 was implemented, reviewed, and fully validated on August 19, 2026. Step 16 is
 complete. Step 17's 48-game offline catalog and live supporting screens were
 reviewed and passed the complete cross-platform gate on August 20, 2026. Step
-17 is complete; profile-backed history remains later work.
+17 is complete. Step 18's schema-versioned Fluency Profile domain, detailed
+exercise/session records, reproducible statistics, guarded reset semantics,
+and in-memory live integration passed the complete cross-platform gate on
+August 20, 2026. Step 18 is complete. Durable profile files, Progress history,
+and local/iCloud coordination remain Steps 19 and 20.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the last successfully started configuration, and
@@ -89,11 +93,14 @@ App Store release. No license or public reuse grant is offered at this stage.
 - App-specific sessions, grading, catalog selection, persistence, and product
   UI stay in this repository.
 
-Step 16 stores only the last successfully started practice configuration and
-last selected game locally for predictable Start Practice and immediate-repeat
-avoidance. Exercise results and unfinished sessions remain in memory. Profile
-persistence, Progress history, local and iCloud document coordination, PGN
-import, and purchases remain later implementation phases.
+Step 16 stores the last successfully started practice configuration and last
+selected game locally for predictable Start Practice and immediate-repeat
+avoidance. Step 18 records completed exercises and session summaries into a
+schema-versioned temporary profile during the current app run, including exact
+answer, attempt, timing, feature, and error facts from which statistics are
+reconstructed. The temporary profile is deliberately not written to disk yet,
+and unfinished sessions are not restored. Durable Progress history, local and
+iCloud document coordination, PGN import, and purchases remain later phases.
 
 ## Information Architecture
 
@@ -143,9 +150,10 @@ Run the complete local gate:
 Scripts/validate.sh
 ```
 
-The current Step 16 gate passed on August 19, 2026: 108 tests on the primary
-iPhone destination (74 unit and 34 UI), 12 compact-iPhone UI checks, eight iPad
-UI checks, 74 Mac unit tests, and the optional representative Mac UI test.
+The current Step 18 gate passed on August 20, 2026: 126 cases on the primary
+iPhone destination (125 passed and one intentional destination-specific skip),
+12 compact-iPhone UI checks, nine iPad UI checks, 90 Mac unit tests, and three
+optional Mac UI tests.
 
 It runs the full iPhone unit/UI suite, targeted compact-iPhone and iPad adaptive
 UI checks, Mac unit tests/build, and embedded-framework layout checks. Fixed-

@@ -47,19 +47,20 @@ and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
 
-The completed Step 17 implementation passed the complete gate on August 20, 2026,
+The completed Step 18 implementation passed the complete gate on August 20, 2026,
 with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
 
-- iPhone 17 Pro simulator, iOS 26.5: 112 tests passed and one intentionally
-  skipped regular-column Library assertion because compact iPhone navigation
-  has no regular split columns, comprising 77 unit tests and 36 UI cases
+- iPhone 17 Pro simulator, iOS 26.5: 126 total cases, with 125 passed and one
+  intentionally skipped regular-column Library assertion because compact
+  iPhone navigation has no regular split columns, comprising 90 unit tests and
+  36 UI cases
 - iPhone 17e simulator, iOS 26.5: 12 of 12 compact portrait/landscape
   fixed-stage, keypad, move-strip, multiple-choice, recovery, and adaptive
   Practice tests passed
 - iPad Pro 13-inch (M5) simulator, iPadOS 26.5: nine of nine fixed-stage,
   actual-pane, move-strip, keypad, recovery, adaptive Practice, and Library
   tests passed
-- arm64 Mac, macOS 26.5.2: 77 of 77 unit tests passed while building the app
+- arm64 Mac, macOS 26.5.2: 90 of 90 unit tests passed while building the app
 - the optional Mac UI suite passed three of three representative training,
   Library, and Settings tests
 - every framework embedding, Mac runpath, Icon Composer resource, bundle
@@ -75,11 +76,11 @@ Mac Settings row opens the native Settings window.
 
 The result bundles are:
 
-- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_15-52-43--0400.xcresult`
-- `.build/xcode-validation/compact-iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_16-14-57--0400.xcresult`
-- `.build/xcode-validation/ipad/Logs/Test/Test-ChessNotationFluency-2026.08.20_16-24-43--0400.xcresult`
-- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.20_16-31-13--0400.xcresult`
-- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.20_16-32-37--0400.xcresult`
+- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_17-35-23--0400.xcresult`
+- `.build/xcode-validation/compact-iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_17-57-50--0400.xcresult`
+- `.build/xcode-validation/ipad/Logs/Test/Test-ChessNotationFluency-2026.08.20_18-07-37--0400.xcresult`
+- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.20_18-14-09--0400.xcresult`
+- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.20_18-15-33--0400.xcresult`
 
 Each Debug target build generates a fresh UTC timestamp and eight-character
 random token in `DevelopmentBuildIdentity.plist` inside the built app bundle.
@@ -204,7 +205,8 @@ recorded above.
 Status: Complete on August 20, 2026. The user completed hands-on review of the
 live supporting screens and platform-specific Library behavior, then authorized
 the complete `Scripts/validate.sh` gate. The gate passed with the exact evidence
-recorded above. Step 18 has not started and remains separately authorized work.
+recorded above. Step 18 was subsequently authorized and completed the newer
+full-gate evidence recorded above.
 
 Step 17 expands the offline catalog from four to 48 complete CC0 Lichess
 games. The 44 additions were selected from the January 2013 standard rated
@@ -336,15 +338,39 @@ keyboard entry surface can type, delete, and submit immediately after a cold
 launch; manually showing the app
 keypad must retain the partial answer and keep physical input working.
 
-The current review remains an in-memory profile checkpoint. Ordinary Home and
-Library now use the real 48-game catalog, and Library/contextual Game Info use
-retained source metadata. Progress and profile Settings deliberately show a
-truthful first-use boundary rather than sample history. Profile persistence,
-Progress history, iCloud coordination, PGN import, purchases, and relaunch
-recovery remain later implementation phases. The permanent `Import PGN`
-control should still present the future-feature explanation, and Reset
-Statistics must remain unavailable outside its explicit design preview until
-the profile implementation can perform it safely.
+Step 18 retains the deliberate in-memory boundary while replacing the absence
+of a profile domain with a real schema-versioned temporary profile. Ordinary
+live exercises and completed/early sessions populate detailed records during
+the current app run, and summary/Settings surfaces report those real temporary
+counts. Progress remains a saved-history boundary because no profile file is
+written yet. Profile persistence, durable Progress history, iCloud
+coordination, PGN import, purchases, and relaunch recovery remain later phases.
+The permanent `Import PGN` control should still present the future-feature
+explanation. Reset Statistics must remain unavailable outside its explicit
+design preview until Steps 19 and 20 can coordinate, save, and resolve the
+latest profile safely.
+
+## Step 18 Profile-Domain Evidence
+
+Status: Complete on August 20, 2026. The storage-independent
+profile domain now records stable session/exercise identifiers, timestamps,
+game/checkpoint/source-ply context, selected and actual training modes, first
+submissions, resolutions, attempts, response time excluding explicit in-session
+pauses, SAN features, and diagnosed error categories. Aggregates are
+reconstructed solely from detailed
+records. Schema-zero documents receive explicit version-one defaults, while
+unsupported future schemas and inconsistent record/session relationships are
+rejected.
+
+Thirteen focused Mac unit tests cover record mapping, Mixed-direction facts,
+exact aggregate reconstruction, JSON round trips and migration, stable-ID
+idempotence/conflicts, session relationships, and guarded Reset Statistics
+semantics. Two focused iPhone 17 Pro live journeys also pass after verifying
+that corrected and revealed three-exercise sessions populate one real temporary
+session. The complete cross-platform gate then passed the exact primary-iPhone,
+compact-iPhone, iPad, Mac UI, and Mac unit counts recorded above, together with
+all framework-embedding, Mac-runpath, icon, bundle, and generated build-identity
+checks.
 
 ### Deferred Physical-Device And Keyboard Checks
 

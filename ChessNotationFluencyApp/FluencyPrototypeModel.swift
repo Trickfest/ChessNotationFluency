@@ -127,6 +127,32 @@ enum PracticePhase: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+private struct LiveExerciseTiming {
+    let exerciseIdentifier: String
+    private(set) var elapsedActiveSeconds: TimeInterval = 0
+    private(set) var resumedAt: Date?
+
+    init(exerciseIdentifier: String, startedAt: Date) {
+        self.exerciseIdentifier = exerciseIdentifier
+        resumedAt = startedAt
+    }
+
+    mutating func pause(at date: Date) {
+        guard let resumedAt else { return }
+        elapsedActiveSeconds += max(0, date.timeIntervalSince(resumedAt))
+        self.resumedAt = nil
+    }
+
+    mutating func resume(at date: Date) {
+        guard resumedAt == nil else { return }
+        resumedAt = date
+    }
+
+    func elapsed(at date: Date) -> TimeInterval {
+        elapsedActiveSeconds + (resumedAt.map { max(0, date.timeIntervalSince($0)) } ?? 0)
+    }
+}
+
 @MainActor
 @Observable
 final class FluencyPrototypeModel {
@@ -189,6 +215,7 @@ final class FluencyPrototypeModel {
     private(set) var liveMoveReplayStage: LiveMoveReplayStage = .idle
     private(set) var liveInputState = SANInputState()
     private(set) var rememberedPracticeState = RememberedPracticeState.initial
+    private(set) var activeProfile: FluencyProfile
     private(set) var completedPracticeSession: CompletedPracticeSession?
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
@@ -205,6 +232,8 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var isVoiceOverEnabled = false
     @ObservationIgnored private var liveSessionGeneration: UInt64 = 0
     @ObservationIgnored private var currentSessionSeed: UInt64 = 0x434E_4601
+    @ObservationIgnored private var activeProfileSessionContext: FluencyProfileSessionContext?
+    @ObservationIgnored private var activeExerciseTiming: LiveExerciseTiming?
 
     var designScenario: DesignScenario = .home
     var designColorScheme: DesignColorScheme = .system
@@ -327,6 +356,10 @@ final class FluencyPrototypeModel {
     }
 
     init() {
+        activeProfile = try! FluencyProfile(
+            displayName: "Temporary Profile",
+            rememberedPracticeConfiguration: RememberedPracticeState.initial.configuration
+        )
         profileGateState = nil
 
         #if DEBUG
@@ -445,6 +478,7 @@ final class FluencyPrototypeModel {
             presentationTask?.cancel()
             do {
                 try liveEngine?.pause()
+                activeExerciseTiming?.pause(at: Date())
             } catch {
                 liveSessionError = String(describing: error)
             }
@@ -457,6 +491,7 @@ final class FluencyPrototypeModel {
         if isLiveTrainingSession {
             do {
                 try liveEngine?.resume()
+                activeExerciseTiming?.resume(at: Date())
                 if isLiveAutomaticPresentation {
                     scheduleAutomaticPresentationIfNeeded()
                 } else if liveExerciseWasAnsweredCorrectly {
@@ -513,6 +548,8 @@ final class FluencyPrototypeModel {
         liveEngine = nil
         liveChoiceSet = nil
         liveAnimatedMove = nil
+        activeProfileSessionContext = nil
+        activeExerciseTiming = nil
         journey = .browsing
         selectedDestination = .home
     }
@@ -706,6 +743,7 @@ final class FluencyPrototypeModel {
             liveAnimatedMove = assessment == .correct ? attempt.move : nil
             liveBoardRevision += 1
             if assessment == .correct {
+                recordLatestCompletedExerciseIfNeeded()
                 scheduleAutomaticCorrectAdvanceIfNeeded()
             }
         } catch {
@@ -781,6 +819,7 @@ final class FluencyPrototypeModel {
                 ? exercise.record.move
                 : nil
             liveBoardRevision += 1
+            recordLatestCompletedExerciseIfNeeded()
         } catch {
             liveSessionError = String(describing: error)
         }
@@ -865,6 +904,9 @@ final class FluencyPrototypeModel {
         #endif
 
         rememberedPracticeState = practiceStore.load()
+        activeProfile.updateRememberedPracticeConfiguration(
+            rememberedPracticeState.configuration
+        )
 
         #if DEBUG
         // Functional tests force a direction so their focused assertions do
@@ -952,6 +994,15 @@ final class FluencyPrototypeModel {
             let input = try selection.sessionInput(configuration: requestedConfiguration)
             liveSelection = selection
             liveEngine = TrainingSessionEngine(input: input)
+            let startedAt = Date()
+            activeProfileSessionContext = FluencyProfileSessionContext(
+                gameIdentifier: selection.game.id,
+                checkpointIdentifier: selection.checkpoint.id,
+                selectedPhase: selection.checkpoint.phase,
+                configuration: requestedConfiguration,
+                startedAt: startedAt
+            )
+            activeExerciseTiming = nil
             completedPracticeSession = nil
             journey = .training
             isPausePresented = false
@@ -963,6 +1014,10 @@ final class FluencyPrototypeModel {
                 lastSelectedGameID: selection.game.id
             )
             practiceStore.save(rememberedPracticeState)
+            activeProfile.updateRememberedPracticeConfiguration(
+                requestedConfiguration,
+                at: startedAt
+            )
             applyDraftConfiguration(requestedConfiguration)
 
             let physicalKeyboard = forcedPhysicalKeyboardAvailability
@@ -976,6 +1031,8 @@ final class FluencyPrototypeModel {
         } catch {
             liveEngine = nil
             liveSelection = nil
+            activeProfileSessionContext = nil
+            activeExerciseTiming = nil
             journey = .browsing
             selectedDestination = .practice
             // The catalog is still healthy; this particular configuration has no
@@ -1087,6 +1144,14 @@ final class FluencyPrototypeModel {
 
     private func prepareLiveInputIfNeeded() {
         guard let engine = liveEngine else { return }
+        if (engine.phase == .awaitingSAN || engine.phase == .awaitingBoardMove),
+           let exercise = engine.currentExercise,
+           activeExerciseTiming?.exerciseIdentifier != exercise.id {
+            activeExerciseTiming = LiveExerciseTiming(
+                exerciseIdentifier: exercise.id,
+                startedAt: Date()
+            )
+        }
         if engine.phase == .awaitingSAN {
             sanEntry = ""
             liveInputState.clear()
@@ -1122,6 +1187,7 @@ final class FluencyPrototypeModel {
             liveAnimatedMove = nil
             liveBoardRevision += 1
             if assessment?.isCorrect == true {
+                recordLatestCompletedExerciseIfNeeded()
                 scheduleAutomaticCorrectAdvanceIfNeeded()
             }
         } catch {
@@ -1231,19 +1297,75 @@ final class FluencyPrototypeModel {
         practiceLength = PracticeLength(configuration.length)
     }
 
+    private func recordLatestCompletedExerciseIfNeeded() {
+        guard let context = activeProfileSessionContext,
+              let result = liveEngine?.results.last
+        else { return }
+
+        let identifier = FluencyExerciseRecord.identifier(
+            sessionID: context.id,
+            exerciseID: result.exercise.id
+        )
+        if activeProfile.exerciseRecords.contains(where: { $0.id == identifier }) {
+            if activeExerciseTiming?.exerciseIdentifier == result.exercise.id {
+                activeExerciseTiming = nil
+            }
+            return
+        }
+
+        guard let timing = activeExerciseTiming,
+              timing.exerciseIdentifier == result.exercise.id
+        else {
+            liveSessionError = "The temporary profile could not measure this exercise."
+            return
+        }
+
+        let completedAt = Date()
+        let record = FluencyExerciseRecord(
+            result: result,
+            context: context,
+            completedAt: completedAt,
+            responseTimeSeconds: timing.elapsed(at: completedAt)
+        )
+        do {
+            try activeProfile.recordExercise(record, at: completedAt)
+            activeExerciseTiming = nil
+        } catch {
+            liveSessionError = "The temporary profile could not record this exercise. \(error)"
+        }
+    }
+
     private func showLiveSummary(endedEarly: Bool) {
         guard let engine = liveEngine,
               let completion = engine.completion,
-              let gameID = liveSelection?.game.id
+              let gameID = liveSelection?.game.id,
+              let profileSessionContext = activeProfileSessionContext
         else {
             journey = .summary(endedEarly: endedEarly)
             return
         }
+        recordLatestCompletedExerciseIfNeeded()
+        let completedAt = Date()
+        do {
+            if !activeProfile.recentSessions.contains(where: { $0.id == profileSessionContext.id }) {
+                try activeProfile.recordSession(
+                    FluencySessionRecord(
+                        context: profileSessionContext,
+                        completion: completion,
+                        completedAt: completedAt
+                    ),
+                    at: completedAt
+                )
+            }
+        } catch {
+            liveSessionError = "The temporary profile could not record this session. \(error)"
+        }
+        activeExerciseTiming = nil
         completedPracticeSession = CompletedPracticeSession(
             configuration: engine.configuration,
             gameID: gameID,
             completion: completion,
-            completedAt: Date()
+            completedAt: completedAt
         )
         designScenario = endedEarly ? .summaryEarly : .summaryComplete
         journey = .summary(endedEarly: endedEarly)
@@ -1273,6 +1395,8 @@ final class FluencyPrototypeModel {
         liveEngine = nil
         completedPracticeSession = nil
         liveSelection = nil
+        activeProfileSessionContext = nil
+        activeExerciseTiming = nil
         liveChoiceSet = nil
         liveAnimatedMove = nil
         liveBoardFENOverride = nil
