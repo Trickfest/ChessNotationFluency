@@ -74,6 +74,12 @@ frames did not change. It also proved that Library keeps its game-list and
 detail columns through selection and window resizing, and that the separated
 Mac Settings row opens the native Settings window.
 
+The user completed the Step 18 hands-on review on August 21, 2026. The review
+confirmed that a completed session updates the real temporary exercise/session
+counts in Session Summary and Settings, Progress remains a truthful saved-
+history boundary, Reset Statistics remains disabled, and relaunch clears the
+temporary history as documented. Step 18 is approved and complete.
+
 The result bundles are:
 
 - `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.20_17-35-23--0400.xcresult`

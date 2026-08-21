@@ -17,7 +17,8 @@ reviewed and passed the complete cross-platform gate on August 20, 2026. Step
 17 is complete. Step 18's schema-versioned Fluency Profile domain, detailed
 exercise/session records, reproducible statistics, guarded reset semantics,
 and in-memory live integration passed the complete cross-platform gate on
-August 20, 2026. Step 18 is complete. Durable profile files, Progress history,
+August 20, 2026. The user completed its hands-on review and approved Step 18 on
+August 21, 2026. Step 18 is complete. Durable profile files, Progress history,
 and local/iCloud coordination remain Steps 19 and 20.
 
 Step 16 renames Home's one-action entry to

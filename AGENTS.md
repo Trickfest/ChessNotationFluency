@@ -26,10 +26,11 @@ The user completed hands-on review across iPhone, iPad, and Mac, and the full
 cross-platform gate passed on August 19, 2026. Step 16 is complete. Step 17's
 48-game catalog and live supporting screens received hands-on review, and its
 complete cross-platform gate passed on August 20, 2026. Step 17 is complete.
-Step 18 was explicitly authorized and completed on August 20, 2026: the
+Step 18 was explicitly authorized and implemented on August 20, 2026: the
 schema-versioned profile domain, detailed records, reproducible aggregates,
 guarded reset semantics, and temporary in-memory live integration are present,
-and the complete cross-platform gate passed. Durable profile-file storage
+and the complete cross-platform gate passed. The user completed its hands-on
+review and approved Step 18 on August 21, 2026. Durable profile-file storage
 remains Step 19 and conflict-aware activation remains Step 20.
 
 ## Approved Design Contract
