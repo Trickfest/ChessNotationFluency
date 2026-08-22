@@ -30,7 +30,12 @@ available, falls back privately on-device when iCloud is disabled, saves every
 completed exercise, and activates real history-backed screens. Step 20
 implements same-document iCloud conflict cleanup and Reset Statistics. Its
 narrow policy accepts iCloud's current whole-file representation and discards
-obsolete alternatives without custom ranking or merging.
+obsolete alternatives without custom ranking or merging. Focused validation and
+sustained hands-on intended use were accepted on August 22, 2026; the user
+waived a repeat complete cross-platform gate and marked Step 20 complete. Step
+21's approved shipping model keeps every feature available with two starter
+games and unlocks an anonymized offline full library targeting 5,000 recent
+games through one non-consumable purchase; implementation has not started.
 
 ## Architectural Principles
 
@@ -241,9 +246,19 @@ Library contains the searchable 48-game bundled catalog and permanently owns the
 affordance. Selecting a game opens Game Info; it does not start practice
 immediately or add another configuration path.
 
-Game Info contains source metadata, result, event/date when present, provenance,
-coverage features, and any later historical note. Its presentation depends on
-context:
+The 48-game catalog describes the current development implementation. Step 21
+will replace it entirely with exactly two starter games plus an entitled full
+library targeting 5,000 recent games, with a quality-constrained floor of 3,000.
+The starter catalog retains every practice choice; payment gates breadth only.
+Library will show only entitled content and identify games neutrally by opening
+and stable game number rather than shipping player usernames. Search copy will
+be `Opening or game number`.
+
+Game Info contains result, event/date when present, ratings, opening, time
+control, provenance, coverage features, and any later historical note. Shipped
+catalog records omit player usernames. The source action is labeled `View
+original on Lichess`; the external Lichess page may show the original names.
+Its presentation depends on context:
 
 - pushed from Library on iPhone
 - pushed from Library when the actual iPad Library pane cannot comfortably fit

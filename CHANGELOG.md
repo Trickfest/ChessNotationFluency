@@ -6,6 +6,14 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Documented the approved Step 21 shipping model without implementing it: two
+  fully capable starter games, a recent anonymized offline full library
+  targeting 5,000 games with a 3,000-game quality floor, and a one-time
+  non-consumable `Full Game Library` unlock. Local StoreKit testing will use
+  $1.99; App Store Connect configuration remains separately authorized.
+- Recorded Step 20 as complete on August 22, 2026. The user accepted sustained
+  hands-on intended use and explicitly waived another complete cross-platform
+  gate after the recent passing Step 19 gate.
 - Made the private iCloud profile more responsive without changing its
   automatic upload model. Launch and foreground activation ask iCloud for the
   latest remote version only while the learner is browsing. Active practice and

@@ -29,11 +29,13 @@ review with signed iPhone, iPad, and Mac builds using the same iCloud account
 then confirmed relaunch persistence, sequential cross-device synchronization,
 offline iPad practice, reconnection synchronization, and accurate aggregate
 counts. The user approved Step 19 on August 21, 2026, so it is complete. Step 20
-now implements its narrow same-document policy: accept iCloud's current
-whole-file version, validate it, remove obsolete conflict versions without
-merging, activate Reset Statistics, and complete the record-derived Home and
-Progress statistics. Focused Mac and iPhone checks pass; hands-on review and the
-later complete cross-platform gate remain.
+implements its narrow same-document policy, Reset Statistics, and the remaining
+record-derived Home and Progress statistics. Focused Mac and iPhone checks pass;
+on August 22, 2026, the user accepted sustained hands-on intended use, waived a
+repeat complete cross-platform gate, and marked Step 20 complete. Step 21's
+documented shipping plan is a free app with two complete starter games and an
+anonymized offline full library targeting 5,000 recent games behind a one-time
+non-consumable unlock; implementation has not started.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and
@@ -127,8 +129,9 @@ under an active exercise or react to its own local saves. Automatic system
 uploads remain unchanged, offline copies remain usable, and unfinished sessions
 are not restored.
 Current-version iCloud conflict cleanup, Reset Statistics, and the remaining
-record-derived Home and Progress statistics are implemented in Step 20 and
-awaiting hands-on acceptance. PGN import and purchases remain later phases.
+record-derived Home and Progress statistics are implemented and accepted as
+Step 20. Step 21 next implements the documented shipping catalog and purchase;
+PGN import remains a later phase.
 
 ## Information Architecture
 
@@ -153,8 +156,9 @@ Settings and storage management, adaptive iPhone/iPad/Mac placement, and native
   source or the App Store version and build numbers.
 - `Design/AppIcon`: selected concept source plus prior editable SVG and
   flattened design references retained for future icon iteration.
-- `ChessNotationFluencyCore/Resources/TrainingCatalog`: the manifest and 48
-  bundled Lichess PGNs used by live training.
+- `ChessNotationFluencyCore/Resources/TrainingCatalog`: the current development
+  manifest and 48 bundled Lichess PGNs used by live training. Step 21 will
+  replace this content and resource layout with the approved shipping catalogs.
 - `Tools/CatalogCurator`: an offline Swift tool that turns a Lichess CC0
   archive into reviewable PGN and manifest candidates without coupling content
   additions to session code.

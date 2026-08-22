@@ -38,13 +38,14 @@ durable Progress history. Its complete automated cross-platform gate passed on
 August 21, 2026. Hands-on same-account review then confirmed iPhone-to-iPad-to-
 Mac history synchronization, offline iPad practice and later synchronization,
 and accurate aggregate counts. The user approved Step 19 on August 21, 2026;
-Step 19 is complete. Step 20's deliberately narrow same-document policy is now
-implemented and awaiting hands-on review: accept iCloud's coordinated current
-whole-file representation, validate it, remove obsolete conflict versions
-without custom ranking or merging, activate Reset Statistics, and derive the
-remaining Home and Progress statistics from durable records. The focused Mac
-unit suite and two focused iPhone functional journeys pass; the complete
-cross-platform gate remains a later checkpoint.
+Step 19 is complete. Step 20's deliberately narrow same-document policy, Reset
+Statistics, and remaining record-derived Home and Progress surfaces passed
+focused Mac and iPhone checks. On August 22, 2026, the user accepted sustained
+hands-on intended use, explicitly waived another complete cross-platform gate
+after the recent passing Step 19 gate, and marked Step 20 complete. Step 21's
+approved plan replaces the development catalog with two complete starter games
+and a recent anonymized full library targeting 5,000 games, unlocked by a
+one-time non-consumable purchase; implementation has not started.
 
 ## Approved Design Contract
 
@@ -62,9 +63,11 @@ The approved design fixtures remain available as an explicit debug mode while
 ordinary launches use live catalog-backed behavior. Step 19 owns durable profile
 placement. Step 20 implements current-version iCloud conflict cleanup, Reset
 Statistics, and the remaining history-backed supporting statistics without
-custom version ranking or record merging. Purchases and content
-unlocks remain deferred until their later documented phases. Material changes
-to the approved layout or interaction model require renewed user review.
+custom version ranking or record merging. Step 21 is the approved purchase and
+catalog milestone: two starter games remain fully functional, while StoreKit 2
+governs a one-time `Full Game Library` unlock for the anonymized full catalog.
+Material changes to the approved layout or interaction model require renewed
+user review.
 
 ## Architecture Boundary
 

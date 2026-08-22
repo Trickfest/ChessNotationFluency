@@ -354,8 +354,9 @@ private ubiquity container automatically; signed-out or iCloud-disabled launches
 use private Application Support storage. An indeterminate iCloud state with no
 usable local profile must show Retry and must not create a replacement history.
 Step 20 implements current-version iCloud conflict cleanup, Reset Statistics,
-and the remaining record-derived Home and Progress statistics. PGN import and
-purchases remain later phases. The permanent `Import PGN` control should still
+and the remaining record-derived Home and Progress statistics. Step 21's
+documented purchase and shipping-catalog work is not yet implemented; PGN import
+remains a later phase. The permanent `Import PGN` control should still
 present the future-feature explanation. Reset Statistics becomes available only
 when saved history exists and the app can validate the coordinated current
 profile before removing obsolete conflict versions.
@@ -449,9 +450,10 @@ conflicts are excluded.
 
 ## Step 20 Current-Version Cleanup And Reset Evidence
 
-Status: Implemented on August 21, 2026 and through focused validation. Hands-on
-sequential-device/reset review and the later complete cross-platform gate remain
-before Step 20 is accepted as complete.
+Status: Complete on August 22, 2026. The implementation passed the focused
+validation below, and the user accepted sustained hands-on intended use as the
+checkpoint. The user explicitly waived another complete cross-platform gate
+after the recent passing Step 19 gate and accepted the residual validation risk.
 
 The Mac unit suite passed 107 of 107 tests. Its focused store coverage proves
 that a valid coordinated current iCloud profile is retained while obsolete
@@ -482,6 +484,16 @@ Result bundles:
 
 - `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.21_16-43-10--0400.xcresult`
 - `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.21_16-44-22--0400.xcresult`
+
+## Step 21 Planned Validation Boundary
+
+Step 21 is documented but not implemented. Its focused validation must cover
+curator reproducibility, catalog integrity and anonymity, starter/full
+eligibility, packed-resource lookup, immediate-repeat avoidance, verified
+StoreKit entitlement and restoration states, and entitled Library behavior.
+After those focused checks, stop for manual review. Do not run the complete
+cross-platform gate unless the user requests it, and do not treat App Store
+Connect configuration as locally authorized work.
 
 ### Deferred Physical-Device And Keyboard Checks
 
