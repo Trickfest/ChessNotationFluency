@@ -186,10 +186,11 @@ Review an ordinary launch on the available platforms:
    selected-side exercises in either focused mode while the other ply remains
    automatic. The fixed board, move strip, and response deck must not jump when
    Mixed changes direction.
-4. Change Customize Practice and leave without starting; Home must retain the
-   earlier setup. Start successfully, relaunch, and confirm Home now remembers
-   the new setup. `Practice Again` must reuse it and choose a different eligible
-   game when possible.
+4. Change Customize Practice and leave without starting; Home must immediately
+   show the new setup. Relaunch and confirm Home still remembers it. Confirm
+   Full Game clears a previously selected phase to the initial-position setup.
+   `Practice Again` must reuse the setup and choose a different eligible game
+   when possible.
 5. Confirm Opening starts at the initial position. For Black, White's first move
    is the orientation/Watch & Write ply before Black's first selected-side move.
    Middlegame and Endgame must still begin from their curated real-game context.
@@ -352,12 +353,12 @@ Settings surfaces reopen the resulting history. iCloud-capable launches use the
 private ubiquity container automatically; signed-out or iCloud-disabled launches
 use private Application Support storage. An indeterminate iCloud state with no
 usable local profile must show Retry and must not create a replacement history.
-Same-document iCloud conflict cleanup, PGN import, purchases, and Reset
-Statistics activation remain later phases.
-The permanent `Import PGN` control should still present the future-feature
-explanation. Reset Statistics must remain unavailable outside its explicit
-design preview until Step 20 can inspect and resolve the latest iCloud file
-version safely.
+Step 20 implements current-version iCloud conflict cleanup, Reset Statistics,
+and the remaining record-derived Home and Progress statistics. PGN import and
+purchases remain later phases. The permanent `Import PGN` control should still
+present the future-feature explanation. Reset Statistics becomes available only
+when saved history exists and the app can validate the coordinated current
+profile before removing obsolete conflict versions.
 
 ## Step 18 Profile-Domain Evidence
 
@@ -422,7 +423,12 @@ For a future signed regression pass, verify in order:
 2. Open the app on the second and third devices and confirm the same saved
    exercise/session counts appear without a picker or profile choice.
 3. Add one session sequentially on each device and confirm the next device sees
-   it after iCloud synchronization.
+   it after iCloud synchronization. Leave the receiving app installed and
+   backgrounded rather than force-quitting it; bringing it active while browsing
+   should request the newest remote representation and update Home/Progress
+   without a relaunch. Background and restore the app during an active practice
+   session and again on Session Summary; both should retain their existing
+   session state and defer the remote refresh until a later browsing activation.
 4. Make an iCloud representation available offline, disconnect networking,
    complete a session, relaunch, and confirm the history remains usable.
 5. After cloud history exists, sign out of or disable iCloud and confirm the
@@ -435,9 +441,47 @@ For a future signed regression pass, verify in order:
    is available, confirm the app presents Retry and never creates a second local
    history.
 
-Do not treat these sequential checks as Step 20 conflict validation. Concurrent
-offline edits, `NSFileVersion` conflict selection/cleanup, history-generation
-precedence, and enabled Reset Statistics remain Step 20.
+Do not treat these sequential checks as proof of a manufactured real-device
+conflict. Step 20 accepts iCloud's current whole-file representation, removes
+obsolete `NSFileVersion` alternatives after validating it, and enables Reset
+Statistics; custom conflict ranking and deliberately induced real-device
+conflicts are excluded.
+
+## Step 20 Current-Version Cleanup And Reset Evidence
+
+Status: Implemented on August 21, 2026 and through focused validation. Hands-on
+sequential-device/reset review and the later complete cross-platform gate remain
+before Step 20 is accepted as complete.
+
+The Mac unit suite passed 107 of 107 tests. Its focused store coverage proves
+that a valid coordinated current iCloud profile is retained while obsolete
+versions are removed, an invalid current profile prevents cleanup, cleanup
+failure does not replace current history, confirmed reset preserves identity and
+remembered practice choices, active-practice reset is refused, and reset cleanup
+failure leaves history unchanged. Record-derived statistics coverage also
+checks the new direction, answer-method, mode, perspective, and notation-feature
+performance slices.
+
+Two focused iPhone 17 Pro simulator functional journeys passed. One completed a
+three-exercise session, relaunched, and found both the Home trend card and the
+Progress practice/feature/error breakdowns. The other created durable history,
+confirmed Reset Statistics in Settings, verified the action became unavailable
+after the reset, and confirmed Progress returned to its truthful empty state.
+
+On August 22, a focused 18-test Mac profile-store run passed after adding
+coverage that replaces the current iCloud file externally and verifies a
+coordinated reload adopts that delivered representation. Mac and iPhone 17 Pro
+simulator builds also pass with the browsing-only launch/foreground fetch. The
+short-lived file presenter experiment was removed because it reacted to the
+app's own exercise writes and caused practice latency. Actual delivery timing
+and the safe active-session deferral remain a signed, same-account device review
+because the simulator does not provide representative iCloud document
+propagation.
+
+Result bundles:
+
+- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.21_16-43-10--0400.xcresult`
+- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.21_16-44-22--0400.xcresult`
 
 ### Deferred Physical-Device And Keyboard Checks
 

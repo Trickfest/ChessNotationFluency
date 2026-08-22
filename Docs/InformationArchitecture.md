@@ -27,8 +27,10 @@ and passed the complete cross-platform gate on August 20, 2026. Step 18 added
 the schema-versioned profile model. Step 19 makes that one profile durable in
 hidden app-managed storage, reopens it automatically, uses private iCloud when
 available, falls back privately on-device when iCloud is disabled, saves every
-completed exercise, and activates real history-backed screens. Step 20 still
-owns same-document iCloud version-conflict cleanup and Reset Statistics.
+completed exercise, and activates real history-backed screens. Step 20
+implements same-document iCloud conflict cleanup and Reset Statistics. Its
+narrow policy accepts iCloud's current whole-file representation and discards
+obsolete alternatives without custom ranking or merging.
 
 ## Architectural Principles
 
@@ -133,6 +135,17 @@ local profile using the app-recorded history timestamp and deterministic UUID
 tie breaker. When iCloud becomes available again, the winning local history is
 validated and promoted automatically.
 
+On launch and each transition back to the active scene, the app asks iCloud for
+the latest remote representation before performing a coordinated profile
+reload only when the learner is in the browsing shell. An active practice
+session and its summary retain their in-memory profile state; returning to them
+does not introduce a remote profile underneath an unfinished or just-completed
+session. The app does not continuously observe the document because local
+exercise saves would otherwise be mistaken for incoming changes. Explicit
+fetch failures are nonfatal: the downloaded representation stays active and the
+system continues its automatic synchronization. Version 1 does not expose
+upload diagnostics or a manual sync control.
+
 ### Temporarily unavailable active profile
 
 An unavailable active profile is a blocking recovery surface, not a toast over
@@ -183,10 +196,10 @@ Permanent placement:
 
 Start Practice starts a fresh Training session immediately when remembered settings and the
 active profile are valid. Profile recovery, not a configuration sheet, handles
-invalid prerequisites. The remembered setup changes only when the learner
-actually starts a configured session; casually editing and leaving Practice does
-not change Home. `Practice Again` reuses the same setup and chooses a different
-eligible game when possible.
+invalid prerequisites. Each valid choice made in Practice immediately updates
+and persists the remembered Home setup; Start Practice starts that setup but is
+not a Save button. `Practice Again` reuses the same setup and chooses a
+different eligible game when possible.
 
 ### Full practice configuration
 
@@ -205,7 +218,9 @@ omitted for Full Game because a complete game always starts at the initial
 position. `Start Practice` is
 the one primary action and stays reachable without scrolling through unrelated
 settings. Configuration changes do not alter the active profile or Library.
-Starting a session commits the valid configuration as the next Home preset.
+Each change immediately commits the normalized valid configuration as the next
+Home preset. For example, choosing Full Game also persists `Any` as the phase
+because a complete game starts at the initial position.
 
 ### Progress
 
@@ -315,6 +330,12 @@ Both actions remain pinned in the sheet's bottom action area while descriptive
 content adapts or scrolls, so neither action is clipped at the default iPad
 presentation height.
 
+Ending an untouched session is a cancellation: it returns to the browsing
+screen from which practice began, shows no zero-value summary, and creates no
+recent-session history. Once the learner has made an attempt or completed an
+exercise, the existing safe early-exit summary remains available; only completed
+exercises become durable profile history.
+
 Ending early proceeds to Session Summary; it never drops directly to Home.
 This makes the saved result visible and prevents an ambiguous destructive
 dismissal. Interactive dismissal of Training is disabled; dismissing the Pause
@@ -353,19 +374,20 @@ hierarchy is:
 
 - **Profile & Storage:** active profile, automatic private local/iCloud status,
   saved exercise count, recent-session count, and schema version
-- **Practice Data:** the future Reset Statistics action, disabled until Step 20
+- **Practice Data:** the confirmed Reset Statistics action activated in Step 20
 - **About:** version, acknowledgements, privacy, and content attribution
 
 Mode, perspective, answer method, phase, and session length are not duplicated
-as Settings controls; the most recent valid choices in Practice become the next
-Start Practice configuration only after a session actually starts. Keypad visibility is likewise controlled in the
+as Settings controls; the most recent valid choices in Practice immediately
+become the next Start Practice configuration. Keypad visibility is likewise controlled in the
 typed training surface rather than duplicated as an app-wide setting.
 
 There is no profile-management detail, document browser, or move control. The
 app promotes a legitimate local fallback automatically when iCloud becomes
 available. Settings reports that outcome without making the learner manage a
-file. Step 20's destructive reset will require confirmation and conflict-aware
-coordination; there is no record-level automatic merge.
+file. Step 20's destructive reset requires confirmation and a coordinated,
+validated current profile. iCloud chooses that current whole-file version; the
+app removes obsolete alternatives without record-level merging.
 
 ## Platform Placement
 
@@ -485,7 +507,7 @@ does not create additional product windows or documents.
 | Start Practice | Home action that uses the displayed remembered configuration, bypasses configuration, and enters a fresh Training session |
 | Full practice configuration | Stable Practice destination with five ordered dimensions |
 | Training screen | Focused journey replacing tabs/sidebar, with an in-session keypad visibility override |
-| Pause and safe early exit | Leading toolbar Pause; modal Resume or End Practice; early exit proceeds to Summary |
+| Pause and safe early exit | Leading toolbar Pause; modal Resume or End Practice; an untouched session returns to its launch screen, otherwise early exit proceeds to Summary |
 | Session summary | Focused successor with Done, repeat, Progress, and Game Info |
 | Progress with and without history | Two states of one Progress destination |
 | Game Info | Library detail or contextual sheet without interrupting practice |

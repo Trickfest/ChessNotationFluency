@@ -218,6 +218,8 @@ final class FluencyPrototypeModel {
     private(set) var profileStoragePlacement: FluencyProfileStoragePlacement?
     private(set) var isProfileWaitingForICloud = false
     private(set) var completedPracticeSession: CompletedPracticeSession?
+    private(set) var isResettingStatistics = false
+    private(set) var resetStatisticsFailureMessage: String?
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
@@ -227,6 +229,7 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var profileStore: FluencyProfileDocumentStore?
     @ObservationIgnored private var isFunctionalTest = false
     @ObservationIgnored private var isPreparingProfile = false
+    @ObservationIgnored private var isRefreshingProfileFromICloud = false
     @ObservationIgnored private var functionalGameID: String?
     @ObservationIgnored private var functionalCheckpointID: String?
     @ObservationIgnored private var forcedPhysicalKeyboardAvailability: Bool?
@@ -275,6 +278,27 @@ final class FluencyPrototypeModel {
 
     var isLiveTrainingSession: Bool {
         !isUsingDesignFixtures && liveEngine != nil
+    }
+
+    var canResetStatistics: Bool {
+        if isUsingDesignFixtures { return true }
+        return profileStore != nil
+            && journey == .browsing
+            && activeProfile.hasPracticeHistory
+            && !isResettingStatistics
+    }
+
+    var resetStatisticsAvailabilityDetail: String {
+        if isUsingDesignFixtures {
+            return "This fixture previews the active-profile reset. It does not delete data."
+        }
+        if journey != .browsing {
+            return "Finish or end the current practice session before resetting statistics."
+        }
+        if !activeProfile.hasPracticeHistory {
+            return "There is no practice history to reset."
+        }
+        return "Reset permanently deletes saved exercises and recent sessions. Your profile and practice choices are kept."
     }
 
     var liveSessionPhase: String {
@@ -434,6 +458,31 @@ final class FluencyPrototypeModel {
         practiceSummary(for: rememberedPracticeState.configuration)
     }
 
+    func updatePracticeDirection(_ newDirection: PracticeDirection) {
+        direction = newDirection
+        rememberCurrentPracticeConfiguration()
+    }
+
+    func updatePracticePerspective(_ newPerspective: PracticePerspective) {
+        perspective = newPerspective
+        rememberCurrentPracticeConfiguration()
+    }
+
+    func updatePracticeAnswerMethod(_ newAnswerMethod: PracticeAnswerMethod) {
+        answerMethod = newAnswerMethod
+        rememberCurrentPracticeConfiguration()
+    }
+
+    func updatePracticePhase(_ newPhase: PracticePhase) {
+        phase = newPhase
+        rememberCurrentPracticeConfiguration()
+    }
+
+    func updatePracticeLength(_ newLength: PracticeLength) {
+        practiceLength = newLength
+        rememberCurrentPracticeConfiguration()
+    }
+
     private func practiceSummary(for configuration: TrainingSessionConfiguration) -> String {
         var values = [practiceDirection(configuration.mode).rawValue,
                       configuration.perspective == .white ? "White" : "Black"]
@@ -542,6 +591,12 @@ final class FluencyPrototypeModel {
             cancelLiveMoveReplay()
             cancelAutomaticCorrectAdvance()
             presentationTask?.cancel()
+
+            guard liveEngine?.hasLearnerActivity == true else {
+                cancelUntouchedLivePractice()
+                return
+            }
+
             liveEngine?.finishEarly()
 
             let endedEarly = liveEngine?.completion?.reason == .stoppedEarly
@@ -552,6 +607,19 @@ final class FluencyPrototypeModel {
         isPausePresented = false
         designScenario = .summaryEarly
         journey = .summary(endedEarly: true)
+    }
+
+    private func cancelUntouchedLivePractice() {
+        liveEngine?.finishEarly()
+        isPausePresented = false
+        liveSessionGeneration &+= 1
+        liveEngine = nil
+        liveChoiceSet = nil
+        liveAnimatedMove = nil
+        activeProfileSessionContext = nil
+        activeExerciseTiming = nil
+        completedPracticeSession = nil
+        journey = .browsing
     }
 
     func completeFixtureExercise() {
@@ -1048,10 +1116,107 @@ final class FluencyPrototypeModel {
         }
     }
 
+    /// Requests iCloud's latest server representation on launch or foreground
+    /// activation, but only while the learner is browsing. Active practice and
+    /// its summary keep ownership of their in-memory profile state until a
+    /// later safe activation. Network or provider failures do not invalidate
+    /// the downloaded copy; normal iCloud synchronization remains active.
+    func refreshProfileFromICloudIfAvailable() async {
+        guard !isUsingDesignFixtures,
+              journey == .browsing,
+              let profileStore,
+              profileStore.placement == .iCloud,
+              !isPreparingProfile,
+              !isResettingStatistics,
+              !isRefreshingProfileFromICloud
+        else { return }
+
+        isRefreshingProfileFromICloud = true
+        defer { isRefreshingProfileFromICloud = false }
+
+        do {
+            _ = try await FileManager.default.fetchLatestRemoteVersionOfItem(
+                at: profileStore.profileURL
+            )
+        } catch {
+            // Offline and temporarily unreachable iCloud states are expected.
+            // The downloaded document remains usable and automatic sync keeps
+            // trying, so an explicit fetch failure is intentionally nonfatal.
+        }
+
+        guard self.profileStore === profileStore,
+              journey == .browsing,
+              !isResettingStatistics
+        else { return }
+        reloadProfile(from: profileStore)
+    }
+
+    private func reloadProfile(from profileStore: FluencyProfileDocumentStore) {
+        guard self.profileStore === profileStore else { return }
+
+        do {
+            let reloadedProfile = try profileStore.reload()
+            guard self.profileStore === profileStore else { return }
+
+            activeProfile = reloadedProfile
+            profileStoragePlacement = profileStore.placement
+            isProfileWaitingForICloud = profileStore.isAwaitingICloud
+            rememberedPracticeState.configuration = reloadedProfile.rememberedPracticeConfiguration
+            practiceStore.save(rememberedPracticeState)
+            if journey == .browsing {
+                applyDraftConfiguration(rememberedPracticeState.configuration)
+            }
+            if profileGateState == .unavailable {
+                profileGateState = nil
+            }
+        } catch {
+            liveSessionError = "The Fluency Profile could not refresh from iCloud. \(error)"
+            if journey == .browsing {
+                profileGateState = .unavailable
+            }
+        }
+    }
+
     func retryProfileResolution() {
         Task { @MainActor [weak self] in
             await self?.prepareProfileIfNeeded(forceRefresh: true)
         }
+    }
+
+    func resetStatistics() async {
+        guard !isUsingDesignFixtures,
+              let profileStore,
+              journey == .browsing,
+              !isResettingStatistics
+        else { return }
+
+        isResettingStatistics = true
+        resetStatisticsFailureMessage = nil
+        defer { isResettingStatistics = false }
+
+        let expectedIdentifier = activeProfile.identifier
+        do {
+            _ = try await Task.detached {
+                try profileStore.resetStatistics(
+                    expectedProfileIdentifier: expectedIdentifier,
+                    isPracticeSessionActive: false
+                )
+            }.value
+            activeProfile = profileStore.profile
+            liveSessionError = nil
+        } catch {
+            resetStatisticsFailureMessage = "The current profile could not be verified and reset. No practice history was deleted. Please try again."
+        }
+    }
+
+    func retryResetStatistics() {
+        Task { @MainActor [weak self] in
+            await self?.resetStatistics()
+        }
+    }
+
+    func clearResetStatisticsFailure() {
+        resetStatisticsFailureMessage = nil
     }
 
     func completeOnboarding() {
@@ -1409,6 +1574,32 @@ final class FluencyPrototypeModel {
         answerMethod = configuration.answerMethod == .typed ? .type : .multipleChoice
         phase = practicePhase(configuration.phase)
         practiceLength = PracticeLength(configuration.length)
+    }
+
+    private func rememberCurrentPracticeConfiguration() {
+        let configuration = coreConfiguration
+
+        // TrainingSessionConfiguration owns cross-field normalization. In
+        // particular, choosing Full Game changes the persisted phase to Any.
+        applyDraftConfiguration(configuration)
+
+        guard !isUsingDesignFixtures,
+              profileStore != nil,
+              journey == .browsing,
+              configuration != rememberedPracticeState.configuration
+        else { return }
+
+        rememberedPracticeState.configuration = configuration
+        practiceStore.save(rememberedPracticeState)
+
+        do {
+            try updatePersistedProfile { profile in
+                profile.updateRememberedPracticeConfiguration(configuration)
+            }
+            liveSessionError = nil
+        } catch {
+            liveSessionError = "The Fluency Profile could not save these practice choices. \(error)"
+        }
     }
 
     @discardableResult

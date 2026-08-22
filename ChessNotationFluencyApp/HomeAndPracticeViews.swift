@@ -4,6 +4,34 @@ struct HomeView: View {
     @Bindable var model: FluencyPrototypeModel
     private let buildIdentity = ApplicationBuildIdentity.current
 
+    private var liveRhythmMetrics: [FluencyMetricValue] {
+        let statistics = model.activeProfile.statistics
+        let firstTry = statistics.completedExerciseCount > 0
+            ? Int((Double(statistics.firstTryCount) / Double(statistics.completedExerciseCount) * 100).rounded())
+            : 0
+        let median = statistics.medianResponseTimeSeconds
+            .map { String(format: "%.1fs", $0) }
+            ?? "—"
+        return [
+            FluencyMetricValue("\(firstTry)%", label: "First try"),
+            FluencyMetricValue(median, label: "Median"),
+            FluencyMetricValue("\(statistics.completedExerciseCount)", label: "Exercises"),
+        ]
+    }
+
+    private var lastPracticeDescription: String? {
+        guard let session = model.activeProfile.recentSessions.max(by: { $0.completedAt < $1.completedAt }) else {
+            return nil
+        }
+        let mode = switch session.configuration.mode {
+        case .mixed: "Mixed"
+        case .boardToSAN: "Watch & Write"
+        case .sanToBoard: "Read & Play"
+        }
+        let side = session.configuration.perspective == .white ? "White" : "Black"
+        return "\(mode) · \(side)"
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
@@ -74,19 +102,39 @@ struct HomeView: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .center)
                 } else {
-                    FluencySection("Ready for practice") {
-                        Label(
-                            "\(model.trainingCatalog?.games.count ?? 0) included games are available offline.",
-                            systemImage: "books.vertical"
-                        )
-                        .font(.headline)
+                    if model.activeProfile.hasPracticeHistory {
+                        FluencySection("Your recent rhythm") {
+                            AdaptiveMetricRow(metrics: liveRhythmMetrics)
 
-                        Text("Saved history and long-term statistics arrive with Fluency Profiles. Until then, each completed session still has an accurate summary.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                            if let lastPracticeDescription {
+                                Divider()
+
+                                HStack {
+                                    Label("Last practiced", systemImage: "clock")
+                                        .foregroundStyle(.secondary)
+                                    Spacer()
+                                    Text(lastPracticeDescription)
+                                        .font(.subheadline.weight(.medium))
+                                }
+                                .font(.subheadline)
+                            }
+                        }
+                        .accessibilityIdentifier("home-profile-trends")
+                    } else {
+                        FluencySection("Ready for practice") {
+                            Label(
+                                "\(model.trainingCatalog?.games.count ?? 0) included games are available offline.",
+                                systemImage: "books.vertical"
+                            )
+                            .font(.headline)
+
+                            Text("Complete a practice session to begin building your saved history and long-term statistics.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityIdentifier("home-catalog-summary")
                     }
-                    .accessibilityIdentifier("home-catalog-summary")
                 }
             }
             .frame(maxWidth: FluencyDesign.contentWidth)
@@ -159,7 +207,7 @@ struct PracticeConfigurationView: View {
             FluencyPageHeader(
                 eyebrow: "Practice",
                 title: "Choose how you want to think.",
-                detail: compactVertically ? "" : "A successful start becomes the setup shown on Home."
+                detail: compactVertically ? "" : "Your choices become the setup shown on Home."
             )
 
             if model.isPracticeUnavailable {
@@ -283,21 +331,21 @@ struct PracticeConfigurationView: View {
             direction: direction,
             isSelected: model.direction == direction
         ) {
-            model.direction = direction
+            model.updatePracticeDirection(direction)
         }
     }
 
     @ViewBuilder
     private var perspectivePicker: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            Picker("Perspective", selection: $model.perspective) {
+            Picker("Perspective", selection: practicePerspectiveBinding) {
                 ForEach(PracticePerspective.allCases) { perspective in
                     Text(perspective.rawValue).tag(perspective)
                 }
             }
             .pickerStyle(.menu)
         } else {
-            Picker("Perspective", selection: $model.perspective) {
+            Picker("Perspective", selection: practicePerspectiveBinding) {
                 ForEach(PracticePerspective.allCases) { perspective in
                     Text(perspective.rawValue).tag(perspective)
                 }
@@ -309,7 +357,7 @@ struct PracticeConfigurationView: View {
     @ViewBuilder
     private var answerPicker: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            Picker("Answer method", selection: $model.answerMethod) {
+            Picker("Answer method", selection: practiceAnswerMethodBinding) {
                 ForEach(PracticeAnswerMethod.allCases) { method in
                     Text(method.rawValue).tag(method)
                 }
@@ -317,7 +365,7 @@ struct PracticeConfigurationView: View {
             .pickerStyle(.menu)
             .accessibilityIdentifier("answer-method")
         } else {
-            Picker("Answer method", selection: $model.answerMethod) {
+            Picker("Answer method", selection: practiceAnswerMethodBinding) {
                 ForEach(PracticeAnswerMethod.allCases) { method in
                     Text(method.rawValue).tag(method)
                 }
@@ -330,14 +378,14 @@ struct PracticeConfigurationView: View {
     @ViewBuilder
     private var phasePicker: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            Picker("Starting phase", selection: $model.phase) {
+            Picker("Starting phase", selection: practicePhaseBinding) {
                 ForEach(PracticePhase.allCases) { phase in
                     Text(phase.rawValue).tag(phase)
                 }
             }
             .pickerStyle(.menu)
         } else {
-            Picker("Starting phase", selection: $model.phase) {
+            Picker("Starting phase", selection: practicePhaseBinding) {
                 ForEach(PracticePhase.allCases) { phase in
                     Text(phase.rawValue).tag(phase)
                 }
@@ -349,20 +397,48 @@ struct PracticeConfigurationView: View {
     @ViewBuilder
     private var lengthPicker: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            Picker("Session length", selection: $model.practiceLength) {
+            Picker("Session length", selection: practiceLengthBinding) {
                 ForEach(PracticeLength.allCases) { length in
                     Text(length.rawValue).tag(length)
                 }
             }
             .pickerStyle(.menu)
         } else {
-            Picker("Session length", selection: $model.practiceLength) {
+            Picker("Session length", selection: practiceLengthBinding) {
                 ForEach(PracticeLength.allCases) { length in
                     Text(length.rawValue).tag(length)
                 }
             }
             .pickerStyle(.segmented)
         }
+    }
+
+    private var practicePerspectiveBinding: Binding<PracticePerspective> {
+        Binding(
+            get: { model.perspective },
+            set: { model.updatePracticePerspective($0) }
+        )
+    }
+
+    private var practiceAnswerMethodBinding: Binding<PracticeAnswerMethod> {
+        Binding(
+            get: { model.answerMethod },
+            set: { model.updatePracticeAnswerMethod($0) }
+        )
+    }
+
+    private var practicePhaseBinding: Binding<PracticePhase> {
+        Binding(
+            get: { model.phase },
+            set: { model.updatePracticePhase($0) }
+        )
+    }
+
+    private var practiceLengthBinding: Binding<PracticeLength> {
+        Binding(
+            get: { model.practiceLength },
+            set: { model.updatePracticeLength($0) }
+        )
     }
 }
 

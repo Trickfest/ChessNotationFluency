@@ -268,8 +268,11 @@ final class TrainingSessionEngineTests: XCTestCase {
 
     func testSafeEarlyCompletionPreservesCompletedResults() throws {
         var engine = try makeEngine(direction: .boardToSAN, perspective: .white)
+        XCTAssertFalse(engine.hasLearnerActivity)
         try engine.advancePresentation()
+        XCTAssertFalse(engine.hasLearnerActivity)
         try engine.submitSAN("e4")
+        XCTAssertTrue(engine.hasLearnerActivity)
         engine.finishEarly()
 
         XCTAssertEqual(engine.phase, .completed)

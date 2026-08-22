@@ -38,8 +38,13 @@ durable Progress history. Its complete automated cross-platform gate passed on
 August 21, 2026. Hands-on same-account review then confirmed iPhone-to-iPad-to-
 Mac history synchronization, offline iPad practice and later synchronization,
 and accurate aggregate counts. The user approved Step 19 on August 21, 2026;
-Step 19 is complete. Same-document iCloud conflict handling and Reset Statistics
-activation remain Step 20.
+Step 19 is complete. Step 20's deliberately narrow same-document policy is now
+implemented and awaiting hands-on review: accept iCloud's coordinated current
+whole-file representation, validate it, remove obsolete conflict versions
+without custom ranking or merging, activate Reset Statistics, and derive the
+remaining Home and Progress statistics from durable records. The focused Mac
+unit suite and two focused iPhone functional journeys pass; the complete
+cross-platform gate remains a later checkpoint.
 
 ## Approved Design Contract
 
@@ -55,8 +60,9 @@ Step 15 checkpoint includes:
 
 The approved design fixtures remain available as an explicit debug mode while
 ordinary launches use live catalog-backed behavior. Step 19 owns durable profile
-placement and ordinary history-backed supporting screens; Step 20 owns iCloud
-version-conflict cleanup and Reset Statistics activation. Purchases and content
+placement. Step 20 implements current-version iCloud conflict cleanup, Reset
+Statistics, and the remaining history-backed supporting statistics without
+custom version ranking or record merging. Purchases and content
 unlocks remain deferred until their later documented phases. Material changes
 to the approved layout or interaction model require renewed user review.
 
@@ -71,6 +77,10 @@ to the approved layout or interaction model require renewed user review.
   requirements when doing so.
 - Do not add Stockfish, Arasan, or another chess engine. Version 1 is an
   offline, curated-PGN training tool.
+- Before the first public release, do not add compatibility migrations for
+  development-only profile formats or behavior unless the user explicitly
+  requests one. Reinstalling or resetting development data is acceptable; add
+  durable migration policy when released builds make it necessary.
 - Preserve the sibling dependency during local development unless the user
   explicitly requests a remote package dependency.
 

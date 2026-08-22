@@ -29,11 +29,14 @@ review with signed iPhone, iPad, and Mac builds using the same iCloud account
 then confirmed relaunch persistence, sequential cross-device synchronization,
 offline iPad practice, reconnection synchronization, and accurate aggregate
 counts. The user approved Step 19 on August 21, 2026, so it is complete. Step 20
-still owns same-document iCloud version-conflict cleanup and activation of Reset
-Statistics.
+now implements its narrow same-document policy: accept iCloud's current
+whole-file version, validate it, remove obsolete conflict versions without
+merging, activate Reset Statistics, and complete the record-derived Home and
+Progress statistics. Focused Mac and iPhone checks pass; hands-on review and the
+later complete cross-platform gate remain.
 
 Step 16 renames Home's one-action entry to
-`Start Practice`, remembers the last successfully started configuration, and
+`Start Practice`, remembers the current Practice choices, and
 adds Mixed beside the two focused modes. Mixed uses SAN-to-Board for the selected
 side and Board-to-SAN for the opponent. Length becomes 3, 5, or 10 full-move
 rounds, plus Full Game from the initial position. Version 1 does not restore an
@@ -105,8 +108,9 @@ App Store release. No license or public reuse grant is offered at this stage.
 - App-specific sessions, grading, catalog selection, persistence, and product
   UI stay in this repository.
 
-Step 16 stores the last successfully started practice configuration and last
-selected game for predictable Start Practice and immediate-repeat avoidance.
+The app stores the current Practice configuration as each choice changes and
+stores the last selected game for predictable Start Practice and
+immediate-repeat avoidance.
 Steps 18 and 19 record completed exercises and session summaries into one
 schema-versioned profile, including exact answer, attempt, timing, feature, and
 error facts from which statistics are reconstructed. The profile is saved
@@ -116,9 +120,15 @@ If iCloud becomes definitively unavailable after a cloud profile was active,
 the app carries the validated downloaded profile into Application Support and
 reconciles it with any existing local copy by history timestamp and UUID. The
 app reopens the resulting profile automatically; no user-visible profile file
-or location picker is exposed. Unfinished sessions are not restored.
-Same-document iCloud conflict cleanup, Reset Statistics activation, PGN import,
-and purchases remain later phases.
+or location picker is exposed. On launch or a return to the foreground, the app
+explicitly asks iCloud for the latest remote representation only when no
+practice session or session summary is active. It does not reload the profile
+under an active exercise or react to its own local saves. Automatic system
+uploads remain unchanged, offline copies remain usable, and unfinished sessions
+are not restored.
+Current-version iCloud conflict cleanup, Reset Statistics, and the remaining
+record-derived Home and Progress statistics are implemented in Step 20 and
+awaiting hands-on acceptance. PGN import and purchases remain later phases.
 
 ## Information Architecture
 

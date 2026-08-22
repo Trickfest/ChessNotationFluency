@@ -232,6 +232,9 @@ public struct TrainingSessionEngine: Sendable {
     public var currentDirection: TrainingDirection? { currentExercise?.direction }
     public var requestedRoundCount: Int { input.requestedRoundCount }
     public var requestedExerciseCount: Int { input.exercises.count }
+    public var hasLearnerActivity: Bool {
+        !results.isEmpty || !attemptsForCurrentExercise.isEmpty
+    }
     public var completedRoundCount: Int {
         input.roundEndIndices.filter { $0 < appliedRecordCount }.count
     }

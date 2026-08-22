@@ -54,6 +54,71 @@ struct ProgressPreviewView: View {
             }
     }
 
+    private var livePracticeBreakdowns: [ProgressBreakdownItem] {
+        let statistics = model.activeProfile.statistics
+        var items: [ProgressBreakdownItem] = []
+        items += TrainingDirection.allCases.compactMap { direction in
+            statistics.directionPerformance[direction].map {
+                ProgressBreakdownItem(
+                    id: "direction-\(direction.rawValue)",
+                    label: direction.progressLabel,
+                    statistics: $0
+                )
+            }
+        }
+        items += TrainingAnswerMethod.allCases.compactMap { method in
+            statistics.answerMethodPerformance[method].map {
+                ProgressBreakdownItem(
+                    id: "answer-\(method.rawValue)",
+                    label: method.progressLabel,
+                    statistics: $0
+                )
+            }
+        }
+        items += TrainingMode.allCases.compactMap { mode in
+            statistics.sessionModePerformance[mode].map {
+                ProgressBreakdownItem(
+                    id: "mode-\(mode.rawValue)",
+                    label: mode.progressLabel,
+                    statistics: $0
+                )
+            }
+        }
+        items += TrainingPerspective.allCases.compactMap { perspective in
+            statistics.perspectivePerformance[perspective].map {
+                ProgressBreakdownItem(
+                    id: "perspective-\(perspective.rawValue)",
+                    label: perspective.progressLabel,
+                    statistics: $0
+                )
+            }
+        }
+        return items
+    }
+
+    private var liveFeatureBreakdowns: [ProgressBreakdownItem] {
+        let performance = model.activeProfile.statistics.featurePerformance
+        return SANFeature.allCases.compactMap { feature in
+            performance[feature].map {
+                ProgressBreakdownItem(
+                    id: "feature-\(feature.rawValue)",
+                    label: feature.progressLabel,
+                    statistics: $0
+                )
+            }
+        }
+    }
+
+    private var liveErrorBreakdowns: [(category: FluencyErrorCategory, count: Int)] {
+        model.activeProfile.statistics.errorCategoryCounts
+            .map { (category: $0.key, count: $0.value) }
+            .sorted {
+                $0.count == $1.count
+                    ? $0.category.progressLabel < $1.category.progressLabel
+                    : $0.count > $1.count
+            }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
@@ -161,6 +226,36 @@ struct ProgressPreviewView: View {
                 }
             }
 
+            if !model.isUsingDesignFixtures {
+                FluencySection("Practice breakdown") {
+                    ProgressBreakdownList(items: livePracticeBreakdowns)
+                }
+                .accessibilityIdentifier("progress-practice-breakdown")
+
+                FluencySection("Notation features") {
+                    ProgressBreakdownList(items: liveFeatureBreakdowns)
+                }
+                .accessibilityIdentifier("progress-feature-breakdown")
+
+                FluencySection("Mistake patterns") {
+                    if liveErrorBreakdowns.isEmpty {
+                        Text("No mistake patterns recorded yet")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        VStack(spacing: 0) {
+                            ForEach(Array(liveErrorBreakdowns.enumerated()), id: \.element.category) { index, item in
+                                LabeledContent(item.category.progressLabel, value: "\(item.count)")
+                                    .padding(.vertical, 9)
+                                if index < liveErrorBreakdowns.count - 1 {
+                                    Divider()
+                                }
+                            }
+                        }
+                    }
+                }
+                .accessibilityIdentifier("progress-error-breakdown")
+            }
+
             FluencySection("Recent sessions") {
                 VStack(spacing: 0) {
                     let sessions = model.isUsingDesignFixtures ? ProgressSessionFixture.samples : liveSessions
@@ -198,6 +293,118 @@ struct ProgressPreviewView: View {
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityIdentifier("progress-profile-boundary")
+    }
+}
+
+private struct ProgressBreakdownItem: Identifiable {
+    let id: String
+    let label: String
+    let statistics: FluencyPerformanceStatistics
+
+    var result: String {
+        let rate = Int(((statistics.firstTryRate ?? 0) * 100).rounded())
+        let exerciseLabel = statistics.completedExerciseCount == 1 ? "exercise" : "exercises"
+        let revealed = statistics.revealedCount > 0 ? " · \(statistics.revealedCount) revealed" : ""
+        return "\(rate)% first try · \(statistics.completedExerciseCount) \(exerciseLabel)\(revealed)"
+    }
+}
+
+private struct ProgressBreakdownList: View {
+    let items: [ProgressBreakdownItem]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                ViewThatFits(in: .horizontal) {
+                    LabeledContent(item.label, value: item.result)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.label)
+                            .font(.headline)
+                        Text(item.result)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.vertical, 9)
+                .accessibilityElement(children: .combine)
+                if index < items.count - 1 {
+                    Divider()
+                }
+            }
+        }
+    }
+}
+
+private extension TrainingDirection {
+    var progressLabel: String {
+        switch self {
+        case .boardToSAN: "Watch & Write exercises"
+        case .sanToBoard: "Read & Play exercises"
+        }
+    }
+}
+
+private extension TrainingAnswerMethod {
+    var progressLabel: String {
+        switch self {
+        case .typed: "Typed answers"
+        case .multipleChoice: "Multiple choice"
+        }
+    }
+}
+
+private extension TrainingMode {
+    var progressLabel: String {
+        switch self {
+        case .mixed: "Mixed-session exercises"
+        case .boardToSAN: "Focused Watch & Write"
+        case .sanToBoard: "Focused Read & Play"
+        }
+    }
+}
+
+private extension TrainingPerspective {
+    var progressLabel: String {
+        switch self {
+        case .white: "White perspective"
+        case .black: "Black perspective"
+        }
+    }
+}
+
+private extension SANFeature {
+    var progressLabel: String {
+        switch self {
+        case .quiet: "Quiet moves"
+        case .capture: "Captures"
+        case .check: "Checks"
+        case .mate: "Checkmates"
+        case .castling: "Castling"
+        case .promotion: "Promotions"
+        case .enPassant: "En passant"
+        case .disambiguation: "Disambiguation"
+        }
+    }
+}
+
+private extension FluencyErrorCategory {
+    var progressLabel: String {
+        switch self {
+        case .piece: "Piece"
+        case .capture: "Capture marker"
+        case .destination: "Destination square"
+        case .disambiguation: "Disambiguation"
+        case .pawnFile: "Pawn file"
+        case .castling: "Castling"
+        case .promotion: "Promotion"
+        case .check: "Check marker"
+        case .mate: "Mate marker"
+        case .caseMismatch: "Letter case"
+        case .malformed: "Malformed SAN"
+        case .wrongBoardMove: "Wrong board move"
+        case .illegalBoardMove: "Illegal board move"
+        }
     }
 }
 

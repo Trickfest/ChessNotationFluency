@@ -185,17 +185,21 @@ struct PrototypeSettingsView: View {
             }
 
             Section {
-                Button("Reset Statistics…", role: .destructive) {
+                Button(role: .destructive) {
                     isResetStatisticsConfirmationPresented = true
+                } label: {
+                    if model.isResettingStatistics {
+                        Label("Resetting Statistics…", systemImage: "arrow.triangle.2.circlepath")
+                    } else {
+                        Text("Reset Statistics…")
+                    }
                 }
-                .disabled(!model.isUsingDesignFixtures)
+                .disabled(!model.canResetStatistics)
                 .accessibilityIdentifier("reset-statistics-action")
             } header: {
                 Text("Practice Data")
             } footer: {
-                Text(model.isUsingDesignFixtures
-                    ? "This fixture previews the future active-profile reset. It does not delete data."
-                    : "Reset remains unavailable until Step 20 can check every iCloud file version and commit the reset safely across devices.")
+                Text(model.resetStatisticsAvailabilityDetail)
             }
 
             Section("About") {
@@ -233,14 +237,34 @@ struct PrototypeSettingsView: View {
         .navigationTitle("Settings")
         .accessibilityIdentifier("settings-root")
         .confirmationDialog(
-            "Reset statistics for “Mark’s Fluency Profile”?",
+            "Reset statistics for “\(model.isUsingDesignFixtures ? "Mark’s Fluency Profile" : model.activeProfile.displayName)”?",
             isPresented: $isResetStatisticsConfirmationPresented,
             titleVisibility: .visible
         ) {
-            Button("Reset Statistics", role: .destructive) {}
+            Button("Reset Statistics", role: .destructive) {
+                Task { await model.resetStatistics() }
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone. This design fixture does not delete data.")
+            Text(model.isUsingDesignFixtures
+                ? "This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone. This design fixture does not delete data."
+                : "This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone.")
+        }
+        .alert(
+            "Statistics Couldn’t Be Reset",
+            isPresented: Binding(
+                get: { model.resetStatisticsFailureMessage != nil },
+                set: { if !$0 { model.clearResetStatisticsFailure() } }
+            )
+        ) {
+            Button("Try Again") {
+                model.retryResetStatistics()
+            }
+            Button("Cancel", role: .cancel) {
+                model.clearResetStatisticsFailure()
+            }
+        } message: {
+            Text(model.resetStatisticsFailureMessage ?? "No practice history was deleted.")
         }
     }
 }

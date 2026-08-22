@@ -121,6 +121,15 @@ final class FluencyProfileTests: XCTestCase {
             .illegalBoardMove: 1,
             .wrongBoardMove: 1,
         ])
+        XCTAssertEqual(statistics.directionPerformance[.boardToSAN]?.completedExerciseCount, 2)
+        XCTAssertEqual(statistics.directionPerformance[.boardToSAN]?.firstTryCount, 1)
+        XCTAssertEqual(statistics.directionPerformance[.boardToSAN]?.revealedCount, 1)
+        XCTAssertEqual(statistics.directionPerformance[.sanToBoard]?.correctedAfterRetryCount, 1)
+        XCTAssertEqual(statistics.answerMethodPerformance[.typed]?.completedExerciseCount, 2)
+        XCTAssertNil(statistics.answerMethodPerformance[.multipleChoice])
+        XCTAssertEqual(statistics.perspectivePerformance[.white]?.completedExerciseCount, 3)
+        XCTAssertEqual(statistics.featurePerformance[.quiet]?.completedExerciseCount, 3)
+        XCTAssertEqual(statistics.featurePerformance[.quiet]?.medianResponseTimeSeconds, 4)
     }
 
     func testProfileRoundTripPreservesSchemaAndHistory() throws {
@@ -146,6 +155,25 @@ final class FluencyProfileTests: XCTestCase {
         XCTAssertEqual(decoded.schemaVersion, FluencyProfile.currentSchemaVersion)
         XCTAssertEqual(decoded.statistics.completedExerciseCount, 1)
         XCTAssertEqual(decoded.recentSessions.first?.exerciseRecordIdentifiers, [record.id])
+    }
+
+    func testEmptyEarlyEndedSessionIsDiscarded() throws {
+        let configuration = CoreTestSupport.configuration(direction: .boardToSAN)
+        var engine = try makeEngine(configuration: configuration)
+        engine.finishEarly()
+        let session = FluencySessionRecord(
+            context: makeContext(configuration: configuration),
+            completion: try XCTUnwrap(engine.completion),
+            completedAt: startedAt.addingTimeInterval(1)
+        )
+        var profile = try makeProfile(configuration: configuration)
+        let original = profile
+
+        try profile.recordSession(session, at: startedAt.addingTimeInterval(1))
+
+        XCTAssertEqual(session.completedExerciseCount, 0)
+        XCTAssertEqual(profile, original)
+        XCTAssertFalse(profile.hasPracticeHistory)
     }
 
     func testMixedSessionStoresActualDirectionsAndOnlyApplicableAnswerMethods() throws {

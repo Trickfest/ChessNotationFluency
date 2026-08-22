@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AppFoundationView: View {
     @Bindable var model: FluencyPrototypeModel
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -29,10 +30,18 @@ struct AppFoundationView: View {
         .designPreviewEnvironment(model: model)
         .task {
             await model.prepareProfileIfNeeded()
+            await model.refreshProfileFromICloudIfAvailable()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { @MainActor in
+                await model.refreshProfileFromICloudIfAvailable()
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSUbiquityIdentityDidChange)) { _ in
             Task { @MainActor in
                 await model.prepareProfileIfNeeded(forceRefresh: true)
+                await model.refreshProfileFromICloudIfAvailable()
             }
         }
         #if os(macOS)

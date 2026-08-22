@@ -6,6 +6,50 @@ import XCTest
 /// approved fixture-driven visual contract stays independently reviewable.
 final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     @MainActor
+    func testPracticeChoicesBecomeTheHomePresetWithoutStartingSession() {
+        let profileIdentity = "ImmediatePracticeChoices"
+        let app = launchFunctionalApp(
+            additionalArguments: ["-functionalProfileIdentity", profileIdentity]
+        )
+
+        XCTAssertTrue(app.buttons["customize-practice"].waitForExistence(timeout: 5))
+        app.buttons["customize-practice"].tap()
+        XCTAssertTrue(element(in: app, identifier: "practice-root").waitForExistence(timeout: 3))
+
+        app.buttons["direction-san-to-board"].tap()
+        app.buttons["Black"].tap()
+        let fullGame = app.buttons["Full Game"]
+        XCTAssertTrue(fullGame.waitForExistence(timeout: 3))
+        scrollUntilHittable(fullGame, in: app)
+        XCTAssertTrue(fullGame.isHittable)
+        fullGame.tap()
+
+        app.buttons["Home"].tap()
+        let startPractice = app.buttons["quick-practice"]
+        XCTAssertTrue(startPractice.waitForExistence(timeout: 3))
+        XCTAssertTrue(startPractice.label.contains("SAN to Board"))
+        XCTAssertTrue(startPractice.label.contains("Black"))
+        XCTAssertTrue(startPractice.label.contains("Full Game"))
+        XCTAssertFalse(startPractice.label.contains("Opening"))
+        app.terminate()
+
+        let relaunched = launchFunctionalApp(
+            additionalArguments: [
+                "-functionalProfileIdentity", profileIdentity,
+                "-functionalPreserveProfile",
+            ]
+        )
+        defer { relaunched.terminate() }
+
+        let relaunchedStartPractice = relaunched.buttons["quick-practice"]
+        XCTAssertTrue(relaunchedStartPractice.waitForExistence(timeout: 3))
+        XCTAssertTrue(relaunchedStartPractice.label.contains("SAN to Board"))
+        XCTAssertTrue(relaunchedStartPractice.label.contains("Black"))
+        XCTAssertTrue(relaunchedStartPractice.label.contains("Full Game"))
+        XCTAssertFalse(relaunchedStartPractice.label.contains("Opening"))
+    }
+
+    @MainActor
     func testCatalogBackedConfigurationStartsARealSANToBoardSession() {
         let app = launchFunctionalApp(reducesMotion: false)
         defer { app.terminate() }
@@ -292,6 +336,29 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    func testEndingUntouchedPracticeReturnsToItsStartingScreenWithoutHistory() {
+        let app = launchFunctionalApp()
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+        app.buttons["pause-practice"].tap()
+        XCTAssertTrue(app.buttons["end-practice"].waitForExistence(timeout: 3))
+        app.buttons["end-practice"].tap()
+
+        XCTAssertTrue(element(in: app, identifier: "home-root").waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["summary-title"].exists)
+
+        let progressButton = app.buttons["Progress"].firstMatch
+        if progressButton.exists {
+            progressButton.tap()
+        } else {
+            tapSidebarDestination("Progress", in: app)
+        }
+        XCTAssertTrue(element(in: app, identifier: "progress-empty").waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testReplayCapturePreservesPartialAnswerAndShownResultsStayHonest() {
         let app = launchFunctionalApp(
             checkpointID: "middlegame-white",
@@ -504,6 +571,8 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         )
         defer { app.terminate() }
 
+        XCTAssertTrue(element(in: app, identifier: "home-profile-trends").waitForExistence(timeout: 5))
+
         let progressButton = app.buttons["Progress"].firstMatch
         if progressButton.exists {
             progressButton.tap()
@@ -515,7 +584,61 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(savedBoundary.exists)
         XCTAssertTrue(savedBoundary.label.contains("3 saved exercises"))
         XCTAssertTrue(savedBoundary.label.contains("1 recent session"))
+        XCTAssertTrue(element(in: app, identifier: "progress-practice-breakdown").exists)
+        XCTAssertTrue(element(in: app, identifier: "progress-feature-breakdown").exists)
+        XCTAssertTrue(element(in: app, identifier: "progress-error-breakdown").exists)
     }
+
+    #if os(iOS)
+    @MainActor
+    func testConfirmedResetStatisticsClearsDurableHistoryAndProgress() {
+        let app = launchFunctionalApp(
+            additionalArguments: ["-functionalProfileIdentity", "ResetStatistics"]
+        )
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        for _ in 0..<3 {
+            assertLivePhase("awaitingSAN", in: app)
+            let reveal = app.buttons["show-answer"]
+            XCTAssertTrue(reveal.waitForExistence(timeout: 3))
+            reveal.tap()
+            assertLivePhase("completedExercise", in: app)
+            continueToNextExercise(in: app)
+        }
+        XCTAssertTrue(app.buttons["summary-done"].waitForExistence(timeout: 5))
+        app.buttons["summary-done"].tap()
+
+        let settingsButton = app.buttons["Settings"].firstMatch
+        if settingsButton.waitForExistence(timeout: 1) {
+            settingsButton.tap()
+        } else {
+            tapSidebarDestination("Settings", in: app)
+        }
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
+
+        let reset = app.buttons["reset-statistics-action"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 3))
+        XCTAssertTrue(reset.isEnabled)
+        reset.tap()
+        let confirmedReset = app.buttons["Reset Statistics"]
+        XCTAssertTrue(confirmedReset.waitForExistence(timeout: 3))
+        confirmedReset.tap()
+        XCTAssertTrue(waitForDisabled(reset, timeout: 5))
+
+        if app.buttons["Done"].firstMatch.exists {
+            app.buttons["Done"].firstMatch.tap()
+        }
+        let progressButton = app.buttons["Progress"].firstMatch
+        if progressButton.exists {
+            progressButton.tap()
+        } else {
+            tapSidebarDestination("Progress", in: app)
+        }
+        XCTAssertTrue(element(in: app, identifier: "progress-empty").waitForExistence(timeout: 5))
+        XCTAssertFalse(element(in: app, identifier: "progress-populated").exists)
+    }
+    #endif
 
     @MainActor
     func testInjectedPhysicalKeyboardStateTogglesKeypadWithoutMovingStageAndPreservesBuffer() {
@@ -1476,6 +1599,16 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         timeout: TimeInterval
     ) -> Bool {
         let predicate = NSPredicate(format: "value != %@", value)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    @MainActor
+    private func waitForDisabled(
+        _ element: XCUIElement,
+        timeout: TimeInterval
+    ) -> Bool {
+        let predicate = NSPredicate(format: "enabled == false")
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
         return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }

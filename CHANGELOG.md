@@ -6,6 +6,32 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Made the private iCloud profile more responsive without changing its
+  automatic upload model. Launch and foreground activation ask iCloud for the
+  latest remote version only while the learner is browsing. Active practice and
+  Session Summary deliberately defer that refresh, and the app does not
+  continuously observe its own local profile writes. Offline fetch failures
+  remain nonfatal and no sync-status interface has been added.
+- Implemented the narrower Step 20 policy: accept iCloud's coordinated current
+  profile as the whole-file winner, validate it, mark noncurrent
+  `NSFileVersion` conflicts resolved, and remove obsolete versions without
+  ranking or merging their records. Invalid current profiles are preserved for
+  Retry without cleanup. A stale offline device may later restore old history,
+  in which case reset can be repeated after synchronization.
+- Activated the confirmed live Reset Statistics action. It re-reads and
+  validates the current profile, refuses active-practice or failed-verification
+  requests without deleting history, clears detailed exercises and recent
+  sessions, preserves profile identity and remembered practice choices, and
+  advances the current generation for bookkeeping.
+- Replaced the remaining history-backed Home and Progress placeholders with
+  profile-derived trends and breakdowns for answer method, Mixed/focused mode,
+  exercise direction, perspective, notation features, and error categories.
+- Renamed the Progress error-category section to `Mistake patterns`. Ending an
+  untouched practice session now returns to its launch screen without showing
+  a summary or creating a zero-of-zero history entry.
+- Practice choices now become the remembered Home preset as soon as they are
+  changed, including Full Game's normalization to the initial-position phase;
+  starting a session is no longer required to save the setup.
 - Implemented Step 19 as one automatic, hidden Fluency Profile rather than a
   user-selected local/iCloud document. The app uses private iCloud storage when
   available, falls back to private device storage only when iCloud is disabled
@@ -28,9 +54,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 - Added deterministic protection for independently created local and iCloud
   profiles: the copy with the latest app-recorded history timestamp wins, with
   UUID ordering as the exact-timestamp tie breaker. The winner is validated and
-  verified in iCloud before the losing local copy is removed. Same-document
-  `NSFileVersion` conflict resolution and Reset Statistics activation remain
-  Step 20.
+  verified in iCloud before the losing local copy is removed. Step 20 leaves
+  this independent local-versus-iCloud reconciliation unchanged; its
+  current-version cleanup applies only to alternatives of the same iCloud
+  document.
 - Simplified first launch and profile recovery by removing explicit create,
   open, move, and storage-choice surfaces. The preserved Debug catalog now has
   32 states covering automatic preparation, welcome, unavailable/retry, and
@@ -42,11 +69,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   private profile store described above.
 - Added reset-statistics domain safety: reset clears detailed history rather
   than cached totals, preserves profile identity and remembered practice
-  choices, rejects stale-profile and active-session requests, requires a
-  verified writable/conflict-free latest generation, and advances the history
-  generation so stale records cannot later be mistaken for current history.
-  The visible action remains disabled until coordinated atomic saves and
-  conflict discovery are implemented in Steps 19 and 20.
+  choices, rejects stale-profile and active-session requests, and advances the
+  current profile's history generation for bookkeeping. Step 20 now activates
+  the visible action after validating iCloud's current representation;
+  generations do not rank same-document iCloud conflicts.
 - Expanded the bundled offline catalog from four to 48 complete CC0 Lichess
   games. Runtime catalog loading now parses lightweight manifest/header metadata
   and replays only the selected practice game, while a focused integrity audit
@@ -86,7 +112,7 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   accent while the pointing-hand symbol and move-strip notation remain intact.
 - Implemented Step 16: Home now uses remembered `Start
   Practice`; Customize Practice adds Mixed, full-move rounds, and Full Game;
-  successful starts persist their configuration locally; Practice Again avoids
+  practice configurations gained local persistence; Practice Again avoids
   the previous game when possible; and unfinished sessions are never restored
   after process termination. Hands-on review and the complete cross-platform
   validation gate passed on August 19, 2026.

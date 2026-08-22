@@ -21,7 +21,7 @@ struct RememberedPracticeState: Codable, Equatable {
     )
 }
 
-/// Small app-preference storage for the last successfully started setup.
+/// Small app-preference storage for the learner's current Practice choices.
 /// Completed sessions and unfinished engine state deliberately do not live here.
 struct RememberedPracticeStore {
     private static let key = "remembered-practice-state-v1"
