@@ -230,6 +230,75 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    func testGameInfoStartsTheSelectedGameWithRememberedSettings() {
+        let app = launchFunctionalApp(
+            additionalArguments: ["-functionalFullLibraryUnlocked"]
+        )
+        defer { app.terminate() }
+
+        app.buttons["Library"].tap()
+        XCTAssertTrue(element(in: app, identifier: "library-root").waitForExistence(timeout: 3))
+        searchCatalog(for: "Game 0003", in: app)
+        let selectedGame = app.buttons["library-game-number-3"]
+        XCTAssertTrue(selectedGame.waitForExistence(timeout: 3))
+        selectedGame.tap()
+
+        let startSelectedGame = app.buttons["practice-this-game"]
+        XCTAssertTrue(startSelectedGame.waitForExistence(timeout: 3))
+        XCTAssertTrue(startSelectedGame.label.contains("Practice This Game"))
+        XCTAssertTrue(startSelectedGame.label.contains("Board to SAN"))
+        startSelectedGame.tap()
+
+        assertLiveTrainingFoundation(in: app)
+        let gameInfo = app.buttons["Game Info"]
+        XCTAssertTrue(gameInfo.waitForExistence(timeout: 3))
+        gameInfo.tap()
+        XCTAssertTrue(element(in: app, identifier: "game-info-root").waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: app, containing: "Game 0003").exists)
+    }
+
+    @MainActor
+    func testGameInfoCustomizationKeepsTheSelectedGameForOneSession() {
+        let app = launchFunctionalApp(
+            additionalArguments: ["-functionalFullLibraryUnlocked"]
+        )
+        defer { app.terminate() }
+
+        app.buttons["Library"].tap()
+        XCTAssertTrue(element(in: app, identifier: "library-root").waitForExistence(timeout: 3))
+        searchCatalog(for: "Game 0003", in: app)
+        let selectedGame = app.buttons["library-game-number-3"]
+        XCTAssertTrue(selectedGame.waitForExistence(timeout: 3))
+        selectedGame.tap()
+
+        let customize = app.buttons["customize-this-game"]
+        XCTAssertTrue(customize.waitForExistence(timeout: 3))
+        customize.tap()
+        let selectedGameNotice = element(in: app, identifier: "selected-practice-game")
+        XCTAssertTrue(selectedGameNotice.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Game 0003"].exists)
+
+        app.buttons["Cancel"].tap()
+        XCTAssertFalse(selectedGameNotice.waitForExistence(timeout: 1))
+        XCTAssertTrue(app.buttons["practice-this-game"].exists)
+
+        app.buttons["customize-this-game"].tap()
+        XCTAssertTrue(selectedGameNotice.waitForExistence(timeout: 3))
+        app.buttons["direction-san-to-board"].tap()
+        let startPractice = app.buttons["start-practice"]
+        scrollUntilHittable(startPractice, in: app)
+        XCTAssertTrue(startPractice.isHittable)
+        startPractice.tap()
+
+        assertLivePhase("awaitingBoardMove", in: app)
+        let gameInfo = app.buttons["Game Info"]
+        XCTAssertTrue(gameInfo.waitForExistence(timeout: 3))
+        gameInfo.tap()
+        XCTAssertTrue(element(in: app, identifier: "game-info-root").waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: app, containing: "Game 0003").exists)
+    }
+
+    @MainActor
     func testAcknowledgementsCreditTheLichessOpenDatabaseAndCC0() {
         let app = launchFunctionalApp(
             additionalArguments: ["-functionalStarterLibrary"]

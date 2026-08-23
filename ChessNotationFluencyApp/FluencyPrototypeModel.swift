@@ -530,12 +530,35 @@ final class FluencyPrototypeModel {
         startLivePractice(configuration: coreConfiguration)
     }
 
+    func startPractice(with game: TrainingCatalogGame) {
+        guard !isUsingDesignFixtures else {
+            startFixturePractice()
+            return
+        }
+        startLivePractice(
+            configuration: coreConfiguration,
+            requiredGameID: game.id
+        )
+    }
+
     func startRememberedPractice() {
         guard hasProfile, journey == .browsing else { return }
         if isUsingDesignFixtures {
             applyDesignScenario(.trainingKeypadWhiteMiddlegame)
         } else {
             startLivePractice(configuration: rememberedPracticeState.configuration)
+        }
+    }
+
+    func startRememberedPractice(with game: TrainingCatalogGame) {
+        guard hasProfile, journey == .browsing else { return }
+        if isUsingDesignFixtures {
+            startFixturePractice()
+        } else {
+            startLivePractice(
+                configuration: rememberedPracticeState.configuration,
+                requiredGameID: game.id
+            )
         }
     }
 
@@ -1266,7 +1289,10 @@ final class FluencyPrototypeModel {
         activeProfile = candidate
     }
 
-    private func startLivePractice(configuration requestedConfiguration: TrainingSessionConfiguration) {
+    private func startLivePractice(
+        configuration requestedConfiguration: TrainingSessionConfiguration,
+        requiredGameID: String? = nil
+    ) {
         cancelAutomaticCorrectAdvance()
         liveSessionGeneration &+= 1
         guard let trainingCatalog = entitledTrainingCatalog else {
@@ -1293,7 +1319,8 @@ final class FluencyPrototypeModel {
                 : 0x434E_4601
             let selection = try selectedCatalogEntry(
                 from: trainingCatalog,
-                configuration: requestedConfiguration
+                configuration: requestedConfiguration,
+                requiredGameID: requiredGameID
             )
             let input = try selection.sessionInput(configuration: requestedConfiguration)
             liveSelection = selection
@@ -1350,8 +1377,26 @@ final class FluencyPrototypeModel {
 
     private func selectedCatalogEntry(
         from catalog: TrainingCatalog,
-        configuration: TrainingSessionConfiguration
+        configuration: TrainingSessionConfiguration,
+        requiredGameID: String?
     ) throws -> TrainingCatalogSelection {
+        if let requiredGameID {
+            guard let requiredGame = catalog.games.first(where: { $0.id == requiredGameID }) else {
+                throw TrainingCatalogError.noEligibleCheckpoint
+            }
+            let scopedCatalog = TrainingCatalog(
+                schemaVersion: catalog.schemaVersion,
+                sourceArchiveURL: catalog.sourceArchiveURL,
+                minimumRating: catalog.minimumRating,
+                games: [requiredGame]
+            )
+            return try TrainingCatalogSelector().select(
+                from: scopedCatalog,
+                configuration: configuration,
+                seed: currentSessionSeed
+            )
+        }
+
         if let checkpointID = functionalCheckpointID,
            let game = functionalGame(in: catalog),
            let checkpoint = game.checkpoints.first(where: {

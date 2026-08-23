@@ -219,10 +219,12 @@ in this order:
 4. phase: `Any`, `Opening`, `Middlegame`, or `Endgame`
 5. session length: 3, 5, or 10 full-move rounds, or `Full Game`
 
-The source remains `Random Included Game` in version 1. Answer method is hidden
-when SAN to Board is selected because it does not apply. Phase is disabled or
-omitted for Full Game because a complete game always starts at the initial
-position. `Start Practice` is
+The ordinary Home and Practice source remains `Random Included Game` in version
+1. A Game Info route can temporarily fix that source to the selected game for
+one session, but game identity is never stored in the remembered Home preset.
+Answer method is hidden when SAN to Board is selected because it does not apply.
+Phase is disabled or omitted for Full Game because a complete game always
+starts at the initial position. `Start Practice` is
 the one primary action and stays reachable without scrolling through unrelated
 settings. Configuration changes do not alter the active profile or Library.
 Each change immediately commits the normalized valid configuration as the next
@@ -245,8 +247,19 @@ design regression review.
 ### Game Library and Game Info
 
 Library contains the searchable entitled offline catalog and permanently owns
-the Import PGN affordance. Selecting a game opens Game Info; it does not start
-practice immediately or add another configuration path.
+the Import PGN affordance. Selecting a game opens Game Info. A fixed action area
+at the bottom offers two deliberate routes:
+
+- `Practice This Game` immediately starts that game with the remembered Home
+  settings displayed in the button.
+- `Customize…` presents the existing Practice configuration in a dismissible
+  sheet, with the selected game clearly fixed for that session. Cancel returns
+  to Game Info without starting practice.
+
+Configuration choices changed in that sheet become the normal remembered Home
+preset, just like changes made from the top-level Practice destination. The
+selected game itself remains a one-session constraint, so a later Home start
+returns to random eligible catalog selection.
 
 Step 21 replaces the 48-game development catalog entirely with exactly two
 starter games plus an entitled full library of 5,000 recent games.

@@ -474,6 +474,7 @@ struct LibraryPreviewView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var isCompactGameInfoPresented = false
     @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
+    @State private var practiceCustomizationGame: TrainingCatalogGame?
     @State private var searchText = ""
 
     private let minimumListDetailWidth: CGFloat = 720
@@ -550,6 +551,11 @@ struct LibraryPreviewView: View {
                 model.selectedCatalogLibraryGameID = catalogGames.first?.id
             }
         }
+        .onChange(of: model.journey) { _, journey in
+            if journey != .browsing {
+                practiceCustomizationGame = nil
+            }
+        }
         .navigationDestination(isPresented: $isCompactGameInfoPresented) {
             if model.isUsingDesignFixtures {
                 GameInfoPreviewView(
@@ -557,11 +563,31 @@ struct LibraryPreviewView: View {
                     showsDismissButton: false
                 )
             } else {
-                GameInfoPreviewView(
-                    showsDismissButton: false,
-                    catalogGame: selectedCatalogGame
+                catalogGameInfo(
+                    for: selectedCatalogGame,
+                    showsDismissButton: false
                 )
             }
+        }
+        .sheet(item: $practiceCustomizationGame) { game in
+            NavigationStack {
+                PracticeConfigurationView(
+                    model: model,
+                    fixedCatalogGame: game
+                )
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") {
+                            practiceCustomizationGame = nil
+                        }
+                    }
+                }
+            }
+            #if os(macOS)
+            .frame(minWidth: 620, minHeight: 620)
+            #else
+            .presentationDetents([.large])
+            #endif
         }
     }
 
@@ -649,10 +675,35 @@ struct LibraryPreviewView: View {
     }
 
     private var catalogGameDetail: some View {
-        GameInfoPreviewView(
-            showsDismissButton: false,
-            catalogGame: selectedCatalogGame
+        catalogGameInfo(
+            for: selectedCatalogGame,
+            showsDismissButton: false
         )
+    }
+
+    @ViewBuilder
+    private func catalogGameInfo(
+        for game: TrainingCatalogGame?,
+        showsDismissButton: Bool
+    ) -> some View {
+        if let game {
+            GameInfoPreviewView(
+                showsDismissButton: showsDismissButton,
+                catalogGame: game,
+                practiceConfigurationSummary: model.rememberedPracticeSummary,
+                onStartPractice: {
+                    model.startRememberedPractice(with: game)
+                },
+                onCustomizePractice: {
+                    practiceCustomizationGame = game
+                }
+            )
+        } else {
+            GameInfoPreviewView(
+                showsDismissButton: showsDismissButton,
+                catalogGame: nil
+            )
+        }
     }
 
     private var compactFixtureLibrary: some View {
@@ -979,15 +1030,24 @@ struct GameInfoPreviewView: View {
     let gameID: Int?
     let showsDismissButton: Bool
     let catalogGame: TrainingCatalogGame?
+    let practiceConfigurationSummary: String?
+    let onStartPractice: (() -> Void)?
+    let onCustomizePractice: (() -> Void)?
 
     init(
         gameID: Int? = nil,
         showsDismissButton: Bool = true,
-        catalogGame: TrainingCatalogGame? = nil
+        catalogGame: TrainingCatalogGame? = nil,
+        practiceConfigurationSummary: String? = nil,
+        onStartPractice: (() -> Void)? = nil,
+        onCustomizePractice: (() -> Void)? = nil
     ) {
         self.gameID = gameID
         self.showsDismissButton = showsDismissButton
         self.catalogGame = catalogGame
+        self.practiceConfigurationSummary = practiceConfigurationSummary
+        self.onStartPractice = onStartPractice
+        self.onCustomizePractice = onCustomizePractice
     }
 
     private var game: GameFixture {
@@ -1002,7 +1062,14 @@ struct GameInfoPreviewView: View {
                 gameInfoContent
             }
         }
-        .accessibilityIdentifier("game-info-root")
+        .overlay(alignment: .topLeading) {
+            Text("Game Info")
+                .font(.caption2)
+                .frame(width: 1, height: 1)
+                .opacity(0.01)
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("game-info-root")
+        }
     }
 
     private var contextualPresentation: some View {
@@ -1078,7 +1145,52 @@ struct GameInfoPreviewView: View {
             }
         }
         .navigationTitle("Game Info")
-        .accessibilityIdentifier("game-info-content")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            practiceActions
+        }
+    }
+
+    @ViewBuilder
+    private var practiceActions: some View {
+        if let practiceConfigurationSummary,
+           let onStartPractice,
+           let onCustomizePractice {
+            VStack(spacing: 8) {
+                Button(action: onStartPractice) {
+                    PrimaryActionLabel(
+                        "Practice This Game",
+                        subtitle: practiceConfigurationSummary,
+                        symbol: "play.fill"
+                    )
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityIdentifier("practice-this-game")
+
+                Button(action: onCustomizePractice) {
+#if os(macOS)
+                    Label("Customize…", systemImage: "slider.horizontal.3")
+                        .font(.body.weight(.semibold))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
+#else
+                    Label("Customize…", systemImage: "slider.horizontal.3")
+                        .font(.subheadline.weight(.semibold))
+#endif
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .accessibilityIdentifier("customize-this-game")
+            }
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(.bar)
+            .overlay(alignment: .top) {
+                Divider()
+            }
+        }
     }
 
     private func catalogCoverageDescription(_ game: TrainingCatalogGame) -> String {

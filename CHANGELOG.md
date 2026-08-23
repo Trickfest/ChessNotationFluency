@@ -6,6 +6,11 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Added selected-game practice from Library Game Info. `Practice This Game`
+  immediately uses the remembered setup shown on the action, while
+  `Customize…` reuses the existing Practice configuration with that game fixed
+  for one session. The game constraint is not persisted, so ordinary Home
+  practice remains random.
 - Recorded Step 21 as complete after hands-on functional approval on August 23,
   2026. Copy refinements remain deliberately deferred to Step 22 application
   polish; no repeat complete cross-platform gate was requested.

@@ -1,3 +1,4 @@
+import ChessNotationFluencyCore
 import SwiftUI
 
 struct HomeView: View {
@@ -148,7 +149,16 @@ struct HomeView: View {
 
 struct PracticeConfigurationView: View {
     @Bindable var model: FluencyPrototypeModel
+    let fixedCatalogGame: TrainingCatalogGame?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    init(
+        model: FluencyPrototypeModel,
+        fixedCatalogGame: TrainingCatalogGame? = nil
+    ) {
+        self.model = model
+        self.fixedCatalogGame = fixedCatalogGame
+    }
 
     var body: some View {
         adaptivePracticeContent
@@ -209,6 +219,28 @@ struct PracticeConfigurationView: View {
                 title: "Choose how you want to think.",
                 detail: compactVertically ? "" : "Your choices become the setup shown on Home."
             )
+
+            if let fixedCatalogGame {
+                FluencySection("Selected game") {
+                    Label {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(fixedCatalogGame.gameNumberLabel)
+                                .font(.headline)
+                            Text(fixedCatalogGame.opening)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "checkerboard.rectangle")
+                            .foregroundStyle(.tint)
+                    }
+
+                    Text("This practice session will use only this game.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityIdentifier("selected-practice-game")
+            }
 
             if model.isPracticeUnavailable {
                 FeedbackBanner(
@@ -280,7 +312,11 @@ struct PracticeConfigurationView: View {
             }
 
             Button {
-                model.startPractice()
+                if let fixedCatalogGame {
+                    model.startPractice(with: fixedCatalogGame)
+                } else {
+                    model.startPractice()
+                }
             } label: {
                 PrimaryActionLabel("Start Practice", subtitle: model.practiceSummary, symbol: "play.fill")
             }
