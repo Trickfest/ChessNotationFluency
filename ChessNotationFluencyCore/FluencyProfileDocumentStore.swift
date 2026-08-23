@@ -102,7 +102,10 @@ public final class SystemFluencyProfileConflictVersionResolver:
 /// using iCloud, it accepts iCloud's current whole-file representation and
 /// removes obsolete conflict versions only after that representation validates.
 public final class FluencyProfileDocumentStore: @unchecked Sendable {
-    public static let profileFileName = "FluencyProfile.json"
+    // Start the public schema on a clean private document path. The unreleased
+    // development profile used `FluencyProfile.json`; it is intentionally not
+    // migrated or opened as the public version-1 profile.
+    public static let profileFileName = "Profile.json"
 
     public private(set) var profile: FluencyProfile
     public private(set) var placement: FluencyProfileStoragePlacement

@@ -36,7 +36,7 @@ public enum FluencyErrorCategory: String, Codable, CaseIterable, Hashable, Senda
 }
 
 /// The durable resolution of an exercise. Revealing an answer never becomes a
-/// successful answer during encoding, aggregation, or migration.
+/// successful answer during encoding or aggregation.
 public enum FluencyExerciseResolution: String, Codable, Equatable, Sendable {
     case answeredCorrectly
     case answerRevealed
@@ -407,7 +407,7 @@ public enum FluencyProfileResetOutcome: Equatable, Sendable {
 /// coordinated writes, and conflict-version discovery are supplied by Steps 19
 /// and 20 rather than being hidden inside this value type.
 public struct FluencyProfile: Codable, Equatable, Sendable {
-    public static let currentSchemaVersion = 2
+    public static let currentSchemaVersion = 1
 
     public private(set) var schemaVersion: Int
     public let identifier: UUID
@@ -671,8 +671,8 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let decodedVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 0
-        guard (0...Self.currentSchemaVersion).contains(decodedVersion) else {
+        let decodedVersion = try container.decode(Int.self, forKey: .schemaVersion)
+        guard decodedVersion == Self.currentSchemaVersion else {
             throw FluencyProfileCodingError.unsupportedSchemaVersion(decodedVersion)
         }
 
@@ -680,26 +680,21 @@ public struct FluencyProfile: Codable, Equatable, Sendable {
         identifier = try container.decode(UUID.self, forKey: .identifier)
         displayName = try container.decode(String.self, forKey: .displayName)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
-        modifiedAt = try container.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? createdAt
-        historyGeneration = try container.decodeIfPresent(UInt64.self, forKey: .historyGeneration) ?? 0
+        modifiedAt = try container.decode(Date.self, forKey: .modifiedAt)
+        historyModifiedAt = try container.decode(Date.self, forKey: .historyModifiedAt)
+        historyGeneration = try container.decode(UInt64.self, forKey: .historyGeneration)
         rememberedPracticeConfiguration = try container.decode(
             TrainingSessionConfiguration.self,
             forKey: .rememberedPracticeConfiguration
         )
-        exerciseRecords = try container.decodeIfPresent(
+        exerciseRecords = try container.decode(
             [FluencyExerciseRecord].self,
             forKey: .exerciseRecords
-        ) ?? []
-        recentSessions = try container.decodeIfPresent(
+        )
+        recentSessions = try container.decode(
             [FluencySessionRecord].self,
             forKey: .recentSessions
-        ) ?? []
-        historyModifiedAt = try container.decodeIfPresent(Date.self, forKey: .historyModifiedAt)
-            ?? Self.latestHistoryDate(
-                createdAt: createdAt,
-                exerciseRecords: exerciseRecords,
-                recentSessions: recentSessions
-            )
+        )
         try validate()
     }
 

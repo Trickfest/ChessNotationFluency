@@ -1131,12 +1131,7 @@ struct GameInfoPreviewView: View {
                 }
             }
 
-            if let catalogGame {
-                Section("Why it is included") {
-                    Text(catalogGame.summary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
+            if catalogGame == nil {
                 Section {
                     Text("All metadata on this screen is a design fixture.")
                         .font(.footnote)

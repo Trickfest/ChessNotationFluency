@@ -372,12 +372,12 @@ game/checkpoint/source-ply context, selected and actual training modes, first
 submissions, resolutions, attempts, response time excluding explicit in-session
 pauses, SAN features, and diagnosed error categories. Aggregates are
 reconstructed solely from detailed
-records. Schema-zero documents receive explicit version-one defaults, while
-unsupported future schemas and inconsistent record/session relationships are
-rejected.
+records. The complete current document is the strict public schema version 1;
+missing, version-zero, incomplete, future-version, and inconsistent
+record/session documents are rejected rather than migrated.
 
 Thirteen focused Mac unit tests cover record mapping, Mixed-direction facts,
-exact aggregate reconstruction, JSON round trips and migration, stable-ID
+exact aggregate reconstruction, JSON round trips and schema rejection, stable-ID
 idempotence/conflicts, session relationships, and guarded Reset Statistics
 semantics. Two focused iPhone 17 Pro live journeys also pass after verifying
 that corrected and revealed three-exercise sessions populate one real temporary
@@ -398,8 +398,8 @@ promotion, newest-history selection for independently created profiles,
 deterministic UUID tie breaking, temporary-cloud refusal without replacement
 creation, legitimate local fallback during a temporary outage, round-trip save
 verification, failed-save rollback, corrupt-cloud protection, definitive
-sign-out continuity from an active downloaded cloud profile, and schema
-migration of the dedicated history timestamp. A focused iPhone functional UI
+sign-out continuity from an active downloaded cloud profile, and strict schema
+round trips. A focused iPhone functional UI
 test completed a session, terminated the process, relaunched the same functional
 profile, and verified one durable session plus three exercises in Progress. A
 signed Mac build also passed and its embedded entitlements were inspected for

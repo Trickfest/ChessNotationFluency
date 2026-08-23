@@ -51,8 +51,8 @@ struct HomeView: View {
 
                 FluencyPageHeader(
                     eyebrow: "Welcome back, Mark",
-                    title: "A few moves go a long way.",
-                    detail: "Practice the language of a real game whenever you have a minute."
+                    title: "Practice notation with real games.",
+                    detail: ""
                 )
 
                 Button {

@@ -156,6 +156,18 @@ struct PrototypeSettingsView: View {
     @Bindable var model: FluencyPrototypeModel
     @State private var isResetStatisticsConfirmationPresented = false
     private let buildIdentity = ApplicationBuildIdentity.current
+    private let showAcknowledgements: (() -> Void)?
+    private let showPrivacy: (() -> Void)?
+
+    init(
+        model: FluencyPrototypeModel,
+        showAcknowledgements: (() -> Void)? = nil,
+        showPrivacy: (() -> Void)? = nil
+    ) {
+        self.model = model
+        self.showAcknowledgements = showAcknowledgements
+        self.showPrivacy = showPrivacy
+    }
 
     var body: some View {
         Form {
@@ -203,12 +215,10 @@ struct PrototypeSettingsView: View {
                 .accessibilityIdentifier("restore-full-game-library")
             }
 
-            Section("Profile & Storage") {
+            Section("Storage") {
                 if model.isUsingDesignFixtures {
-                    LabeledContent("Active profile", value: "Mark’s Fluency Profile")
                     LabeledContent("Location", value: model.profileLocation.rawValue)
                 } else {
-                    LabeledContent("Active profile", value: model.activeProfile.displayName)
                     LabeledContent("Location", value: model.profileStorageDescription)
                     LabeledContent(
                         "Practice history",
@@ -217,10 +227,6 @@ struct PrototypeSettingsView: View {
                     LabeledContent(
                         "Recent sessions",
                         value: "\(model.activeProfile.recentSessions.count)"
-                    )
-                    LabeledContent(
-                        "Profile format",
-                        value: "Version \(model.activeProfile.schemaVersion)"
                     )
                     Text(model.profileStorageDetail)
                         .font(.footnote)
@@ -259,12 +265,20 @@ struct PrototypeSettingsView: View {
                     .accessibilityIdentifier("about-development-build")
                 }
 
-                NavigationLink("Acknowledgements") {
-                    ThirdPartyAcknowledgementsView()
+                if let showAcknowledgements {
+                    Button("Acknowledgements", action: showAcknowledgements)
+                } else {
+                    NavigationLink("Acknowledgements") {
+                        ThirdPartyAcknowledgementsView()
+                    }
                 }
-                NavigationLink("Privacy") {
-                    Text("Practice data stays in one app-managed Fluency Profile. It is stored privately in iCloud when available, or privately on this device when iCloud is disabled. The profile is not exposed in Files or Finder.")
-                        .padding()
+
+                if let showPrivacy {
+                    Button("Privacy", action: showPrivacy)
+                } else {
+                    NavigationLink("Privacy") {
+                        PrivacySettingsView()
+                    }
                 }
             }
 
@@ -313,38 +327,113 @@ struct PrototypeSettingsView: View {
 }
 
 private struct ThirdPartyAcknowledgementsView: View {
+    private let backToGeneral: (() -> Void)?
+
+    init(backToGeneral: (() -> Void)? = nil) {
+        self.backToGeneral = backToGeneral
+    }
+
     var body: some View {
-        List {
-            Section("Lichess game database") {
-                Text("The bundled training catalog was curated from the Lichess open game database. Player names are omitted from the app's catalog, while source identifiers are retained privately for provenance and catalog maintenance.")
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text("Lichess database exports are released under the Creative Commons CC0 1.0 Universal public-domain dedication.")
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Link("Lichess open database", destination: URL(string: "https://database.lichess.org/")!)
-                Link("CC0 1.0 Universal", destination: URL(string: "https://creativecommons.org/publicdomain/zero/1.0/")!)
+        VStack(spacing: 0) {
+            if let backToGeneral {
+                HStack {
+                    SettingsBackToGeneralButton(action: backToGeneral)
+                    Spacer()
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 10)
+                Divider()
             }
 
-            Section {
-                Text("Chess Notation Fluency is not affiliated with or endorsed by Lichess.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            List {
+                Section("Lichess game database") {
+                    Text("The bundled training catalog was curated from the Lichess open game database. A monthly donation is also made to support Lichess.")
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("Lichess database exports are released under the Creative Commons CC0 1.0 Universal public-domain dedication.")
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Link("Lichess open database", destination: URL(string: "https://database.lichess.org/")!)
+                    Link("CC0 1.0 Universal", destination: URL(string: "https://creativecommons.org/publicdomain/zero/1.0/")!)
+                    Link("Support Lichess", destination: URL(string: "https://lichess.org/patron")!)
+                }
+
+                Section {
+                    Text("Chess Notation Fluency is not affiliated with or endorsed by Lichess.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
+            .accessibilityIdentifier("acknowledgements-root")
         }
         .navigationTitle("Acknowledgements")
-        .accessibilityIdentifier("acknowledgements-root")
+    }
+}
+
+private struct PrivacySettingsView: View {
+    private let backToGeneral: (() -> Void)?
+
+    init(backToGeneral: (() -> Void)? = nil) {
+        self.backToGeneral = backToGeneral
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let backToGeneral {
+                SettingsBackToGeneralButton(action: backToGeneral)
+                    .padding()
+                Divider()
+            }
+
+            Text("Practice data stays in one app-managed Fluency Profile. It is stored privately in iCloud when available, or privately on this device when iCloud is disabled. The profile is not exposed in Files or Finder.")
+                .padding()
+            Spacer()
+        }
+        .navigationTitle("Privacy")
+        .accessibilityIdentifier("privacy-root")
+    }
+}
+
+private struct SettingsBackToGeneralButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Back to General", systemImage: "chevron.left")
+        }
+        .buttonStyle(.bordered)
+        .accessibilityIdentifier("settings-back-to-general")
     }
 }
 
 #if os(macOS)
 struct MacSettingsSceneView: View {
     @Bindable var model: FluencyPrototypeModel
+    @State private var page: Page = .general
+
+    private enum Page {
+        case general
+        case acknowledgements
+        case privacy
+    }
 
     var body: some View {
         TabView {
             NavigationStack {
-                PrototypeSettingsView(model: model)
+                Group {
+                    switch page {
+                    case .general:
+                        PrototypeSettingsView(
+                            model: model,
+                            showAcknowledgements: { page = .acknowledgements },
+                            showPrivacy: { page = .privacy }
+                        )
+                    case .acknowledgements:
+                        ThirdPartyAcknowledgementsView(backToGeneral: { page = .general })
+                    case .privacy:
+                        PrivacySettingsView(backToGeneral: { page = .general })
+                    }
+                }
             }
             .tabItem { Label("General", systemImage: "gearshape") }
         }

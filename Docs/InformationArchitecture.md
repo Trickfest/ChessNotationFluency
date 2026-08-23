@@ -269,7 +269,7 @@ and stable game number rather than shipping player usernames. Search copy will
 be `Opening or game number`.
 
 Game Info contains stable game number, result, event/date when present, ratings,
-opening, time control, coverage features, and any later historical note.
+opening, time control, and coverage features.
 Shipped catalog records omit player usernames. Private source identifiers remain
 in catalog metadata for provenance and maintenance, while Lichess and CC0 are
 credited centrally in Settings > Acknowledgements rather than through per-game
@@ -405,8 +405,8 @@ Settings is deliberately sparse. Task-specific choices remain in Practice,
 where they are used and remembered automatically. The version 1 settings
 hierarchy is:
 
-- **Profile & Storage:** active profile, automatic private local/iCloud status,
-  saved exercise count, recent-session count, and schema version
+- **Storage:** automatic private local/iCloud status, saved exercise count, and
+  recent-session count
 - **Practice Data:** the confirmed Reset Statistics action activated in Step 20
 - **About:** version, acknowledgements, privacy, and content attribution
 
@@ -415,7 +415,8 @@ as Settings controls; the most recent valid choices in Practice immediately
 become the next Start Practice configuration. Keypad visibility is likewise controlled in the
 typed training surface rather than duplicated as an app-wide setting.
 
-There is no profile-management detail, document browser, or move control. The
+There is no profile selector, public schema-version display, document browser,
+or move control. The
 app promotes a legitimate local fallback automatically when iCloud becomes
 available. Settings reports that outcome without making the learner manage a
 file. Step 20's destructive reset requires confirmation and a coordinated,

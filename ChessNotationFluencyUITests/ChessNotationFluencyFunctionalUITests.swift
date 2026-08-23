@@ -255,6 +255,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         gameInfo.tap()
         XCTAssertTrue(element(in: app, identifier: "game-info-root").waitForExistence(timeout: 3))
         XCTAssertTrue(labeledElement(in: app, containing: "Game 0003").exists)
+        XCTAssertFalse(labeledElement(in: app, containing: "Why it is included").exists)
     }
 
     @MainActor
@@ -299,7 +300,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
-    func testAcknowledgementsCreditTheLichessOpenDatabaseAndCC0() {
+    func testAcknowledgementsCreditAndSupportLichess() {
         let app = launchFunctionalApp(
             additionalArguments: ["-functionalStarterLibrary"]
         )
@@ -312,6 +313,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             tapSidebarDestination("Settings", in: app)
         }
         XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: app, containing: "Storage").exists)
+        XCTAssertFalse(labeledElement(in: app, containing: "Active profile").exists)
+        XCTAssertFalse(labeledElement(in: app, containing: "Profile format").exists)
 
         let acknowledgements = app.buttons["Acknowledgements"]
         scrollUntilHittable(acknowledgements, in: app)
@@ -320,7 +324,19 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         acknowledgements.tap()
         XCTAssertTrue(element(in: app, identifier: "acknowledgements-root").waitForExistence(timeout: 3))
         XCTAssertTrue(labeledElement(in: app, containing: "Lichess open game database").exists)
+        XCTAssertTrue(labeledElement(in: app, containing: "monthly donation").exists)
         XCTAssertTrue(labeledElement(in: app, containing: "CC0 1.0 Universal").exists)
+        XCTAssertTrue(labeledElement(in: app, containing: "Support Lichess").exists)
+        XCTAssertFalse(labeledElement(in: app, containing: "Player names are omitted").exists)
+
+        #if os(macOS)
+        let backToGeneral = app.buttons["settings-back-to-general"]
+        XCTAssertTrue(backToGeneral.waitForExistence(timeout: 3))
+        XCTAssertTrue(backToGeneral.isHittable)
+        backToGeneral.tap()
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
+        XCTAssertFalse(element(in: app, identifier: "acknowledgements-root").exists)
+        #endif
     }
 
     @MainActor

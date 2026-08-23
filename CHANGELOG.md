@@ -6,6 +6,17 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Polished the shared Home, Game Info, Settings, and Acknowledgements surfaces:
+  Home now opens with the single sentence `Practice notation with real games.`,
+  redundant catalog-inclusion copy and internal profile rows are gone, Storage
+  reports only useful persistence facts, and the concise Lichess credit includes
+  the existing CC0 attribution plus a Support Lichess link. Mac Settings now
+  uses an explicit, working Back to General action from its detail pages.
+- Established the complete current Fluency Profile document as strict public
+  schema version 1. Missing, version-zero, incomplete, and future-version
+  documents are rejected without development-era migration defaults. The
+  public profile starts on a clean private document path, leaving unreleased
+  development profiles outside the active profile contract.
 - Added selected-game practice from Library Game Info. `Practice This Game`
   immediately uses the remembered setup shown on the action, while
   `Customize…` reuses the existing Practice configuration with that game fixed

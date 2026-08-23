@@ -227,25 +227,42 @@ final class FluencyProfileTests: XCTestCase {
         XCTAssertEqual(profile.recentSessions.count, 1)
     }
 
-    func testSchemaZeroDocumentMigratesMissingGenerationAndModifiedDate() throws {
+    func testMissingSchemaVersionIsRejected() throws {
+        let profile = try makeProfile(configuration: CoreTestSupport.configuration(direction: .boardToSAN))
+        let encoded = try JSONEncoder().encode(profile)
+        var object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: encoded) as? [String: Any]
+        )
+        object.removeValue(forKey: "schemaVersion")
+        let missingVersionData = try JSONSerialization.data(withJSONObject: object)
+
+        XCTAssertThrowsError(try JSONDecoder().decode(FluencyProfile.self, from: missingVersionData))
+    }
+
+    func testSchemaZeroIsRejected() throws {
         let profile = try makeProfile(configuration: CoreTestSupport.configuration(direction: .boardToSAN))
         let encoded = try JSONEncoder().encode(profile)
         var object = try XCTUnwrap(
             JSONSerialization.jsonObject(with: encoded) as? [String: Any]
         )
         object["schemaVersion"] = 0
-        object.removeValue(forKey: "historyGeneration")
-        object.removeValue(forKey: "modifiedAt")
+        let schemaZeroData = try JSONSerialization.data(withJSONObject: object)
+
+        XCTAssertThrowsError(try JSONDecoder().decode(FluencyProfile.self, from: schemaZeroData)) {
+            XCTAssertEqual($0 as? FluencyProfileCodingError, .unsupportedSchemaVersion(0))
+        }
+    }
+
+    func testCurrentSchemaRequiresEveryPersistedField() throws {
+        let profile = try makeProfile(configuration: CoreTestSupport.configuration(direction: .boardToSAN))
+        let encoded = try JSONEncoder().encode(profile)
+        var object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: encoded) as? [String: Any]
+        )
         object.removeValue(forKey: "historyModifiedAt")
-        let legacyData = try JSONSerialization.data(withJSONObject: object)
+        let incompleteData = try JSONSerialization.data(withJSONObject: object)
 
-        let migrated = try JSONDecoder().decode(FluencyProfile.self, from: legacyData)
-
-        XCTAssertEqual(migrated.schemaVersion, FluencyProfile.currentSchemaVersion)
-        XCTAssertEqual(migrated.historyGeneration, 0)
-        XCTAssertEqual(migrated.modifiedAt, migrated.createdAt)
-        XCTAssertEqual(migrated.historyModifiedAt, migrated.createdAt)
-        XCTAssertEqual(migrated.identifier, profile.identifier)
+        XCTAssertThrowsError(try JSONDecoder().decode(FluencyProfile.self, from: incompleteData))
     }
 
     func testFutureSchemaIsRejected() throws {
