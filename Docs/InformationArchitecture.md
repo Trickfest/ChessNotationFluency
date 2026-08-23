@@ -33,9 +33,11 @@ narrow policy accepts iCloud's current whole-file representation and discards
 obsolete alternatives without custom ranking or merging. Focused validation and
 sustained hands-on intended use were accepted on August 22, 2026; the user
 waived a repeat complete cross-platform gate and marked Step 20 complete. Step
-21's approved shipping model keeps every feature available with two starter
-games and unlocks an anonymized offline full library targeting 5,000 recent
-games through one non-consumable purchase; implementation has not started.
+21 keeps every feature available with exactly two starter games and unlocks a
+packed anonymized offline library of 5,000 July 2026 games through one
+non-consumable purchase. Focused checks passed, and the user approved the
+hands-on functional review on August 23, 2026. Wording refinements remain Step
+22 polish work.
 
 ## Architectural Principles
 
@@ -242,22 +244,23 @@ design regression review.
 
 ### Game Library and Game Info
 
-Library contains the searchable 48-game bundled catalog and permanently owns the Import PGN
-affordance. Selecting a game opens Game Info; it does not start practice
-immediately or add another configuration path.
+Library contains the searchable entitled offline catalog and permanently owns
+the Import PGN affordance. Selecting a game opens Game Info; it does not start
+practice immediately or add another configuration path.
 
-The 48-game catalog describes the current development implementation. Step 21
-will replace it entirely with exactly two starter games plus an entitled full
-library targeting 5,000 recent games, with a quality-constrained floor of 3,000.
+Step 21 replaces the 48-game development catalog entirely with exactly two
+starter games plus an entitled full library of 5,000 recent games.
 The starter catalog retains every practice choice; payment gates breadth only.
 Library will show only entitled content and identify games neutrally by opening
 and stable game number rather than shipping player usernames. Search copy will
 be `Opening or game number`.
 
-Game Info contains result, event/date when present, ratings, opening, time
-control, provenance, coverage features, and any later historical note. Shipped
-catalog records omit player usernames. The source action is labeled `View
-original on Lichess`; the external Lichess page may show the original names.
+Game Info contains stable game number, result, event/date when present, ratings,
+opening, time control, coverage features, and any later historical note.
+Shipped catalog records omit player usernames. Private source identifiers remain
+in catalog metadata for provenance and maintenance, while Lichess and CC0 are
+credited centrally in Settings > Acknowledgements rather than through per-game
+external links.
 Its presentation depends on context:
 
 - pushed from Library on iPhone
@@ -275,12 +278,14 @@ number and the explicit `Game Info` command.
 
 `Import PGN…` lives in the Library toolbar on every platform and in the Mac
 File menu. The compact iPhone toolbar may use the system import symbol, but its
-accessibility label and presented title remain `Import PGN`.
+accessibility label and presented title remain `Import PGN`. Every entry point
+is disabled until the Full Game Library entitlement is unlocked.
 
-In version 1, activating it opens a concise sheet titled `Import PGN` that says
-the capability is planned for a future update and offers `Done`. It does not
-open a file picker, accept pasted text, appear disabled, or silently do nothing.
-The location and label remain unchanged when importing is implemented later.
+For an unlocked library, activating it opens a concise sheet titled `Import
+PGN` that says the capability is planned for a future update and offers `Done`.
+It does not open a file picker or accept pasted text. Starter access keeps the
+control visible but disabled so the paid-feature boundary is honest and its
+eventual location remains discoverable.
 
 ## Focused Practice Journey
 
@@ -475,7 +480,7 @@ app removes obsolete alternatives without record-level merging.
 | Menu | Command | Shortcut | Availability and result |
 | --- | --- | --- | --- |
 | App | Settings… | Command-Comma | Opens the native Settings window |
-| File | Import PGN… | Shift-Command-I | Opens the future-update explanation |
+| File | Import PGN… | Shift-Command-I | Disabled for starter access; opens the future-update explanation after Full Game Library unlock |
 | Practice | Start Practice | Shift-Command-P | Reopens the single main window and starts a fresh session from the remembered configuration when the active profile is usable |
 | Practice | Configure Practice… | None | Reopens the single main window and selects Practice |
 | Practice | Pause Practice / Resume Practice | Escape | Toggles the contextual pause state during Training |
@@ -509,7 +514,7 @@ does not create additional product windows or documents.
 | Pause | Contextual | Sheet | Adaptive modal | Modal | Resume or End Practice |
 | Session Summary | Focused journey | Full screen successor | Focused successor | Focused successor | Done, repeat, or Progress |
 | Game Info | Contextual/detail | Push from Library; otherwise sheet | Detail from Library; otherwise sheet | Detail from Library; otherwise sheet | Standard back/dismiss |
-| Import PGN | Future explanation | Sheet | Sheet | Sheet from toolbar/menu | Done |
+| Import PGN | Paid future explanation | Disabled or sheet | Disabled or sheet | Disabled or sheet from toolbar/menu | Unlock Full Game Library, then Done |
 | Settings | Utility | Navigation sheet | Sidebar detail | Native Settings window | Standard dismiss/window close |
 
 ## Requirement Crosswalk

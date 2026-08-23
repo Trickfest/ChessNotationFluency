@@ -101,6 +101,9 @@
             ReferencedContainer = "container:ChessNotationFluency.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <StoreKitConfigurationFileReference
+         identifier = "../../ChessNotationFluencyApp/FullGameLibrary.storekit">
+      </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"

@@ -34,9 +34,10 @@ private struct ChessNotationFluencyCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("Import PGN…") {
                 openMainWindow()
-                model.isImportExplanationPresented = true
+                model.presentImportPGNExplanation()
             }
             .keyboardShortcut("i", modifiers: [.command, .shift])
+            .disabled(!model.isPGNImportUnlocked)
 
         }
 

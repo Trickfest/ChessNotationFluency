@@ -10,8 +10,8 @@ Everything in the design-state catalog remains available as an explicit
 fixture-driven surface. Those fixtures deliberately use in-memory sample data
 and deterministic transitions so every important screen and state can be
 inspected independently from the product engine. Ordinary launches now use the
-catalog-backed training path and Step 17's live 48-game Library/supporting-
-screen boundaries.
+catalog-backed training path and Step 21's entitled two-game or 5,000-game
+Library/supporting-screen boundaries.
 
 The fixture catalog does **not** by itself prove:
 
@@ -23,14 +23,13 @@ The fixture catalog does **not** by itself prove:
 - physical-device behavior of external-keyboard connection and key handling
 - purchases, content unlocking, or App Store behavior
 
-The first three items above are implemented and tested in the ordinary Step 15
-learning path except for PGN import; the fixture transitions remain visual
-evidence only. The keyboard monitor and pure visibility policy are implemented,
-but real iPhone/iPad attach/detach, typing, deletion, and Return behavior awaits
-physical hardware. Progress
-calculations and all persistence, storage, purchase, and unlock behavior remain
-later work. The paintbrush badge and explicit fixture disclosures distinguish
-design states from working product behavior.
+All of these ordinary product paths except PGN import and final App Store
+behavior are now implemented outside the fixture catalog; fixture transitions
+remain visual evidence only. The keyboard monitor and pure visibility policy
+are implemented, but real iPhone/iPad attach/detach, typing, deletion, and
+Return behavior still require physical hardware. The paintbrush badge and
+explicit fixture disclosures distinguish design states from working product
+behavior.
 
 ## Product Character
 
@@ -40,8 +39,8 @@ web dashboard, or collection of mini-games.
 
 The design follows these principles:
 
-1. Make one useful action obvious, especially the planned remembered `Start
-   Practice` action (currently `Quick Practice` in the Step 15 build).
+1. Make one useful action obvious, especially the remembered `Start Practice`
+   action.
 2. Keep the board and current notation task visually dominant during practice.
 3. Use progressive disclosure for configuration, metadata, storage, and future
    features.
@@ -334,10 +333,10 @@ or silently reclassify any of the 32 preserved fixture scenarios below.
 | `practice-unavailable` | Practice Disabled | Disabled practice plus recovery explanation |
 | `progress-empty` | Progress — Empty | First-use explanation and dominant Quick Practice |
 | `progress-populated` | Progress — Populated | Metrics and recent sample sessions |
-| `library-populated` | Game Library | Four preserved design fixtures and permanent Import PGN affordance; ordinary mode uses the live 48-game catalog |
+| `library-populated` | Game Library | Four preserved design fixtures and permanent Import PGN affordance; ordinary mode disables import until the Step 21 full-library entitlement is unlocked |
 | `game-info-library` | Game Info — Library | Metadata reached from Library push or list/detail selection |
 | `game-info-contextual` | Game Info — Contextual | Metadata over focused practice without losing the session |
-| `import-pgn` | Import PGN Explanation | Permanent future-feature explanation |
+| `import-pgn` | Import PGN Explanation | Full Game Library future-feature explanation |
 
 ### Training Presentations
 

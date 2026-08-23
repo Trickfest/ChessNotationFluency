@@ -220,6 +220,7 @@ final class FluencyPrototypeModel {
     private(set) var completedPracticeSession: CompletedPracticeSession?
     private(set) var isResettingStatistics = false
     private(set) var resetStatisticsFailureMessage: String?
+    let fullGameLibraryStore = FullGameLibraryStore()
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
@@ -231,6 +232,7 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var isPreparingProfile = false
     @ObservationIgnored private var isRefreshingProfileFromICloud = false
     @ObservationIgnored private var functionalGameID: String?
+    @ObservationIgnored private var functionalGameNumber: Int?
     @ObservationIgnored private var functionalCheckpointID: String?
     @ObservationIgnored private var forcedPhysicalKeyboardAvailability: Bool?
     @ObservationIgnored private var forcedKeypadShown = false
@@ -250,6 +252,16 @@ final class FluencyPrototypeModel {
     var designReduceMotion = false
 
     var hasProfile: Bool { profileGateState == nil }
+
+    var isPGNImportUnlocked: Bool {
+        isUsingDesignFixtures || fullGameLibraryStore.isUnlocked
+    }
+
+    var pgnImportAvailabilityDescription: String {
+        isPGNImportUnlocked
+            ? "Import PGN is included with the Full Game Library."
+            : "Unlock the Full Game Library to use Import PGN."
+    }
 
     var profileStorageDescription: String {
         if isProfileWaitingForICloud {
@@ -331,6 +343,14 @@ final class FluencyPrototypeModel {
 
     var activeCatalogGame: TrainingCatalogGame? {
         liveSelection?.game
+    }
+
+    var entitledTrainingCatalog: TrainingCatalog? {
+        trainingCatalog?.available(with: fullGameLibraryStore.entitlement)
+    }
+
+    var availableCatalogGameCount: Int {
+        entitledTrainingCatalog?.games.count ?? 0
     }
 
     var completedLiveResults: [TrainingExerciseResult] {
@@ -660,6 +680,11 @@ final class FluencyPrototypeModel {
         selectedDestination = .practice
     }
 
+    func presentImportPGNExplanation() {
+        guard isPGNImportUnlocked else { return }
+        isImportExplanationPresented = true
+    }
+
     func quickPractice() {
         startRememberedPractice()
     }
@@ -976,6 +1001,8 @@ final class FluencyPrototypeModel {
         isFunctionalTest = arguments.contains("-functionalUITest")
         practiceStore = isFunctionalTest ? .ephemeral : RememberedPracticeStore()
         functionalGameID = Self.argumentValue(after: "-functionalGameID", in: arguments)
+        functionalGameNumber = Self.argumentValue(after: "-functionalGameNumber", in: arguments)
+            .flatMap(Int.init)
         functionalCheckpointID = Self.argumentValue(after: "-functionalCheckpointID", in: arguments)
         if arguments.contains("-functionalKeyboardConnected") {
             forcedPhysicalKeyboardAvailability = true
@@ -1025,15 +1052,15 @@ final class FluencyPrototypeModel {
         do {
             let catalog = try TrainingCatalog.bundled()
             trainingCatalog = catalog
+            let availableCatalog = catalog.available(with: fullGameLibraryStore.entitlement)
             if selectedCatalogLibraryGameID == nil
-                || !catalog.games.contains(where: { $0.id == selectedCatalogLibraryGameID }) {
-                selectedCatalogLibraryGameID = catalog.games.first?.id
+                || !availableCatalog.games.contains(where: { $0.id == selectedCatalogLibraryGameID }) {
+                selectedCatalogLibraryGameID = availableCatalog.games.first?.id
             }
             isPracticeUnavailable = false
 
-            if let forcedGameID = functionalGameID,
-               let forcedCheckpointID = functionalCheckpointID,
-               let game = catalog.games.first(where: { $0.id == forcedGameID }),
+            if let forcedCheckpointID = functionalCheckpointID,
+               let game = functionalGame(in: catalog),
                let checkpoint = game.checkpoints.first(where: { $0.id == forcedCheckpointID }) {
                 perspective = checkpoint.perspective == .white ? .white : .black
                 phase = practicePhase(checkpoint.phase)
@@ -1242,7 +1269,7 @@ final class FluencyPrototypeModel {
     private func startLivePractice(configuration requestedConfiguration: TrainingSessionConfiguration) {
         cancelAutomaticCorrectAdvance()
         liveSessionGeneration &+= 1
-        guard let trainingCatalog else {
+        guard let trainingCatalog = entitledTrainingCatalog else {
             isPracticeUnavailable = true
             liveSessionError = "The included game catalog is unavailable."
             selectedDestination = .practice
@@ -1259,7 +1286,9 @@ final class FluencyPrototypeModel {
         liveBoardFENOverride = nil
 
         do {
-            currentSessionSeed = functionalGameID == nil && functionalCheckpointID == nil
+            currentSessionSeed = functionalGameID == nil
+                && functionalGameNumber == nil
+                && functionalCheckpointID == nil
                 ? UInt64.random(in: UInt64.min...UInt64.max)
                 : 0x434E_4601
             let selection = try selectedCatalogEntry(
@@ -1323,9 +1352,8 @@ final class FluencyPrototypeModel {
         from catalog: TrainingCatalog,
         configuration: TrainingSessionConfiguration
     ) throws -> TrainingCatalogSelection {
-        if let gameID = functionalGameID,
-           let checkpointID = functionalCheckpointID,
-           let game = catalog.games.first(where: { $0.id == gameID }),
+        if let checkpointID = functionalCheckpointID,
+           let game = functionalGame(in: catalog),
            let checkpoint = game.checkpoints.first(where: {
                $0.id == checkpointID
                     && $0.perspective == configuration.perspective
@@ -1342,6 +1370,16 @@ final class FluencyPrototypeModel {
             excludingImmediateRepeat: rememberedPracticeState.lastSelectedGameID,
             seed: currentSessionSeed
         )
+    }
+
+    private func functionalGame(in catalog: TrainingCatalog) -> TrainingCatalogGame? {
+        if let functionalGameID {
+            return catalog.games.first(where: { $0.id == functionalGameID })
+        }
+        if let functionalGameNumber {
+            return catalog.games.first(where: { $0.gameNumber == functionalGameNumber })
+        }
+        return nil
     }
 
     private var coreConfiguration: TrainingSessionConfiguration {

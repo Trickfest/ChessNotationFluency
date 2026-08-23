@@ -6,25 +6,22 @@ attribution files remain authoritative.
 
 ## Lichess Game Scores
 
-The offline training catalog includes 48 standard-chess game scores selected
-from the Lichess January 2013 standard rated-game database. The first four
-functional-slice games are:
+The offline training catalog includes 5,000 standard-chess game scores selected
+from the Lichess July 2026 standard rated-game database. Individual source URLs,
+stable identifiers, and game numbers are recorded in
+`ChessNotationFluencyCore/Resources/TrainingCatalog/catalog.json`; every packed
+PGN retains the identical URL in its `Site` tag.
 
-- <https://lichess.org/iinnkv77>
-- <https://lichess.org/vb3w3rmn>
-- <https://lichess.org/rgzzk0ax>
-- <https://lichess.org/8aeug3yh>
-
-The other 44 individual source URLs and stable resource identifiers are recorded
-in `ChessNotationFluencyCore/Resources/TrainingCatalog/catalog.json`; every
-bundled PGN retains the identical URL in its `Site` tag.
-
-The source archive for all 48 games is
-<https://database.lichess.org/standard/lichess_db_standard_rated_2013-01.pgn.zst>.
+The source archive is
+<https://database.lichess.org/standard/lichess_db_standard_rated_2026-07.pgn.zst>.
 Lichess database exports are released under the Creative Commons CC0 public
 domain dedication: <https://database.lichess.org/>. The bundled PGNs preserve
-the source Site URL and player, event, date, result, rating, opening, time
-control, and termination tags.
+the source Site URL, event, date, result, rating, opening, time control, and
+termination tags. Player names and other player-identity tags are omitted from
+the bundled copy; opening and stable game number identify games in the app.
+Source URLs and stable identifiers remain private catalog-maintenance metadata
+and are not presented as per-game links. The app credits the Lichess open
+database and CC0 centrally in Settings > Acknowledgements.
 
 The catalog metadata documents why each game was selected and the exact plies
 used for notation and phase coverage. `Tools/CatalogCurator` records the

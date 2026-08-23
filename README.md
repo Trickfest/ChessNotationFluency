@@ -32,10 +32,13 @@ counts. The user approved Step 19 on August 21, 2026, so it is complete. Step 20
 implements its narrow same-document policy, Reset Statistics, and the remaining
 record-derived Home and Progress statistics. Focused Mac and iPhone checks pass;
 on August 22, 2026, the user accepted sustained hands-on intended use, waived a
-repeat complete cross-platform gate, and marked Step 20 complete. Step 21's
-documented shipping plan is a free app with two complete starter games and an
-anonymized offline full library targeting 5,000 recent games behind a one-time
-non-consumable unlock; implementation has not started.
+repeat complete cross-platform gate, and marked Step 20 complete. Step 21 is
+complete: exactly two complete starter games are
+free, while a verified one-time non-consumable unlock exposes the complete
+5,000-game anonymized offline catalog. Focused curator, catalog, Mac core,
+iPhone entitlement/Library, and Release-resource checks pass. The user completed
+hands-on functional review and approved Step 21 on August 23, 2026; wording
+refinements remain deferred to Step 22.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and
@@ -44,7 +47,7 @@ side and Board-to-SAN for the opponent. Length becomes 3, 5, or 10 full-move
 rounds, plus Full Game from the initial position. Version 1 does not restore an
 unfinished session after process termination or add a Home resume action.
 
-The implemented checkpoint includes a 48-game training catalog;
+The implemented checkpoint includes a packed 5,000-game training catalog;
 deterministic session sequencing; exact canonical SAN assessment;
 plausible multiple-choice answers; both Board-to-SAN and SAN-to-Board practice;
 White and Black perspectives; phase checkpoints; the SAN keypad and physical
@@ -130,8 +133,9 @@ uploads remain unchanged, offline copies remain usable, and unfinished sessions
 are not restored.
 Current-version iCloud conflict cleanup, Reset Statistics, and the remaining
 record-derived Home and Progress statistics are implemented and accepted as
-Step 20. Step 21 next implements the documented shipping catalog and purchase;
-PGN import remains a later phase.
+Step 20. Step 21 now implements the shipping catalog and purchase boundary;
+PGN import remains a later paid feature and its entry points require the Full
+Game Library entitlement.
 
 ## Information Architecture
 
@@ -156,12 +160,12 @@ Settings and storage management, adaptive iPhone/iPad/Mac placement, and native
   source or the App Store version and build numbers.
 - `Design/AppIcon`: selected concept source plus prior editable SVG and
   flattened design references retained for future icon iteration.
-- `ChessNotationFluencyCore/Resources/TrainingCatalog`: the current development
-  manifest and 48 bundled Lichess PGNs used by live training. Step 21 will
-  replace this content and resource layout with the approved shipping catalogs.
+- `ChessNotationFluencyCore/Resources/TrainingCatalog`: the lightweight
+  5,000-game anonymized manifest and packed PGN resource used by live training;
+  only a selected game's byte range is decoded on demand.
 - `Tools/CatalogCurator`: an offline Swift tool that turns a Lichess CC0
-  archive into reviewable PGN and manifest candidates without coupling content
-  additions to session code.
+  archive into a deterministic anonymized packed catalog, audit report, and
+  coverage report without coupling content additions to session code.
 - `Fixtures`: the approved visual-state catalog, kept separate from live
   training behavior.
 - `BundledContent` and `TestResources`: content guidance and test-only support.

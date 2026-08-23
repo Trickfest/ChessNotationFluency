@@ -22,6 +22,8 @@ when the desktop is available for XCTest automation.
 
 The script performs:
 
+- a preflight check that the shared Xcode scheme resolves its local StoreKit
+  configuration before any build can mask a broken relative path
 - iPhone unit tests plus the complete design-fixture and functional UI suites
 - compact-iPhone portrait and landscape fixed-stage, adaptive Practice,
   immediately available multiple-choice answers, touch-only keypad, move-strip,
@@ -355,9 +357,10 @@ use private Application Support storage. An indeterminate iCloud state with no
 usable local profile must show Retry and must not create a replacement history.
 Step 20 implements current-version iCloud conflict cleanup, Reset Statistics,
 and the remaining record-derived Home and Progress statistics. Step 21's
-documented purchase and shipping-catalog work is not yet implemented; PGN import
-remains a later phase. The permanent `Import PGN` control should still
-present the future-feature explanation. Reset Statistics becomes available only
+purchase and shipping-catalog work is complete and approved; PGN import remains
+a later phase and is a Full Game Library feature. Its permanent
+control is visible but disabled for starter access and presents the future-
+feature explanation after unlock. Reset Statistics becomes available only
 when saved history exists and the app can validate the coordinated current
 profile before removing obsolete conflict versions.
 
@@ -485,14 +488,39 @@ Result bundles:
 - `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.21_16-43-10--0400.xcresult`
 - `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.21_16-44-22--0400.xcresult`
 
-## Step 21 Planned Validation Boundary
+## Step 21 Focused Validation Boundary
 
-Step 21 is documented but not implemented. Its focused validation must cover
-curator reproducibility, catalog integrity and anonymity, starter/full
-eligibility, packed-resource lookup, immediate-repeat avoidance, verified
-StoreKit entitlement and restoration states, and entitled Library behavior.
-After those focused checks, stop for manual review. Do not run the complete
-cross-platform gate unless the user requests it, and do not treat App Store
+Step 21 is complete and approved. Focused validation on August 22, 2026
+established:
+
+- the Catalog Curator's two Swift tests pass
+- all 5,000 manifest records use July 2026 dates, standard rated source games,
+  ratings of at least 1600 for both players, contiguous valid packed-resource
+  byte ranges, stable game numbers, and exactly two starter entitlements
+- all 5,000 packed PGNs contain neutral `White`/`Black` player tags and no
+  shipped username metadata; the catalog contains 961 opening labels
+- all 15 focused Mac `TrainingCatalogTests` pass, including packed lookup,
+  starter/full filtering, declared phase and SAN coverage, and immediate-repeat
+  avoidance
+- focused iPhone entitlement/Library checks pass for the two-game and 5,000-game
+  surfaces, anonymized Game Info without public source links, game-number
+  search, starter-disabled and full-library-enabled Import PGN, purchase/restore
+  copy, and responsive lazy catalog rendering
+- the iPhone Release build succeeds, includes `catalog.json` and
+  `games.pgnpack`, and excludes the local `FullGameLibrary.storekit` test file
+
+The local StoreKit purchase/refund UI test is intentionally opt-in through
+`CNF_RUN_LOCAL_STOREKIT_UI_TEST=1` and must be run from Xcode. Xcode 26.6's
+command-line iOS 26.5 simulator path does not synchronize the active StoreKit
+configuration to the test service; the default CLI gate records one intentional
+skip rather than reporting a product failure. Locked and unlocked app states
+remain covered by the passing focused UI tests.
+
+The user completed hands-on functional review and approved Step 21 on August
+23, 2026. The two-game starter path, simulated purchase, full-catalog unlock,
+restoration, Library behavior, centralized attribution, and paid Import PGN
+boundary behaved as expected. Copy refinements were deferred to Step 22. No
+repeat complete cross-platform gate was requested. Do not treat App Store
 Connect configuration as locally authorized work.
 
 ### Deferred Physical-Device And Keyboard Checks

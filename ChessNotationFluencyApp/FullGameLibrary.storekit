@@ -1,0 +1,39 @@
+{
+  "identifier" : "2A63A5DE-6D04-47E2-9374-8DF7D67AC9E8",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : true,
+      "internalID" : "7430287491414148992",
+      "localizations" : [
+        {
+          "description" : "Unlock the complete offline catalog of thousands of curated games.",
+          "displayName" : "Full Game Library",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.trickfest.ChessNotationFluency.fullGameLibrary",
+      "referenceName" : "Full Game Library",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

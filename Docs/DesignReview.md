@@ -96,7 +96,8 @@ Review this path on all three platforms before the state-by-state sweep:
 5. Inspect board, prompt, scoresheet, answer controls, Game Info, and Pause.
 6. Resume, exercise a fixture answer state, and reach completion.
 7. Inspect the completed and early-exit summaries.
-8. Return to Home and visit Progress, Library, Import PGN, and Settings.
+8. Return to Home and visit Progress, Library, the locked/unlocked Import PGN
+   states, and Settings Acknowledgements.
 
 At every step, distinguish “the route and control are correct” from “the
 underlying feature works.”
@@ -212,7 +213,7 @@ Also perform a VoiceOver pass:
 | Escape pauses/resumes focused practice | N/A | Optional | [ ] | |
 | Shift-Command-P starts Quick Practice | N/A | Optional | [ ] | |
 | Command-1 through Command-4 navigate Mac destinations | N/A | N/A | [ ] | |
-| Shift-Command-I opens the Import PGN explanation | N/A | Optional | [ ] | |
+| Shift-Command-I is disabled for starter access and opens the Import PGN explanation after unlock | N/A | Optional | [ ] | |
 | Command-Comma opens native Mac Settings | N/A | N/A | [ ] | |
 | Sidebar rows and custom rows show focus/selection/hover feedback | N/A | [ ] | [ ] | |
 | Pointer targets and contextual sheets behave natively | N/A | [ ] | [ ] | |

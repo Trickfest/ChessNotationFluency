@@ -137,8 +137,10 @@ struct BrowsingShellView: View {
                         if model.selectedDestination == .library {
                             ToolbarItem(placement: .primaryAction) {
                                 Button("Import PGN", systemImage: "square.and.arrow.down") {
-                                    model.isImportExplanationPresented = true
+                                    model.presentImportPGNExplanation()
                                 }
+                                .disabled(!model.isPGNImportUnlocked)
+                                .help(model.pgnImportAvailabilityDescription)
                             }
                         }
                     }
@@ -183,8 +185,10 @@ private extension View {
             if showsImport {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Import PGN", systemImage: "square.and.arrow.down") {
-                        model.isImportExplanationPresented = true
+                        model.presentImportPGNExplanation()
                     }
+                    .disabled(!model.isPGNImportUnlocked)
+                    .help(model.pgnImportAvailabilityDescription)
                 }
             }
 

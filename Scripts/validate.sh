@@ -10,6 +10,24 @@ IPHONE_NAME="${IOS_SIMULATOR_NAME:-iPhone 17 Pro}"
 COMPACT_IPHONE_NAME="${COMPACT_IOS_SIMULATOR_NAME:-iPhone 17e}"
 IPAD_NAME="${IPADOS_SIMULATOR_NAME:-iPad Pro 13-inch (M5)}"
 VALIDATION_ROOT="$REPO_ROOT/.build/xcode-validation"
+SHARED_SCHEME="$PROJECT/xcshareddata/xcschemes/$SCHEME.xcscheme"
+
+verify_storekit_scheme_configuration() {
+    local identifier
+    local reference_root
+
+    identifier="$(xmllint --xpath \
+        'string(/Scheme/LaunchAction/StoreKitConfigurationFileReference/@identifier)' \
+        "$SHARED_SCHEME")"
+    test -n "$identifier"
+
+    # Xcode resolves this scheme reference from xcshareddata, not xcschemes.
+    reference_root="$(dirname "$(dirname "$SHARED_SCHEME")")"
+    (
+        cd "$reference_root"
+        test -f "$identifier"
+    )
+}
 
 run_xcodebuild() {
     xcodebuild \
@@ -18,6 +36,9 @@ run_xcodebuild() {
         -configuration Debug \
         "$@"
 }
+
+echo "Verifying the shared StoreKit test configuration"
+verify_storekit_scheme_configuration
 
 echo "Running iPhone unit and UI tests on $IPHONE_NAME"
 run_xcodebuild \

@@ -3,53 +3,60 @@ import XCTest
 @testable import ChessNotationFluencyCore
 
 final class TrainingCatalogTests: XCTestCase {
-    func testBundledCatalogLoadsFortyEightAuditedGameEntries() throws {
+    func testBundledCatalogLoadsFiveThousandRecentAnonymizedEntries() throws {
         let catalog = try TrainingCatalog.bundled()
 
-        XCTAssertEqual(catalog.schemaVersion, 1)
-        XCTAssertEqual(catalog.games.count, 48)
+        XCTAssertEqual(catalog.schemaVersion, 2)
+        XCTAssertEqual(catalog.games.count, 5_000)
+        XCTAssertEqual(catalog.starterGames.count, 2)
+        XCTAssertEqual(catalog.minimumRating, 1_600)
         XCTAssertEqual(
-            Array(catalog.games.prefix(4).map(\.id)),
-            [
-                "giuoco-en-passant",
-                "sicilian-long-endgame",
-                "queens-gambit-promotion",
-                "sicilian-en-passant-mate",
-            ]
+            catalog.sourceArchiveURL?.absoluteString,
+            "https://database.lichess.org/standard/lichess_db_standard_rated_2026-07.pgn.zst"
         )
-        XCTAssertEqual(
-            try catalog.games.prefix(4).map { try $0.loadTrainingGame().plies.count },
-            [49, 117, 69, 61]
-        )
+        XCTAssertEqual(catalog.games.map(\.gameNumber), Array(1...5_000))
+        XCTAssertTrue(catalog.games.prefix(2).allSatisfy(\.isStarter))
+        XCTAssertTrue(catalog.games.dropFirst(2).allSatisfy { !$0.isStarter })
         XCTAssertTrue(catalog.games.allSatisfy { $0.sourceLicense == "CC0-1.0" })
         XCTAssertTrue(catalog.games.allSatisfy { $0.sourceURL.host == "lichess.org" })
-        XCTAssertEqual(catalog.games.first?.whiteRating, "1656")
-        XCTAssertEqual(catalog.games.first?.blackRating, "1812")
+        XCTAssertTrue(catalog.games.allSatisfy { $0.date.hasPrefix("2026.07.") })
+        XCTAssertTrue(catalog.games.allSatisfy {
+            guard let whiteRating = $0.whiteRating.flatMap(Int.init),
+                  let blackRating = $0.blackRating.flatMap(Int.init)
+            else { return false }
+            return min(whiteRating, blackRating) >= 1_600
+        })
+        XCTAssertTrue(catalog.games.allSatisfy { $0.white == "White" && $0.black == "Black" })
+        XCTAssertTrue(catalog.games.allSatisfy { $0.displayTitle.contains($0.gameNumberLabel) })
+        let openingCounts = Dictionary(grouping: catalog.games, by: \.opening)
+            .mapValues { $0.count }
+        XCTAssertGreaterThanOrEqual(openingCounts.count, 100)
+        XCTAssertLessThanOrEqual(openingCounts.values.max() ?? 0, 50)
     }
 
     func testBundledCatalogProvesCompleteNotationCoverage() throws {
         let catalog = try TrainingCatalog.bundled()
-        let actual = catalog.games.reduce(into: Set<SANFeature>()) {
+        let starterCatalog = catalog.available(with: .starter)
+        let actual = starterCatalog.games.reduce(into: Set<SANFeature>()) {
             $0.formUnion($1.featureTags)
         }
 
         XCTAssertEqual(actual, Set(SANFeature.allCases))
-        XCTAssertEqual(
-            try feature(atPly: 27, in: game("giuoco-en-passant", catalog: catalog)),
-            [.capture, .enPassant]
-        )
-        XCTAssertTrue(
-            try feature(atPly: 98, in: game("sicilian-long-endgame", catalog: catalog))
-                .contains(.promotion)
-        )
-        XCTAssertTrue(
-            try feature(atPly: 61, in: game("sicilian-en-passant-mate", catalog: catalog))
-                .isSuperset(of: [.check, .mate])
-        )
+        for expectedFeature in SANFeature.allCases {
+            let source = try XCTUnwrap(
+                starterCatalog.games.first { $0.featureTags.contains(expectedFeature) }
+            )
+            let occurrence = try XCTUnwrap(
+                source.featureOccurrences.first { $0.features.contains(expectedFeature) }
+            )
+            XCTAssertTrue(
+                try feature(atPly: occurrence.ply, in: source).contains(expectedFeature)
+            )
+        }
     }
 
     func testEveryPhasePerspectiveAndLengthHasAValidSelection() throws {
-        let catalog = try TrainingCatalog.bundled()
+        let catalog = try TrainingCatalog.bundled().available(with: .starter)
         let selector = TrainingCatalogSelector()
 
         for phase in [TrainingPhase.opening, .middlegame, .endgame] {
@@ -79,7 +86,7 @@ final class TrainingCatalogTests: XCTestCase {
     }
 
     func testEveryShortSessionCombinationHasAtLeastTwoDistinctGames() throws {
-        let catalog = try TrainingCatalog.bundled()
+        let catalog = try TrainingCatalog.bundled().available(with: .starter)
         let selector = TrainingCatalogSelector()
 
         for phase in [TrainingPhase.opening, .middlegame, .endgame] {
@@ -139,9 +146,58 @@ final class TrainingCatalogTests: XCTestCase {
         }
     }
 
-    func testCompleteCatalogPassesFullPGNReplayAudit() throws {
+    func testShippingCatalogAndRepresentativePGNsPassReplayAudit() throws {
         let catalog = try TrainingCatalog.bundled()
-        try TrainingCatalogValidator().validate(catalog)
+        try TrainingCatalogValidator().validateShippingCatalog(catalog)
+
+        // CatalogCurator legally replays every selected PGN before export. Keep
+        // the app's routine focused check representative so a 5,000-game
+        // catalog does not expand into 180,000 redundant session builds.
+        let lastIndex = catalog.games.indices.last
+        let sample = catalog.games.enumerated().compactMap { index, game in
+            index < 2 || index.isMultiple(of: 500) || index == lastIndex ? game : nil
+        }
+        XCTAssertEqual(sample.count, 12)
+
+        for game in sample {
+            let trainingGame = try game.loadTrainingGame()
+            let actualFeatures = trainingGame.plies.reduce(into: Set<SANFeature>()) {
+                $0.formUnion($1.features)
+            }
+            XCTAssertEqual(actualFeatures, game.featureTags, game.id)
+
+            for checkpoint in game.checkpoints {
+                let configuration = TrainingSessionConfiguration(
+                    mode: .mixed,
+                    perspective: checkpoint.perspective,
+                    answerMethod: .typed,
+                    phase: checkpoint.phase,
+                    length: .rounds(.ten)
+                )
+                let input = try TrainingCatalogSelection(
+                    game: game,
+                    checkpoint: checkpoint
+                ).sessionInput(configuration: configuration)
+                XCTAssertEqual(input.firstLearnerPly, checkpoint.firstLearnerPly)
+                if checkpoint.phase == .opening {
+                    XCTAssertNil(input.orientationMove)
+                } else {
+                    XCTAssertNotNil(input.orientationMove)
+                }
+            }
+        }
+    }
+
+    func testEntitlementFiltersCatalogBreadthWithoutChangingStarterEntries() throws {
+        let catalog = try TrainingCatalog.bundled()
+        let starter = catalog.available(with: .starter)
+        let unlocked = catalog.available(with: .fullLibrary)
+
+        XCTAssertEqual(starter.games.count, 2)
+        XCTAssertEqual(starter.games, catalog.starterGames)
+        XCTAssertEqual(unlocked.games, catalog.games)
+        XCTAssertEqual(starter.schemaVersion, unlocked.schemaVersion)
+        XCTAssertEqual(starter.sourceArchiveURL, unlocked.sourceArchiveURL)
     }
 
     func testAnyPhaseSelectsAConcreteCheckpoint() throws {
@@ -342,14 +398,6 @@ final class TrainingCatalogTests: XCTestCase {
         }
     }
 
-    private func game(_ identifier: String, catalog: TrainingCatalog) -> TrainingCatalogGame {
-        guard let game = catalog.games.first(where: { $0.id == identifier }) else {
-            XCTFail("Missing game \(identifier)")
-            fatalError("Missing game \(identifier)")
-        }
-        return game
-    }
-
     private func feature(atPly ply: Int, in game: TrainingCatalogGame) throws -> Set<SANFeature> {
         let trainingGame = try game.loadTrainingGame()
         guard let target = trainingGame.plies.first(where: { $0.record.ply == ply }) else {
@@ -365,6 +413,8 @@ final class TrainingCatalogTests: XCTestCase {
     ) -> TrainingCatalogGame {
         TrainingCatalogGame(
             id: game.id,
+            gameNumber: game.gameNumber,
+            access: game.access,
             pgnResource: game.pgnResource,
             sourceURL: game.sourceURL,
             sourceLicense: game.sourceLicense,
@@ -391,6 +441,8 @@ final class TrainingCatalogTests: XCTestCase {
     ) -> TrainingCatalogGame {
         TrainingCatalogGame(
             id: identifier,
+            gameNumber: game.gameNumber + 10_000,
+            access: game.access,
             pgnResource: game.pgnResource,
             sourceURL: game.sourceURL,
             sourceLicense: game.sourceLicense,

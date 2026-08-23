@@ -35,9 +35,52 @@ public struct TrainingFeatureOccurrence: Equatable, Sendable {
     }
 }
 
+/// Catalog breadth available without or with the Full Game Library purchase.
+public enum TrainingCatalogAccess: String, Codable, Equatable, Sendable {
+    case starter
+    case full
+}
+
+public enum TrainingCatalogEntitlement: Equatable, Sendable {
+    case starter
+    case fullLibrary
+}
+
+private enum TrainingPGNSource: Equatable, Sendable {
+    case inline(String)
+    case packed(url: URL, offset: UInt64, length: Int)
+
+    func text() throws -> String {
+        switch self {
+        case let .inline(text):
+            return text
+        case let .packed(url, offset, length):
+            let handle: FileHandle
+            do {
+                handle = try FileHandle(forReadingFrom: url)
+                defer { try? handle.close() }
+                try handle.seek(toOffset: offset)
+                let data = try handle.read(upToCount: length) ?? Data()
+                guard data.count == length,
+                      let text = String(data: data, encoding: .utf8)
+                else {
+                    throw TrainingCatalogError.unreadableResource(url.lastPathComponent)
+                }
+                return text
+            } catch let error as TrainingCatalogError {
+                throw error
+            } catch {
+                throw TrainingCatalogError.unreadableResource(url.lastPathComponent)
+            }
+        }
+    }
+}
+
 /// Display metadata and validated training data for one bundled real game.
 public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
     public let id: String
+    public let gameNumber: Int
+    public let access: TrainingCatalogAccess
     public let pgnResource: String
     public let sourceURL: URL
     public let sourceLicense: String
@@ -54,10 +97,26 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
     public let featureTags: Set<SANFeature>
     public let featureOccurrences: [TrainingFeatureOccurrence]
     public let checkpoints: [TrainingCheckpoint]
-    let sourcePGN: String
+    private let pgnSource: TrainingPGNSource
+
+    public var gameNumberLabel: String {
+        "Game \(String(format: "%04d", gameNumber))"
+    }
+
+    public var displayTitle: String {
+        "\(opening) · \(gameNumberLabel)"
+    }
+
+    public var isStarter: Bool { access == .starter }
+
+    var sourcePGN: String {
+        (try? pgnSource.text()) ?? ""
+    }
 
     public init(
         id: String,
+        gameNumber: Int = 1,
+        access: TrainingCatalogAccess = .full,
         pgnResource: String,
         sourceURL: URL,
         sourceLicense: String,
@@ -77,6 +136,8 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
         sourcePGN: String
     ) {
         self.id = id
+        self.gameNumber = gameNumber
+        self.access = access
         self.pgnResource = pgnResource
         self.sourceURL = sourceURL
         self.sourceLicense = sourceLicense
@@ -93,7 +154,51 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
         self.featureTags = featureTags
         self.featureOccurrences = featureOccurrences
         self.checkpoints = checkpoints
-        self.sourcePGN = sourcePGN
+        pgnSource = .inline(sourcePGN)
+    }
+
+    fileprivate init(
+        id: String,
+        gameNumber: Int,
+        access: TrainingCatalogAccess,
+        pgnResource: String,
+        sourceURL: URL,
+        sourceLicense: String,
+        summary: String,
+        event: String,
+        date: String,
+        whiteRating: String?,
+        blackRating: String?,
+        result: String,
+        opening: String,
+        timeControl: String,
+        featureTags: Set<SANFeature>,
+        featureOccurrences: [TrainingFeatureOccurrence],
+        checkpoints: [TrainingCheckpoint],
+        archiveURL: URL,
+        pgnOffset: UInt64,
+        pgnLength: Int
+    ) {
+        self.id = id
+        self.gameNumber = gameNumber
+        self.access = access
+        self.pgnResource = pgnResource
+        self.sourceURL = sourceURL
+        self.sourceLicense = sourceLicense
+        self.summary = summary
+        self.event = event
+        self.date = date
+        white = "White"
+        black = "Black"
+        self.whiteRating = whiteRating
+        self.blackRating = blackRating
+        self.result = result
+        self.opening = opening
+        self.timeControl = timeControl
+        self.featureTags = featureTags
+        self.featureOccurrences = featureOccurrences
+        self.checkpoints = checkpoints
+        pgnSource = .packed(url: archiveURL, offset: pgnOffset, length: pgnLength)
     }
 
     /// Parses and validates this game's PGN only when a session actually uses it.
@@ -101,6 +206,17 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
     /// Keeping source replay lazy lets a large bundled catalog appear instantly
     /// while the catalog-integrity suite can still audit every complete game.
     public func loadTrainingGame() throws -> TrainingGame {
+        let sourcePGN = try pgnSource.text()
+        let tags = PGNHeader.tags(in: sourcePGN)
+        guard tags["Site"] == sourceURL.absoluteString else {
+            throw TrainingCatalogError.sourceMismatch(gameID: id)
+        }
+        guard tags["White"] == "White", tags["Black"] == "Black" else {
+            throw TrainingCatalogError.playerIdentityPresent(gameID: id)
+        }
+        if let variant = tags["Variant"], variant != "Standard" {
+            throw TrainingCatalogError.unsupportedVariant(gameID: id, variant: variant)
+        }
         let parsedGame: PGNGame
         do {
             parsedGame = try PGNSerializer().game(from: sourcePGN)
@@ -108,6 +224,12 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
             throw TrainingCatalogError.invalidPGN(
                 gameID: id,
                 message: error.localizedDescription
+            )
+        }
+        guard parsedGame.initialPosition == .standard else {
+            throw TrainingCatalogError.unsupportedVariant(
+                gameID: id,
+                variant: "nonstandard initial position"
             )
         }
         do {
@@ -124,11 +246,39 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
 /// The versioned, data-driven collection of bundled training games.
 public struct TrainingCatalog: Equatable, Sendable {
     public let schemaVersion: Int
+    public let sourceArchiveURL: URL?
+    public let minimumRating: Int?
     public let games: [TrainingCatalogGame]
 
-    public init(schemaVersion: Int, games: [TrainingCatalogGame]) {
+    public init(
+        schemaVersion: Int,
+        sourceArchiveURL: URL? = nil,
+        minimumRating: Int? = nil,
+        games: [TrainingCatalogGame]
+    ) {
         self.schemaVersion = schemaVersion
+        self.sourceArchiveURL = sourceArchiveURL
+        self.minimumRating = minimumRating
         self.games = games
+    }
+
+    public var starterGames: [TrainingCatalogGame] {
+        games.filter(\.isStarter)
+    }
+
+    public func available(with entitlement: TrainingCatalogEntitlement) -> TrainingCatalog {
+        let availableGames = switch entitlement {
+        case .starter:
+            starterGames
+        case .fullLibrary:
+            games
+        }
+        return TrainingCatalog(
+            schemaVersion: schemaVersion,
+            sourceArchiveURL: sourceArchiveURL,
+            minimumRating: minimumRating,
+            games: availableGames
+        )
     }
 
     /// Loads the production catalog from the app-owned framework bundle.
@@ -150,27 +300,27 @@ public struct TrainingCatalog: Equatable, Sendable {
             throw TrainingCatalogError.unreadableResource("catalog.json")
         }
 
-        return try decode(manifestData: data) { resourceName in
-            let resourceURL = resourceBundle.url(
-                forResource: resourceName,
-                withExtension: nil,
-                subdirectory: "TrainingCatalog"
-            ) ?? resourceBundle.url(forResource: resourceName, withExtension: nil)
-            guard let resourceURL else {
-                throw TrainingCatalogError.missingResource(resourceName)
-            }
-            do {
-                return try String(contentsOf: resourceURL, encoding: .utf8)
-            } catch {
-                throw TrainingCatalogError.unreadableResource(resourceName)
-            }
+        let header: ManifestHeader
+        do {
+            header = try JSONDecoder().decode(ManifestHeader.self, from: data)
+        } catch {
+            throw TrainingCatalogError.invalidManifest(error.localizedDescription)
         }
+        let archiveURL = resourceBundle.url(
+            forResource: header.pgnArchive,
+            withExtension: nil,
+            subdirectory: "TrainingCatalog"
+        ) ?? resourceBundle.url(forResource: header.pgnArchive, withExtension: nil)
+        guard let archiveURL else {
+            throw TrainingCatalogError.missingResource(header.pgnArchive)
+        }
+        return try decode(manifestData: data, pgnArchiveURL: archiveURL)
     }
 
-    /// Decodes a manifest with an injected PGN reader for deterministic tests.
+    /// Decodes only the packed manifest. Individual PGNs remain lazy byte ranges.
     public static func decode(
         manifestData: Data,
-        pgnText: (String) throws -> String
+        pgnArchiveURL: URL
     ) throws -> TrainingCatalog {
         let manifest: Manifest
         do {
@@ -179,8 +329,35 @@ public struct TrainingCatalog: Equatable, Sendable {
             throw TrainingCatalogError.invalidManifest(error.localizedDescription)
         }
 
-        guard manifest.schemaVersion == 1 else {
+        guard manifest.schemaVersion == 2 else {
             throw TrainingCatalogError.unsupportedSchemaVersion(manifest.schemaVersion)
+        }
+        guard manifest.pgnArchive == pgnArchiveURL.lastPathComponent else {
+            throw TrainingCatalogError.missingResource(manifest.pgnArchive)
+        }
+        let archiveSize: UInt64
+        do {
+            let values = try pgnArchiveURL.resourceValues(forKeys: [.fileSizeKey])
+            archiveSize = UInt64(values.fileSize ?? 0)
+        } catch {
+            throw TrainingCatalogError.unreadableResource(manifest.pgnArchive)
+        }
+
+        var expectedOffset = 0
+        for (index, entry) in manifest.games.enumerated() {
+            guard entry.gameNumber == index + 1,
+                  entry.pgnOffset == expectedOffset,
+                  entry.pgnLength > 0
+            else {
+                throw TrainingCatalogError.invalidPackedRange(gameID: entry.id)
+            }
+            expectedOffset += entry.pgnLength
+        }
+        guard UInt64(expectedOffset) == archiveSize else {
+            throw TrainingCatalogError.invalidPackedArchiveSize(
+                expected: UInt64(expectedOffset),
+                actual: archiveSize
+            )
         }
 
         let catalogGames = try manifest.games.map { entry -> TrainingCatalogGame in
@@ -193,13 +370,12 @@ public struct TrainingCatalog: Equatable, Sendable {
                 throw TrainingCatalogError.invalidSourceURL(gameID: entry.id)
             }
 
-            let sourcePGN = try pgnText(entry.pgnResource)
-            let tags = PGNHeader.tags(in: sourcePGN)
-            if let variant = tags["Variant"], variant != "Standard" {
-                throw TrainingCatalogError.unsupportedVariant(gameID: entry.id, variant: variant)
-            }
-            guard tags["Site"] == entry.sourceURL else {
-                throw TrainingCatalogError.sourceMismatch(gameID: entry.id)
+            guard entry.gameNumber > 0,
+                  entry.pgnOffset >= 0,
+                  entry.pgnLength > 0,
+                  UInt64(entry.pgnOffset) + UInt64(entry.pgnLength) <= archiveSize
+            else {
+                throw TrainingCatalogError.invalidPackedRange(gameID: entry.id)
             }
 
             let featureTags = try Set(entry.featureTags.map { rawValue in
@@ -260,30 +436,32 @@ public struct TrainingCatalog: Equatable, Sendable {
 
             return TrainingCatalogGame(
                 id: entry.id,
-                pgnResource: entry.pgnResource,
+                gameNumber: entry.gameNumber,
+                access: entry.access,
+                pgnResource: manifest.pgnArchive,
                 sourceURL: sourceURL,
                 sourceLicense: entry.sourceLicense,
                 summary: entry.summary,
-                event: tags["Event"] ?? "Chess game",
-                date: tags["UTCDate"]
-                    ?? tags["Date"]
-                    ?? "Unknown date",
-                white: tags["White"] ?? "White",
-                black: tags["Black"] ?? "Black",
-                whiteRating: tags["WhiteElo"],
-                blackRating: tags["BlackElo"],
-                result: tags["Result"] ?? "*",
-                opening: tags["Opening"] ?? "Standard chess",
-                timeControl: tags["TimeControl"] ?? "Unknown",
+                event: entry.event,
+                date: entry.date,
+                whiteRating: entry.whiteRating,
+                blackRating: entry.blackRating,
+                result: entry.result,
+                opening: entry.opening,
+                timeControl: entry.timeControl,
                 featureTags: featureTags,
                 featureOccurrences: occurrences,
                 checkpoints: checkpoints,
-                sourcePGN: sourcePGN
+                archiveURL: pgnArchiveURL,
+                pgnOffset: UInt64(entry.pgnOffset),
+                pgnLength: entry.pgnLength
             )
         }
 
         let catalog = TrainingCatalog(
             schemaVersion: manifest.schemaVersion,
+            sourceArchiveURL: URL(string: manifest.sourceArchiveURL),
+            minimumRating: manifest.minimumRating,
             games: catalogGames
         )
         try TrainingCatalogValidator().validateMetadata(catalog)
@@ -393,12 +571,21 @@ public struct TrainingCatalogValidator: Sendable {
         guard Set(identifiers).count == identifiers.count else {
             throw TrainingCatalogError.duplicateGameIdentifier
         }
+        let gameNumbers = catalog.games.map(\.gameNumber)
+        guard Set(gameNumbers).count == gameNumbers.count else {
+            throw TrainingCatalogError.duplicateGameNumber
+        }
         let sourceURLs = catalog.games.map(\.sourceURL)
         guard Set(sourceURLs).count == sourceURLs.count else {
             throw TrainingCatalogError.duplicateSourceGame
         }
 
-        var catalogFeatures = Set<SANFeature>()
+        let starterGames = catalog.games.filter(\.isStarter)
+        guard starterGames.count == 2 else {
+            throw TrainingCatalogError.invalidStarterGameCount(actual: starterGames.count)
+        }
+
+        var starterFeatures = Set<SANFeature>()
         var coverage = [CoverageKey: Set<String>]()
         var fullGameCoverage = [TrainingPerspective: Set<String>]()
 
@@ -411,7 +598,12 @@ public struct TrainingCatalogValidator: Sendable {
                 throw TrainingCatalogError.duplicateCheckpointIdentifier(gameID: game.id)
             }
 
-            catalogFeatures.formUnion(game.featureTags)
+            guard game.white == "White", game.black == "Black" else {
+                throw TrainingCatalogError.playerIdentityPresent(gameID: game.id)
+            }
+            if game.isStarter {
+                starterFeatures.formUnion(game.featureTags)
+            }
 
             for checkpoint in game.checkpoints {
                 if checkpoint.phase == .opening {
@@ -423,8 +615,14 @@ public struct TrainingCatalogValidator: Sendable {
                             reason: "Opening must begin at the initial position."
                         )
                     }
+                } else if checkpoint.firstLearnerPly <= 1 {
+                    throw TrainingCatalogError.invalidCheckpoint(
+                        gameID: game.id,
+                        checkpointID: checkpoint.id,
+                        reason: "Later-phase checkpoints require a preceding opponent move."
+                    )
                 }
-                for moveCount in checkpoint.supportedMoveCounts {
+                for moveCount in checkpoint.supportedMoveCounts where game.isStarter {
                     let key = CoverageKey(
                         phase: checkpoint.phase,
                         perspective: checkpoint.perspective,
@@ -432,15 +630,15 @@ public struct TrainingCatalogValidator: Sendable {
                     )
                     coverage[key, default: []].insert(game.id)
                 }
-                if checkpoint.phase == .opening {
+                if game.isStarter, checkpoint.phase == .opening {
                     fullGameCoverage[checkpoint.perspective, default: []].insert(game.id)
                 }
             }
         }
 
-        guard catalogFeatures == Set(SANFeature.allCases) else {
+        guard starterFeatures == Set(SANFeature.allCases) else {
             throw TrainingCatalogError.incompleteFeatureCoverage(
-                missing: Set(SANFeature.allCases).subtracting(catalogFeatures)
+                missing: Set(SANFeature.allCases).subtracting(starterFeatures)
             )
         }
 
@@ -562,6 +760,26 @@ public struct TrainingCatalogValidator: Sendable {
             }
         }
     }
+
+    public func validateShippingCatalog(
+        _ catalog: TrainingCatalog,
+        minimumFullLibraryCount: Int = 3_000,
+        targetFullLibraryCount: Int = 5_000
+    ) throws {
+        try validateMetadata(catalog)
+        guard catalog.games.count >= minimumFullLibraryCount else {
+            throw TrainingCatalogError.insufficientShippingCatalog(
+                minimum: minimumFullLibraryCount,
+                actual: catalog.games.count
+            )
+        }
+        guard catalog.games.count <= targetFullLibraryCount else {
+            throw TrainingCatalogError.oversizedShippingCatalog(
+                maximum: targetFullLibraryCount,
+                actual: catalog.games.count
+            )
+        }
+    }
 }
 
 public enum TrainingCatalogError: Error, Equatable, Sendable {
@@ -572,10 +790,15 @@ public enum TrainingCatalogError: Error, Equatable, Sendable {
     case emptyCatalog
     case emptyGameIdentifier
     case duplicateGameIdentifier
+    case duplicateGameNumber
     case duplicateSourceGame
+    case invalidStarterGameCount(actual: Int)
     case duplicateCheckpointIdentifier(gameID: String)
     case invalidSourceURL(gameID: String)
+    case invalidPackedRange(gameID: String)
+    case invalidPackedArchiveSize(expected: UInt64, actual: UInt64)
     case sourceMismatch(gameID: String)
+    case playerIdentityPresent(gameID: String)
     case unsupportedSourceLicense(gameID: String)
     case unsupportedVariant(gameID: String, variant: String)
     case invalidPGN(gameID: String, message: String)
@@ -598,6 +821,8 @@ public enum TrainingCatalogError: Error, Equatable, Sendable {
         required: Int,
         actual: Int
     )
+    case insufficientShippingCatalog(minimum: Int, actual: Int)
+    case oversizedShippingCatalog(maximum: Int, actual: Int)
     case selectionConfigurationMismatch(checkpointID: String)
     case noEligibleCheckpoint
 }
@@ -640,17 +865,34 @@ private enum StableCatalogGenerator {
     }
 }
 
+private struct ManifestHeader: Decodable {
+    let pgnArchive: String
+}
+
 private struct Manifest: Decodable {
     let schemaVersion: Int
+    let pgnArchive: String
+    let sourceArchiveURL: String
+    let minimumRating: Int
     let games: [ManifestGame]
 }
 
 private struct ManifestGame: Decodable {
     let id: String
-    let pgnResource: String
+    let gameNumber: Int
+    let access: TrainingCatalogAccess
     let sourceURL: String
     let sourceLicense: String
     let summary: String
+    let event: String
+    let date: String
+    let whiteRating: String?
+    let blackRating: String?
+    let result: String
+    let opening: String
+    let timeControl: String
+    let pgnOffset: Int
+    let pgnLength: Int
     let featureTags: [String]
     let featureOccurrences: [ManifestFeatureOccurrence]
     let checkpoints: [ManifestCheckpoint]

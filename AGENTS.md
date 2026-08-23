@@ -42,10 +42,15 @@ Step 19 is complete. Step 20's deliberately narrow same-document policy, Reset
 Statistics, and remaining record-derived Home and Progress surfaces passed
 focused Mac and iPhone checks. On August 22, 2026, the user accepted sustained
 hands-on intended use, explicitly waived another complete cross-platform gate
-after the recent passing Step 19 gate, and marked Step 20 complete. Step 21's
-approved plan replaces the development catalog with two complete starter games
-and a recent anonymized full library targeting 5,000 games, unlocked by a
-one-time non-consumable purchase; implementation has not started.
+after the recent passing Step 19 gate, and marked Step 20 complete. Step 21
+replaces the development catalog with exactly two complete starter games and a
+5,000-game recent anonymized full library unlocked by a one-time non-consumable
+purchase. Its curator, packed catalog, entitlement-aware product paths, and
+focused Mac/iPhone checks are implemented. Lichess/CC0 credit is centralized in
+Acknowledgements, per-game source links are not exposed, and Import PGN requires
+the full-library entitlement. The user completed hands-on functional review and
+approved Step 21 on August 23, 2026. No repeat complete cross-platform gate was
+requested; wording refinements remain deferred to Step 22.
 
 ## Approved Design Contract
 

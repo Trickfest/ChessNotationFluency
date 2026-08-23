@@ -14,6 +14,7 @@
 		200000000000000000000005 /* ChessNotationFluencyCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 300000000000000000000002 /* ChessNotationFluencyCore.framework */; };
 		200000000000000000000006 /* ChessNotationFluencyCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 300000000000000000000002 /* ChessNotationFluencyCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		200000000000000000000007 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000005 /* ChessCore */; };
+		200000000000000000000008 /* FullGameLibrary.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 300000000000000000000005 /* FullGameLibrary.storekit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +60,7 @@
 		300000000000000000000002 /* ChessNotationFluencyCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ChessNotationFluencyCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		300000000000000000000003 /* ChessNotationFluencyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChessNotationFluencyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		300000000000000000000004 /* ChessNotationFluencyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChessNotationFluencyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		300000000000000000000005 /* FullGameLibrary.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = ChessNotationFluencyApp/FullGameLibrary.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -304,6 +306,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				200000000000000000000008 /* FullGameLibrary.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -510,6 +513,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = LVYMXM9579;
+				EXCLUDED_SOURCE_FILE_NAMES = FullGameLibrary.storekit;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Chess Notation Fluency";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";

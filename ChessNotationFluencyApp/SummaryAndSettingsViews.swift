@@ -159,6 +159,50 @@ struct PrototypeSettingsView: View {
 
     var body: some View {
         Form {
+            Section("Full Game Library") {
+                LabeledContent(
+                    "Access",
+                    value: model.fullGameLibraryStore.statusDescription
+                )
+
+                if model.fullGameLibraryStore.isUnlocked {
+                    Label(
+                        "All \(model.trainingCatalog?.games.count ?? 0) games are available offline.",
+                        systemImage: "checkmark.seal.fill"
+                    )
+                    .foregroundStyle(.tint)
+                } else {
+                    Text("The two starter games keep every practice option functional. Unlock the complete offline catalog for much greater variety.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+
+                    if model.fullGameLibraryStore.canRetryAvailability {
+                        Button("Try Again") {
+                            Task { await model.fullGameLibraryStore.retryAvailability() }
+                        }
+                        .accessibilityIdentifier("retry-full-game-library")
+                    } else {
+                        Button {
+                            Task { await model.fullGameLibraryStore.purchase() }
+                        } label: {
+                            if let price = model.fullGameLibraryStore.displayPrice {
+                                Text("Unlock Full Game Library · \(price)")
+                            } else {
+                                Text("Unlock Full Game Library")
+                            }
+                        }
+                        .disabled(!model.fullGameLibraryStore.canPurchase)
+                        .accessibilityIdentifier("purchase-full-game-library")
+                    }
+                }
+
+                Button("Restore Purchases") {
+                    Task { await model.fullGameLibraryStore.restorePurchases() }
+                }
+                .disabled(model.fullGameLibraryStore.isWorking)
+                .accessibilityIdentifier("restore-full-game-library")
+            }
+
             Section("Profile & Storage") {
                 if model.isUsingDesignFixtures {
                     LabeledContent("Active profile", value: "Mark’s Fluency Profile")
@@ -216,8 +260,7 @@ struct PrototypeSettingsView: View {
                 }
 
                 NavigationLink("Acknowledgements") {
-                    Text("Third-party acknowledgements will be presented here.")
-                        .padding()
+                    ThirdPartyAcknowledgementsView()
                 }
                 NavigationLink("Privacy") {
                     Text("Practice data stays in one app-managed Fluency Profile. It is stored privately in iCloud when available, or privately on this device when iCloud is disabled. The profile is not exposed in Files or Finder.")
@@ -266,6 +309,31 @@ struct PrototypeSettingsView: View {
         } message: {
             Text(model.resetStatisticsFailureMessage ?? "No practice history was deleted.")
         }
+    }
+}
+
+private struct ThirdPartyAcknowledgementsView: View {
+    var body: some View {
+        List {
+            Section("Lichess game database") {
+                Text("The bundled training catalog was curated from the Lichess open game database. Player names are omitted from the app's catalog, while source identifiers are retained privately for provenance and catalog maintenance.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("Lichess database exports are released under the Creative Commons CC0 1.0 Universal public-domain dedication.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Link("Lichess open database", destination: URL(string: "https://database.lichess.org/")!)
+                Link("CC0 1.0 Universal", destination: URL(string: "https://creativecommons.org/publicdomain/zero/1.0/")!)
+            }
+
+            Section {
+                Text("Chess Notation Fluency is not affiliated with or endorsed by Lichess.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Acknowledgements")
+        .accessibilityIdentifier("acknowledgements-root")
     }
 }
 

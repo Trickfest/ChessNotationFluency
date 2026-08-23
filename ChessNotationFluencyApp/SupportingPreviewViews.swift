@@ -491,13 +491,13 @@ struct LibraryPreviewView: View {
     }
 
     private var catalogGames: [TrainingCatalogGame] {
-        model.trainingCatalog?.games ?? []
+        model.entitledTrainingCatalog?.games ?? []
     }
 
     private var filteredCatalogGames: [TrainingCatalogGame] {
         guard !searchText.isEmpty else { return catalogGames }
         return catalogGames.filter { game in
-            [game.white, game.black, game.opening, game.event, game.summary]
+            [game.displayTitle, game.gameNumberLabel, game.opening, game.event, game.summary]
                 .contains { $0.localizedCaseInsensitiveContains(searchText) }
         }
     }
@@ -543,8 +543,13 @@ struct LibraryPreviewView: View {
         .searchable(
             text: $searchText,
             placement: .automatic,
-            prompt: "Players or opening"
+            prompt: "Opening or game number"
         )
+        .onChange(of: model.fullGameLibraryStore.entitlement) { _, _ in
+            if !catalogGames.contains(where: { $0.id == model.selectedCatalogLibraryGameID }) {
+                model.selectedCatalogLibraryGameID = catalogGames.first?.id
+            }
+        }
         .navigationDestination(isPresented: $isCompactGameInfoPresented) {
             if model.isUsingDesignFixtures {
                 GameInfoPreviewView(
@@ -566,7 +571,7 @@ struct LibraryPreviewView: View {
                 libraryHeader
 
                 FluencySection {
-                    VStack(spacing: 0) {
+                    LazyVStack(spacing: 0) {
                         ForEach(Array(filteredCatalogGames.enumerated()), id: \.element.id) { index, game in
                             Button {
                                 model.selectedCatalogLibraryGameID = game.id
@@ -575,7 +580,7 @@ struct LibraryPreviewView: View {
                                 CatalogGameRow(game: game, showsChevron: true)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityIdentifier("library-game-\(game.id)")
+                            .accessibilityIdentifier("library-game-number-\(game.gameNumber)")
 
                             if index < filteredCatalogGames.count - 1 {
                                 Divider()
@@ -587,6 +592,7 @@ struct LibraryPreviewView: View {
 
                 importButton
                 catalogNote
+                fullLibraryCallout
             }
             .frame(maxWidth: FluencyDesign.contentWidth)
             .padding(FluencyDesign.pagePadding)
@@ -620,7 +626,7 @@ struct LibraryPreviewView: View {
                 ForEach(filteredCatalogGames) { game in
                     CatalogGameRow(game: game, showsChevron: false)
                         .tag(game.id)
-                        .accessibilityIdentifier("library-game-\(game.id)")
+                        .accessibilityIdentifier("library-game-number-\(game.gameNumber)")
                 }
             } header: {
                 Text("Included games · \(catalogGames.count)")
@@ -630,6 +636,12 @@ struct LibraryPreviewView: View {
 
             Section {
                 importButton
+            }
+
+            if !model.fullGameLibraryStore.isUnlocked {
+                Section("More games") {
+                    fullLibraryCallout
+                }
             }
         }
         .navigationTitle("Game Library")
@@ -731,11 +743,14 @@ struct LibraryPreviewView: View {
 
     private var importButton: some View {
         Button {
-            model.isImportExplanationPresented = true
+            model.presentImportPGNExplanation()
         } label: {
             Label("Import PGN…", systemImage: "square.and.arrow.down")
         }
         .buttonStyle(.bordered)
+        .disabled(!model.isPGNImportUnlocked)
+        .help(model.pgnImportAvailabilityDescription)
+        .accessibilityHint(model.pgnImportAvailabilityDescription)
         .accessibilityIdentifier("import-pgn-action")
     }
 
@@ -754,6 +769,40 @@ struct LibraryPreviewView: View {
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityIdentifier("library-catalog-count")
+    }
+
+    @ViewBuilder
+    private var fullLibraryCallout: some View {
+        if !model.fullGameLibraryStore.isUnlocked {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Want more variety?")
+                    .font(.headline)
+                Text("Unlock the complete offline Full Game Library. Every practice feature already works with the two starter games.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if model.fullGameLibraryStore.canRetryAvailability {
+                    Button("Try Again") {
+                        Task { await model.fullGameLibraryStore.retryAvailability() }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("library-retry-full-game-library")
+                } else {
+                    Button {
+                        Task { await model.fullGameLibraryStore.purchase() }
+                    } label: {
+                        if let price = model.fullGameLibraryStore.displayPrice {
+                            Text("Unlock Full Game Library · \(price)")
+                        } else {
+                            Text("Unlock Full Game Library")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!model.fullGameLibraryStore.canPurchase)
+                    .accessibilityIdentifier("library-purchase-full-game-library")
+                }
+            }
+        }
     }
 }
 
@@ -784,10 +833,10 @@ private struct CatalogGameRow: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(game.white) – \(game.black)")
+                Text(game.displayTitle)
                     .font(.headline)
                     .foregroundStyle(.primary)
-                Text("\(game.result) · \(game.opening)")
+                Text("\(game.result) · \(game.date)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -808,7 +857,7 @@ private struct CatalogGameRow: View {
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            "\(game.white) versus \(game.black), \(game.result), \(game.opening). \(phaseSummary)."
+            "\(game.displayTitle), \(game.result). \(phaseSummary)."
         )
         .accessibilityHint(showsChevron ? "Shows game information" : "Selects this game")
     }
@@ -975,26 +1024,31 @@ struct GameInfoPreviewView: View {
 
     private var gameInfoContent: some View {
         List {
-            Section("Players") {
-                LabeledContent("White", value: catalogGame?.white ?? game.white)
-                if let rating = catalogGame?.whiteRating {
-                    LabeledContent("White rating", value: rating)
+            if let catalogGame {
+                Section("Game") {
+                    LabeledContent("Catalog entry", value: catalogGame.gameNumberLabel)
+                    if let rating = catalogGame.whiteRating {
+                        LabeledContent("White rating", value: rating)
+                    }
+                    if let rating = catalogGame.blackRating {
+                        LabeledContent("Black rating", value: rating)
+                    }
+                    LabeledContent("Result", value: catalogGame.result)
                 }
-                LabeledContent("Black", value: catalogGame?.black ?? game.black)
-                if let rating = catalogGame?.blackRating {
-                    LabeledContent("Black rating", value: rating)
+            } else {
+                Section("Players") {
+                    LabeledContent("White", value: game.white)
+                    LabeledContent("Black", value: game.black)
+                    LabeledContent("Result", value: game.result)
                 }
-                LabeledContent("Result", value: catalogGame?.result ?? game.result)
             }
 
-            Section("Game") {
+            Section(catalogGame == nil ? "Game" : "Details") {
                 LabeledContent("Event", value: catalogGame?.event ?? game.event)
                 LabeledContent("Date", value: catalogGame?.date ?? game.date)
                 LabeledContent("Opening", value: catalogGame?.opening ?? "Not listed")
                 if let catalogGame {
                     LabeledContent("Time control", value: catalogGame.timeControl)
-                    Link("Open source game", destination: catalogGame.sourceURL)
-                    LabeledContent("License", value: catalogGame.sourceLicense)
                 } else {
                     LabeledContent("Source", value: game.source)
                 }
@@ -1065,7 +1119,7 @@ struct ImportPGNExplanationView: View {
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("import-pgn-title")
-                        Text("Bring your own games into Chess Notation Fluency in a future update.")
+                        Text("Import your own games with the Full Game Library in a future update.")
                             .multilineTextAlignment(.center)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1080,7 +1134,7 @@ struct ImportPGNExplanationView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
-                    Text("The Import PGN control is placed permanently for design review. It does not read or save files in this version.")
+                    Text("Import PGN is a Full Game Library feature. It does not read or save files in this version.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

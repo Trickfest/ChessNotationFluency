@@ -6,11 +6,33 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
-- Documented the approved Step 21 shipping model without implementing it: two
-  fully capable starter games, a recent anonymized offline full library
-  targeting 5,000 games with a 3,000-game quality floor, and a one-time
-  non-consumable `Full Game Library` unlock. Local StoreKit testing will use
-  $1.99; App Store Connect configuration remains separately authorized.
+- Recorded Step 21 as complete after hands-on functional approval on August 23,
+  2026. Copy refinements remain deliberately deferred to Step 22 application
+  polish; no repeat complete cross-platform gate was requested.
+- Centralized Lichess database and CC0 attribution in Settings
+  Acknowledgements, removed public per-game source links while retaining private
+  provenance metadata, and made every Import PGN entry point unavailable until
+  the one-time Full Game Library entitlement is unlocked.
+- Implemented the Step 21 shipping model with exactly two fully capable starter
+  games and a 5,000-game anonymized offline catalog curated from July 2026
+  standard rated Lichess games. All selected games have both ratings at or
+  above 1600; the catalog spans 961 opening labels and retains ratings, result,
+  date, opening, time control, and source URL without shipping player names.
+- Replaced 48 individual development PGNs with a lightweight versioned manifest
+  and an 18.1 MB packed PGN resource. Runtime eligibility and Library search
+  load metadata only, and selected games are decoded from validated byte ranges
+  on demand. Compact Library rendering is lazy so thousands of rows remain
+  responsive.
+- Added the reproducible streaming Catalog Curator pipeline, deterministic
+  identity removal and deduplication, starter/full eligibility assignment,
+  integrity checks, audit/coverage reports, and curator tests.
+- Added StoreKit 2 ownership for the non-consumable `Full Game Library`, with a
+  $1.99 local configuration, verified entitlement loading, purchase, pending,
+  cancellation/failure, restore, transaction-update, refund/revocation, offline
+  cached-entitlement, and Family Sharing behavior where Apple supplies it.
+  Settings and Library expose restrained purchase/restore paths, while the
+  Fluency Profile remains outside purchase authority. App Store Connect setup
+  remains separately authorized.
 - Recorded Step 20 as complete on August 22, 2026. The user accepted sustained
   hands-on intended use and explicitly waived another complete cross-platform
   gate after the recent passing Step 19 gate.

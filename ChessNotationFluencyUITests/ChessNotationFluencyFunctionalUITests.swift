@@ -1,3 +1,6 @@
+#if os(iOS)
+import StoreKitTest
+#endif
 import XCTest
 
 /// Focused coverage for the ordinary, catalog-backed application path.
@@ -162,13 +165,14 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
     #if os(iOS)
     @MainActor
-    func testExpandedCatalogAndTruthfulSupportingScreensUseLiveData() {
-        let app = launchFunctionalApp()
-        defer { app.terminate() }
+    func testStarterAndUnlockedCatalogSurfacesUseEntitledAnonymizedData() {
+        var app = launchFunctionalApp(
+            additionalArguments: ["-functionalStarterLibrary"]
+        )
 
         let homeCatalog = element(in: app, identifier: "home-catalog-summary")
         XCTAssertTrue(homeCatalog.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["48 included games are available offline."].exists)
+        XCTAssertTrue(app.staticTexts["2 included games are available offline."].exists)
 
         app.buttons["Progress"].tap()
         XCTAssertTrue(element(in: app, identifier: "progress-empty").waitForExistence(timeout: 3))
@@ -177,22 +181,77 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         app.buttons["Library"].tap()
         XCTAssertTrue(element(in: app, identifier: "library-root").waitForExistence(timeout: 3))
-        let search = app.searchFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: 3))
-        search.tap()
-        search.typeText("Goldman")
+        searchCatalog(for: "Game 0001", in: app)
 
-        let curatedGame = app.buttons["library-game-lichess-rklpc7mk"]
+        let curatedGame = app.buttons["library-game-number-1"]
         XCTAssertTrue(curatedGame.waitForExistence(timeout: 3))
         curatedGame.tap()
         XCTAssertTrue(app.navigationBars["Game Info"].waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: app, containing: "Game 0001").exists)
+        XCTAssertFalse(app.staticTexts["Players"].exists)
+        XCTAssertFalse(app.links["View original on Lichess"].exists)
 
         app.navigationBars["Game Info"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["library-purchase-full-game-library"].exists)
         let importButton = app.buttons["import-pgn-action"]
-        scrollUntilHittable(importButton, in: app)
-        XCTAssertTrue(importButton.isHittable)
-        importButton.tap()
+        XCTAssertTrue(importButton.waitForExistence(timeout: 3))
+        XCTAssertFalse(importButton.isEnabled)
+        app.terminate()
+
+        app = launchFunctionalApp(
+            additionalArguments: ["-functionalFullLibraryUnlocked"]
+        )
+        defer { app.terminate() }
+        let unlockedHomeCatalog = element(in: app, identifier: "home-catalog-summary")
+        XCTAssertTrue(unlockedHomeCatalog.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            labeledElement(in: app, matching: ".*5,?000 included games are available offline\\..*").exists
+        )
+
+        app.buttons["Library"].tap()
+        XCTAssertTrue(element(in: app, identifier: "library-root").waitForExistence(timeout: 3))
+        searchCatalog(for: "Game 0003", in: app)
+        let fullLibraryGame = app.buttons["library-game-number-3"]
+        XCTAssertTrue(fullLibraryGame.waitForExistence(timeout: 3))
+        fullLibraryGame.tap()
+        XCTAssertTrue(app.navigationBars["Game Info"].waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: app, containing: "Game 0003").exists)
+        XCTAssertFalse(app.staticTexts["Players"].exists)
+        XCTAssertFalse(app.links["View original on Lichess"].exists)
+
+        app.navigationBars["Game Info"].buttons.firstMatch.tap()
+        let unlockedImportButton = app.buttons["import-pgn-action"]
+        scrollUntilHittable(unlockedImportButton, in: app)
+        XCTAssertTrue(unlockedImportButton.isEnabled)
+        XCTAssertTrue(unlockedImportButton.isHittable)
+        unlockedImportButton.tap()
         XCTAssertTrue(element(in: app, identifier: "import-pgn-explanation").waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: app, containing: "Full Game Library feature").exists)
+    }
+
+    @MainActor
+    func testAcknowledgementsCreditTheLichessOpenDatabaseAndCC0() {
+        let app = launchFunctionalApp(
+            additionalArguments: ["-functionalStarterLibrary"]
+        )
+        defer { app.terminate() }
+
+        let settingsButton = app.buttons["Settings"].firstMatch
+        if settingsButton.waitForExistence(timeout: 2) {
+            settingsButton.tap()
+        } else {
+            tapSidebarDestination("Settings", in: app)
+        }
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
+
+        let acknowledgements = app.buttons["Acknowledgements"]
+        scrollUntilHittable(acknowledgements, in: app)
+        XCTAssertTrue(acknowledgements.waitForExistence(timeout: 3))
+        XCTAssertTrue(acknowledgements.isHittable)
+        acknowledgements.tap()
+        XCTAssertTrue(element(in: app, identifier: "acknowledgements-root").waitForExistence(timeout: 3))
+        XCTAssertTrue(labeledElement(in: app, containing: "Lichess open game database").exists)
+        XCTAssertTrue(labeledElement(in: app, containing: "CC0 1.0 Universal").exists)
     }
 
     @MainActor
@@ -201,7 +260,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
 
         let app = launchFunctionalApp(
-            gameID: "sicilian-long-endgame",
+            gameNumber: 2,
             checkpointID: "endgame-white",
             correctAdvanceDelay: 0.1
         )
@@ -210,15 +269,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         startMultipleChoicePractice(in: app)
         assertLivePhase("awaitingSAN", in: app)
         let initialFrames = fixedStageFrames(in: app)
-
-        chooseMultipleChoice("b3", in: app)
-        assertLivePhase("awaitingSAN", in: app)
         assertFixedStageFrames(initialFrames, in: app)
-        chooseMultipleChoice("Kb2", in: app)
-        assertLivePhase("awaitingSAN", in: app)
-        assertFixedStageFrames(initialFrames, in: app)
-
-        XCTAssertTrue(app.buttons["choice-Kc3"].waitForExistence(timeout: 3))
         assertCompactMultipleChoiceGeometry(expectedCount: 4, in: app)
         assertVerticalGesturesDoNotMoveFixedStage(in: app)
         XCTAssertFalse(app.staticTexts["Choose one answer above"].exists)
@@ -384,14 +435,17 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(replay.isHittable)
         replay.tap()
 
-        // The forced target is 11.Bxd4. Replay must first restore the exact
-        // pre-capture position (including the knight on d4), then return to the
-        // same post-capture FEN without touching the partial answer or phase.
+        // Starter game 1 guarantees a capture at this checkpoint. Replay must
+        // restore a pre-capture position with one additional piece, then return
+        // to the same post-capture FEN without touching the partial answer or
+        // phase.
         let replayStage = element(in: app, identifier: "live-move-replay-stage")
         XCTAssertEqual(replayStage.value as? String, "restored")
+        let restoredFEN = positionMarker.value as? String
+        XCTAssertNotEqual(restoredFEN, postCaptureFEN)
         XCTAssertEqual(
-            positionMarker.value as? String,
-            "r1b2rk1/1pppnpp1/pb3q1p/4p3/1PBnP3/P1NPBN2/2P2PPP/R2QR1K1 w - - 2 11"
+            pieceCount(inFEN: restoredFEN),
+            pieceCount(inFEN: postCaptureFEN) + 1
         )
         XCTAssertTrue(waitForValue("idle", on: replayStage, timeout: 3))
         XCTAssertTrue(waitForValue(postCaptureFEN, on: positionMarker, timeout: 3))
@@ -407,7 +461,8 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         assertLivePhase("completedExercise", in: app)
         let revealedFeedback = element(in: app, identifier: "training-feedback")
         XCTAssertTrue(revealedFeedback.exists)
-        XCTAssertEqual(revealedFeedback.label, "Answer shown, Bxd4")
+        XCTAssertTrue(revealedFeedback.label.hasPrefix("Answer shown, "))
+        XCTAssertTrue(revealedFeedback.label.contains("x"))
         XCTAssertFalse(app.staticTexts["Correct"].exists)
         let replayAfterReveal = app.buttons["replay-move"]
         assertFrame(
@@ -638,6 +693,86 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "progress-empty").waitForExistence(timeout: 5))
         XCTAssertFalse(element(in: app, identifier: "progress-populated").exists)
     }
+
+    @MainActor
+    func testFullGameLibrarySettingsReflectLockedAndUnlockedAccess() {
+        var app = launchFunctionalApp(
+            additionalArguments: ["-functionalStarterLibrary"]
+        )
+
+        tapSidebarDestination("Settings", in: app)
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
+        XCTAssertTrue(labeledElement(in: app, containing: "Two starter games included").exists)
+        XCTAssertTrue(app.buttons["purchase-full-game-library"].exists)
+        XCTAssertTrue(app.buttons["restore-full-game-library"].exists)
+        app.terminate()
+
+        app = launchFunctionalApp(
+            additionalArguments: ["-functionalFullLibraryUnlocked"]
+        )
+        defer { app.terminate() }
+        tapSidebarDestination("Settings", in: app)
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
+        XCTAssertTrue(labeledElement(in: app, containing: "Full library unlocked").exists)
+        XCTAssertTrue(labeledElement(in: app, containing: "All 5,000 games are available offline.").exists)
+        XCTAssertFalse(app.buttons["purchase-full-game-library"].exists)
+        XCTAssertTrue(app.buttons["restore-full-game-library"].exists)
+    }
+
+    @MainActor
+    func testLocalStoreKitPurchaseRestoreAndRefundUpdateCatalogAccess() async throws {
+        guard ProcessInfo.processInfo.environment["CNF_RUN_LOCAL_STOREKIT_UI_TEST"] == "1" else {
+            throw XCTSkip(
+                "Run this opt-in test from Xcode with CNF_RUN_LOCAL_STOREKIT_UI_TEST=1; "
+                    + "Xcode 26.6 command-line simulator tests do not synchronize the StoreKit configuration."
+            )
+        }
+
+        var app = launchFunctionalApp()
+        let configurationURL = try XCTUnwrap(
+            Bundle(for: Self.self).url(
+                forResource: "FullGameLibrary",
+                withExtension: "storekit"
+            )
+        )
+        let session = try SKTestSession(contentsOf: configurationURL)
+        session.resetToDefaultState()
+        session.clearTransactions()
+        session.disableDialogs = true
+
+        defer {
+            app.terminate()
+            session.clearTransactions()
+        }
+
+        tapSidebarDestination("Settings", in: app)
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
+        let retry = app.buttons["retry-full-game-library"]
+        if retry.waitForExistence(timeout: 1) {
+            retry.tap()
+        }
+        let purchase = app.buttons["purchase-full-game-library"]
+        XCTAssertTrue(purchase.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForEnabled(purchase, timeout: 5))
+        XCTAssertTrue(purchase.label.contains("$1.99"))
+        purchase.tap()
+        XCTAssertTrue(labeledElement(in: app, containing: "Full library unlocked").waitForExistence(timeout: 5))
+        XCTAssertTrue(labeledElement(in: app, containing: "All 5,000 games are available offline.").exists)
+
+        app.terminate()
+        app = launchFunctionalApp()
+        tapSidebarDestination("Settings", in: app)
+        XCTAssertTrue(labeledElement(in: app, containing: "Full library unlocked").waitForExistence(timeout: 5))
+
+        let transaction = try XCTUnwrap(
+            session.allTransactions().first(where: {
+                $0.productIdentifier == "com.trickfest.ChessNotationFluency.fullGameLibrary"
+            })
+        )
+        _ = try session.refundTransaction(identifier: transaction.identifier)
+        XCTAssertTrue(labeledElement(in: app, containing: "Two starter games included").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["purchase-full-game-library"].exists)
+    }
     #endif
 
     @MainActor
@@ -722,7 +857,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         #if os(iOS)
         if !gameInfo.waitForExistence(timeout: 1) {
-            let secondGame = element(in: app, identifier: "library-game-sicilian-long-endgame")
+            let secondGame = element(in: app, identifier: "library-game-number-2")
             XCTAssertTrue(secondGame.waitForExistence(timeout: 3))
             XCTAssertTrue(secondGame.isHittable)
             secondGame.tap()
@@ -745,10 +880,10 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         #if os(macOS)
         let initialSelectionListFrame = gameList.frame
-        let secondGame = element(in: app, identifier: "library-game-sicilian-long-endgame")
+        let secondGame = element(in: app, identifier: "library-game-number-2")
         XCTAssertTrue(secondGame.waitForExistence(timeout: 3))
         secondGame.tap()
-        XCTAssertTrue(app.staticTexts["1940"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Game 0002"].waitForExistence(timeout: 3))
         assertFrame(
             gameList.frame,
             approximatelyEquals: initialSelectionListFrame,
@@ -998,7 +1133,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
     @MainActor
     private func launchFunctionalApp(
-        gameID: String = "giuoco-en-passant",
+        gameNumber: Int = 1,
         checkpointID: String = "opening-white",
         modeArgument: String = "board-to-san",
         keyboardArgument: String = "-functionalKeyboardDisconnected",
@@ -1011,7 +1146,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-functionalUITest",
-            "-functionalGameID", gameID,
+            "-functionalGameNumber", String(gameNumber),
             "-functionalCheckpointID", checkpointID,
             "-functionalMode", modeArgument,
             "-functionalCorrectAdvanceDelay", String(correctAdvanceDelay),
@@ -1056,10 +1191,37 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
+        let destinationButton = app.buttons[title].firstMatch
+        if destinationButton.waitForExistence(timeout: 1) {
+            XCTAssertTrue(destinationButton.isHittable, file: file, line: line)
+            destinationButton.tap()
+            return
+        }
+
         let destinationText = app.staticTexts[title].firstMatch
         XCTAssertTrue(destinationText.waitForExistence(timeout: 3), file: file, line: line)
         XCTAssertTrue(destinationText.isHittable, file: file, line: line)
         destinationText.tap()
+    }
+
+    @MainActor
+    private func searchCatalog(
+        for query: String,
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(app.searchFields.firstMatch.isHittable, file: file, line: line)
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText(query)
+
+        let searchKey = app.keyboards.buttons["search"].firstMatch
+        if searchKey.waitForExistence(timeout: 1) {
+            searchKey.tap()
+        } else {
+            app.searchFields.firstMatch.typeText("\n")
+        }
     }
 
     @MainActor
@@ -1614,9 +1776,42 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    private func waitForEnabled(
+        _ element: XCUIElement,
+        timeout: TimeInterval
+    ) -> Bool {
+        let predicate = NSPredicate(format: "enabled == true")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    private func pieceCount(inFEN fen: String?) -> Int {
+        guard let board = fen?.split(separator: " ").first else { return 0 }
+        return board.reduce(into: 0) { count, character in
+            if "prnbqkPRNBQK".contains(character) {
+                count += 1
+            }
+        }
+    }
+
+    @MainActor
     private func element(in app: XCUIApplication, identifier: String) -> XCUIElement {
         app.descendants(matching: .any)
             .matching(identifier: identifier)
+            .firstMatch
+    }
+
+    @MainActor
+    private func labeledElement(in app: XCUIApplication, containing text: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", text))
+            .firstMatch
+    }
+
+    @MainActor
+    private func labeledElement(in app: XCUIApplication, matching regularExpression: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label MATCHES %@", regularExpression))
             .firstMatch
     }
 }

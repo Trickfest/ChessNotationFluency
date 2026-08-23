@@ -15,5 +15,9 @@ let package = Package(
                 .product(name: "ChessCore", package: "SwiftChessTools"),
             ]
         ),
+        .testTarget(
+            name: "CatalogCuratorTests",
+            dependencies: ["CatalogCurator"]
+        ),
     ]
 )
