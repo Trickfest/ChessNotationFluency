@@ -3,9 +3,6 @@ import SwiftUI
 struct BrowsingShellView: View {
     @Bindable var model: FluencyPrototypeModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #if os(macOS)
-    @Environment(\.openSettings) private var openSettings
-    #endif
     @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
 
     private var usesCompactTabs: Bool {
@@ -104,24 +101,10 @@ struct BrowsingShellView: View {
                     }
                 }
 
-                #if os(macOS)
-                Section {
-                    Button {
-                        openSettings()
-                    } label: {
-                        Label(FluencyDestination.settings.title, systemImage: FluencyDestination.settings.symbol)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("sidebar-settings")
-                }
-                #else
                 Section {
                     Label(FluencyDestination.settings.title, systemImage: FluencyDestination.settings.symbol)
                         .tag(FluencyDestination.settings)
                 }
-                #endif
             }
             .navigationTitle("Fluency")
             .mainSidebarColumnWidth()

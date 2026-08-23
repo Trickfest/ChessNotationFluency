@@ -66,9 +66,9 @@ open -n .build/xcode-validation/macos/Build/Products/Debug/ChessNotationFluency.
 ```
 
 On Mac, direct `settings-*` launches preview the settings content inside the
-main fixture host. Review and approve the permanent
-Mac placement through the native **Chess Notation Fluency > Settings…** command
-(Command-Comma), which opens the app's Settings scene.
+main fixture host. Review the permanent placement through the separated
+Settings sidebar row or **Chess Notation Fluency > Settings…** command
+(Command-Comma), all of which select Settings in the main window.
 
 Available overrides are:
 
@@ -172,7 +172,8 @@ Specific platform expectations:
   preserving an unusable sidebar.
 - Training replaces browsing navigation and keeps the tab bar/sidebar out of
   the focused journey.
-- Mac preserves one main product window plus the native Settings utility window.
+- Mac preserves one main product window for browsing, Settings, and focused
+  practice.
 
 ## Appearance And Accessibility Matrix
 
@@ -212,9 +213,9 @@ Also perform a VoiceOver pass:
 | Full Keyboard Access reaches controls in logical order | [ ] | [ ] | [ ] | |
 | Escape pauses/resumes focused practice | N/A | Optional | [ ] | |
 | Shift-Command-P starts Quick Practice | N/A | Optional | [ ] | |
-| Command-1 through Command-4 navigate Mac destinations | N/A | N/A | [ ] | |
+| Command-1 through Command-5 navigate Mac destinations | N/A | N/A | [ ] | |
 | Shift-Command-I is disabled for starter access and opens the Import PGN explanation after unlock | N/A | Optional | [ ] | |
-| Command-Comma opens native Mac Settings | N/A | N/A | [ ] | |
+| Command-Comma selects Settings in the Mac main window | N/A | N/A | [ ] | |
 | Sidebar rows and custom rows show focus/selection/hover feedback | N/A | [ ] | [ ] | |
 | Pointer targets and contextual sheets behave natively | N/A | [ ] | [ ] | |
 

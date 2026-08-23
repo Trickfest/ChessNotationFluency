@@ -90,7 +90,7 @@ if [[ "${RUN_MAC_UI_TESTS:-0}" == "1" ]]; then
         -clonedSourcePackagesDirPath "$VALIDATION_ROOT/macos-ui/SourcePackages" \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacWideStageUsesPhysicalKeyboardFirstWithoutOverlap \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testRegularLibraryOpensWithStableReadableColumns \
-        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacSidebarSettingsOpensNativeSettingsWindow \
+        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacSidebarSettingsStaysInMainWindow \
         test
 else
     echo "Skipping optional macOS UI automation (set RUN_MAC_UI_TESTS=1 to enable)"

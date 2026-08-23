@@ -35,7 +35,7 @@ The script performs:
   injected external-keyboard visibility/shared-buffer policy
 - Mac unit tests while building the Mac application
 - when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, stable Library
-  column, and sidebar-to-Settings UI tests
+  column, and single-window sidebar-to-Settings UI tests
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
 - a Mac runtime-search-path check for the embedded framework
 - generated Icon Composer resources and bundle declarations for iPhone, iPad,
@@ -74,8 +74,9 @@ closed-window restoration deadlock found during this gate. The suite entered a
 real session in the physical-keyboard-first layout, toggled the optional keypad
 through the native Practice menu, and verified that the board and response-deck
 frames did not change. It also proved that Library keeps its game-list and
-detail columns through selection and window resizing, and that the separated
-Mac Settings row opens the native Settings window.
+detail columns through selection and window resizing. Its Settings assertion
+covered the then-current native utility window; Step 22 supersedes that
+presentation with the main-window Settings destination.
 
 The user completed the Step 18 hands-on review on August 21, 2026. That review
 confirmed that a completed session updates the real temporary exercise/session
@@ -253,9 +254,9 @@ Focused evidence:
   the narrow actual Library pane presents a single game list and that selecting
   a different game pushes directly to Game Info instead of requiring the user
   to reveal a hidden detail column
-- the focused Mac Settings-discovery check activated the separated sidebar row
-  and verified that the native Settings window opened with its live settings
-  content
+- the earlier focused Mac Settings-discovery check activated the separated
+  sidebar row and verified the then-current native Settings utility window;
+  Step 22 supersedes that presentation with the main-window destination
 
 The focused result bundles are:
 

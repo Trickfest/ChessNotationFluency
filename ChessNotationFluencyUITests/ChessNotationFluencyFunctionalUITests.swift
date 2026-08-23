@@ -306,6 +306,10 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         )
         defer { app.terminate() }
 
+        #if os(macOS)
+        XCTAssertEqual(app.windows.count, 1)
+        #endif
+
         let settingsButton = app.buttons["Settings"].firstMatch
         if settingsButton.waitForExistence(timeout: 2) {
             settingsButton.tap()
@@ -330,12 +334,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertFalse(labeledElement(in: app, containing: "Player names are omitted").exists)
 
         #if os(macOS)
-        let backToGeneral = app.buttons["settings-back-to-general"]
-        XCTAssertTrue(backToGeneral.waitForExistence(timeout: 3))
-        XCTAssertTrue(backToGeneral.isHittable)
-        backToGeneral.tap()
-        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
-        XCTAssertFalse(element(in: app, identifier: "acknowledgements-root").exists)
+        XCTAssertEqual(app.windows.count, 1)
         #endif
     }
 
@@ -1014,16 +1013,31 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
     #if os(macOS)
     @MainActor
-    func testMacSidebarSettingsOpensNativeSettingsWindow() {
+    func testMacSidebarSettingsStaysInMainWindow() {
         let app = launchFunctionalApp()
         defer { app.terminate() }
 
         XCTAssertTrue(element(in: app, identifier: "regular-sidebar").waitForExistence(timeout: 3))
-        let settings = app.buttons["sidebar-settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 3))
-        XCTAssertTrue(settings.isHittable)
-        settings.tap()
+        XCTAssertEqual(app.windows.count, 1)
+
+        app.menuBars.menuItems["Settings…"].click()
         XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 1)
+
+        app.menuBars.menuItems["Home"].click()
+        XCTAssertTrue(element(in: app, identifier: "home-root").waitForExistence(timeout: 3))
+
+        tapSidebarDestination("Settings", in: app)
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 1)
+
+        let acknowledgements = app.buttons["Acknowledgements"]
+        scrollUntilHittable(acknowledgements, in: app)
+        XCTAssertTrue(acknowledgements.waitForExistence(timeout: 3))
+        XCTAssertTrue(acknowledgements.isHittable)
+        acknowledgements.tap()
+        XCTAssertTrue(element(in: app, identifier: "acknowledgements-root").waitForExistence(timeout: 3))
+        XCTAssertEqual(app.windows.count, 1)
     }
     #endif
 

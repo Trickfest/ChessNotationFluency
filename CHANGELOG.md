@@ -11,7 +11,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   redundant catalog-inclusion copy and internal profile rows are gone, Storage
   reports only useful persistence facts, and the concise Lichess credit includes
   the existing CC0 attribution plus a Support Lichess link. Mac Settings now
-  uses an explicit, working Back to General action from its detail pages.
+  stays in the single main product window, while the standard Settings command,
+  Command-Comma, and the separated sidebar row all select that destination;
+  Acknowledgements and Privacy use ordinary in-window navigation.
 - Established the complete current Fluency Profile document as strict public
   schema version 1. Missing, version-zero, incomplete, and future-version
   documents are rejected without development-era migration defaults. The
@@ -141,10 +143,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   list-and-detail columns—even if the enclosing iPad still has a regular size
   class—selecting a game now pushes directly to Game Info instead of leaving
   the detail hidden behind a column toggle.
-- Added a visually separated Settings row to the Mac browsing sidebar. It opens
-  the same native Settings window as the application-menu command and
-  Command-Comma, improving discoverability without turning Settings into a
-  main-window destination.
+- Added a visually separated Settings row to the Mac browsing sidebar. It
+  selects the same main-window destination as the application-menu command and
+  Command-Comma, keeping Settings discoverable without opening a utility
+  window.
 - Kept Mac Go-menu navigation available while the singleton main window is
   closed so Home can reopen the window and profile resolution can resume,
   avoiding a menu-only launch deadlock during restoration and UI testing.

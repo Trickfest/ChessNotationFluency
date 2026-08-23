@@ -13,10 +13,6 @@ struct ChessNotationFluencyApp: App {
         .commands {
             ChessNotationFluencyCommands(model: prototype)
         }
-
-        Settings {
-            MacSettingsSceneView(model: prototype)
-        }
         #else
         WindowGroup {
             AppFoundationView(model: prototype)
@@ -31,6 +27,15 @@ private struct ChessNotationFluencyCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings…") {
+                openMainWindow()
+                model.selectedDestination = .settings
+            }
+            .keyboardShortcut(",", modifiers: .command)
+            .disabled(model.journey != .browsing)
+        }
+
         CommandGroup(replacing: .newItem) {
             Button("Import PGN…") {
                 openMainWindow()
@@ -111,6 +116,7 @@ private struct ChessNotationFluencyCommands: Commands {
             destinationButton(.practice, shortcut: "2")
             destinationButton(.progress, shortcut: "3")
             destinationButton(.library, shortcut: "4")
+            destinationButton(.settings, shortcut: "5")
         }
 
         #if DEBUG

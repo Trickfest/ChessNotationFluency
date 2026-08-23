@@ -70,8 +70,8 @@ Acceptance criteria:
 - A **Support Lichess** link opens <https://lichess.org/patron>.
 - The CC0 explanation and the statement that Chess Notation Fluency is not
   affiliated with or endorsed by Lichess remain visible.
-- On Mac, the Acknowledgements page has a working Back to General control in
-  the Settings window.
+- On Mac, Acknowledgements uses the main window's normal navigation stack and
+  standard back navigation.
 
 ### 4. Establish a strict public profile format version 1
 
@@ -125,3 +125,23 @@ Acceptance criteria:
 - **Active profile** and **Profile format** are not shown.
 - Storage location, saved exercise count, recent-session count, and the private
   iCloud/local-storage explanation remain available.
+
+### 6. Keep Mac Settings in the main product window
+
+**Status:** Complete
+
+Replace the separate native Mac Settings utility window with the same Settings
+destination used in the iPad sidebar. Preserve the standard application-menu
+**Settings…** command and Command-Comma shortcut, but route both to Settings in
+the single main product window. Keep the separated Settings sidebar row and use
+ordinary main-window navigation for Acknowledgements and Privacy.
+
+Acceptance criteria:
+
+- Selecting Settings in the Mac sidebar displays Settings in the main client
+  area without opening another window.
+- **Chess Notation Fluency > Settings…**, Command-Comma, and **Go > Settings**
+  reopen the main window when needed and select the same destination.
+- Acknowledgements and Privacy push within the main detail navigation stack and
+  provide standard back navigation.
+- iPhone's Settings sheet and iPad's Settings sidebar detail remain unchanged.

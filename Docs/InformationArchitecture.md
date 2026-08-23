@@ -65,7 +65,7 @@ hands-on functional review on August 23, 2026. Wording refinements remain Step
 
 These decisions follow Apple's current guidance to use tab bars for peer
 top-level destinations, sidebars when the canvas can sustain them, concise
-menus for commands, and a native Settings scene on Mac:
+menus for commands, and clearly organized Settings:
 
 - [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
 - [Sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars)
@@ -467,7 +467,7 @@ app removes obsolete alternatives without record-level merging.
 
 - The main resizable window uses a bounded navigation sidebar for Home,
   Practice, Progress, and Library, plus a visually separated Settings action
-  that opens the native Settings scene. Library uses a separately bounded
+  that selects Settings in the main detail area. Library uses a separately bounded
   game-list column beside Game Info in a persistent two-pane split. Ordinary window
   resizing cannot collapse the game list, selecting another game does not move
   the divider, and returning to Library restores both panes instead of allowing
@@ -476,24 +476,23 @@ app removes obsolete alternatives without record-level merging.
   focused, resizable Training surface. Completion or safe exit returns the same
   window to the browsing shell; `Done` selects Home and `View Progress` selects
   Progress.
-- Settings uses SwiftUI's native `Settings` scene and the standard App menu
-  command with Command-Comma. The separated sidebar row is a discoverability
-  shortcut to that same window; Settings is not placed in the main toolbar or
-  treated as another browsing destination.
+- Settings uses the main window's existing detail `NavigationStack`. The
+  standard App menu command, Command-Comma, Go menu, and separated sidebar row
+  all select that same destination; Acknowledgements and Privacy push within
+  it using standard back navigation.
 - Menu commands expose the important actions, remain discoverable when
   unavailable, and become disabled when their prerequisites are unresolved.
 - Standard focus rings, hover states, pointer interactions, Full Keyboard
   Access, toolbar behavior, and sidebar show/hide behavior are preserved rather
   than reimplemented.
-- Version 1 has one main product window plus the native utility Settings
-  window. It does not create multiple simultaneous browsing or Training windows
-  for the single active Fluency Profile.
+- Version 1 has one product window. It does not create separate Settings,
+  browsing, or Training windows for the single active Fluency Profile.
 
 ## Mac Menu And Keyboard Command Map
 
 | Menu | Command | Shortcut | Availability and result |
 | --- | --- | --- | --- |
-| App | Settings… | Command-Comma | Opens the native Settings window |
+| App | Settings… | Command-Comma | Reopens the single main window and selects Settings outside the focused journey |
 | File | Import PGN… | Shift-Command-I | Disabled for starter access; opens the future-update explanation after Full Game Library unlock |
 | Practice | Start Practice | Shift-Command-P | Reopens the single main window and starts a fresh session from the remembered configuration when the active profile is usable |
 | Practice | Configure Practice… | None | Reopens the single main window and selects Practice |
@@ -505,6 +504,7 @@ app removes obsolete alternatives without record-level merging.
 | Go | Practice | Command-2 | Reopens the single main window and selects full configuration outside the focused journey |
 | Go | Progress | Command-3 | Reopens the single main window and selects Progress outside the focused journey |
 | Go | Library | Command-4 | Reopens the single main window and selects Library outside the focused journey |
+| Go | Settings | Command-5 | Reopens the single main window and selects Settings outside the focused journey |
 | View | Show/Hide Sidebar | System standard | Uses the standard split-view command |
 
 Escape dismisses a non-destructive contextual presentation before it pauses the
@@ -529,7 +529,7 @@ does not create additional product windows or documents.
 | Session Summary | Focused journey | Full screen successor | Focused successor | Focused successor | Done, repeat, or Progress |
 | Game Info | Contextual/detail | Push from Library; otherwise sheet | Detail from Library; otherwise sheet | Detail from Library; otherwise sheet | Standard back/dismiss |
 | Import PGN | Paid future explanation | Disabled or sheet | Disabled or sheet | Disabled or sheet from toolbar/menu | Unlock Full Game Library, then Done |
-| Settings | Utility | Navigation sheet | Sidebar detail | Native Settings window | Standard dismiss/window close |
+| Settings | Utility | Navigation sheet | Sidebar detail | Sidebar detail | Standard dismiss/back or destination change |
 
 ## Requirement Crosswalk
 
@@ -547,12 +547,12 @@ does not create additional product windows or documents.
 | Game Info | Library detail or contextual sheet without interrupting practice |
 | Game library | Peer browsing destination with game list/detail |
 | Permanent PGN Import affordance | Library toolbar plus Mac File menu; version 1 explanation sheet |
-| Settings | Compact sheet, iPad detail, native Mac Settings scene |
+| Settings | Compact sheet, iPad detail, Mac main-window detail |
 | Profile and storage status | Read-only status in Settings plus Retry-only unavailable-profile recovery |
 | Native Mac menus and commands | App/File/Practice/Go/View command map above |
 | iPhone intent | Four-tab touch-first shell and full-screen focused practice |
 | iPad intent | Adaptive sidebar/list/detail shell that collapses in multitasking |
-| Mac intent | Resizable split view, native Settings, menus, shortcuts, focus, and pointer behavior |
+| Mac intent | Single resizable split-view window, integrated Settings, menus, shortcuts, focus, and pointer behavior |
 
 ## Step 5 Implementation Contract — Implemented
 
@@ -562,7 +562,7 @@ Step 5 implements this structure with shared route types and fixture data:
 - adaptive `NavigationSplitView` on regular-width iPad and Mac layouts
 - a focused practice journey outside the browsing shell
 - contextual sheets and details according to the matrix above
-- a macOS `Settings` scene and native `Commands`
+- integrated macOS Settings plus native `Commands`
 - debug-only launch/state selection sufficient to inspect every fixture state
 
 Later refinement may adjust a presentation when actual platform testing reveals a native
