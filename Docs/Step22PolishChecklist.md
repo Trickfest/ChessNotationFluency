@@ -128,7 +128,7 @@ Acceptance criteria:
 
 ### 6. Keep Mac Settings in the main product window
 
-**Status:** Complete
+**Status:** Approved
 
 Replace the separate native Mac Settings utility window with the same Settings
 destination used in the iPad sidebar. Preserve the standard application-menu
