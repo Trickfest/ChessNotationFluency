@@ -4,6 +4,10 @@ This working checklist records refinements identified during hands-on review of
 personal PGN import and the surrounding Library experience. The user authorized
 the consolidated refinement pass on August 24, 2026.
 
+Overall status: Step 23 received hands-on approval on August 24, 2026. The
+manual Release check for the compiled-out design brush remains deliberately
+deferred to the later release gate.
+
 ## Status
 
 - `Pending`: recorded for the future implementation pass
@@ -66,3 +70,16 @@ and add deterministic multi-game success, all-duplicate, and validation-error
 fixtures. Keep simple static Acknowledgements and Privacy destinations out of
 the catalog; they remain directly reachable from the Settings fixture and do
 not represent difficult or structurally distinct states.
+
+### 6. Make file selection stage PGN text for explicit import
+
+**Status:** Complete
+
+Use the same temporary PGN editor for pasted text and selected files on every
+platform. Choosing a file populates the editor without importing it. `Import`
+is the only action that validates and saves; a successfully processed import
+clears the editor while keeping the sheet open for another game, and a failure
+retains the text. Keep the editor at a stable internally scrolling height so a
+long game cannot bury its actions. Use a prominent upper-right checkmark on
+iPhone and iPad and the native lower-right `Done` button on Mac. Both controls
+only dismiss the sheet and discard unimported staged text.

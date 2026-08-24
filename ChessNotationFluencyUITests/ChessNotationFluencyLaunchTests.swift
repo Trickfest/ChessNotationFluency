@@ -213,7 +213,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         XCTAssertTrue(importButton.isHittable)
         importButton.tap()
         XCTAssertTrue(element(in: libraryApp, identifier: "import-pgn-sheet").waitForExistence(timeout: 3))
-        libraryApp.buttons["import-pgn-done"].tap()
+        libraryApp.buttons["import-pgn-close"].tap()
 
         let firstGame = libraryApp.buttons["library-game-1"]
         scrollUntilHittable(firstGame, in: libraryApp, direction: .down)
@@ -256,7 +256,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
         let importApp = launchDesignState("import-pgn")
         XCTAssertTrue(element(in: importApp, identifier: "import-pgn-sheet").waitForExistence(timeout: 5))
-        XCTAssertTrue(importApp.buttons["import-pgn-done"].exists)
+        XCTAssertTrue(importApp.buttons["import-pgn-close"].exists)
         importApp.terminate()
 
         let importResultFixtures: [(state: String, message: String)] = [

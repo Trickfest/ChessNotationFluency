@@ -1409,7 +1409,7 @@ struct ImportPGNView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             TextEditor(text: $pgnText)
                                 .font(.system(.body, design: .monospaced))
-                                .frame(minHeight: 180)
+                                .frame(height: 180)
                                 .padding(8)
                                 .background(.background, in: RoundedRectangle(cornerRadius: 8))
                                 .overlay {
@@ -1418,6 +1418,11 @@ struct ImportPGNView: View {
                                 }
                                 .accessibilityLabel("PGN text")
                                 .accessibilityIdentifier("import-pgn-text")
+                                .onChange(of: pgnText) { _, newValue in
+                                    if !newValue.isEmpty {
+                                        model.resetPGNImportStatus()
+                                    }
+                                }
 
                             HStack {
                                 Button("Choose PGN File…") {
@@ -1429,7 +1434,12 @@ struct ImportPGNView: View {
                                 Spacer()
 
                                 Button("Import") {
-                                    Task { await model.importPGN(text: pgnText) }
+                                    Task {
+                                        await model.importPGN(text: pgnText)
+                                        if case .succeeded = model.pgnImportStatus {
+                                            pgnText = ""
+                                        }
+                                    }
                                 }
                                 .buttonStyle(.borderedProminent)
                                 .disabled(
@@ -1455,8 +1465,20 @@ struct ImportPGNView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .accessibilityIdentifier("import-pgn-done")
+                    Button {
+                        dismiss()
+                    } label: {
+                        #if os(macOS)
+                        Text("Done")
+                        #else
+                        Image(systemName: "checkmark")
+                            .font(.title3.bold())
+                            .frame(minWidth: 36, minHeight: 30)
+                        #endif
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityLabel("Done")
+                    .accessibilityIdentifier("import-pgn-close")
                 }
             }
             .navigationTitle("Import PGN")
@@ -1480,7 +1502,11 @@ struct ImportPGNView: View {
                 }
                 return
             }
-            Task { await model.importPGN(from: url) }
+            Task {
+                if let selectedText = await model.loadPGNText(from: url) {
+                    pgnText = selectedText
+                }
+            }
         }
         .accessibilityIdentifier("import-pgn-sheet")
     }

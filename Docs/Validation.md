@@ -602,7 +602,7 @@ Steps 24 and 25.
 
 ## Step 23 Personal PGN Import Review
 
-Status: Implemented and awaiting hands-on review.
+Status: Complete and approved on August 24, 2026.
 
 Focused automated evidence covers parsing and semantic replay, normalized
 content identifiers, multi-game input, duplicate handling, established phase-
@@ -629,18 +629,33 @@ user approved the mobile sheet height, debounced search, and Import action
 placement refinements; hands-on Release verification of the compiled-out brush
 remains deferred to the later Release gate.
 
+The explicit-import staging refinement subsequently passed arm64 Mac and
+representative iPad Pro Debug builds plus 10 focused iPhone 17 Pro tests: all
+eight `ImportedGameLibraryTests` and the two Library/Import design-surface UI
+tests. File-picker selection, editor clearing, retained failure text, and
+staging cancellation remain concise hands-on checks because XCTest does not
+drive the platform document picker in this focused pass.
+The follow-up stable editor height and platform-adaptive dismissal refinement
+passed incremental arm64 Mac and iPad Pro Debug builds plus the direct iPhone
+17 Pro Import PGN fixture UI test. iPhone and iPad use a checkmark; Mac uses
+`Done` in the sheet's lower-right action area.
+
 Review with the Full Game Library unlocked:
 
 1. Open Library and confirm `All`, `Included`, and `Imported` scopes work. Use
    both the Library Import button and the platform Import PGN command.
-2. Paste one valid standard-position game and import it. Confirm the success
-   message, private player/source metadata in Game Info, and immediate placement
-   in the Imported scope.
+2. Choose a valid `.pgn` file and confirm its contents populate the PGN editor
+   without adding a Library game. Select `Import`, confirm the success message,
+   confirm the editor clears while the sheet remains open, and then stage a
+   second game. Repeat with pasted text. Confirm private player/source metadata
+   in Game Info and immediate placement in the Imported scope. Use the close
+   checkmark with staged but unimported text and confirm no game is added.
 3. Import the same game again and confirm it is reported as a duplicate rather
    than added twice. Import a `.pgn` file containing multiple games and confirm
    each unique valid game appears.
 4. Try malformed PGN, an illegal mainline, an empty game, and a setup/FEN game.
-   Confirm none are saved and the sheet gives a concise explanation.
+   Confirm none are saved, the sheet gives a concise explanation, and the
+   editor retains the failed text for inspection or correction.
 5. From an imported Game Info screen, run both `Practice This Game` and
    `Customize…`. Confirm an incompatible remembered phase or length is adjusted
    to a valid setup for that game.
@@ -650,6 +665,13 @@ Review with the Full Game Library unlocked:
 7. Reset Statistics and confirm imported games remain. Delete one imported game,
    confirm the prompt, and verify its removal locally and eventually on the
    other signed-in device without affecting included games or purchase access.
+
+The user completed hands-on review on August 24, 2026 and accepted the paid
+paste/file import workflow, explicit staging and Import action, duplicate and
+validation feedback, persistent imported Library integration, fixed scrolling
+editor, and platform-adaptive dismissal controls. The intentionally deferred
+manual Release check for the compiled-out design brush remains part of the
+later release gate rather than a Step 23 blocker.
 
 ## Debug Design Fixtures
 

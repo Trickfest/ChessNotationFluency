@@ -302,13 +302,21 @@ File menu. The compact iPhone toolbar may use the system import symbol, but its
 accessibility label and presented title remain `Import PGN`. Every entry point
 is disabled until the Full Game Library entitlement is unlocked.
 
-For an unlocked library, activating it opens an `Import PGN` sheet that accepts
-either pasted PGN text or a selected `.pgn` file, including multiple games in
-one input. The app parses and semantically replays every mainline before saving
-anything, rejects malformed, illegal, setup-position, and unsupported-variant
-games, skips exact duplicates, and reports how many games were added. Starter
-access keeps the control visible but disabled so the paid-feature boundary is
-honest and discoverable.
+For an unlocked library, activating it opens an `Import PGN` sheet with one
+temporary text editor. The learner can paste PGN text or choose a `.pgn` file;
+file selection only places the file's contents in that editor and never saves
+implicitly. The explicit `Import` action processes the editor's current text,
+including multiple games in one input. The app parses and semantically replays
+every mainline before saving anything, rejects malformed, illegal,
+setup-position, and unsupported-variant games, skips exact duplicates, and
+reports how many games were added. A successfully processed import clears the
+editor while leaving the sheet open for another file or paste. A validation or
+read failure keeps the current editor text available. The editor has a stable
+height and scrolls internally so its surrounding actions never move below a
+long game. The sheet's dismissal control is an upper-right checkmark on iPhone
+and iPad and a lower-right `Done` button on Mac; it discards only unimported
+staged text. Starter access keeps the control visible but disabled so the paid-
+feature boundary is honest and discoverable.
 
 Imported games are separate from practice history and survive Reset
 Statistics. Each game is an independently coordinated private document in the

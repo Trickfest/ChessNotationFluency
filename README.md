@@ -41,11 +41,11 @@ hands-on functional review and approved Step 21 on August 23, 2026. Step 22's
 integrated copy, metadata, storage, profile-format, acknowledgement, and Mac
 Settings polish is also complete: the user reviewed the result, reported no
 remaining polish suggestions, and approved it on August 23, 2026. Step 23
-personal PGN import is implemented and ready for hands-on review. It accepts
-pasted text or `.pgn` files, validates complete standard-position mainlines,
-stores personal games independently in private iCloud-backed app storage, and
-integrates them into Library and Practice. Accessibility validation follows as
-Step 24.
+personal PGN import is complete and received hands-on approval on August 24,
+2026. It accepts pasted text or `.pgn` files, validates complete standard-
+position mainlines, stores personal games independently in private iCloud-
+backed app storage, and integrates them into Library and Practice.
+Accessibility validation follows as Step 24.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and

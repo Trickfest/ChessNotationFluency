@@ -769,18 +769,27 @@ final class FluencyPrototypeModel {
         }
     }
 
-    func importPGN(from url: URL) async {
-        guard isPGNImportUnlocked else { return }
+    func loadPGNText(from url: URL) async -> String? {
+        guard isPGNImportUnlocked else { return nil }
         let didAccess = url.startAccessingSecurityScopedResource()
         defer {
             if didAccess { url.stopAccessingSecurityScopedResource() }
         }
         do {
-            let text = try String(contentsOf: url, encoding: .utf8)
-            await importPGN(text: text)
+            let text = try await Task.detached {
+                try String(contentsOf: url, encoding: .utf8)
+            }.value
+            pgnImportStatus = .idle
+            return text
         } catch {
             pgnImportStatus = .failed("The selected PGN file could not be read. \(error.localizedDescription)")
+            return nil
         }
+    }
+
+    func resetPGNImportStatus() {
+        guard pgnImportStatus != .importing else { return }
+        pgnImportStatus = .idle
     }
 
     func reportPGNImportFailure(_ message: String) {

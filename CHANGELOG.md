@@ -22,6 +22,13 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   builds while remaining available for development review. The Debug catalog
   now contains 35 current states, including deterministic PGN import success,
   duplicate, and validation-error results plus current Storage terminology.
+  File selection now stages the selected PGN in the same temporary editor as
+  pasted text; only the explicit Import action validates and saves. Successful
+  processing clears the editor without dismissing the sheet, failures retain
+  the staged text, the editor stays a fixed internally scrolling height, and a
+  platform-adaptive dismissal control uses an upper-right checkmark on iPhone
+  and iPad and a lower-right `Done` button on Mac.
+  The user completed hands-on review and approved Step 23 on August 24, 2026.
 - Polished the shared Home, Game Info, Settings, and Acknowledgements surfaces:
   Home now opens with the single sentence `Practice notation with real games.`,
   redundant catalog-inclusion copy and internal profile rows are gone, Storage
