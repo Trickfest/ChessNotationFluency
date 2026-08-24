@@ -50,7 +50,15 @@ focused Mac/iPhone checks are implemented. Lichess/CC0 credit is centralized in
 Acknowledgements, per-game source links are not exposed, and Import PGN requires
 the full-library entitlement. The user completed hands-on functional review and
 approved Step 21 on August 23, 2026. No repeat complete cross-platform gate was
-requested; wording refinements remain deferred to Step 22.
+requested. Step 22 then polished the integrated Home, Game Info, Settings,
+Acknowledgements, profile-format boundary, and Mac single-window Settings
+experience. The user completed hands-on review, reported no remaining polish
+suggestions, and approved Step 22 on August 23, 2026. Step 23 is implemented
+with paid pasted/file PGN import, semantic replay validation, private
+iCloud/local persistence, duplicate handling, phase derivation, practice
+integration, deletion, and an Imported Library scope. Focused core tests and
+Mac/iPhone builds pass; hands-on review is pending. Accessibility validation
+follows as Step 24.
 
 ## Approved Design Contract
 

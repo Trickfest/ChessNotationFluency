@@ -2,7 +2,7 @@ import ChessCore
 import Foundation
 
 /// A human-curated place where a selected-side practice sequence can begin.
-public struct TrainingCheckpoint: Identifiable, Equatable, Sendable {
+public struct TrainingCheckpoint: Codable, Identifiable, Equatable, Sendable {
     public let id: String
     public let phase: TrainingPhase
     public let perspective: TrainingPerspective
@@ -25,7 +25,7 @@ public struct TrainingCheckpoint: Identifiable, Equatable, Sendable {
 }
 
 /// A declared notation feature at a specific one-based source-game ply.
-public struct TrainingFeatureOccurrence: Equatable, Sendable {
+public struct TrainingFeatureOccurrence: Codable, Equatable, Sendable {
     public let ply: Int
     public let features: Set<SANFeature>
 
@@ -97,14 +97,19 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
     public let featureTags: Set<SANFeature>
     public let featureOccurrences: [TrainingFeatureOccurrence]
     public let checkpoints: [TrainingCheckpoint]
+    public let isImported: Bool
     private let pgnSource: TrainingPGNSource
 
     public var gameNumberLabel: String {
-        "Game \(String(format: "%04d", gameNumber))"
+        isImported ? "Imported game" : "Game \(String(format: "%04d", gameNumber))"
     }
 
     public var displayTitle: String {
-        "\(opening) · \(gameNumberLabel)"
+        if isImported {
+            let players = "\(white) – \(black)"
+            return opening == "Imported game" ? players : "\(players) · \(opening)"
+        }
+        return "\(opening) · \(gameNumberLabel)"
     }
 
     public var isStarter: Bool { access == .starter }
@@ -133,7 +138,8 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
         featureTags: Set<SANFeature>,
         featureOccurrences: [TrainingFeatureOccurrence],
         checkpoints: [TrainingCheckpoint],
-        sourcePGN: String
+        sourcePGN: String,
+        isImported: Bool = false
     ) {
         self.id = id
         self.gameNumber = gameNumber
@@ -154,6 +160,7 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
         self.featureTags = featureTags
         self.featureOccurrences = featureOccurrences
         self.checkpoints = checkpoints
+        self.isImported = isImported
         pgnSource = .inline(sourcePGN)
     }
 
@@ -198,6 +205,7 @@ public struct TrainingCatalogGame: Identifiable, Equatable, Sendable {
         self.featureTags = featureTags
         self.featureOccurrences = featureOccurrences
         self.checkpoints = checkpoints
+        isImported = false
         pgnSource = .packed(url: archiveURL, offset: pgnOffset, length: pgnLength)
     }
 

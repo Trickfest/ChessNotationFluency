@@ -6,6 +6,22 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Implemented Step 23 personal PGN import as a Full Game Library feature. The
+  app accepts pasted text or a selected `.pgn` file, validates and replays every
+  standard-position mainline through `ChessCore`, skips content-identical
+  duplicates, derives notation coverage and eligible practice checkpoints, and
+  stores each accepted game independently in private iCloud-backed app storage
+  with local fallback. Library now provides All, Included, and Imported scopes;
+  imported games retain private source metadata, work with the existing
+  Practice actions, survive Reset Statistics, and have a confirmed Delete
+  action.
+- Refined Step 23 review behavior: iPhone and iPad open Import PGN at its useful
+  large height, Library search waits for a brief typing pause before filtering
+  the 5,000-game catalog, the in-list Import PGN action now precedes the game
+  collection, and internal fixture brushes are compiled out of non-Debug
+  builds while remaining available for development review. The Debug catalog
+  now contains 35 current states, including deterministic PGN import success,
+  duplicate, and validation-error results plus current Storage terminology.
 - Polished the shared Home, Game Info, Settings, and Acknowledgements surfaces:
   Home now opens with the single sentence `Practice notation with real games.`,
   redundant catalog-inclusion copy and internal profile rows are gone, Storage
@@ -13,7 +29,8 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   the existing CC0 attribution plus a Support Lichess link. Mac Settings now
   stays in the single main product window, while the standard Settings command,
   Command-Comma, and the separated sidebar row all select that destination;
-  Acknowledgements and Privacy use ordinary in-window navigation.
+  Acknowledgements and Privacy use ordinary in-window navigation. The user
+  approved the completed Step 22 polish pass on August 23, 2026.
 - Established the complete current Fluency Profile document as strict public
   schema version 1. Missing, version-zero, incomplete, and future-version
   documents are rejected without development-era migration defaults. The
@@ -108,8 +125,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   document.
 - Simplified first launch and profile recovery by removing explicit create,
   open, move, and storage-choice surfaces. The preserved Debug catalog now has
-  32 states covering automatic preparation, welcome, unavailable/retry, and
-  local/iCloud Settings representations.
+  35 states covering automatic preparation, welcome, unavailable/retry,
+  current local/iCloud Settings representations, and deterministic PGN import
+  success, duplicate, and validation-failure results.
 - Step 18 introduced the Fluency Profile domain with a schema-versioned JSON
   contract, detailed per-exercise and recent-session records, stable record
   identifiers, legacy-schema defaults, and statistics rebuilt entirely from

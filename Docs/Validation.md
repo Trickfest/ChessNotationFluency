@@ -243,7 +243,7 @@ Focused evidence:
   succeeded
 - the focused iPhone 17 Pro live-screen test passed, verifying the 48-game Home
   count, truthful empty Progress boundary, Library search into an added game,
-  catalog-backed Game Info, and the permanent Import PGN explanation
+  catalog-backed Game Info, and the permanent working Import PGN flow
 - focused regular-width Library checks passed on iPad Pro 13-inch and Mac,
   verifying the initial bounded sidebar/game-list/detail geometry and the same
   stable geometry after navigating away from and back to Library; the Mac test
@@ -293,7 +293,7 @@ argument so the review exercises product behavior rather than a visual fixture.
 
 On at least one iPhone simulator:
 
-1. From Home, choose `Quick Practice` and confirm one action reaches a real
+1. From Home, choose `Start Practice` and confirm one action reaches a real
    three-move exercise backed by one of the 48 bundled games.
 2. In touch-only typed Board-to-SAN practice, confirm the app keypad and its
    integrated Check action are immediately available without summoning Apple's
@@ -330,7 +330,7 @@ On at least one iPhone simulator:
 8. Pause and resume a session, then start another and end it early. Confirm the
    early summary retains only work completed during that in-memory session.
 
-Repeat representative Quick Practice and configuration launches on the iPad
+Repeat representative Start Practice and configuration launches on the iPad
 simulator and Mac. Pay particular attention to board fit, the selected-side
 orientation, the move strip's redacted active cell, keypad visibility,
 Return-to-submit on Mac, and the fixed stacked, side-by-side, and short-wide
@@ -358,10 +358,10 @@ use private Application Support storage. An indeterminate iCloud state with no
 usable local profile must show Retry and must not create a replacement history.
 Step 20 implements current-version iCloud conflict cleanup, Reset Statistics,
 and the remaining record-derived Home and Progress statistics. Step 21's
-purchase and shipping-catalog work is complete and approved; PGN import remains
-a later phase and is a Full Game Library feature. Its permanent
-control is visible but disabled for starter access and presents the future-
-feature explanation after unlock. Reset Statistics becomes available only
+purchase and shipping-catalog work is complete and approved. Step 23 implements
+PGN import as a Full Game Library feature: its permanent control is disabled for
+starter access, while unlocked learners can paste PGN text or choose a file and
+then browse synchronized personal games in Library. Reset Statistics becomes available only
 when saved history exists and the app can validate the coordinated current
 profile before removing obsolete conflict versions.
 
@@ -585,6 +585,72 @@ coverage without claiming hardware validation:
 -functionalCorrectAdvanceDelay <seconds>
 ```
 
+## Step 22 Integrated Polish Evidence
+
+Step 22 is complete and approved as of August 23, 2026. The user reviewed the
+integrated Home, Game Info, Settings, Acknowledgements, storage, and profile-
+format refinements across the ordinary product and reported no remaining
+polish suggestions.
+
+The final Mac Settings integration received a focused arm64 Mac Debug build and
+the representative `testMacSidebarSettingsStaysInMainWindow` UI regression.
+That test verified that the application-menu Settings command, sidebar Settings
+destination, and Acknowledgements navigation all remain in one main product
+window. Both checks passed. This focused evidence and hands-on polish approval
+do not replace the explicit accessibility and complete automated gates in
+Steps 24 and 25.
+
+## Step 23 Personal PGN Import Review
+
+Status: Implemented and awaiting hands-on review.
+
+Focused automated evidence covers parsing and semantic replay, normalized
+content identifiers, multi-game input, duplicate handling, established phase-
+checkpoint derivation, invalid and nonstandard-position rejection, independent
+document persistence, deletion, relaunch loading, and local-to-private-iCloud
+promotion. Focused Mac and representative iPhone builds also compile the live
+import, Library, and Practice integration. This is intentionally not the Step
+25 complete cross-platform gate.
+
+The August 24 hands-on refinement pass additionally passed a Debug iOS
+Simulator build, a Release arm64 Mac build, and all eight focused
+`ImportedGameLibraryTests`. Inspection of the Release Mac executable confirmed
+that the exact design-browser toolbar label and paintbrush symbol are absent.
+These focused checks cover compilation and import persistence behavior; the
+initial mobile sheet height, debounced search feel, top-of-list Import action,
+and final Release presentation remain part of the hands-on review below.
+
+The subsequent Debug fixture refresh passed an arm64 Mac build and two focused
+iPhone 17 Pro UI tests. `testDesignStateBrowserListsAllThirtyFiveFixtures`
+verified the complete searchable catalog and
+`testDirectSupportingFixtureLaunches` directly opened the ready, imported-with-
+duplicate, all-duplicate, and validation-error Import PGN presentations. The
+user approved the mobile sheet height, debounced search, and Import action
+placement refinements; hands-on Release verification of the compiled-out brush
+remains deferred to the later Release gate.
+
+Review with the Full Game Library unlocked:
+
+1. Open Library and confirm `All`, `Included`, and `Imported` scopes work. Use
+   both the Library Import button and the platform Import PGN command.
+2. Paste one valid standard-position game and import it. Confirm the success
+   message, private player/source metadata in Game Info, and immediate placement
+   in the Imported scope.
+3. Import the same game again and confirm it is reported as a duplicate rather
+   than added twice. Import a `.pgn` file containing multiple games and confirm
+   each unique valid game appears.
+4. Try malformed PGN, an illegal mainline, an empty game, and a setup/FEN game.
+   Confirm none are saved and the sheet gives a concise explanation.
+5. From an imported Game Info screen, run both `Practice This Game` and
+   `Customize…`. Confirm an incompatible remembered phase or length is adjusted
+   to a valid setup for that game.
+6. Relaunch, then confirm the imported games remain. On another signed-in
+   device, allow private iCloud synchronization to complete, return the app to
+   the foreground, and confirm the same games appear.
+7. Reset Statistics and confirm imported games remain. Delete one imported game,
+   confirm the prompt, and verify its removal locally and eventually on the
+   other signed-in device without affecting included games or purchase access.
+
 ## Debug Design Fixtures
 
 Every approved fixture remains available through the paintbrush design browser
@@ -599,7 +665,7 @@ or the Debug launch contract:
 -designReduceMotion
 ```
 
-See `DesignSystem.md` for the exact 32-state catalog. These compatibility
+See `DesignSystem.md` for the exact 35-state catalog. These compatibility
 arguments also remain available:
 
 - `-prototypeOnboarding`

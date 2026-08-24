@@ -74,7 +74,7 @@ Available overrides are:
 
 | Argument | Values or effect |
 | --- | --- |
-| `-designState` | Any of the 32 raw identifiers in `DesignSystem.md` |
+| `-designState` | Any of the 35 raw identifiers in `DesignSystem.md` |
 | `-designColorScheme` | `system`, `light`, or `dark` |
 | `-designDynamicType` | `xxxlarge`, `xxxl`, or `accessibility3` |
 | `-designContrastIncreased` | Records the increased-contrast fixture intent |
@@ -90,7 +90,7 @@ with the operating system setting enabled before signing off.
 Review this path on all three platforms before the state-by-state sweep:
 
 1. Launch into Home with the sample profile.
-2. Confirm Quick Practice is the unambiguous primary action.
+2. Confirm Start Practice is the unambiguous primary action.
 3. Open Customize Practice and inspect both Board-to-SAN and SAN-to-Board.
 4. Start a representative practice session.
 5. Inspect board, prompt, scoresheet, answer controls, Game Info, and Pause.
@@ -112,8 +112,8 @@ is genuinely platform-specific, it must be reviewed on all three platforms.
 | `welcome` | [ ] | [ ] | [ ] | |
 | `profile-resolving` | [ ] | [ ] | [ ] | |
 | `profile-unavailable-icloud` | [ ] | [ ] | [ ] | |
-| `settings-icloud-profile` | [ ] | [ ] | [ ] | |
-| `settings-local-profile` | [ ] | [ ] | [ ] | |
+| `settings-icloud-storage` | [ ] | [ ] | [ ] | |
+| `settings-local-storage` | [ ] | [ ] | [ ] | |
 | `home` | [ ] | [ ] | [ ] | |
 | `practice-board-to-san` | [ ] | [ ] | [ ] | |
 | `practice-san-to-board` | [ ] | [ ] | [ ] | |
@@ -124,6 +124,9 @@ is genuinely platform-specific, it must be reviewed on all three platforms.
 | `game-info-library` | [ ] | [ ] | [ ] | |
 | `game-info-contextual` | [ ] | [ ] | [ ] | |
 | `import-pgn` | [ ] | [ ] | [ ] | |
+| `import-pgn-success` | [ ] | [ ] | [ ] | |
+| `import-pgn-duplicate` | [ ] | [ ] | [ ] | |
+| `import-pgn-failure` | [ ] | [ ] | [ ] | |
 | `training-b2san-typed-white-opening` | [ ] | [ ] | [ ] | |
 | `training-b2san-keypad-white-middlegame` | [ ] | [ ] | [ ] | |
 | `training-b2san-keypad-black-middlegame` | [ ] | [ ] | [ ] | |
@@ -212,9 +215,9 @@ Also perform a VoiceOver pass:
 | Typed SAN entry has visible focus and accepts fixture input | N/A | [ ] | [ ] | |
 | Full Keyboard Access reaches controls in logical order | [ ] | [ ] | [ ] | |
 | Escape pauses/resumes focused practice | N/A | Optional | [ ] | |
-| Shift-Command-P starts Quick Practice | N/A | Optional | [ ] | |
+| Shift-Command-P starts Start Practice | N/A | Optional | [ ] | |
 | Command-1 through Command-5 navigate Mac destinations | N/A | N/A | [ ] | |
-| Shift-Command-I is disabled for starter access and opens the Import PGN explanation after unlock | N/A | Optional | [ ] | |
+| Shift-Command-I is disabled for starter access and opens working Import PGN after unlock | N/A | Optional | [ ] | |
 | Command-Comma selects Settings in the Mac main window | N/A | N/A | [ ] | |
 | Sidebar rows and custom rows show focus/selection/hover feedback | N/A | [ ] | [ ] | |
 | Pointer targets and contextual sheets behave natively | N/A | [ ] | [ ] | |

@@ -15,8 +15,11 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         "game-info-library",
         "game-info-contextual",
         "import-pgn",
-        "settings-icloud-profile",
-        "settings-local-profile",
+        "import-pgn-success",
+        "import-pgn-duplicate",
+        "import-pgn-failure",
+        "settings-icloud-storage",
+        "settings-local-storage",
         "training-b2san-typed-white-opening",
         "training-b2san-keypad-white-middlegame",
         "training-b2san-keypad-black-middlegame",
@@ -37,8 +40,8 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     ]
 
     @MainActor
-    func testDesignStateBrowserListsAllThirtyTwoFixtures() {
-        XCTAssertEqual(designStates.count, 32)
+    func testDesignStateBrowserListsAllThirtyFiveFixtures() {
+        XCTAssertEqual(designStates.count, 35)
 
         let app = launchDesignState("home")
         defer { app.terminate() }
@@ -51,7 +54,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Design States"].waitForExistence(timeout: 3))
 
-        XCTAssertTrue(app.staticTexts["4 of 32"].exists)
+        XCTAssertTrue(app.staticTexts["4 of 35"].exists)
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 3))
         searchField.tap()
@@ -209,7 +212,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         scrollUntilHittable(importButton, in: libraryApp, direction: .up)
         XCTAssertTrue(importButton.isHittable)
         importButton.tap()
-        XCTAssertTrue(element(in: libraryApp, identifier: "import-pgn-explanation").waitForExistence(timeout: 3))
+        XCTAssertTrue(element(in: libraryApp, identifier: "import-pgn-sheet").waitForExistence(timeout: 3))
         libraryApp.buttons["import-pgn-done"].tap()
 
         let firstGame = libraryApp.buttons["library-game-1"]
@@ -233,7 +236,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         XCTAssertFalse(settingsApp.buttons["Manage Fluency Profile…"].exists)
         settingsApp.terminate()
 
-        let localSettingsApp = launchDesignState("settings-local-profile")
+        let localSettingsApp = launchDesignState("settings-local-storage")
         XCTAssertTrue(element(in: localSettingsApp, identifier: "settings-root").waitForExistence(timeout: 5))
         XCTAssertTrue(labeledElement(in: localSettingsApp, containing: "On This Device").exists)
         localSettingsApp.terminate()
@@ -252,11 +255,27 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         libraryGameInfoApp.terminate()
 
         let importApp = launchDesignState("import-pgn")
-        XCTAssertTrue(element(in: importApp, identifier: "import-pgn-explanation").waitForExistence(timeout: 5))
+        XCTAssertTrue(element(in: importApp, identifier: "import-pgn-sheet").waitForExistence(timeout: 5))
         XCTAssertTrue(importApp.buttons["import-pgn-done"].exists)
         importApp.terminate()
 
-        let cloudSettingsApp = launchDesignState("settings-icloud-profile")
+        let importResultFixtures: [(state: String, message: String)] = [
+            ("import-pgn-success", "2 games imported. 1 duplicate skipped."),
+            ("import-pgn-duplicate", "That game is already in your library."),
+            (
+                "import-pgn-failure",
+                "Game 1 was not imported because its mainline contains an illegal move."
+            ),
+        ]
+        for fixture in importResultFixtures {
+            let resultApp = launchDesignState(fixture.state)
+            let status = element(in: resultApp, identifier: "import-pgn-status")
+            XCTAssertTrue(status.waitForExistence(timeout: 5))
+            XCTAssertTrue(status.label.contains(fixture.message))
+            resultApp.terminate()
+        }
+
+        let cloudSettingsApp = launchDesignState("settings-icloud-storage")
         XCTAssertTrue(element(in: cloudSettingsApp, identifier: "settings-root").waitForExistence(timeout: 5))
         XCTAssertTrue(labeledElement(in: cloudSettingsApp, containing: "iCloud Drive").exists)
         cloudSettingsApp.terminate()

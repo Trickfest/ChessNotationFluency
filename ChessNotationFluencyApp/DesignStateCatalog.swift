@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum DesignStateGroup: String, CaseIterable, Identifiable {
-    case launchAndProfiles = "Launch & Profiles"
+    case launchAndStorage = "Launch & Storage"
     case browsing = "Browsing"
     case trainingPresentations = "Training Presentations"
     case feedbackAndCompletion = "Feedback & Completion"
@@ -23,8 +23,11 @@ enum DesignScenario: String, CaseIterable, Identifiable {
     case gameInfoLibrary = "game-info-library"
     case gameInfoContextual = "game-info-contextual"
     case importPGN = "import-pgn"
-    case settingsICloud = "settings-icloud-profile"
-    case settingsLocal = "settings-local-profile"
+    case importPGNSuccess = "import-pgn-success"
+    case importPGNDuplicate = "import-pgn-duplicate"
+    case importPGNFailure = "import-pgn-failure"
+    case settingsICloud = "settings-icloud-storage"
+    case settingsLocal = "settings-local-storage"
     case trainingTypedWhiteOpening = "training-b2san-typed-white-opening"
     case trainingKeypadWhiteMiddlegame = "training-b2san-keypad-white-middlegame"
     case trainingKeypadBlackMiddlegame = "training-b2san-keypad-black-middlegame"
@@ -49,10 +52,11 @@ enum DesignScenario: String, CaseIterable, Identifiable {
         switch self {
         case .welcome, .profileResolving, .profileUnavailable,
              .settingsICloud, .settingsLocal:
-            .launchAndProfiles
+            .launchAndStorage
         case .home, .practiceBoardToSAN, .practiceSANToBoard,
              .practiceUnavailable, .progressEmpty, .progressPopulated,
-             .library, .gameInfoLibrary, .gameInfoContextual, .importPGN:
+             .library, .gameInfoLibrary, .gameInfoContextual, .importPGN,
+             .importPGNSuccess, .importPGNDuplicate, .importPGNFailure:
             .browsing
         case .trainingTypedWhiteOpening, .trainingKeypadWhiteMiddlegame,
              .trainingKeypadBlackMiddlegame, .trainingChoiceWhiteEndgame,
@@ -81,9 +85,12 @@ enum DesignScenario: String, CaseIterable, Identifiable {
         case .library: "Game Library"
         case .gameInfoLibrary: "Game Info — Library"
         case .gameInfoContextual: "Game Info — Contextual"
-        case .importPGN: "Import PGN Explanation"
-        case .settingsICloud: "Settings — iCloud Profile"
-        case .settingsLocal: "Settings — Local Profile"
+        case .importPGN: "Import PGN — Ready"
+        case .importPGNSuccess: "Import PGN — Imported"
+        case .importPGNDuplicate: "Import PGN — Duplicate"
+        case .importPGNFailure: "Import PGN — Validation Error"
+        case .settingsICloud: "Settings — iCloud Storage"
+        case .settingsLocal: "Settings — Local Storage"
         case .trainingTypedWhiteOpening: "Watch & Write — Keyboard"
         case .trainingKeypadWhiteMiddlegame: "Watch & Write — Keypad"
         case .trainingKeypadBlackMiddlegame: "Watch & Write — Black"
@@ -113,14 +120,17 @@ enum DesignScenario: String, CaseIterable, Identifiable {
         case .practiceBoardToSAN: "All Board-to-SAN configuration choices."
         case .practiceSANToBoard: "Configuration with the inapplicable answer method hidden."
         case .practiceUnavailable: "Representative disabled state with a recovery explanation."
-        case .progressEmpty: "First-use explanation and a dominant Quick Practice action."
+        case .progressEmpty: "First-use explanation and a dominant Start Practice action."
         case .progressPopulated: "Concise metrics and recent fixture sessions."
-        case .library: "Four training-coverage games and the permanent import affordance."
+        case .library: "Library scopes, representative games, and the permanent import affordance."
         case .gameInfoLibrary: "Metadata reached from the game library."
         case .gameInfoContextual: "Metadata presented without leaving focused practice."
-        case .importPGN: "Permanent future-feature explanation."
-        case .settingsICloud: "Utility hierarchy with a shared profile location."
-        case .settingsLocal: "Utility hierarchy with device-local storage copy."
+        case .importPGN: "Ready for pasted text or a selected PGN file."
+        case .importPGNSuccess: "Successful multi-game import with a skipped duplicate."
+        case .importPGNDuplicate: "Content-identical game skipped without creating another copy."
+        case .importPGNFailure: "Contextual validation failure that saves no game."
+        case .settingsICloud: "Utility hierarchy with automatic private iCloud storage."
+        case .settingsLocal: "Utility hierarchy with private device-local storage."
         case .trainingTypedWhiteOpening: "Keypad-hidden, focusable SAN entry for a keyboard."
         case .trainingKeypadWhiteMiddlegame: "App-owned canonical SAN keypad."
         case .trainingKeypadBlackMiddlegame: "Black perspective and selected-side language."
@@ -143,7 +153,7 @@ enum DesignScenario: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch group {
-        case .launchAndProfiles: "person.text.rectangle"
+        case .launchAndStorage: "externaldrive.badge.icloud"
         case .browsing: "rectangle.grid.1x2"
         case .trainingPresentations: "checkerboard.rectangle"
         case .feedbackAndCompletion: "checkmark.bubble"

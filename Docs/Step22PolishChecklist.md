@@ -1,9 +1,10 @@
 # Step 22 Polish Checklist
 
-This is the temporary working checklist for the Step 22 application-polish
-pass. Suggestions are collected here before implementation so they can be
-reviewed and completed together. No checklist item is authorization to change
-the product until the user approves the consolidated implementation pass.
+This records the completed Step 22 application-polish pass. The user reviewed
+the integrated result, reported no remaining polish suggestions, and approved
+Step 22 on August 23, 2026.
+
+**Overall status:** Complete and approved
 
 ## Status
 
@@ -15,7 +16,7 @@ the product until the user approves the consolidated implementation pass.
 
 ### 1. Remove the redundant game-inclusion explanation
 
-**Status:** Complete
+**Status:** Approved
 
 Remove the entire **Why it is included** section from the Game Library's game
 details on iPhone, iPad, and Mac. The current explanation is identical for all
@@ -49,7 +50,7 @@ Acceptance criteria:
 
 ### 3. Simplify and expand the Lichess acknowledgement
 
-**Status:** Complete
+**Status:** Approved
 
 Replace the current Lichess catalog explanation with this concise copy:
 
@@ -75,7 +76,7 @@ Acceptance criteria:
 
 ### 4. Establish a strict public profile format version 1
 
-**Status:** Complete
+**Status:** Approved
 
 Treat the current complete Fluency Profile structure as the first public
 profile format. Remove development-only migration behavior rather than carrying
@@ -111,7 +112,7 @@ Acceptance criteria:
 
 ### 5. Simplify the Storage settings section
 
-**Status:** Complete
+**Status:** Approved
 
 Rename **Profile & Storage** to **Storage** and remove the separate **Active
 profile** row. The product has one hidden, app-managed Fluency Profile, so a

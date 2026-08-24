@@ -45,6 +45,13 @@ enum LiveMoveReplayStage: String {
     case animating
 }
 
+enum PGNImportStatus: Equatable {
+    case idle
+    case importing
+    case succeeded(addedCount: Int, duplicateCount: Int)
+    case failed(String)
+}
+
 enum PracticeDirection: String, CaseIterable, Identifiable {
     case mixed = "Mixed"
     case boardToSAN = "Board to SAN"
@@ -161,7 +168,7 @@ final class FluencyPrototypeModel {
     var journey: PrototypeJourney = .browsing
     var isPausePresented = false
     var isGameInfoPresented = false
-    var isImportExplanationPresented = false
+    var isImportPGNPresented = false
     var isMobileSettingsPresented = false
     var isDesignBrowserPresented = false
 
@@ -220,6 +227,8 @@ final class FluencyPrototypeModel {
     private(set) var completedPracticeSession: CompletedPracticeSession?
     private(set) var isResettingStatistics = false
     private(set) var resetStatisticsFailureMessage: String?
+    private(set) var importedGameRecords = [ImportedGameRecord]()
+    private(set) var pgnImportStatus: PGNImportStatus = .idle
     let fullGameLibraryStore = FullGameLibraryStore()
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
@@ -228,6 +237,7 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var correctAdvanceTask: Task<Void, Never>?
     @ObservationIgnored private var practiceStore = RememberedPracticeStore()
     @ObservationIgnored private var profileStore: FluencyProfileDocumentStore?
+    @ObservationIgnored private var importedGameStore: ImportedGameDocumentStore?
     @ObservationIgnored private var isFunctionalTest = false
     @ObservationIgnored private var isPreparingProfile = false
     @ObservationIgnored private var isRefreshingProfileFromICloud = false
@@ -346,7 +356,28 @@ final class FluencyPrototypeModel {
     }
 
     var entitledTrainingCatalog: TrainingCatalog? {
-        trainingCatalog?.available(with: fullGameLibraryStore.entitlement)
+        guard let bundled = trainingCatalog?.available(with: fullGameLibraryStore.entitlement) else {
+            return nil
+        }
+        guard isPGNImportUnlocked, !importedGameRecords.isEmpty else { return bundled }
+        let firstImportedNumber = (trainingCatalog?.games.count ?? 0) + 1
+        let imported = importedGameRecords.enumerated().map { offset, record in
+            record.catalogGame(gameNumber: firstImportedNumber + offset)
+        }
+        return TrainingCatalog(
+            schemaVersion: bundled.schemaVersion,
+            sourceArchiveURL: bundled.sourceArchiveURL,
+            minimumRating: bundled.minimumRating,
+            games: bundled.games + imported
+        )
+    }
+
+    var includedCatalogGameCount: Int {
+        trainingCatalog?.available(with: fullGameLibraryStore.entitlement).games.count ?? 0
+    }
+
+    var importedCatalogGameCount: Int {
+        isPGNImportUnlocked ? importedGameRecords.count : 0
     }
 
     var availableCatalogGameCount: Int {
@@ -536,7 +567,7 @@ final class FluencyPrototypeModel {
             return
         }
         startLivePractice(
-            configuration: coreConfiguration,
+            configuration: normalizedConfiguration(for: game, preferred: coreConfiguration),
             requiredGameID: game.id
         )
     }
@@ -556,7 +587,10 @@ final class FluencyPrototypeModel {
             startFixturePractice()
         } else {
             startLivePractice(
-                configuration: rememberedPracticeState.configuration,
+                configuration: normalizedConfiguration(
+                    for: game,
+                    preferred: rememberedPracticeState.configuration
+                ),
                 requiredGameID: game.id
             )
         }
@@ -703,9 +737,69 @@ final class FluencyPrototypeModel {
         selectedDestination = .practice
     }
 
-    func presentImportPGNExplanation() {
+    func presentImportPGN() {
         guard isPGNImportUnlocked else { return }
-        isImportExplanationPresented = true
+        pgnImportStatus = .idle
+        isImportPGNPresented = true
+    }
+
+    func importPGN(text: String) async {
+        guard isPGNImportUnlocked else { return }
+        guard let importedGameStore else {
+            pgnImportStatus = .failed("Personal game storage is still preparing. Please try again.")
+            return
+        }
+
+        pgnImportStatus = .importing
+        do {
+            let outcome = try await Task.detached {
+                let prepared = try ImportedGameImporter().prepare(pgnText: text)
+                return try importedGameStore.save(prepared.games)
+            }.value
+            importedGameRecords = importedGameStore.records
+            if let firstAdded = outcome.added.first {
+                selectedCatalogLibraryGameID = firstAdded.id
+            }
+            pgnImportStatus = .succeeded(
+                addedCount: outcome.added.count,
+                duplicateCount: outcome.duplicateCount
+            )
+        } catch {
+            pgnImportStatus = .failed(error.localizedDescription)
+        }
+    }
+
+    func importPGN(from url: URL) async {
+        guard isPGNImportUnlocked else { return }
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if didAccess { url.stopAccessingSecurityScopedResource() }
+        }
+        do {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            await importPGN(text: text)
+        } catch {
+            pgnImportStatus = .failed("The selected PGN file could not be read. \(error.localizedDescription)")
+        }
+    }
+
+    func reportPGNImportFailure(_ message: String) {
+        pgnImportStatus = .failed(message)
+    }
+
+    func deleteImportedGame(_ game: TrainingCatalogGame) async {
+        guard game.isImported, let importedGameStore else { return }
+        do {
+            try await Task.detached {
+                try importedGameStore.delete(identifier: game.id)
+            }.value
+            importedGameRecords = importedGameStore.records
+            if selectedCatalogLibraryGameID == game.id {
+                selectedCatalogLibraryGameID = entitledTrainingCatalog?.games.first?.id
+            }
+        } catch {
+            liveSessionError = "The imported game could not be deleted. \(error.localizedDescription)"
+        }
     }
 
     func quickPractice() {
@@ -1128,6 +1222,7 @@ final class FluencyPrototypeModel {
             if case .temporarilyUnavailable = environment.cloudAvailability,
                profileStore != nil {
                 isProfileWaitingForICloud = true
+                reloadImportedGames()
                 liveSessionError = nil
                 return
             }
@@ -1157,6 +1252,23 @@ final class FluencyPrototypeModel {
             applyDraftConfiguration(rememberedPracticeState.configuration)
             liveSessionError = nil
             profileGateState = store.wasCreated && !isFunctionalTest ? .welcome : nil
+
+            let continuityImportedGames = importedGameRecords
+            do {
+                let importedStore = try await Task.detached {
+                    try ImportedGameDocumentStore.open(
+                        localDirectory: environment.localDirectory,
+                        cloudAvailability: environment.cloudAvailability,
+                        continuityRecords: continuityImportedGames
+                    )
+                }.value
+                importedGameStore = importedStore
+                importedGameRecords = importedStore.records
+            } catch {
+                importedGameStore = nil
+                importedGameRecords = []
+                liveSessionError = "Personal games could not be opened. \(error.localizedDescription)"
+            }
         } catch FluencyProfileDocumentStoreError.cloudTemporarilyUnavailable {
             profileGateState = .unavailable
             liveSessionError = "iCloud is temporarily unavailable. No replacement profile was created."
@@ -1199,6 +1311,16 @@ final class FluencyPrototypeModel {
               !isResettingStatistics
         else { return }
         reloadProfile(from: profileStore)
+        reloadImportedGames()
+    }
+
+    private func reloadImportedGames() {
+        guard let importedGameStore else { return }
+        do {
+            importedGameRecords = try importedGameStore.reload()
+        } catch {
+            liveSessionError = "Personal games could not refresh from iCloud. \(error.localizedDescription)"
+        }
     }
 
     private func reloadProfile(from profileStore: FluencyProfileDocumentStore) {
@@ -1373,6 +1495,56 @@ final class FluencyPrototypeModel {
             isPracticeUnavailable = false
             liveSessionError = "No included game supports that practice setup. \(error)"
         }
+    }
+
+    private func normalizedConfiguration(
+        for game: TrainingCatalogGame,
+        preferred: TrainingSessionConfiguration
+    ) -> TrainingSessionConfiguration {
+        let perspectives = [preferred.perspective] + TrainingPerspective.allCases.filter {
+            $0 != preferred.perspective
+        }
+        var candidates = [TrainingSessionConfiguration]()
+        func append(_ configuration: TrainingSessionConfiguration) {
+            if !candidates.contains(configuration) { candidates.append(configuration) }
+        }
+
+        for perspective in perspectives {
+            append(TrainingSessionConfiguration(
+                mode: preferred.mode,
+                perspective: perspective,
+                answerMethod: preferred.answerMethod,
+                phase: preferred.phase,
+                length: preferred.length
+            ))
+            append(TrainingSessionConfiguration(
+                mode: preferred.mode,
+                perspective: perspective,
+                answerMethod: preferred.answerMethod,
+                phase: .any,
+                length: preferred.length
+            ))
+            append(TrainingSessionConfiguration(
+                mode: preferred.mode,
+                perspective: perspective,
+                answerMethod: preferred.answerMethod,
+                phase: .any,
+                length: .rounds(.three)
+            ))
+            append(TrainingSessionConfiguration(
+                mode: preferred.mode,
+                perspective: perspective,
+                answerMethod: preferred.answerMethod,
+                phase: .any,
+                length: .fullGame
+            ))
+        }
+
+        let scoped = TrainingCatalog(schemaVersion: 1, games: [game])
+        let selector = TrainingCatalogSelector()
+        return candidates.first {
+            !selector.eligibleSelections(in: scoped, configuration: $0).isEmpty
+        } ?? preferred
     }
 
     private func selectedCatalogEntry(
@@ -1805,7 +1977,8 @@ final class FluencyPrototypeModel {
         journey = .browsing
         isPausePresented = false
         isGameInfoPresented = false
-        isImportExplanationPresented = false
+        isImportPGNPresented = false
+        pgnImportStatus = .idle
         isMobileSettingsPresented = false
         isDesignBrowserPresented = false
         isPracticeUnavailable = false
@@ -1857,7 +2030,21 @@ final class FluencyPrototypeModel {
             isGameInfoPresented = true
         case .importPGN:
             selectedDestination = .library
-            isImportExplanationPresented = true
+            isImportPGNPresented = true
+        case .importPGNSuccess:
+            selectedDestination = .library
+            pgnImportStatus = .succeeded(addedCount: 2, duplicateCount: 1)
+            isImportPGNPresented = true
+        case .importPGNDuplicate:
+            selectedDestination = .library
+            pgnImportStatus = .succeeded(addedCount: 0, duplicateCount: 1)
+            isImportPGNPresented = true
+        case .importPGNFailure:
+            selectedDestination = .library
+            pgnImportStatus = .failed(
+                "Game 1 was not imported because its mainline contains an illegal move."
+            )
+            isImportPGNPresented = true
         case .settingsICloud:
             selectedDestination = .settings
         case .settingsLocal:

@@ -225,7 +225,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(unlockedImportButton.isEnabled)
         XCTAssertTrue(unlockedImportButton.isHittable)
         unlockedImportButton.tap()
-        XCTAssertTrue(element(in: app, identifier: "import-pgn-explanation").waitForExistence(timeout: 3))
+        XCTAssertTrue(element(in: app, identifier: "import-pgn-sheet").waitForExistence(timeout: 3))
         XCTAssertTrue(labeledElement(in: app, containing: "Full Game Library feature").exists)
     }
 

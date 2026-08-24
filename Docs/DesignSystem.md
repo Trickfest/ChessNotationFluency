@@ -23,13 +23,13 @@ The fixture catalog does **not** by itself prove:
 - physical-device behavior of external-keyboard connection and key handling
 - purchases, content unlocking, or App Store behavior
 
-All of these ordinary product paths except PGN import and final App Store
-behavior are now implemented outside the fixture catalog; fixture transitions
+All of these ordinary product paths except final App Store behavior are now
+implemented outside the fixture catalog; fixture transitions
 remain visual evidence only. The keyboard monitor and pure visibility policy
 are implemented, but real iPhone/iPad attach/detach, typing, deletion, and
-Return behavior still require physical hardware. The paintbrush badge and
-explicit fixture disclosures distinguish design states from working product
-behavior.
+Return behavior still require physical hardware. Debug builds use the
+paintbrush badge and explicit fixture disclosures to distinguish design states
+from working product behavior; non-Debug builds omit those internal controls.
 
 ## Product Character
 
@@ -311,17 +311,17 @@ composition instead.
 `DesignScenario` is the single ordered catalog used by the debug browser,
 launch arguments, and automation. Raw identifiers are stable review contracts.
 Replay and reveal are catalog-backed integration behaviors; they do not replace
-or silently reclassify any of the 32 preserved fixture scenarios below.
+or silently reclassify any of the 35 preserved fixture scenarios below.
 
-### Launch & Profiles
+### Launch & Storage
 
 | Raw identifier | Browser title | Fixture intent |
 | --- | --- | --- |
 | `welcome` | Welcome | First launch after the app creates its one private profile |
 | `profile-resolving` | Resolving Profile | Automatic private-profile and iCloud availability check |
 | `profile-unavailable-icloud` | Profile Unavailable | Retry state that never creates a replacement history |
-| `settings-icloud-profile` | Settings — iCloud Profile | Utility hierarchy with automatic private iCloud placement |
-| `settings-local-profile` | Settings — Local Profile | Utility hierarchy with a device-local profile |
+| `settings-icloud-storage` | Settings — iCloud Storage | Utility hierarchy with automatic private iCloud placement |
+| `settings-local-storage` | Settings — Local Storage | Utility hierarchy with private device-local placement |
 
 ### Browsing
 
@@ -331,12 +331,15 @@ or silently reclassify any of the 32 preserved fixture scenarios below.
 | `practice-board-to-san` | Configure Board to SAN | Complete Board-to-SAN configuration placement |
 | `practice-san-to-board` | Configure SAN to Board | Configuration with answer method omitted |
 | `practice-unavailable` | Practice Disabled | Disabled practice plus recovery explanation |
-| `progress-empty` | Progress — Empty | First-use explanation and dominant Quick Practice |
+| `progress-empty` | Progress — Empty | First-use explanation and dominant Start Practice |
 | `progress-populated` | Progress — Populated | Metrics and recent sample sessions |
-| `library-populated` | Game Library | Four preserved design fixtures and permanent Import PGN affordance; ordinary mode disables import until the Step 21 full-library entitlement is unlocked |
+| `library-populated` | Game Library | Library scopes, representative games, and permanent Import PGN affordance; ordinary mode disables import until the Step 21 full-library entitlement is unlocked |
 | `game-info-library` | Game Info — Library | Metadata reached from Library push or list/detail selection |
 | `game-info-contextual` | Game Info — Contextual | Metadata over focused practice without losing the session |
-| `import-pgn` | Import PGN Explanation | Full Game Library future-feature explanation |
+| `import-pgn` | Import PGN — Ready | Ready for pasted text or a selected PGN file |
+| `import-pgn-success` | Import PGN — Imported | Multi-game success plus a skipped duplicate |
+| `import-pgn-duplicate` | Import PGN — Duplicate | Content-identical game skipped without creating another copy |
+| `import-pgn-failure` | Import PGN — Validation Error | Contextual validation failure that saves no game |
 
 ### Training Presentations
 
@@ -365,7 +368,7 @@ or silently reclassify any of the 32 preserved fixture scenarios below.
 | `summary-complete` | Session Summary | Completed-session fixture result |
 | `summary-ended-early` | Early-Exit Summary | Completed fixture work retained after safe exit |
 
-There are 32 scenarios. The tables above mirror the browser's visual grouping.
+There are 35 scenarios. The tables above mirror the browser's visual grouping.
 Previous and Next use this exact declaration order:
 
 ```text
@@ -382,8 +385,11 @@ library-populated
 game-info-library
 game-info-contextual
 import-pgn
-settings-icloud-profile
-settings-local-profile
+import-pgn-success
+import-pgn-duplicate
+import-pgn-failure
+settings-icloud-storage
+settings-local-storage
 training-b2san-typed-white-opening
 training-b2san-keypad-white-middlegame
 training-b2san-keypad-black-middlegame
@@ -408,10 +414,10 @@ matrix, relevant UI tests, and launch examples in the same change.
 
 ## Debug Review Controls
 
-The design browser and design launch arguments are available only in Debug
-builds. In the app, activate the paintbrush fixture badge from a browsing,
+The design browser, paintbrush fixture badge, and design launch arguments are
+available only in Debug builds. In the app, activate the badge from a browsing,
 launch/profile, or summary screen. On Mac, use **Design > State Browser…** or
-Shift-Command-D. The browser supports search, Previous/Next traversal, all 32
+Shift-Command-D. The browser supports search, Previous/Next traversal, all 35
 scenarios, and appearance controls.
 
 Use a direct launch for repeatable review:

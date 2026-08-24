@@ -1,5 +1,6 @@
 import ChessNotationFluencyCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ProgressPreviewView: View {
     @Bindable var model: FluencyPrototypeModel
@@ -475,7 +476,9 @@ struct LibraryPreviewView: View {
     @State private var isCompactGameInfoPresented = false
     @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
     @State private var practiceCustomizationGame: TrainingCatalogGame?
+    @State private var pendingImportedGameDeletion: TrainingCatalogGame?
     @State private var searchText = ""
+    @State private var libraryScope: LibraryGameScope = .all
 
     private let minimumListDetailWidth: CGFloat = 720
 
@@ -496,19 +499,45 @@ struct LibraryPreviewView: View {
     }
 
     private var filteredCatalogGames: [TrainingCatalogGame] {
-        guard !searchText.isEmpty else { return catalogGames }
-        return catalogGames.filter { game in
-            [game.displayTitle, game.gameNumberLabel, game.opening, game.event, game.summary]
+        let scoped = catalogGames.filter { game in
+            switch libraryScope {
+            case .all: true
+            case .included: !game.isImported
+            case .imported: game.isImported
+            }
+        }
+        guard !searchText.isEmpty else { return scoped }
+        return scoped.filter { game in
+            [
+                game.displayTitle,
+                game.gameNumberLabel,
+                game.opening,
+                game.event,
+                game.summary,
+                game.white,
+                game.black,
+            ]
                 .contains { $0.localizedCaseInsensitiveContains(searchText) }
         }
     }
 
     private var selectedCatalogGame: TrainingCatalogGame? {
-        catalogGames.first(where: { $0.id == model.selectedCatalogLibraryGameID })
-            ?? catalogGames.first
+        filteredCatalogGames.first(where: { $0.id == model.selectedCatalogLibraryGameID })
+            ?? filteredCatalogGames.first
+    }
+
+    private var deletionAlertPresented: Binding<Bool> {
+        Binding(
+            get: { pendingImportedGameDeletion != nil },
+            set: { if !$0 { pendingImportedGameDeletion = nil } }
+        )
     }
 
     var body: some View {
+        libraryPresentation
+    }
+
+    private var libraryLayout: some View {
         GeometryReader { geometry in
             let usesSingleColumnLibrary = usesCompactNavigation
                 || geometry.size.width < minimumListDetailWidth
@@ -539,12 +568,17 @@ struct LibraryPreviewView: View {
                 }
             }
         }
+    }
+
+    private var libraryNavigation: some View {
+        libraryLayout
         .navigationTitle("Library")
         .accessibilityIdentifier("library-root")
-        .searchable(
-            text: $searchText,
-            placement: .automatic,
-            prompt: "Opening or game number"
+        .modifier(
+            DebouncedLibrarySearchModifier(
+                searchText: $searchText,
+                prompt: "Players, opening, or game number"
+            )
         )
         .onChange(of: model.fullGameLibraryStore.entitlement) { _, _ in
             if !catalogGames.contains(where: { $0.id == model.selectedCatalogLibraryGameID }) {
@@ -554,6 +588,23 @@ struct LibraryPreviewView: View {
         .onChange(of: model.journey) { _, journey in
             if journey != .browsing {
                 practiceCustomizationGame = nil
+            }
+        }
+        .onChange(of: libraryScope) { _, _ in
+            if !filteredCatalogGames.contains(where: {
+                $0.id == model.selectedCatalogLibraryGameID
+            }) {
+                model.selectedCatalogLibraryGameID = filteredCatalogGames.first?.id
+            }
+        }
+        .onChange(of: model.importedCatalogGameCount) { previous, current in
+            if current > previous {
+                libraryScope = .imported
+            } else if libraryScope == .imported,
+                      !filteredCatalogGames.contains(where: {
+                          $0.id == model.selectedCatalogLibraryGameID
+                      }) {
+                model.selectedCatalogLibraryGameID = filteredCatalogGames.first?.id
             }
         }
         .navigationDestination(isPresented: $isCompactGameInfoPresented) {
@@ -569,6 +620,10 @@ struct LibraryPreviewView: View {
                 )
             }
         }
+    }
+
+    private var libraryPresentation: some View {
+        libraryNavigation
         .sheet(item: $practiceCustomizationGame) { game in
             NavigationStack {
                 PracticeConfigurationView(
@@ -589,12 +644,26 @@ struct LibraryPreviewView: View {
             .presentationDetents([.large])
             #endif
         }
+        .alert(
+            "Delete Imported Game?",
+            isPresented: deletionAlertPresented,
+            presenting: pendingImportedGameDeletion
+        ) { game in
+            Button("Delete Game", role: .destructive) {
+                Task { await model.deleteImportedGame(game) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { game in
+            Text("\(game.white) – \(game.black) will be removed from this device and your private iCloud library.")
+        }
     }
 
     private var compactCatalogLibrary: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
                 libraryHeader
+                libraryScopePicker
+                importButton
 
                 FluencySection {
                     LazyVStack(spacing: 0) {
@@ -616,7 +685,6 @@ struct LibraryPreviewView: View {
                     }
                 }
 
-                importButton
                 catalogNote
                 fullLibraryCallout
             }
@@ -649,19 +717,23 @@ struct LibraryPreviewView: View {
     private var catalogGameList: some View {
         List(selection: $model.selectedCatalogLibraryGameID) {
             Section {
+                libraryScopePicker
+            }
+
+            Section {
+                importButton
+            }
+
+            Section {
                 ForEach(filteredCatalogGames) { game in
                     CatalogGameRow(game: game, showsChevron: false)
                         .tag(game.id)
                         .accessibilityIdentifier("library-game-number-\(game.gameNumber)")
                 }
             } header: {
-                Text("Included games · \(catalogGames.count)")
+                Text("\(libraryScope.title) · \(filteredCatalogGames.count)")
             } footer: {
-                Text("CC0 games selected for notation and phase coverage.")
-            }
-
-            Section {
-                importButton
+                Text(libraryScope.footer)
             }
 
             if !model.fullGameLibraryStore.isUnlocked {
@@ -696,7 +768,10 @@ struct LibraryPreviewView: View {
                 },
                 onCustomizePractice: {
                     practiceCustomizationGame = game
-                }
+                },
+                onDeleteImportedGame: game.isImported ? {
+                    pendingImportedGameDeletion = game
+                } : nil
             )
         } else {
             GameInfoPreviewView(
@@ -706,10 +781,32 @@ struct LibraryPreviewView: View {
         }
     }
 
+    private var libraryScopePicker: some View {
+        Picker("Games", selection: $libraryScope) {
+            ForEach(LibraryGameScope.allCases) { scope in
+                Text(scope.title).tag(scope)
+            }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("library-game-scope")
+    }
+
+    private var catalogScopeDescription: String {
+        switch libraryScope {
+        case .all:
+            "\(model.includedCatalogGameCount) included and \(model.importedCatalogGameCount) imported games"
+        case .included:
+            "\(model.includedCatalogGameCount) included games"
+        case .imported:
+            "\(model.importedCatalogGameCount) imported games"
+        }
+    }
+
     private var compactFixtureLibrary: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
                 libraryHeader
+                importButton
                 FluencySection {
                     VStack(spacing: 0) {
                         ForEach(Array(GameFixture.samples.enumerated()), id: \.element.id) { index, game in
@@ -727,7 +824,6 @@ struct LibraryPreviewView: View {
                         }
                     }
                 }
-                importButton
                 fixtureCatalogNote
             }
             .frame(maxWidth: FluencyDesign.contentWidth)
@@ -758,6 +854,8 @@ struct LibraryPreviewView: View {
 
     private var fixtureGameList: some View {
         List(selection: $model.selectedLibraryGameID) {
+            Section { importButton }
+
             Section {
                 ForEach(GameFixture.samples) { game in
                     GameFixtureRow(game: game, showsChevron: false)
@@ -769,7 +867,6 @@ struct LibraryPreviewView: View {
             } footer: {
                 Text("Selected for notation-training coverage.")
             }
-            Section { importButton }
         }
         .navigationTitle("Game Library")
         .accessibilityIdentifier("library-game-list")
@@ -784,17 +881,17 @@ struct LibraryPreviewView: View {
 
     private var libraryHeader: some View {
         FluencyPageHeader(
-            eyebrow: "Included games",
+            eyebrow: "Game library",
             title: "Real positions, chosen for coverage.",
             detail: model.isUsingDesignFixtures
                 ? "The initial library favors useful notation situations over famous names."
-                : "\(catalogGames.count) complete games provide varied opening, middlegame, and endgame practice."
+                : "\(catalogScopeDescription) provide varied opening, middlegame, and endgame practice."
         )
     }
 
     private var importButton: some View {
         Button {
-            model.presentImportPGNExplanation()
+            model.presentImportPGN()
         } label: {
             Label("Import PGN…", systemImage: "square.and.arrow.down")
         }
@@ -813,7 +910,7 @@ struct LibraryPreviewView: View {
 
     private var catalogNote: some View {
         Label(
-            "\(catalogGames.count) included CC0 games · available offline",
+            "\(model.includedCatalogGameCount) included · \(model.importedCatalogGameCount) imported",
             systemImage: "checkmark.seal"
         )
         .font(.footnote)
@@ -857,6 +954,59 @@ struct LibraryPreviewView: View {
     }
 }
 
+private struct DebouncedLibrarySearchModifier: ViewModifier {
+    @Binding var searchText: String
+    let prompt: String
+    @State private var pendingSearchText = ""
+
+    func body(content: Content) -> some View {
+        content
+            .searchable(
+                text: $pendingSearchText,
+                placement: .automatic,
+                prompt: prompt
+            )
+            .task(id: pendingSearchText) {
+                if pendingSearchText.isEmpty {
+                    searchText = ""
+                    return
+                }
+
+                do {
+                    try await Task.sleep(for: .milliseconds(300))
+                } catch {
+                    return
+                }
+
+                searchText = pendingSearchText
+            }
+    }
+}
+
+private enum LibraryGameScope: String, CaseIterable, Identifiable {
+    case all
+    case included
+    case imported
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: "All"
+        case .included: "Included"
+        case .imported: "Imported"
+        }
+    }
+
+    var footer: String {
+        switch self {
+        case .all: "Included CC0 games and your private imported games."
+        case .included: "CC0 games selected for notation and phase coverage."
+        case .imported: "Personal games synchronized through the app’s private iCloud storage."
+        }
+    }
+}
+
 private extension View {
     @ViewBuilder
     func libraryListColumnWidth() -> some View {
@@ -877,7 +1027,7 @@ private struct CatalogGameRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "checkerboard.rectangle")
+            Image(systemName: game.isImported ? "tray.and.arrow.down" : "checkerboard.rectangle")
                 .font(.title3)
                 .foregroundStyle(.tint)
                 .frame(width: 34)
@@ -1033,6 +1183,7 @@ struct GameInfoPreviewView: View {
     let practiceConfigurationSummary: String?
     let onStartPractice: (() -> Void)?
     let onCustomizePractice: (() -> Void)?
+    let onDeleteImportedGame: (() -> Void)?
 
     init(
         gameID: Int? = nil,
@@ -1040,7 +1191,8 @@ struct GameInfoPreviewView: View {
         catalogGame: TrainingCatalogGame? = nil,
         practiceConfigurationSummary: String? = nil,
         onStartPractice: (() -> Void)? = nil,
-        onCustomizePractice: (() -> Void)? = nil
+        onCustomizePractice: (() -> Void)? = nil,
+        onDeleteImportedGame: (() -> Void)? = nil
     ) {
         self.gameID = gameID
         self.showsDismissButton = showsDismissButton
@@ -1048,6 +1200,7 @@ struct GameInfoPreviewView: View {
         self.practiceConfigurationSummary = practiceConfigurationSummary
         self.onStartPractice = onStartPractice
         self.onCustomizePractice = onCustomizePractice
+        self.onDeleteImportedGame = onDeleteImportedGame
     }
 
     private var game: GameFixture {
@@ -1092,8 +1245,13 @@ struct GameInfoPreviewView: View {
     private var gameInfoContent: some View {
         List {
             if let catalogGame {
-                Section("Game") {
-                    LabeledContent("Catalog entry", value: catalogGame.gameNumberLabel)
+                Section(catalogGame.isImported ? "Players" : "Game") {
+                    if catalogGame.isImported {
+                        LabeledContent("White", value: catalogGame.white)
+                        LabeledContent("Black", value: catalogGame.black)
+                    } else {
+                        LabeledContent("Catalog entry", value: catalogGame.gameNumberLabel)
+                    }
                     if let rating = catalogGame.whiteRating {
                         LabeledContent("White rating", value: rating)
                     }
@@ -1118,6 +1276,15 @@ struct GameInfoPreviewView: View {
                     LabeledContent("Time control", value: catalogGame.timeControl)
                 } else {
                     LabeledContent("Source", value: game.source)
+                }
+            }
+
+            if catalogGame?.isImported == true, let onDeleteImportedGame {
+                Section {
+                    Button("Delete Imported Game…", role: .destructive) {
+                        onDeleteImportedGame()
+                    }
+                    .accessibilityIdentifier("delete-imported-game")
                 }
             }
 
@@ -1206,9 +1373,15 @@ struct GameInfoPreviewView: View {
     }
 }
 
-struct ImportPGNExplanationView: View {
+struct ImportPGNView: View {
+    @Bindable var model: FluencyPrototypeModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var pgnText = ""
+    @State private var isFileImporterPresented = false
+
+    private var pgnType: UTType {
+        UTType(filenameExtension: "pgn") ?? .plainText
+    }
 
     var body: some View {
         NavigationStack {
@@ -1226,22 +1399,51 @@ struct ImportPGNExplanationView: View {
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("import-pgn-title")
-                        Text("Import your own games with the Full Game Library in a future update.")
+                        Text("Paste one or more games, or choose a PGN file. Each game is validated before it is saved.")
                             .multilineTextAlignment(.center)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    FluencySection("Planned workflow") {
-                        VStack(alignment: .leading, spacing: 14) {
-                            Label("Choose a PGN file or paste PGN text", systemImage: "doc.text")
-                            Label("Validate and preview the included games", systemImage: "checkmark.seal")
-                            Label("Add approved games to your training library", systemImage: "books.vertical")
+                    FluencySection("PGN text") {
+                        VStack(alignment: .leading, spacing: 12) {
+                            TextEditor(text: $pgnText)
+                                .font(.system(.body, design: .monospaced))
+                                .frame(minHeight: 180)
+                                .padding(8)
+                                .background(.background, in: RoundedRectangle(cornerRadius: 8))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(.separator)
+                                }
+                                .accessibilityLabel("PGN text")
+                                .accessibilityIdentifier("import-pgn-text")
+
+                            HStack {
+                                Button("Choose PGN File…") {
+                                    isFileImporterPresented = true
+                                }
+                                .buttonStyle(.bordered)
+                                .accessibilityIdentifier("choose-pgn-file")
+
+                                Spacer()
+
+                                Button("Import") {
+                                    Task { await model.importPGN(text: pgnText) }
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .disabled(
+                                    pgnText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                        || model.pgnImportStatus == .importing
+                                )
+                                .accessibilityIdentifier("import-pgn-submit")
+                            }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
-                    Text("Import PGN is a Full Game Library feature. It does not read or save files in this version.")
+                    importStatus
+
+                    Text("Imported games are private, survive Reset Statistics, and synchronize across your devices through the app’s iCloud storage.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -1251,15 +1453,11 @@ struct ImportPGNExplanationView: View {
                 .padding(FluencyDesign.pagePadding)
                 .frame(maxWidth: .infinity)
             }
-            .safeAreaInset(edge: .bottom) {
-                Button("Done") { dismiss() }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .frame(maxWidth: 420)
-                    .padding(.horizontal, FluencyDesign.pagePadding)
-                    .padding(.vertical, 10)
-                    .background(.bar)
-                    .accessibilityIdentifier("import-pgn-done")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .accessibilityIdentifier("import-pgn-done")
+                }
             }
             .navigationTitle("Import PGN")
             #if os(iOS)
@@ -1269,8 +1467,59 @@ struct ImportPGNExplanationView: View {
         #if os(macOS)
         .frame(minWidth: 440, minHeight: 470)
         #else
-        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .presentationDetents([.large])
         #endif
-        .accessibilityIdentifier("import-pgn-explanation")
+        .fileImporter(
+            isPresented: $isFileImporterPresented,
+            allowedContentTypes: [pgnType],
+            allowsMultipleSelection: false
+        ) { result in
+            guard case let .success(urls) = result, let url = urls.first else {
+                if case let .failure(error) = result {
+                    model.reportPGNImportFailure(error.localizedDescription)
+                }
+                return
+            }
+            Task { await model.importPGN(from: url) }
+        }
+        .accessibilityIdentifier("import-pgn-sheet")
+    }
+
+    @ViewBuilder
+    private var importStatus: some View {
+        switch model.pgnImportStatus {
+        case .idle:
+            EmptyView()
+        case .importing:
+            HStack(spacing: 10) {
+                ProgressView()
+                Text("Validating and saving…")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("import-pgn-status")
+        case let .succeeded(addedCount, duplicateCount):
+            Label(successMessage(addedCount: addedCount, duplicateCount: duplicateCount), systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("import-pgn-status")
+        case let .failed(message):
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("import-pgn-status")
+        }
+    }
+
+    private func successMessage(addedCount: Int, duplicateCount: Int) -> String {
+        if addedCount == 0 {
+            return duplicateCount == 1
+                ? "That game is already in your library."
+                : "Those \(duplicateCount) games are already in your library."
+        }
+        let added = addedCount == 1 ? "1 game imported." : "\(addedCount) games imported."
+        guard duplicateCount > 0 else { return added }
+        let duplicates = duplicateCount == 1 ? "1 duplicate skipped." : "\(duplicateCount) duplicates skipped."
+        return "\(added) \(duplicates)"
     }
 }

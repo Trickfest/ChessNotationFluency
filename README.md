@@ -37,8 +37,15 @@ complete: exactly two complete starter games are
 free, while a verified one-time non-consumable unlock exposes the complete
 5,000-game anonymized offline catalog. Focused curator, catalog, Mac core,
 iPhone entitlement/Library, and Release-resource checks pass. The user completed
-hands-on functional review and approved Step 21 on August 23, 2026; wording
-refinements remain deferred to Step 22.
+hands-on functional review and approved Step 21 on August 23, 2026. Step 22's
+integrated copy, metadata, storage, profile-format, acknowledgement, and Mac
+Settings polish is also complete: the user reviewed the result, reported no
+remaining polish suggestions, and approved it on August 23, 2026. Step 23
+personal PGN import is implemented and ready for hands-on review. It accepts
+pasted text or `.pgn` files, validates complete standard-position mainlines,
+stores personal games independently in private iCloud-backed app storage, and
+integrates them into Library and Practice. Accessibility validation follows as
+Step 24.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and
@@ -83,7 +90,7 @@ ownership, presentation behavior, and Mac command structure were approved on
 August 12, 2026, and are specified in
 [`Docs/InformationArchitecture.md`](Docs/InformationArchitecture.md).
 
-Steps 5 and 6 now form a complete fixture-driven review candidate. Its 32-state
+Steps 5 and 6 now form a complete fixture-driven review candidate. Its 35-state
 catalog covers launch and profile recovery, the adaptive browsing shell,
 practice configuration, both training directions, White and Black perspectives,
 keyboard/keypad/multiple-choice inputs, feedback and completion, supporting
@@ -134,8 +141,9 @@ are not restored.
 Current-version iCloud conflict cleanup, Reset Statistics, and the remaining
 record-derived Home and Progress statistics are implemented and accepted as
 Step 20. Step 21 now implements the shipping catalog and purchase boundary;
-PGN import remains a later paid feature and its entry points require the Full
-Game Library entitlement.
+Step 23 implements the paid PGN-import feature behind the same Full Game Library
+entitlement. Imported games remain separate from statistics, use the private
+iCloud/local storage policy, and appear in Library's Imported scope.
 
 ## Information Architecture
 
@@ -201,7 +209,7 @@ UI checks, Mac unit tests/build, and embedded-framework layout checks. Fixed-
 stage UI coverage verifies stable board and response-deck geometry,
 the one-line redaction-safe move strip, touch-only keypad availability, and the
 actual-pane layout choices without relying on a device model. The UI
-suite preserves the 32-state design catalog and also exercises live catalog
+suite preserves the 35-state design catalog and also exercises live catalog
 selection, canonical correction, automatic correct-answer handoff,
 SAN-to-Board attempts, and a complete three-move summary. Functional coverage
 also checks compact multiple-choice answer visibility, capture replay,

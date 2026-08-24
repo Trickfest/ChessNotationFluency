@@ -165,15 +165,19 @@ struct PrimaryActionLabel: View {
 }
 
 struct FixtureBadge: View {
+    #if DEBUG
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.designPreviewReduceTransparency) private var previewReduceTransparency
+    #endif
     let action: (() -> Void)?
 
     init(action: (() -> Void)? = nil) {
         self.action = action
     }
 
+    @ViewBuilder
     var body: some View {
+        #if DEBUG
         Group {
             if let action {
                 Button(action: action) {
@@ -185,8 +189,12 @@ struct FixtureBadge: View {
                 badgeLabel
             }
         }
+        #else
+        EmptyView()
+        #endif
     }
 
+    #if DEBUG
     private var badgeLabel: some View {
         Label("Design fixture", systemImage: "paintbrush.pointed")
             .font(.caption.weight(.medium))
@@ -202,6 +210,7 @@ struct FixtureBadge: View {
             }
             .accessibilityLabel("Design fixture using sample data")
     }
+    #endif
 }
 
 struct FeedbackBanner: View {

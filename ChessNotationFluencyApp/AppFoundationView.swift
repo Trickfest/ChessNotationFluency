@@ -78,8 +78,8 @@ struct AppFoundationView: View {
             .frame(width: 1, height: 1)
             .opacity(0.01)
         }
-        .sheet(isPresented: $model.isImportExplanationPresented) {
-            ImportPGNExplanationView()
+        .sheet(isPresented: $model.isImportPGNPresented) {
+            ImportPGNView(model: model)
         }
         #if DEBUG
         .sheet(isPresented: $model.isDesignBrowserPresented) {
