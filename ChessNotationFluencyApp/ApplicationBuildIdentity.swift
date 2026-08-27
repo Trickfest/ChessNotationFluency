@@ -6,7 +6,7 @@ struct ApplicationBuildIdentity: Equatable, Sendable {
         let token: String
 
         var compactDescription: String {
-            "\(generatedAt.formatted(date: .omitted, time: .standard)) · \(token)"
+            "\(generatedAt.formatted(date: .abbreviated, time: .standard)) · \(token)"
         }
 
         var fullDescription: String {
