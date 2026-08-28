@@ -735,6 +735,15 @@ XCTest cannot prove the audible VoiceOver focus destination; the user confirmed
 on the physical iPhone that each new instruction is spoken before Reveal Move
 and that the complete board workflow remains functional.
 
+The August 28 landscape-iPad review also found that the longer Mixed direction
+description lowered its symbol and selection indicator relative to the other
+two choices. Direction cards now anchor both controls to their title row. The
+focused iPad Pro 13-inch configuration regression passed its portrait,
+landscape, and Accessibility 3 layouts after the change. The user then
+confirmed the corrected alignment on the physical landscape iPad Pro and signed
+off on the iPad VoiceOver verification. Mac VoiceOver and the remaining non-
+VoiceOver hands-on checklist items remain open.
+
 The iPad system audits intentionally run serially. XCTest can retain a stale
 selected-row width for native `NavigationSplitView` sidebar labels when these
 appearance-mutating audits share a worker. The audit handler identifies those

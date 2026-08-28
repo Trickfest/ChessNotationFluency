@@ -33,6 +33,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   deterministic Mac large-text, keyboard, geometry, Settings, and VoiceOver-
   dwell checks pass. XCTest's noisy macOS SwiftUI system-audit-only cases are
   explicit skips and are covered by the pending hands-on checklist instead.
+- Aligned the Practice direction symbols and selection indicators to the title
+  row so descriptions with different line counts remain visually consistent on
+  a landscape iPad.
 
 - Implemented Step 23 personal PGN import as a Full Game Library feature. The
   app accepts pasted text or a selected `.pgn` file, validates and replays every

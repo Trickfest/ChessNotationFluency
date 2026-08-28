@@ -502,11 +502,11 @@ private struct DirectionChoice: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
+            HStack(alignment: .top, spacing: 14) {
                 Image(systemName: direction.symbol)
                     .font(.title3)
                     .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .frame(width: 34)
+                    .frame(width: 34, height: 24)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -522,6 +522,7 @@ private struct DirectionChoice: View {
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                    .frame(width: 24, height: 24)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())

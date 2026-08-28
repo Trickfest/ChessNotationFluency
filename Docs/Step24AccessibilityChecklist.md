@@ -192,6 +192,10 @@ and [Full Keyboard Access on Mac](https://support.apple.com/guide/mac-help/mchlc
    state, posted `Correct` at high speech priority, focused the Session Summary
    result, and omitted UI-automation state markers from ordinary launches.
 
+   **iPad platform sign-off, August 28, 2026:** Passed on a physical iPad Pro.
+   The user completed the hands-on VoiceOver smoke review and approved the iPad
+   experience. Mac VoiceOver remains the outstanding platform review.
+
 ### Text, Appearance, And Motion
 
 1. Review the main surfaces at Accessibility 3 Dynamic Type. Confirm text is
