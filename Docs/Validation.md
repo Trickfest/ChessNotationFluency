@@ -741,8 +741,9 @@ two choices. Direction cards now anchor both controls to their title row. The
 focused iPad Pro 13-inch configuration regression passed its portrait,
 landscape, and Accessibility 3 layouts after the change. The user then
 confirmed the corrected alignment on the physical landscape iPad Pro and signed
-off on the iPad VoiceOver verification. Mac VoiceOver and the remaining non-
-VoiceOver hands-on checklist items remain open.
+off on the iPad VoiceOver verification. The user subsequently completed and
+approved a Mac VoiceOver smoke test, closing hands-on VoiceOver review across
+iPhone, iPad, and Mac. The remaining non-VoiceOver checklist items remain open.
 
 The iPad system audits intentionally run serially. XCTest can retain a stale
 selected-row width for native `NavigationSplitView` sidebar labels when these
@@ -753,8 +754,9 @@ the app-owned page headings and content.
 XCTest's macOS SwiftUI accessibility audit reports platform false positives
 for system-owned hierarchy nodes, including unknown roles, missing descriptions,
 and parent/child mismatches. The five system-audit-only Mac cases are explicit
-skips rather than ignored failures. Mac VoiceOver, appearance, pointer, and
-keyboard/switch behavior therefore remain required hands-on exit evidence.
+skips rather than ignored failures. Mac VoiceOver now has hands-on approval;
+appearance, pointer, and keyboard/switch behavior remain required hands-on exit
+evidence.
 
 Use `Step24AccessibilityChecklist.md` for the complete three-platform review.
 Step 24 remains open until the user accepts that checklist. Step 25 still owns

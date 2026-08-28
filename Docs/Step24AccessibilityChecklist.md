@@ -194,7 +194,12 @@ and [Full Keyboard Access on Mac](https://support.apple.com/guide/mac-help/mchlc
 
    **iPad platform sign-off, August 28, 2026:** Passed on a physical iPad Pro.
    The user completed the hands-on VoiceOver smoke review and approved the iPad
-   experience. Mac VoiceOver remains the outstanding platform review.
+   experience.
+
+   **Mac platform sign-off, August 28, 2026:** Passed on a physical Mac. The
+   user completed and approved the hands-on VoiceOver smoke review. VoiceOver
+   review is now accepted across iPhone, iPad, and Mac; the remaining checklist
+   sections below are still open.
 
 ### Text, Appearance, And Motion
 

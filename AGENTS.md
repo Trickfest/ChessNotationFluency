@@ -59,9 +59,10 @@ iCloud/local persistence, duplicate handling, phase derivation, practice
 integration, deletion, and an Imported Library scope. Focused core tests and
 Mac/iPhone/iPad builds pass; the user completed hands-on review and approved
 Step 23 on August 24, 2026. Step 24 accessibility implementation and focused
-iPhone, iPad, and Mac validation are complete. The final hands-on VoiceOver,
-appearance, motion, keyboard/switch, pointer, and hit-target checklist is
-pending user review, so Step 24 is not yet complete.
+iPhone, iPad, and Mac validation are complete. Hands-on VoiceOver review is
+approved across all three platforms. The final appearance, motion,
+keyboard/switch, pointer, and hit-target checklist remains pending user review,
+so Step 24 is not yet complete.
 
 ## Approved Design Contract
 
