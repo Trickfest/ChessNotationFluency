@@ -42,7 +42,9 @@ struct ExternalKeyboardSANField: UIViewRepresentable {
         field.keyboardType = .asciiCapable
         field.returnKeyType = .done
         field.clearButtonMode = .never
+        field.accessibilityLabel = "SAN answer"
         field.accessibilityIdentifier = "san-answer"
+        field.accessibilityAttributedValue = SANAccessibility.attributedUIKitValue(text)
         field.inputView = UIView(frame: .zero)
         field.inputAssistantItem.leadingBarButtonGroups = []
         field.inputAssistantItem.trailingBarButtonGroups = []
@@ -58,6 +60,7 @@ struct ExternalKeyboardSANField: UIViewRepresentable {
         if field.text != text {
             field.text = text
         }
+        field.accessibilityAttributedValue = SANAccessibility.attributedUIKitValue(text)
 
         field.isEnabled = isEnabled
         field.shouldAcquireHardwareFocus = isEnabled

@@ -219,6 +219,7 @@ final class FluencyPrototypeModel {
     private(set) var liveBoardFENOverride: String?
     private(set) var isReplayingLiveMove = false
     private(set) var liveMoveReplayStage: LiveMoveReplayStage = .idle
+    private(set) var liveMoveAccessibilityAnnouncement: TrainingMoveAccessibilityAnnouncement?
     private(set) var liveInputState = SANInputState()
     private(set) var rememberedPracticeState = RememberedPracticeState.initial
     private(set) var activeProfile: FluencyProfile
@@ -233,6 +234,7 @@ final class FluencyPrototypeModel {
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
+    @ObservationIgnored private var liveMoveAccessibilityAnnouncementSequence: UInt64 = 0
     @ObservationIgnored private var boardReplayTask: Task<Void, Never>?
     @ObservationIgnored private var correctAdvanceTask: Task<Void, Never>?
     @ObservationIgnored private var practiceStore = RememberedPracticeStore()
@@ -694,6 +696,7 @@ final class FluencyPrototypeModel {
         liveEngine = nil
         liveChoiceSet = nil
         liveAnimatedMove = nil
+        liveMoveAccessibilityAnnouncement = nil
         activeProfileSessionContext = nil
         activeExerciseTiming = nil
         completedPracticeSession = nil
@@ -719,6 +722,7 @@ final class FluencyPrototypeModel {
         liveEngine = nil
         liveChoiceSet = nil
         liveAnimatedMove = nil
+        liveMoveAccessibilityAnnouncement = nil
         activeProfileSessionContext = nil
         activeExerciseTiming = nil
         journey = .browsing
@@ -1030,6 +1034,10 @@ final class FluencyPrototypeModel {
                 self.liveBoardFENOverride = nil
                 self.liveMoveReplayStage = .animating
                 self.liveAnimatedMove = exercise.record.move
+                self.publishMoveAccessibilityAnnouncement(
+                    for: exercise.record,
+                    in: exercise.preMovePosition
+                )
                 self.liveBoardRevision += 1
 
                 try await Task.sleep(for: .milliseconds(340))
@@ -1065,6 +1073,12 @@ final class FluencyPrototypeModel {
             liveAnimatedMove = exercise.direction == .sanToBoard
                 ? exercise.record.move
                 : nil
+            if exercise.direction == .sanToBoard {
+                publishMoveAccessibilityAnnouncement(
+                    for: exercise.record,
+                    in: exercise.preMovePosition
+                )
+            }
             liveBoardRevision += 1
             _ = recordLatestCompletedExerciseIfNeeded()
         } catch {
@@ -1447,6 +1461,7 @@ final class FluencyPrototypeModel {
         liveChoiceSet = nil
         liveAnimatedMove = nil
         liveBoardFENOverride = nil
+        liveMoveAccessibilityAnnouncement = nil
 
         do {
             currentSessionSeed = functionalGameID == nil
@@ -1659,7 +1674,8 @@ final class FluencyPrototypeModel {
                     continue
                 }
 
-                let move = engine.presentationMove?.move
+                let presentationRecord = engine.presentationMove
+                let preMovePosition = engine.position
                 do {
                     try await Task.sleep(for: self.presentationDelay)
                     try Task.checkCancellation()
@@ -1678,7 +1694,13 @@ final class FluencyPrototypeModel {
                     self.liveSessionError = String(describing: error)
                     return
                 }
-                self.liveAnimatedMove = move
+                self.liveAnimatedMove = presentationRecord?.move
+                if let presentationRecord {
+                    self.publishMoveAccessibilityAnnouncement(
+                        for: presentationRecord,
+                        in: preMovePosition
+                    )
+                }
                 self.liveBoardRevision += 1
             }
             if self.liveEngine?.phase == .completed {
@@ -1775,6 +1797,20 @@ final class FluencyPrototypeModel {
         if restoreBoard && needsBoardRestore {
             liveBoardRevision += 1
         }
+    }
+
+    private func publishMoveAccessibilityAnnouncement(
+        for record: TrainingMoveRecord,
+        in preMovePosition: Position
+    ) {
+        liveMoveAccessibilityAnnouncementSequence &+= 1
+        liveMoveAccessibilityAnnouncement = TrainingMoveAccessibilityAnnouncement(
+            id: liveMoveAccessibilityAnnouncementSequence,
+            text: TrainingMoveAccessibilityNarrator.narration(
+                for: record,
+                in: preMovePosition
+            )
+        )
     }
 
     private func scheduleAutomaticCorrectAdvanceIfNeeded() {
@@ -1986,6 +2022,7 @@ final class FluencyPrototypeModel {
         liveChoiceSet = nil
         liveAnimatedMove = nil
         liveBoardFENOverride = nil
+        liveMoveAccessibilityAnnouncement = nil
         designScenario = scenario
         profileGateState = nil
         selectedDestination = .home

@@ -152,28 +152,39 @@ struct TrainingMoveStrip: View {
         colorScheme == .dark ? FluencyDesign.accent : FluencyDesign.prominentActionTint
     }
 
-    private var accessibilityValue: String {
+    private var accessibilityValue: Text {
         guard !orderedRows.isEmpty else {
-            return "No moves yet"
+            return Text("No moves yet")
         }
 
-        return orderedRows.map { row in
-            let white = spokenMove(row.whiteSAN, isActive: row.activeSide == .white)
-            let black = spokenMove(row.blackSAN, isActive: row.activeSide == .black)
-            return "Move \(row.moveNumber). White, \(white). Black, \(black)."
+        var value = AttributedString()
+        var isFirstRow = true
+        for row in orderedRows {
+            if !isFirstRow {
+                value.append(AttributedString(" "))
+            }
+            value.append(AttributedString("Move \(row.moveNumber). White, "))
+            value.append(spokenMove(row.whiteSAN, isActive: row.activeSide == .white))
+            value.append(AttributedString(". Black, "))
+            value.append(spokenMove(row.blackSAN, isActive: row.activeSide == .black))
+            value.append(AttributedString("."))
+            isFirstRow = false
         }
-        .joined(separator: " ")
+        return Text(value)
     }
 
-    private func spokenMove(_ san: String?, isActive: Bool) -> String {
-        if let san { return san }
-        return isActive ? "answer hidden" : "not yet played"
+    private func spokenMove(_ san: String?, isActive: Bool) -> AttributedString {
+        if let san { return SANAccessibility.attributedNotation(san) }
+        return AttributedString(isActive ? "answer hidden" : "not yet played")
     }
 
-    private func groupAccessibilityValue(for row: TrainingScoresheetRow) -> String {
-        let white = spokenMove(row.whiteSAN, isActive: row.activeSide == .white)
-        let black = spokenMove(row.blackSAN, isActive: row.activeSide == .black)
-        return "White, \(white). Black, \(black)."
+    private func groupAccessibilityValue(for row: TrainingScoresheetRow) -> Text {
+        var value = AttributedString("White, ")
+        value.append(spokenMove(row.whiteSAN, isActive: row.activeSide == .white))
+        value.append(AttributedString(". Black, "))
+        value.append(spokenMove(row.blackSAN, isActive: row.activeSide == .black))
+        value.append(AttributedString("."))
+        return Text(value)
     }
 }
 

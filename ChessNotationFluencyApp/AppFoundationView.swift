@@ -48,36 +48,52 @@ struct AppFoundationView: View {
         .frame(minWidth: 760, minHeight: 520)
         #endif
         .accessibilityIdentifier("app-root")
+        #if DEBUG
         .overlay(alignment: .bottomLeading) {
-            VStack(spacing: 0) {
-                Text(model.designScenario.rawValue)
-                    .accessibilityIdentifier("design-state-id")
-                    .accessibilityLabel("Design state")
-                    .accessibilityValue(model.designScenario.rawValue)
+            if exposesAutomationStateMarkers {
+                VStack(spacing: 0) {
+                    Text(model.designScenario.rawValue)
+                        .accessibilityIdentifier("design-state-id")
+                        .accessibilityLabel("Design state")
+                        .accessibilityValue(model.designScenario.rawValue)
 
-                #if DEBUG
-                if model.isLiveTrainingSession {
-                    Text(model.liveSessionPhase)
-                        .accessibilityIdentifier("live-session-phase")
-                        .accessibilityLabel("Live session phase")
-                        .accessibilityValue(model.liveSessionPhase)
+                    if model.isLiveTrainingSession {
+                        Text(model.liveSessionPhase)
+                            .accessibilityIdentifier("live-session-phase")
+                            .accessibilityLabel("Live session phase")
+                            .accessibilityValue(model.liveSessionPhase)
 
-                    Text(model.liveDisplayedBoardFEN)
-                        .accessibilityIdentifier("live-board-fen")
-                        .accessibilityLabel("Live displayed board position")
-                        .accessibilityValue(model.liveDisplayedBoardFEN)
+                        Text(model.liveDisplayedBoardFEN)
+                            .accessibilityIdentifier("live-board-fen")
+                            .accessibilityLabel("Live displayed board position")
+                            .accessibilityValue(model.liveDisplayedBoardFEN)
 
-                    Text(model.liveMoveReplayStage.rawValue)
-                        .accessibilityIdentifier("live-move-replay-stage")
-                        .accessibilityLabel("Live move replay stage")
-                        .accessibilityValue(model.liveMoveReplayStage.rawValue)
+                        Text(model.liveMoveReplayStage.rawValue)
+                            .accessibilityIdentifier("live-move-replay-stage")
+                            .accessibilityLabel("Live move replay stage")
+                            .accessibilityValue(model.liveMoveReplayStage.rawValue)
+
+                        Text(model.liveMoveAccessibilityAnnouncement?.text ?? "")
+                            .accessibilityIdentifier("live-move-accessibility-announcement")
+                            .accessibilityLabel("Live move accessibility announcement")
+                            .accessibilityValue(
+                                model.liveMoveAccessibilityAnnouncement?.text ?? ""
+                            )
+
+                        Text(String(model.liveMoveAccessibilityAnnouncement?.id ?? 0))
+                            .accessibilityIdentifier("live-move-accessibility-announcement-id")
+                            .accessibilityLabel("Live move accessibility announcement identifier")
+                            .accessibilityValue(
+                                String(model.liveMoveAccessibilityAnnouncement?.id ?? 0)
+                            )
+                    }
                 }
-                #endif
+                .font(.caption2)
+                .frame(width: 1, height: 1)
+                .opacity(0.01)
             }
-            .font(.caption2)
-            .frame(width: 1, height: 1)
-            .opacity(0.01)
         }
+        #endif
         .sheet(isPresented: $model.isImportPGNPresented) {
             ImportPGNView(model: model)
         }
@@ -87,4 +103,15 @@ struct AppFoundationView: View {
         }
         #endif
     }
+
+    #if DEBUG
+    /// Invisible state markers are test instrumentation, not product content.
+    /// Keep them available to the fixture and functional UI suites without
+    /// letting VoiceOver encounter them in an ordinary Xcode-launched build.
+    private var exposesAutomationStateMarkers: Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("-designState")
+            || arguments.contains("-functionalUITest")
+    }
+    #endif
 }

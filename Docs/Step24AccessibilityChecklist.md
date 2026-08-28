@@ -147,9 +147,12 @@ and [Full Keyboard Access on Mac](https://support.apple.com/guide/mac-help/mchlc
    the current move strip, and disabled or unavailable actions are concise and
    understandable in traversal order.
 3. During Read & Play, touch a movable piece directly. Confirm VoiceOver speaks
-   its piece and square, then double-tap to select it. Touch a legal destination,
-   confirm VoiceOver identifies it as a legal destination, and double-tap to
-   play and grade the move. Interactive boards never add a full-frame
+   the `Move the piece to …` instruction automatically when each new exercise
+   becomes ready, rather than moving first to Reveal Move. Then touch a movable
+   piece directly. Confirm VoiceOver speaks its piece and square, then double-
+   tap to select it. Touch a legal destination, confirm VoiceOver identifies it
+   as a legal destination, and double-tap to play and grade the move.
+   Interactive boards never add a full-frame
    accessibility container, and actionable squares use native controls, so
    touch exploration should resolve directly to the square under your finger.
 
@@ -157,11 +160,37 @@ and [Full Keyboard Access on Mac](https://support.apple.com/guide/mac-help/mchlc
    announced touched pieces and squares, source and legal-destination
    double-taps made repeated moves, and the user completed a full three-round
    Read & Play exercise successfully.
-4. During Watch & Write, confirm future SAN is not exposed before the learner
-   answers or reveals it.
-5. Submit a correct answer. Confirm VoiceOver announces `Correct`, the state
+
+   **Hands-on follow-up, August 28, 2026:** Passed on the physical iPhone. Each
+   newly actionable Read & Play exercise spoke its spelled-out move instruction
+   before the recovery controls, and the user continued to select pieces and
+   complete moves through the board's native VoiceOver controls.
+4. During Watch & Write, confirm automatic playback describes the physical
+   move by piece, source square, and destination square without speaking the
+   canonical SAN answer. Check a capture or special move when practical.
+   Explore the resulting read-only board square by square, then activate
+   Replay Move and confirm it repeats the same physical description. Future SAN
+   must remain hidden until the learner answers or reveals it.
+5. Wherever the app intentionally displays SAN, confirm VoiceOver spells its
+   characters and punctuation instead of pronouncing it as a word. Check a Read
+   & Play prompt, a played move-strip cell, a multiple-choice answer or SAN
+   answer field, and revealed feedback. In particular, confirm `Ra5` is heard
+   as `R A 5`.
+
+   **Hands-on result, August 28, 2026:** Passed on the physical iPhone. Automatic
+   and replayed Watch & Write moves gave useful physical-move descriptions, the
+   result board remained explorable, and visible SAN was spoken character by
+   character. Focused Mac, iPhone, and iPad regressions also pass.
+6. Submit a correct answer. Confirm VoiceOver announces `Correct`, the state
    remains perceivable for roughly 1.8 seconds, and then the app advances
-   without another action.
+   without another action. Check both the notation keypad's Check Answer action
+   and a correct multiple-choice answer. When Session Summary appears, confirm
+   focus moves to the result heading and never announces internal design state.
+
+   **Hands-on result, August 28, 2026:** Passed on a physical iPhone after the
+   app supplemented SwiftUI's VoiceOver environment with the physical runtime
+   state, posted `Correct` at high speech priority, focused the Session Summary
+   result, and omitted UI-automation state markers from ordinary launches.
 
 ### Text, Appearance, And Motion
 

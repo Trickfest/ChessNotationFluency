@@ -13,12 +13,14 @@ struct FixedTrainingResponsePanel: View {
     let kind: TrainingResponseDeckKind
     /// Largest deck reserved for the full session so the stage never jumps.
     let reservedKind: TrainingResponseDeckKind
+    let usesVoiceOver: Bool
     let isSANFieldFocused: FocusState<Bool>.Binding
     let isSANHardwareCaptureFocused: FocusState<Bool>.Binding
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
+    @AccessibilityFocusState private var isBoardMoveInstructionFocused: Bool
     @State private var isCompactFeedbackPresented = false
     @State private var editableSAN = ""
 
@@ -109,6 +111,20 @@ struct FixedTrainingResponsePanel: View {
                 synchronizeSANFocus()
             }
         }
+        .task(id: boardMoveAccessibilityFocusIdentity) {
+            guard let expectedIdentity = boardMoveAccessibilityFocusIdentity else {
+                isBoardMoveInstructionFocused = false
+                return
+            }
+
+            // The recovery buttons enter the hierarchy at the same time as a
+            // Read & Play prompt. Yield once so the instruction exists, then
+            // make that task—not Reveal Move—the first VoiceOver destination.
+            isBoardMoveInstructionFocused = false
+            await Task.yield()
+            guard boardMoveAccessibilityFocusIdentity == expectedIdentity else { return }
+            isBoardMoveInstructionFocused = true
+        }
     }
 
     @ViewBuilder
@@ -132,7 +148,7 @@ struct FixedTrainingResponsePanel: View {
                 }
             }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(fixture.promptAccessibilityLabel)
+            .accessibilityLabel(boardPromptAccessibilityLabel)
             .accessibilityIdentifier("training-prompt")
         case .boardMove:
             HStack(spacing: 4) {
@@ -146,7 +162,7 @@ struct FixedTrainingResponsePanel: View {
                 }
             }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(fixture.promptAccessibilityLabel)
+            .accessibilityLabel(boardPromptAccessibilityLabel)
             .accessibilityIdentifier("training-prompt")
         }
     }
@@ -199,7 +215,11 @@ struct FixedTrainingResponsePanel: View {
         .background {
             Color.clear
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(fixture.promptAccessibilityLabel)
+                .accessibilityLabel(
+                    SANAccessibility.text(
+                        markingSANIn: fixture.promptAccessibilityLabel
+                    )
+                )
                 .accessibilityIdentifier("training-prompt")
                 .allowsHitTesting(false)
         }
@@ -234,6 +254,8 @@ struct FixedTrainingResponsePanel: View {
                 .submitLabel(.done)
                 .onSubmit(submitEditableSAN)
                 .autocorrectionDisabled()
+                .accessibilityLabel("SAN answer")
+                .accessibilityValue(SANAccessibility.notation(editableSAN))
                 .accessibilityIdentifier("san-answer")
         } else {
             staticSANAnswer
@@ -254,7 +276,7 @@ struct FixedTrainingResponsePanel: View {
                     .stroke(answerBorderColor, lineWidth: 1)
             }
             .accessibilityLabel("SAN answer")
-            .accessibilityValue(displayedSANAnswer)
+            .accessibilityValue(SANAccessibility.notation(displayedSANAnswer))
             .accessibilityIdentifier("san-answer")
             .focusable(
                 hardwareCaptureFocusRequest.isEligible,
@@ -296,7 +318,7 @@ struct FixedTrainingResponsePanel: View {
                 .accessibilityLabel(result.accessibilityLabel)
                 .accessibilityHint("Shows feedback details")
                 .accessibilityIdentifier(compactResultAccessibilityIdentifier)
-                .help(result.accessibilityLabel)
+                .help(result.title)
                 .popover(isPresented: $isCompactFeedbackPresented) {
                     Label(result.title, systemImage: result.symbol)
                         .font(.headline)
@@ -479,7 +501,13 @@ struct FixedTrainingResponsePanel: View {
             .font(boardMoveInstructionFont)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Move the piece to \(boardPromptText)")
+            .accessibilityLabel(
+                SANAccessibility.phrase(
+                    prefix: "Move the piece to ",
+                    san: boardPromptText
+                )
+            )
+            .accessibilityFocused($isBoardMoveInstructionFocused)
             .accessibilityIdentifier("board-move-instruction")
         } else if isResolvedExercise {
             Color.clear
@@ -552,6 +580,17 @@ struct FixedTrainingResponsePanel: View {
             || model.trainingState == .sanBoardBlackEndgame
     }
 
+    private var boardMoveAccessibilityFocusIdentity: String? {
+        guard usesVoiceOver,
+              model.isLiveBoardInputEnabled || isFixtureBoardInput
+        else { return nil }
+
+        if model.isLiveTrainingSession {
+            return model.liveEngine?.currentExercise?.id
+        }
+        return "fixture:\(model.trainingState):\(fixture.exerciseNumber):\(fixture.activeSAN ?? fixture.prompt)"
+    }
+
     private var isResolvedExercise: Bool {
         model.isLiveCompletedExercise
             || (!model.isLiveTrainingSession && model.trainingState == .correct)
@@ -577,6 +616,17 @@ struct FixedTrainingResponsePanel: View {
             return automaticStatusTitle
         }
         return fixture.activeSAN ?? fixture.prompt
+    }
+
+    private var boardPromptAccessibilityLabel: Text {
+        guard let san = fixture.activeSAN,
+              model.isLiveBoardInputEnabled || isFixtureBoardInput
+        else {
+            return SANAccessibility.text(
+                markingSANIn: fixture.promptAccessibilityLabel
+            )
+        }
+        return SANAccessibility.phrase(prefix: "Play the notation ", san: san)
     }
 
     private var boardMoveInstructionFont: Font {
@@ -627,7 +677,7 @@ struct FixedTrainingResponsePanel: View {
                 title: title,
                 symbol: "checkmark.seal.fill",
                 tint: .green,
-                accessibilityLabel: title
+                accessibilityLabel: Text(title)
             )
         }
 
@@ -640,14 +690,17 @@ struct FixedTrainingResponsePanel: View {
                     title: "\(revealedSubject): \(revealedSAN)",
                     symbol: "eye.circle.fill",
                     tint: .accentColor,
-                    accessibilityLabel: "\(revealedSubject) shown, \(revealedSAN)"
+                    accessibilityLabel: SANAccessibility.phrase(
+                        prefix: "\(revealedSubject) shown, ",
+                        san: revealedSAN
+                    )
                 )
             }
             return CompactTrainingResult(
                 title: "Correct",
                 symbol: "checkmark.circle.fill",
                 tint: .green,
-                accessibilityLabel: "Correct"
+                accessibilityLabel: Text("Correct")
             )
         }
 
@@ -661,7 +714,9 @@ struct FixedTrainingResponsePanel: View {
                 ? "exclamationmark.octagon.fill"
                 : (isSuccess ? "checkmark.circle.fill" : "xmark.circle.fill"),
             tint: isError ? .red : (isSuccess ? .green : .orange),
-            accessibilityLabel: title + detail
+            accessibilityLabel: SANAccessibility.text(
+                markingSANIn: title + detail
+            )
         )
     }
 
@@ -889,6 +944,7 @@ private struct FixedMultipleChoiceDeck: View {
                     .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
                     .disabled(isDisabled)
                     .opacity(isDisabled ? 0.55 : 1)
+                    .accessibilityLabel(SANAccessibility.notation(choice))
                     .accessibilityIdentifier("choice-\(choice)")
                     .accessibilityAddTraits(model.selectedChoice == choice ? .isSelected : [])
                 } else {
@@ -926,7 +982,7 @@ private struct CompactTrainingResult {
     let title: String
     let symbol: String
     let tint: Color
-    let accessibilityLabel: String
+    let accessibilityLabel: Text
 }
 
 private struct FixedKeypadPrimaryPresentation {

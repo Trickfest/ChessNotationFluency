@@ -3,6 +3,9 @@ import ChessCore
 import ChessNotationFluencyCore
 import ChessUI
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct TrainingPrototypeView: View {
     @Bindable var model: FluencyPrototypeModel
@@ -152,15 +155,20 @@ struct TrainingPrototypeView: View {
                 isPagedAnswerPresented = false
             }
         }
+        .task(id: model.liveMoveAccessibilityAnnouncement?.id) {
+            await announceLiveMoveIfNeeded()
+        }
         .onChange(of: model.physicalKeyboardMonitor.isPhysicalKeyboardAvailable) { _, available in
             model.physicalKeyboardAvailabilityChanged(available)
         }
-        .onChange(of: isVoiceOverEnabled) { _, enabled in
-            model.automaticCorrectAdvanceAccessibilityChanged(isVoiceOverEnabled: enabled)
+        .onChange(of: isVoiceOverEnabled) { _, _ in
+            model.automaticCorrectAdvanceAccessibilityChanged(
+                isVoiceOverEnabled: effectivelyUsesVoiceOver
+            )
         }
         .onAppear {
             model.automaticCorrectAdvanceAccessibilityChanged(
-                isVoiceOverEnabled: isVoiceOverEnabled
+                isVoiceOverEnabled: effectivelyUsesVoiceOver
             )
         }
     }
@@ -218,6 +226,7 @@ struct TrainingPrototypeView: View {
                 fixture: fixture,
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
+                usesVoiceOver: effectivelyUsesVoiceOver,
                 isSANFieldFocused: $isSANFieldFocused,
                 isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
             )
@@ -235,6 +244,7 @@ struct TrainingPrototypeView: View {
                 fixture: fixture,
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
+                usesVoiceOver: effectivelyUsesVoiceOver,
                 isSANFieldFocused: $isSANFieldFocused,
                 isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
             )
@@ -254,6 +264,7 @@ struct TrainingPrototypeView: View {
                 fixture: fixture,
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
+                usesVoiceOver: effectivelyUsesVoiceOver,
                 isSANFieldFocused: $isSANFieldFocused,
                 isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
             )
@@ -298,6 +309,7 @@ struct TrainingPrototypeView: View {
                         fixture: fixture,
                         kind: responseContentKind,
                         reservedKind: .boardMove,
+                        usesVoiceOver: effectivelyUsesVoiceOver,
                         isSANFieldFocused: $isSANFieldFocused,
                         isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
                     )
@@ -394,6 +406,7 @@ struct TrainingPrototypeView: View {
             fixture: fixture,
             kind: responseContentKind,
             reservedKind: responseDeckKind,
+            usesVoiceOver: effectivelyUsesVoiceOver,
             isSANFieldFocused: $isSANFieldFocused,
             isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
         )
@@ -452,12 +465,67 @@ struct TrainingPrototypeView: View {
         from previousPhase: String,
         to newPhase: String
     ) {
-        guard isVoiceOverEnabled,
+        guard effectivelyUsesVoiceOver,
               previousPhase != "completedExercise",
               newPhase == "completedExercise",
               !model.liveExerciseAnswerWasRevealed
         else { return }
-        AccessibilityNotification.Announcement("Correct").post()
+
+        // A high-priority announcement is not lost behind the activated keypad
+        // or multiple-choice control's own speech. The visible confirmation
+        // remains on screen for the model's longer VoiceOver dwell as well.
+        var announcement = AttributedString("Correct")
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private func announceLiveMoveIfNeeded() async {
+        guard effectivelyUsesVoiceOver,
+              let event = model.liveMoveAccessibilityAnnouncement
+        else { return }
+
+        // Let the visual board mutation and its accessibility tree settle
+        // before describing the same change nonvisually. Reduced Motion does
+        // not need to wait for ChessUI's quarter-second move animation.
+        do {
+            try await Task.sleep(
+                for: reduceMotion || previewReduceMotion
+                    ? .milliseconds(80)
+                    : .milliseconds(340)
+            )
+        } catch {
+            return
+        }
+
+        guard !Task.isCancelled,
+              model.liveMoveAccessibilityAnnouncement?.id == event.id
+        else { return }
+
+        var announcement = AttributedString(event.text)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private var effectivelyUsesVoiceOver: Bool {
+        if isVoiceOverEnabled {
+            return true
+        }
+
+        #if canImport(UIKit)
+        // SwiftUI's environment can be stale on a physical-device launch when
+        // VoiceOver was already running before this view entered the hierarchy.
+        if UIAccessibility.isVoiceOverRunning {
+            return true
+        }
+        #endif
+
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains(
+            "-functionalVoiceOverEnabled"
+        )
+        #else
+        return false
+        #endif
     }
 }
 
@@ -474,11 +542,12 @@ private struct TrainingBoardAccessibilityModifier: ViewModifier {
             // the user's finger, regardless of when VoiceOver was enabled.
             content
         } else {
-            // A playback-only board is intentionally summarized as one item;
-            // traversing all 64 inert squares would add noise without an
-            // available board action.
+            // Playback is announced automatically, while the resulting board
+            // remains available for deliberate square-by-square exploration.
+            // ChessUI owns the labels (including empty squares) and exposes
+            // these nodes as read-only rather than actionable controls.
             content
-                .accessibilityElement(children: .ignore)
+                .accessibilityElement(children: .contain)
                 .accessibilityLabel(summary)
                 .accessibilityIdentifier("training-board")
         }
@@ -581,8 +650,14 @@ private struct ExercisePanel: View {
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .accessibilityLabel(
                         model.liveRevealActionTitle == "Show Move"
-                            ? "Move shown, \(revealedSAN)"
-                            : "Answer shown, \(revealedSAN)"
+                            ? SANAccessibility.phrase(
+                                prefix: "Move shown, ",
+                                san: revealedSAN
+                            )
+                            : SANAccessibility.phrase(
+                                prefix: "Answer shown, ",
+                                san: revealedSAN
+                            )
                     )
                     .accessibilityIdentifier("training-feedback")
             } else {
@@ -609,9 +684,22 @@ private struct ExercisePanel: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(fixture.promptAccessibilityLabel)
+            .accessibilityLabel(promptAccessibilityLabel)
             .accessibilityIdentifier("training-prompt")
         }
+    }
+
+    private var promptAccessibilityLabel: Text {
+        guard let san = fixture.activeSAN,
+              model.isLiveBoardInputEnabled
+                || model.trainingState == .sanBoardWhiteOpening
+                || model.trainingState == .sanBoardBlackEndgame
+        else {
+            return SANAccessibility.text(
+                markingSANIn: fixture.promptAccessibilityLabel
+            )
+        }
+        return SANAccessibility.phrase(prefix: "Play the notation ", san: san)
     }
 
     @ViewBuilder
@@ -739,7 +827,7 @@ private struct ExercisePanel: View {
                                 .stroke(.separator, lineWidth: 0.5)
                         }
                         .accessibilityLabel("SAN answer")
-                        .accessibilityValue(model.sanEntry)
+                        .accessibilityValue(SANAccessibility.notation(model.sanEntry))
                         .accessibilityIdentifier("san-answer")
                         .focusable(model.liveInputState.isPhysicalKeyboardConnected)
                         .focused(isSANHardwareCaptureFocused)
@@ -761,6 +849,8 @@ private struct ExercisePanel: View {
                     #if os(iOS)
                     .textInputAutocapitalization(.never)
                     #endif
+                    .accessibilityLabel("SAN answer")
+                    .accessibilityValue(SANAccessibility.notation(model.sanEntry))
                     .accessibilityIdentifier("san-answer")
                 }
 
@@ -1062,18 +1152,26 @@ private struct ScoresheetView: View {
         proxy.scrollTo(activeRowID, anchor: .center)
     }
 
-    private var accessibilityValue: String {
-        rows.map { row in
-            let white = spokenMove(row.whiteSAN, isActive: row.activeSide == .white)
-            let black = spokenMove(row.blackSAN, isActive: row.activeSide == .black)
-            return "Move \(row.moveNumber). White, \(white). Black, \(black)."
+    private var accessibilityValue: Text {
+        var value = AttributedString()
+        var isFirstRow = true
+        for row in rows {
+            if !isFirstRow {
+                value.append(AttributedString(" "))
+            }
+            value.append(AttributedString("Move \(row.moveNumber). White, "))
+            value.append(spokenMove(row.whiteSAN, isActive: row.activeSide == .white))
+            value.append(AttributedString(". Black, "))
+            value.append(spokenMove(row.blackSAN, isActive: row.activeSide == .black))
+            value.append(AttributedString("."))
+            isFirstRow = false
         }
-        .joined(separator: " ")
+        return Text(value)
     }
 
-    private func spokenMove(_ san: String?, isActive: Bool) -> String {
-        if let san { return san }
-        return isActive ? "answer active" : "not yet played"
+    private func spokenMove(_ san: String?, isActive: Bool) -> AttributedString {
+        if let san { return SANAccessibility.attributedNotation(san) }
+        return AttributedString(isActive ? "answer active" : "not yet played")
     }
 
     private func scoreCell(_ san: String?, isActive: Bool, side: String) -> some View {
@@ -1085,7 +1183,18 @@ private struct ScoresheetView: View {
             .padding(.horizontal, 7)
             .background(isActive ? Color.accentColor.opacity(0.14) : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: 6))
-            .accessibilityLabel("\(side), \(san ?? (isActive ? "answer active" : "not yet played"))")
+            .accessibilityLabel(scoreCellAccessibilityLabel(san, isActive: isActive, side: side))
+    }
+
+    private func scoreCellAccessibilityLabel(
+        _ san: String?,
+        isActive: Bool,
+        side: String
+    ) -> Text {
+        guard let san else {
+            return Text("\(side), \(isActive ? "answer active" : "not yet played")")
+        }
+        return SANAccessibility.phrase(prefix: "\(side), ", san: san)
     }
 }
 
@@ -1125,6 +1234,7 @@ private struct MultipleChoiceView: View {
                 .controlSize(dynamicTypeSize.isAccessibilitySize ? .regular : .small)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .tint(model.selectedChoice == choice ? (isCorrect(choice) ? .green : .orange) : .accentColor)
+                .accessibilityLabel(SANAccessibility.notation(choice))
                 .accessibilityIdentifier("choice-\(choice)")
                 .accessibilityAddTraits(model.selectedChoice == choice ? .isSelected : [])
             }

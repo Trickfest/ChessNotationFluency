@@ -704,6 +704,37 @@ double-tap activation, and completed a full three-round Read & Play exercise.
 This passes the hands-on VoiceOver board-move item; the remaining appearance,
 motion, keyboard/switch, pointer, and hit-target checklist items remain open.
 
+On August 28, a focused follow-up fixed intermittent Watch & Write success
+speech and the internal `Design state` marker heard in an ordinary Debug build.
+The iPhone 17 Pro simulator passed four of four selected checks: keypad and
+multiple-choice VoiceOver success dwell, ordinary-launch marker exclusion, and
+explicit fixture-marker retention. The arm64 Mac target also rebuilt
+successfully. The user then confirmed on a physical iPhone that both correct-
+answer paths speak `Correct`, Session Summary receives useful focus, and the
+internal marker is not announced during an ordinary launch.
+
+A second August 28 follow-up gives every intentionally visible SAN fragment
+character-spelling and punctuation speech attributes. Watch & Write automatic
+and replayed moves now publish a physical piece/source/destination narration
+without exposing the hidden SAN, and the resulting read-only board retains its
+individual square nodes. Five narrator unit cases passed on arm64 Mac, the same
+five cases plus the end-to-end playback/replay UI case passed on iPhone 17 Pro,
+and that UI case passed on iPad Pro 13-inch (M5). The UI case verifies the
+physical narration value, changed source/destination square contents, and a
+new equivalent narration event from Replay Move. UI automation cannot hear
+synthesized speech or judge character-by-character pronunciation. The user then
+confirmed both audible behaviors during the physical-iPhone VoiceOver review.
+
+The same August 28 review then found that a newly actionable Read & Play
+exercise could leave VoiceOver on Reveal Move. The response panel now waits for
+the new prompt hierarchy and explicitly focuses the character-spelled `Move the
+piece to …` instruction for each exercise. The focused iPhone Read & Play board
+regression passed with the expected instruction semantics and complete source-
+to-destination interaction, and the shared arm64 Mac app rebuilt successfully.
+XCTest cannot prove the audible VoiceOver focus destination; the user confirmed
+on the physical iPhone that each new instruction is spoken before Reveal Move
+and that the complete board workflow remains functional.
+
 The iPad system audits intentionally run serially. XCTest can retain a stale
 selected-row width for native `NavigationSplitView` sidebar labels when these
 appearance-mutating audits share a worker. The audit handler identifies those

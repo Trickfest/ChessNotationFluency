@@ -279,11 +279,21 @@ composition instead.
 - The move strip and feedback groups provide combined, meaningful descriptions.
 - The move strip announces the active learner cell as hidden until it is
   supplied or revealed and never exposes future SAN through accessibility.
+- Every SAN fragment that is legitimately visible to the learner is marked for
+  character-by-character VoiceOver speech with punctuation. This applies to
+  Read & Play prompts, played move-strip cells, multiple-choice answers, the
+  SAN answer buffer, and revealed feedback; `Ra5` must be heard as `R A 5`, not
+  as a word.
+- When a new Read & Play move becomes actionable, VoiceOver focus moves to the
+  visible `Move the piece to …` instruction. Recovery actions remain available
+  afterward but must not become the default focus ahead of the learning task.
 - Shortcut keys need spoken meanings such as “Castle kingside,” not just a
   literal reading of punctuation.
-- Read-only board fixtures need a useful orientation/state description. The
-  eventual accessible training behavior remains a product requirement; a test
-  identifier alone is not sufficient evidence.
+- Watch & Write automatic playback and Replay Move announce the physical piece
+  change—piece, source, destination, capture, castling, en passant, and
+  promotion as applicable—without speaking the hidden canonical SAN. The
+  resulting read-only board retains its orientation summary and exposes all
+  square contents for deliberate square-by-square exploration.
 - Information conveyed by tint also has text, shape, selection, or symbol cues.
 
 ### Contrast And Transparency
@@ -461,6 +471,8 @@ Legacy compatibility shortcuts remain available:
 | `-prototypeTraining` | `training-b2san-keypad-white-middlegame` |
 | `-prototypeSummary` | `summary-complete` |
 
-The invisible accessibility element `design-state-id` exposes the current raw
-identifier to UI automation. See [DesignReview.md](DesignReview.md) for the
-required review procedure and sign-off matrix.
+Debug UI-automation launches expose the current raw identifier through the
+invisible `design-state-id` element. Ordinary Xcode launches and Release builds
+omit all such state markers so VoiceOver encounters only product content. See
+[DesignReview.md](DesignReview.md) for the required review procedure and
+sign-off matrix.

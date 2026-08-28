@@ -3,6 +3,7 @@ import SwiftUI
 struct SessionSummaryView: View {
     @Bindable var model: FluencyPrototypeModel
     let endedEarly: Bool
+    @AccessibilityFocusState private var isSummaryTitleFocused: Bool
 
     private var completedMoveCount: Int {
         model.isUsingDesignFixtures ? (endedEarly ? 2 : 3) : model.completedLiveResults.count
@@ -70,6 +71,7 @@ struct SessionSummaryView: View {
                             .font(.largeTitle.bold())
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
+                            .accessibilityFocused($isSummaryTitleFocused)
                             .accessibilityIdentifier("summary-title")
                         Text(endedEarly ? "A short session still counts." : "A focused minute, well spent.")
                             .font(.title3)
@@ -149,6 +151,13 @@ struct SessionSummaryView: View {
         }
         .sheet(isPresented: $model.isGameInfoPresented) {
             GameInfoPreviewView(catalogGame: model.activeCatalogGame)
+        }
+        .task {
+            // This replaces the training surface in place, so explicitly move
+            // assistive focus to the useful result instead of leaving it on a
+            // control from the previous screen.
+            await Task.yield()
+            isSummaryTitleFocused = true
         }
     }
 }

@@ -40,17 +40,23 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     func testReadAndPlayBoardExposesIndividualVoiceOverSquareControls() {
         let app = launchFunctionalApp(
             correctAdvanceDelay: 3,
-            additionalArguments: ["-forceNativeChessBoardAccessibilityControls"]
+            additionalArguments: [
+                "-functionalVoiceOverEnabled",
+                "-forceNativeChessBoardAccessibilityControls",
+            ]
         )
         defer { app.terminate() }
 
         startSANToBoardPractice(in: app)
         assertLivePhase("awaitingBoardMove", in: app)
 
+        let instruction = element(in: app, identifier: "board-move-instruction")
         let fullBoardContainer = element(in: app, identifier: "training-board")
         let source = element(in: app, identifier: "ChessUI.square.e2")
         let destination = element(in: app, identifier: "ChessUI.square.e4")
 
+        XCTAssertTrue(instruction.waitForExistence(timeout: 3))
+        XCTAssertEqual(instruction.label, "Move the piece to e4")
         XCTAssertFalse(fullBoardContainer.exists)
         XCTAssertTrue(source.waitForExistence(timeout: 3))
         XCTAssertTrue(destination.waitForExistence(timeout: 3))
@@ -66,6 +72,63 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         destination.tap()
         assertImmediateLivePhase("completedExercise", in: app)
+    }
+
+    @MainActor
+    func testWatchAndWriteNarratesPlaybackAndKeepsResultBoardExplorable() {
+        let app = launchFunctionalApp(
+            additionalArguments: [
+                "-functionalVoiceOverEnabled",
+                "-forceNativeChessBoardAccessibilityControls",
+            ]
+        )
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+
+        let announcement = element(
+            in: app,
+            identifier: "live-move-accessibility-announcement"
+        )
+        XCTAssertTrue(announcement.waitForExistence(timeout: 3))
+        XCTAssertTrue(
+            waitForValue(
+                "White pawn moved from e2 to e4.",
+                on: announcement,
+                timeout: 3
+            )
+        )
+
+        let announcementID = element(
+            in: app,
+            identifier: "live-move-accessibility-announcement-id"
+        )
+        XCTAssertTrue(announcementID.waitForExistence(timeout: 3))
+        let initialAnnouncementID = announcementID.value as? String ?? "0"
+        XCTAssertNotEqual(initialAnnouncementID, "0")
+
+        let source = element(in: app, identifier: "ChessUI.square.e2")
+        let destination = element(in: app, identifier: "ChessUI.square.e4")
+        XCTAssertTrue(source.waitForExistence(timeout: 3))
+        XCTAssertTrue(destination.waitForExistence(timeout: 3))
+        XCTAssertEqual(source.label, "Empty, e2")
+        XCTAssertEqual(destination.label, "White pawn, e4")
+
+        let replay = app.buttons["replay-move"]
+        XCTAssertTrue(replay.waitForExistence(timeout: 3))
+        replay.tap()
+        XCTAssertTrue(
+            waitForDifferentValue(
+                from: initialAnnouncementID,
+                on: announcementID,
+                timeout: 4
+            )
+        )
+        XCTAssertEqual(
+            announcement.value as? String,
+            "White pawn moved from e2 to e4."
+        )
     }
 
     @MainActor
@@ -548,6 +611,30 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         let cueDwell = XCTestExpectation(
             description: "VoiceOver correct cue stays on screen long enough to be announced"
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [cueDwell], timeout: 1.25), .timedOut)
+        assertImmediateLivePhase("completedExercise", in: app)
+
+        assertLivePhase("awaitingSAN", in: app)
+    }
+
+    @MainActor
+    func testVoiceOverMultipleChoiceCorrectCueRemainsPerceivableBeforeAutomaticAdvance() {
+        let app = launchFunctionalApp(
+            correctAdvanceDelay: nil,
+            additionalArguments: ["-functionalVoiceOverEnabled"]
+        )
+        defer { app.terminate() }
+
+        startMultipleChoicePractice(in: app)
+        assertLivePhase("awaitingSAN", in: app)
+        chooseMultipleChoice("e4", in: app)
+
+        assertImmediateLivePhase("completedExercise", in: app)
+        XCTAssertEqual(element(in: app, identifier: "training-feedback").label, "Correct")
+
+        let cueDwell = XCTestExpectation(
+            description: "VoiceOver multiple-choice success stays visible while it is announced"
         )
         XCTAssertEqual(XCTWaiter.wait(for: [cueDwell], timeout: 1.25), .timedOut)
         assertImmediateLivePhase("completedExercise", in: app)

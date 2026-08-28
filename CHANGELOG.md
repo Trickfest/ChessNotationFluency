@@ -11,6 +11,18 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   color-independent feedback, adaptive button contrast, Dynamic Type layouts,
   reduced-motion behavior, touch targets, physical-keyboard controls, and
   VoiceOver's announced longer `Correct` dwell now share an explicit contract.
+  Physical-device detection now supplements SwiftUI's VoiceOver environment,
+  and a high-priority `Correct` announcement covers both keypad submission and
+  multiple choice. Session Summary focuses its result heading, while invisible
+  state markers remain available only to Debug UI-automation launches and are
+  absent from ordinary Debug and Release accessibility hierarchies.
+  VoiceOver now spells every visible SAN fragment character by character,
+  including punctuation, across prompts, move history, answer choices, input,
+  and revealed feedback. Watch & Write gives automatic and replayed board moves
+  a nonvisual physical description without dictating the SAN answer, and keeps
+  the resulting read-only board available for square-by-square exploration.
+  Each new Read & Play exercise moves VoiceOver focus to its spelled-out move
+  instruction instead of allowing the adjacent Reveal Move action to lead.
   Read & Play never places a full-frame accessibility container around an
   interactive board and instead exposes the reusable board's native spatial
   square controls directly to touch exploration. Hands-on review on a physical

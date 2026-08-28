@@ -307,5 +307,8 @@ struct FeedbackBanner: View {
                 .stroke(kind.color.opacity(0.75), lineWidth: 1)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            SANAccessibility.text(markingSANIn: "\(title). \(message)")
+        )
     }
 }

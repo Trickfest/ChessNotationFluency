@@ -39,6 +39,22 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         "summary-ended-early",
     ]
 
+    #if os(iOS)
+    @MainActor
+    func testOrdinaryDebugLaunchDoesNotExposeAutomationStateMarkers() {
+        let app = XCUIApplication()
+        app.launch()
+        defer { app.terminate() }
+
+        XCTAssertFalse(
+            element(in: app, identifier: "design-state-id")
+                .waitForExistence(timeout: 1),
+            "Ordinary Debug launches must not expose UI-test state as VoiceOver content"
+        )
+        XCTAssertFalse(element(in: app, identifier: "live-session-phase").exists)
+    }
+    #endif
+
     @MainActor
     func testDesignStateBrowserListsAllThirtyFiveFixtures() {
         XCTAssertEqual(designStates.count, 35)
