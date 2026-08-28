@@ -58,7 +58,10 @@ with paid pasted/file PGN import, semantic replay validation, private
 iCloud/local persistence, duplicate handling, phase derivation, practice
 integration, deletion, and an Imported Library scope. Focused core tests and
 Mac/iPhone/iPad builds pass; the user completed hands-on review and approved
-Step 23 on August 24, 2026. Accessibility validation follows as Step 24.
+Step 23 on August 24, 2026. Step 24 accessibility implementation and focused
+iPhone, iPad, and Mac validation are complete. The final hands-on VoiceOver,
+appearance, motion, keyboard/switch, pointer, and hit-target checklist is
+pending user review, so Step 24 is not yet complete.
 
 ## Approved Design Contract
 

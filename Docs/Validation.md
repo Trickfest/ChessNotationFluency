@@ -673,6 +673,53 @@ editor, and platform-adaptive dismissal controls. The intentionally deferred
 manual Release check for the compiled-out design brush remains part of the
 later release gate rather than a Step 23 blocker.
 
+## Step 24 Accessibility Evidence
+
+Status: Implementation and focused automated validation complete; final
+hands-on review pending.
+
+Focused iPhone and iPad UI runs cover system accessibility audits of the core
+browsing and training surfaces, Accessibility 3 layouts, Light and Dark Mode,
+Increase Contrast, Reduce Transparency, Reduce Motion, fixed portrait and
+landscape training geometry, touch-only and physical-keyboard answer paths,
+and the announced longer VoiceOver success dwell. Focused Mac checks cover
+large-text surfaces, physical-keyboard and keypad transitions, fixed-stage
+geometry, single-window Settings, and the same success dwell.
+
+The final focused results were:
+
+- iPhone 17 Pro simulator, iOS 26.5: 14 of 14 selected accessibility and
+  interaction UI tests passed
+- iPad Pro 13-inch (M5) simulator, iPadOS 26.5: four of four serial system-
+  audit cases and three of three Accessibility 3/live-training cases passed
+- arm64 Mac: five of five deterministic UI cases passed; the five system-
+  audit-only cases were explicit skips for the platform limitation below
+
+An additional August 27 physical-iPhone regression passed the focused
+`testReadAndPlayBoardExposesIndividualVoiceOverSquareControls` case, and the
+shared `SwiftChessTools` package passed all 319 tests after the board hit-testing
+fix. The user then enabled real VoiceOver on that iPhone, confirmed direct touch
+announced pieces and squares, made repeated source-to-destination moves with
+double-tap activation, and completed a full three-round Read & Play exercise.
+This passes the hands-on VoiceOver board-move item; the remaining appearance,
+motion, keyboard/switch, pointer, and hit-target checklist items remain open.
+
+The iPad system audits intentionally run serially. XCTest can retain a stale
+selected-row width for native `NavigationSplitView` sidebar labels when these
+appearance-mutating audits share a worker. The audit handler identifies those
+system rows by their stable content-column boundary while continuing to audit
+the app-owned page headings and content.
+
+XCTest's macOS SwiftUI accessibility audit reports platform false positives
+for system-owned hierarchy nodes, including unknown roles, missing descriptions,
+and parent/child mismatches. The five system-audit-only Mac cases are explicit
+skips rather than ignored failures. Mac VoiceOver, appearance, pointer, and
+keyboard/switch behavior therefore remain required hands-on exit evidence.
+
+Use `Step24AccessibilityChecklist.md` for the complete three-platform review.
+Step 24 remains open until the user accepts that checklist. Step 25 still owns
+the complete cross-platform automated gate.
+
 ## Debug Design Fixtures
 
 Every approved fixture remains available through the paintbrush design browser

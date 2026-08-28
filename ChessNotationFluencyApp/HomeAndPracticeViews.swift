@@ -64,7 +64,7 @@ struct HomeView: View {
                         symbol: "play.fill"
                     )
                 }
-                .buttonStyle(.borderedProminent)
+                .fluencyProminentButtonStyle()
                 .controlSize(.large)
                 .accessibilityIdentifier("quick-practice")
 
@@ -75,6 +75,7 @@ struct HomeView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
+                .foregroundStyle(.primary)
                 .controlSize(.large)
                 .accessibilityIdentifier("customize-practice")
 
@@ -131,7 +132,7 @@ struct HomeView: View {
 
                             Text("Complete a practice session to begin building your saved history and long-term statistics.")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .accessibilityIdentifier("home-catalog-summary")
@@ -228,7 +229,7 @@ struct PracticeConfigurationView: View {
                                 .font(.headline)
                             Text(fixedCatalogGame.opening)
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.primary)
                         }
                     } icon: {
                         Image(systemName: "checkerboard.rectangle")
@@ -237,7 +238,7 @@ struct PracticeConfigurationView: View {
 
                     Text("This practice session will use only this game.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                 }
                 .accessibilityIdentifier("selected-practice-game")
             }
@@ -273,7 +274,7 @@ struct PracticeConfigurationView: View {
                             systemImage: "flag.checkered"
                         )
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                     } else {
                         phasePicker
                     }
@@ -284,7 +285,7 @@ struct PracticeConfigurationView: View {
                     if !compactVertically {
                         Text("One round follows a White move and Black move when both exist in the source game.")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     }
                 }
             }
@@ -299,7 +300,7 @@ struct PracticeConfigurationView: View {
                         Image(systemName: "paintbrush.pointed")
                     }
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                 } else {
                     Label {
                         Text("A validated real game and phase checkpoint will be selected from the included offline catalog.")
@@ -307,7 +308,7 @@ struct PracticeConfigurationView: View {
                         Image(systemName: "checkmark.seal")
                     }
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                 }
             }
 
@@ -320,7 +321,7 @@ struct PracticeConfigurationView: View {
             } label: {
                 PrimaryActionLabel("Start Practice", subtitle: model.practiceSummary, symbol: "play.fill")
             }
-            .buttonStyle(.borderedProminent)
+            .fluencyProminentButtonStyle()
             .controlSize(.large)
             .disabled(model.isPracticeUnavailable)
             .accessibilityIdentifier("start-practice")
@@ -380,6 +381,8 @@ struct PracticeConfigurationView: View {
                 }
             }
             .pickerStyle(.menu)
+            .labelsHidden()
+            .accessibilityLabel("Perspective")
         } else {
             Picker("Perspective", selection: practicePerspectiveBinding) {
                 ForEach(PracticePerspective.allCases) { perspective in
@@ -387,6 +390,8 @@ struct PracticeConfigurationView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .labelsHidden()
+            .accessibilityLabel("Perspective")
         }
     }
 
@@ -399,6 +404,8 @@ struct PracticeConfigurationView: View {
                 }
             }
             .pickerStyle(.menu)
+            .labelsHidden()
+            .accessibilityLabel("Answer method")
             .accessibilityIdentifier("answer-method")
         } else {
             Picker("Answer method", selection: practiceAnswerMethodBinding) {
@@ -407,6 +414,8 @@ struct PracticeConfigurationView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .labelsHidden()
+            .accessibilityLabel("Answer method")
             .accessibilityIdentifier("answer-method")
         }
     }
@@ -420,6 +429,8 @@ struct PracticeConfigurationView: View {
                 }
             }
             .pickerStyle(.menu)
+            .labelsHidden()
+            .accessibilityLabel("Starting phase")
         } else {
             Picker("Starting phase", selection: practicePhaseBinding) {
                 ForEach(PracticePhase.allCases) { phase in
@@ -427,6 +438,8 @@ struct PracticeConfigurationView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .labelsHidden()
+            .accessibilityLabel("Starting phase")
         }
     }
 
@@ -439,6 +452,8 @@ struct PracticeConfigurationView: View {
                 }
             }
             .pickerStyle(.menu)
+            .labelsHidden()
+            .accessibilityLabel("Session length")
         } else {
             Picker("Session length", selection: practiceLengthBinding) {
                 ForEach(PracticeLength.allCases) { length in
@@ -446,6 +461,8 @@ struct PracticeConfigurationView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .labelsHidden()
+            .accessibilityLabel("Session length")
         }
     }
 
@@ -490,13 +507,14 @@ private struct DirectionChoice: View {
                     .font(.title3)
                     .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     .frame(width: 34)
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(direction.rawValue)
                         .font(.headline)
                     Text(direction.subtitle)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -504,6 +522,7 @@ private struct DirectionChoice: View {
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                    .accessibilityHidden(true)
             }
             .contentShape(Rectangle())
             .padding(14)
@@ -511,6 +530,10 @@ private struct DirectionChoice: View {
             .clipShape(RoundedRectangle(cornerRadius: 13))
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(direction.rawValue)
+        .accessibilityValue(direction.subtitle)
+        .accessibilityHint("Selects this practice direction")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(direction.accessibilityIdentifier)
     }

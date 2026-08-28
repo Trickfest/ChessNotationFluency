@@ -59,6 +59,7 @@ struct SessionSummaryView: View {
                         .font(.system(size: 52))
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
 
                     VStack(spacing: 8) {
                         Text(endedEarly
@@ -68,10 +69,11 @@ struct SessionSummaryView: View {
                                 : "\(completedRounds) rounds complete"))
                             .font(.largeTitle.bold())
                             .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("summary-title")
                         Text(endedEarly ? "A short session still counts." : "A focused minute, well spent.")
                             .font(.title3)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     }
 
                     FluencySection("This session") {
@@ -86,7 +88,7 @@ struct SessionSummaryView: View {
                     if let breakdown = model.completedDirectionBreakdown {
                         Text(breakdown)
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                             .accessibilityIdentifier("session-direction-breakdown")
                     }
 
@@ -97,7 +99,7 @@ struct SessionSummaryView: View {
                             Text("Done")
                                 .frame(maxWidth: .infinity, minHeight: 22)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .fluencyProminentButtonStyle()
                         .controlSize(.large)
                         .accessibilityIdentifier("summary-done")
 
@@ -107,8 +109,7 @@ struct SessionSummaryView: View {
                             Text("Practice Again")
                                 .frame(maxWidth: .infinity, minHeight: 22)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(FluencyDesign.accent)
+                        .fluencySecondaryButtonStyle()
                         .controlSize(.large)
                         .accessibilityIdentifier("summary-practice-again")
 
@@ -122,11 +123,11 @@ struct SessionSummaryView: View {
                     if model.isUsingDesignFixtures {
                         Text("All values shown here are fixed design fixtures.")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     } else {
                         Text(savedProfileHistoryDescription)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                             .multilineTextAlignment(.center)
                             .accessibilityIdentifier("profile-saved-history")
                     }
@@ -159,7 +160,7 @@ struct PrototypeSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Full Game Library") {
+            Section {
                 LabeledContent(
                     "Access",
                     value: model.fullGameLibraryStore.statusDescription
@@ -174,12 +175,15 @@ struct PrototypeSettingsView: View {
                 } else {
                     Text("The two starter games keep every practice option functional. Unlock the complete offline catalog for much greater variety.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
 
                     if model.fullGameLibraryStore.canRetryAvailability {
-                        Button("Try Again") {
+                        Button {
                             Task { await model.fullGameLibraryStore.retryAvailability() }
+                        } label: {
+                            Text("Try Again")
                         }
+                        .fluencySecondaryButtonStyle()
                         .accessibilityIdentifier("retry-full-game-library")
                     } else {
                         Button {
@@ -196,18 +200,25 @@ struct PrototypeSettingsView: View {
                     }
                 }
 
-                Button("Restore Purchases") {
+                Button {
                     Task { await model.fullGameLibraryStore.restorePurchases() }
+                } label: {
+                    Text("Restore Purchases")
                 }
+                .fluencySecondaryButtonStyle()
                 .disabled(model.fullGameLibraryStore.isWorking)
                 .accessibilityIdentifier("restore-full-game-library")
+            } header: {
+                settingsSectionHeader("Full Game Library")
             }
 
-            Section("Storage") {
+            Section {
                 if model.isUsingDesignFixtures {
                     LabeledContent("Location", value: model.profileLocation.rawValue)
+                        .font(.body)
                 } else {
                     LabeledContent("Location", value: model.profileStorageDescription)
+                        .font(.body)
                     LabeledContent(
                         "Practice history",
                         value: "\(model.activeProfile.statistics.completedExerciseCount) exercises"
@@ -218,29 +229,36 @@ struct PrototypeSettingsView: View {
                     )
                     Text(model.profileStorageDetail)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                 }
+            } header: {
+                settingsSectionHeader("Storage")
             }
 
             Section {
-                Button(role: .destructive) {
+                Button {
                     isResetStatisticsConfirmationPresented = true
                 } label: {
                     if model.isResettingStatistics {
                         Label("Resetting Statistics…", systemImage: "arrow.triangle.2.circlepath")
                     } else {
                         Text("Reset Statistics…")
+                            .foregroundColor(.primary)
                     }
                 }
+                .buttonStyle(.plain)
+                .frame(minHeight: 44)
                 .disabled(!model.canResetStatistics)
                 .accessibilityIdentifier("reset-statistics-action")
-            } header: {
-                Text("Practice Data")
-            } footer: {
+
                 Text(model.resetStatisticsAvailabilityDetail)
+                    .font(.body)
+                    .foregroundStyle(.primary)
+            } header: {
+                settingsSectionHeader("Practice Data")
             }
 
-            Section("About") {
+            Section {
                 LabeledContent("Version", value: buildIdentity.canonicalDescription)
                     .accessibilityIdentifier("about-version")
 
@@ -260,6 +278,8 @@ struct PrototypeSettingsView: View {
                 NavigationLink("Privacy") {
                     PrivacySettingsView()
                 }
+            } header: {
+                settingsSectionHeader("About")
             }
 
             Section {
@@ -267,7 +287,7 @@ struct PrototypeSettingsView: View {
                     ? "No settings or profile changes are saved in this design checkpoint."
                     : "Practice choices, detailed exercise history, and recent sessions are saved after each completed exercise. There is no profile file to manage manually.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
             }
         }
         .formStyle(.grouped)
@@ -304,6 +324,13 @@ struct PrototypeSettingsView: View {
             Text(model.resetStatisticsFailureMessage ?? "No practice history was deleted.")
         }
     }
+
+    private func settingsSectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.headline)
+            .foregroundColor(.primary)
+            .accessibilityAddTraits(.isHeader)
+    }
 }
 
 private struct ThirdPartyAcknowledgementsView: View {
@@ -324,7 +351,7 @@ private struct ThirdPartyAcknowledgementsView: View {
             Section {
                 Text("Chess Notation Fluency is not affiliated with or endorsed by Lichess.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
             }
         }
         .accessibilityIdentifier("acknowledgements-root")

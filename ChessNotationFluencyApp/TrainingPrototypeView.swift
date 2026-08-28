@@ -173,14 +173,30 @@ struct TrainingPrototypeView: View {
         }
 
         ToolbarItem(placement: .principal) {
-            VStack(spacing: 1) {
-                Text(model.liveProgressTitle ?? "Move \(fixture.exerciseNumber) of \(fixture.exerciseCount)")
-                    .font(.headline)
-                Text(model.liveProgressSubtitle
-                    ?? "\(fixture.phase.rawValue) · \(fixture.perspective.rawValue)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            let title = model.liveProgressTitle
+                ?? "Move \(fixture.exerciseNumber) of \(fixture.exerciseCount)"
+            let subtitle = model.liveProgressSubtitle
+                ?? "\(fixture.phase.rawValue) · \(fixture.perspective.rawValue)"
+
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    Text(title)
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    VStack(spacing: 1) {
+                        Text(title)
+                            .font(.headline)
+                        Text(subtitle)
+                            .font(.caption)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(title)
+            .accessibilityValue(subtitle)
         }
 
         ToolbarItem(placement: .primaryAction) {
@@ -405,9 +421,12 @@ struct TrainingPrototypeView: View {
                 model.submitBoardAttempt(attempt)
             }
             .frame(width: side, height: side)
-            .accessibilityElement(children: isBoardInput ? .contain : .ignore)
-            .accessibilityLabel(fixture.boardAccessibilityLabel)
-            .accessibilityIdentifier("training-board")
+            .modifier(
+                TrainingBoardAccessibilityModifier(
+                    isBoardInput: isBoardInput,
+                    summary: fixture.boardAccessibilityLabel
+                )
+            )
     }
 
     private func configureBoard() {
@@ -439,6 +458,30 @@ struct TrainingPrototypeView: View {
               !model.liveExerciseAnswerWasRevealed
         else { return }
         AccessibilityNotification.Announcement("Correct").post()
+    }
+}
+
+private struct TrainingBoardAccessibilityModifier: ViewModifier {
+    let isBoardInput: Bool
+    let summary: String
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isBoardInput {
+            // ChessBoardView owns the interactive square controls. Never add
+            // a full-frame accessibility element around an interactive board:
+            // direct-touch exploration must resolve to the spatial square at
+            // the user's finger, regardless of when VoiceOver was enabled.
+            content
+        } else {
+            // A playback-only board is intentionally summarized as one item;
+            // traversing all 64 inert squares would add noise without an
+            // available board action.
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(summary)
+                .accessibilityIdentifier("training-board")
+        }
     }
 }
 
@@ -874,7 +917,7 @@ private struct ExercisePanel: View {
                 Label("Check Answer", systemImage: "checkmark")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .fluencyProminentButtonStyle()
             .controlSize(.large)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Check Answer")
@@ -916,7 +959,7 @@ private struct ExercisePanel: View {
                 Label("Check Answer", systemImage: "checkmark")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .fluencyProminentButtonStyle()
             .controlSize(.large)
             .disabled(model.isReplayingLiveMove)
             .accessibilityIdentifier("check-answer")
@@ -954,7 +997,7 @@ private struct ExercisePanel: View {
             Label(title, systemImage: symbol)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .fluencyProminentButtonStyle()
         .tint(tint)
         .controlSize(.large)
         .keyboardShortcut(.defaultAction)
@@ -1413,7 +1456,7 @@ private struct PausePracticeView: View {
                 Text("Resume Practice")
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .fluencyProminentButtonStyle()
             .controlSize(.large)
             .accessibilityIdentifier("resume-practice")
 

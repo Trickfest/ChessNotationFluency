@@ -91,12 +91,18 @@ starting system, not a ban on context-specific native spacing.
   shadows or decorative glass.
 - Thin material is limited to the temporary fixture badge. Under the actual
   Reduce Transparency setting, the badge uses an opaque secondary background.
+- Prominent and secondary actions use adaptive high-contrast fills and explicit
+  foreground roles. Disabled, selected, correct, incorrect, and revealed states
+  retain a text, symbol, border, value, or selection trait, so color is never
+  the only carrier of meaning.
 
 ### Symbols, Board, And Chess Language
 
 - SF Symbols identify standard actions and destinations.
 - Decorative symbols are hidden from accessibility when adjacent text already
   communicates their meaning.
+- Section titles expose heading traits. Compound metrics and choices expose one
+  concise label/value pair rather than reading decorative subviews separately.
 - The training fixture uses the shared `ChessUI` board rather than recreating a
   board in the app.
 - The board remains square and keeps the selected player at the bottom.
@@ -123,6 +129,8 @@ starting system, not a ban on context-specific native spacing.
   followed by a short perceptible hold and automatic advancement. It does not
   repeat the SAN, instruct experienced learners to continue, or require another
   tap. VoiceOver receives a longer hold and an explicit `Correct` announcement.
+- Reduce Motion suppresses app-authored movement transitions while preserving
+  state changes, text, symbols, and the timing needed to understand feedback.
 - Incorrect SAN keeps the answer editable and shows one compact `Incorrect`
   treatment with only the most useful targeted diagnostic. It never advances
   the exercise; once corrected, the answer uses the same brief `Correct` cue
@@ -204,6 +212,12 @@ side-by-side stage, a short-wide stage, or a deliberate answer presentation.
 The last option is an intentional accessibility and extreme-geometry behavior,
 not permission to return to an internally scrolling or dynamically shrinking
 main stage.
+
+At accessibility Dynamic Type sizes, nonessential toolbar prose may collapse
+to a concise combined accessibility value and recovery labels may remain
+icon-only visually while retaining full labels and hints. Browsing forms may
+scroll normally; the active training task never hides an essential action
+behind vertical scrolling.
 
 ### Copy
 

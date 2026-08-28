@@ -9,6 +9,11 @@ enum FluencyDesign {
     static let largeRadius: CGFloat = 26
 
     static let accent = Color.teal
+    /// A deliberately darker teal for controls that place white text over the
+    /// accent. The ordinary accent remains brighter for symbols and links on
+    /// dark backgrounds.
+    static let prominentActionTint = Color(red: 0, green: 0.32, blue: 0.35)
+    static let secondaryActionTint = Color(red: 0.16, green: 0.24, blue: 0.26)
 }
 
 struct FluencyPageHeader: View {
@@ -27,18 +32,19 @@ struct FluencyPageHeader: View {
             if let eyebrow {
                 Text(eyebrow.uppercased())
                     .font(.caption.weight(.semibold))
-                    .tracking(0.8)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Text(title)
                 .font(.largeTitle.weight(.bold))
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
             if !detail.isEmpty {
                 Text(detail)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -59,6 +65,9 @@ struct FluencySection<Content: View>: View {
             if let title {
                 Text(title)
                     .font(.headline)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
             content
         }
@@ -82,9 +91,12 @@ struct FluencyMetric: View {
                 .monospacedDigit()
             Text(label)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
     }
 }
 
@@ -142,6 +154,7 @@ struct PrimaryActionLabel: View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
                 .font(.title3.weight(.semibold))
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -149,8 +162,7 @@ struct PrimaryActionLabel: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(.subheadline)
-                        .opacity(0.82)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -158,9 +170,38 @@ struct PrimaryActionLabel: View {
 
             Image(systemName: "arrow.right")
                 .font(.body.weight(.semibold))
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 8)
+        .foregroundStyle(.white)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(subtitle ?? "")
+    }
+}
+
+extension View {
+    func fluencyProminentButtonStyle() -> some View {
+        buttonStyle(.borderedProminent)
+            .tint(FluencyDesign.prominentActionTint)
+            .controlSize(.large)
+            .frame(minHeight: 44)
+    }
+
+    func fluencySecondaryButtonStyle() -> some View {
+        modifier(FluencySecondaryButtonStyleModifier())
+    }
+}
+
+private struct FluencySecondaryButtonStyleModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(.borderedProminent)
+            .tint(FluencyDesign.secondaryActionTint)
+            .foregroundStyle(.white)
+            .controlSize(.large)
+            .frame(minHeight: 44)
     }
 }
 

@@ -9,6 +9,8 @@ import SwiftUI
 /// tall.
 struct FixedSANResponseKeypad: View {
     @Bindable var model: FluencyPrototypeModel
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var primaryTitle = "Check Answer"
     var primarySystemImage = "checkmark"
@@ -111,12 +113,17 @@ struct FixedSANResponseKeypad: View {
     private func keypadButton(for cell: FixedSANKeypadCell) -> some View {
         if cell.action == .submit {
             baseButton(for: cell)
-                .buttonStyle(.borderedProminent)
+                .fluencyProminentButtonStyle()
                 .tint(primaryTint)
         } else {
             baseButton(for: cell)
                 .buttonStyle(.bordered)
+                .tint(accessibleSecondaryTint)
         }
+    }
+
+    private var accessibleSecondaryTint: Color {
+        colorScheme == .dark ? FluencyDesign.accent : FluencyDesign.prominentActionTint
     }
 
     private func baseButton(for cell: FixedSANKeypadCell) -> some View {
@@ -141,10 +148,15 @@ struct FixedSANResponseKeypad: View {
     @ViewBuilder
     private func keyLabel(for cell: FixedSANKeypadCell) -> some View {
         if cell.action == .submit {
-            Label(primaryTitle, systemImage: primarySystemImage)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.72)
+            if dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: primarySystemImage)
+                    .font(.headline.weight(.semibold))
+            } else {
+                Label(primaryTitle, systemImage: primarySystemImage)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+            }
         } else if let systemImage = cell.systemImage {
             Image(systemName: systemImage)
                 .font(.body.weight(.medium))

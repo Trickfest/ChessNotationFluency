@@ -7,6 +7,7 @@ import SwiftUI
 /// rendered as `?`; the underlying SAN never enters this view or its
 /// accessibility representation.
 struct TrainingMoveStrip: View {
+    @Environment(\.colorScheme) private var colorScheme
     private static let groupSpacing: CGFloat = 12
     private static let moveSpacing: CGFloat = 5
     private static let groupHorizontalPadding: CGFloat = 8
@@ -95,7 +96,7 @@ struct TrainingMoveStrip: View {
         HStack(alignment: .firstTextBaseline, spacing: Self.moveSpacing) {
             Text("\(row.moveNumber).")
                 .font(.callout.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: true, vertical: false)
 
             moveCell(
@@ -127,11 +128,11 @@ struct TrainingMoveStrip: View {
             .frame(minWidth: 25, minHeight: 28, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 6)
-                    .fill(isActive ? Color.accentColor.opacity(0.16) : Color.clear)
+                    .fill(isActive ? accessibleActiveTint.opacity(0.16) : Color.clear)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 6)
-                    .stroke(isActive ? Color.accentColor.opacity(0.28) : Color.clear, lineWidth: 1)
+                    .stroke(isActive ? accessibleActiveTint.opacity(0.45) : Color.clear, lineWidth: 1)
             }
             .fixedSize(horizontal: true, vertical: false)
             .accessibilityIdentifier("training-move-strip-\(moveNumber)-\(side)")
@@ -139,12 +140,16 @@ struct TrainingMoveStrip: View {
 
     private func cellForegroundStyle(hasMove: Bool, isActive: Bool) -> AnyShapeStyle {
         if isActive {
-            AnyShapeStyle(.tint)
+            AnyShapeStyle(accessibleActiveTint)
         } else if hasMove {
             AnyShapeStyle(.primary)
         } else {
-            AnyShapeStyle(.tertiary)
+            AnyShapeStyle(.primary)
         }
+    }
+
+    private var accessibleActiveTint: Color {
+        colorScheme == .dark ? FluencyDesign.accent : FluencyDesign.prominentActionTint
     }
 
     private var accessibilityValue: String {

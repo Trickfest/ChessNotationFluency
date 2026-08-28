@@ -249,6 +249,7 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var presentationDelay: Duration = .milliseconds(425)
     @ObservationIgnored private var correctAdvanceDelayOverride: Duration?
     @ObservationIgnored private var isVoiceOverEnabled = false
+    @ObservationIgnored private var forcedVoiceOverEnabled: Bool?
     @ObservationIgnored private var liveSessionGeneration: UInt64 = 0
     @ObservationIgnored private var currentSessionSeed: UInt64 = 0x434E_4601
     @ObservationIgnored private var activeProfileSessionContext: FluencyProfileSessionContext?
@@ -862,8 +863,9 @@ final class FluencyPrototypeModel {
     /// VoiceOver receives a longer hold so its announcement is not immediately
     /// displaced by the next exercise.
     func automaticCorrectAdvanceAccessibilityChanged(isVoiceOverEnabled: Bool) {
-        guard self.isVoiceOverEnabled != isVoiceOverEnabled else { return }
-        self.isVoiceOverEnabled = isVoiceOverEnabled
+        let effectiveValue = forcedVoiceOverEnabled ?? isVoiceOverEnabled
+        guard self.isVoiceOverEnabled != effectiveValue else { return }
+        self.isVoiceOverEnabled = effectiveValue
         if liveExerciseWasAnsweredCorrectly {
             scheduleAutomaticCorrectAdvanceIfNeeded()
         }
@@ -1136,6 +1138,10 @@ final class FluencyPrototypeModel {
             forcedPhysicalKeyboardAvailability = false
         }
         forcedKeypadShown = arguments.contains("-functionalKeypadShown")
+        if arguments.contains("-functionalVoiceOverEnabled") {
+            forcedVoiceOverEnabled = true
+            isVoiceOverEnabled = true
+        }
         if let delay = Self.argumentValue(after: "-functionalPresentationDelay", in: arguments)
             .flatMap(Double.init) {
             presentationDelay = .milliseconds(Int64(max(0, delay) * 1_000))
@@ -1783,7 +1789,7 @@ final class FluencyPrototypeModel {
         let generation = liveSessionGeneration
         let completedResultCount = engine.results.count
         let delay = correctAdvanceDelayOverride
-            ?? (isVoiceOverEnabled ? .milliseconds(1_200) : .milliseconds(600))
+            ?? (isVoiceOverEnabled ? .milliseconds(1_800) : .milliseconds(600))
 
         correctAdvanceTask = Task { @MainActor [weak self] in
             do {

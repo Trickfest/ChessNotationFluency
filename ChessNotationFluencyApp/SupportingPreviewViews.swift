@@ -1,4 +1,5 @@
 import ChessNotationFluencyCore
+import Accessibility
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -178,7 +179,7 @@ struct ProgressPreviewView: View {
                         Text(model.isUsingDesignFixtures
                             ? "A three-move session is enough to begin building fluency."
                             : "A three-round session is enough to begin building fluency.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -192,7 +193,7 @@ struct ProgressPreviewView: View {
                             symbol: "play.fill"
                         )
                     }
-                    .buttonStyle(.borderedProminent)
+                    .fluencyProminentButtonStyle()
                     .controlSize(.large)
                     .accessibilityIdentifier("progress-empty-quick-practice")
                 }
@@ -241,7 +242,7 @@ struct ProgressPreviewView: View {
                 FluencySection("Mistake patterns") {
                     if liveErrorBreakdowns.isEmpty {
                         Text("No mistake patterns recorded yet")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     } else {
                         VStack(spacing: 0) {
                             ForEach(Array(liveErrorBreakdowns.enumerated()), id: \.element.category) { index, item in
@@ -278,7 +279,7 @@ struct ProgressPreviewView: View {
             systemImage: model.profileLocation == .iCloud ? "icloud" : "internaldrive"
         )
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.primary)
         .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityLabel("Design fixture. Sample history stored in \(model.profileLocation.rawValue).")
     }
@@ -291,7 +292,7 @@ struct ProgressPreviewView: View {
             systemImage: model.profileStoragePlacement == .iCloud ? "icloud" : "internaldrive"
         )
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.primary)
         .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityIdentifier("progress-profile-boundary")
     }
@@ -323,7 +324,7 @@ private struct ProgressBreakdownList: View {
                             .font(.headline)
                         Text(item.result)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -460,7 +461,7 @@ private struct AdaptiveProgressSessionRow: View {
                 .font(.headline)
             Text(session.description)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
         }
     }
 
@@ -577,7 +578,7 @@ struct LibraryPreviewView: View {
         .modifier(
             DebouncedLibrarySearchModifier(
                 searchText: $searchText,
-                prompt: "Players, opening, or game number"
+                prompt: "Search games"
             )
         )
         .onChange(of: model.fullGameLibraryStore.entitlement) { _, _ in
@@ -895,7 +896,7 @@ struct LibraryPreviewView: View {
         } label: {
             Label("Import PGN…", systemImage: "square.and.arrow.down")
         }
-        .buttonStyle(.bordered)
+        .fluencySecondaryButtonStyle()
         .disabled(!model.isPGNImportUnlocked)
         .help(model.pgnImportAvailabilityDescription)
         .accessibilityHint(model.pgnImportAvailabilityDescription)
@@ -905,7 +906,7 @@ struct LibraryPreviewView: View {
     private var fixtureCatalogNote: some View {
         Text("Game names and coverage labels are design fixtures, not the selected v1 catalog.")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.primary)
     }
 
     private var catalogNote: some View {
@@ -914,7 +915,7 @@ struct LibraryPreviewView: View {
             systemImage: "checkmark.seal"
         )
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.primary)
         .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityIdentifier("library-catalog-count")
     }
@@ -927,13 +928,13 @@ struct LibraryPreviewView: View {
                     .font(.headline)
                 Text("Unlock the complete offline Full Game Library. Every practice feature already works with the two starter games.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 if model.fullGameLibraryStore.canRetryAvailability {
                     Button("Try Again") {
                         Task { await model.fullGameLibraryStore.retryAvailability() }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .fluencyProminentButtonStyle()
                     .accessibilityIdentifier("library-retry-full-game-library")
                 } else {
                     Button {
@@ -945,7 +946,7 @@ struct LibraryPreviewView: View {
                             Text("Unlock Full Game Library")
                         }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .fluencyProminentButtonStyle()
                     .disabled(!model.fullGameLibraryStore.canPurchase)
                     .accessibilityIdentifier("library-purchase-full-game-library")
                 }
@@ -1039,11 +1040,11 @@ private struct CatalogGameRow: View {
                     .foregroundStyle(.primary)
                 Text("\(game.result) · \(game.date)")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(phaseSummary)
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.primary)
             }
 
             Spacer(minLength: 8)
@@ -1091,7 +1092,7 @@ private struct GameFixtureRow: View {
                     .foregroundStyle(.primary)
                 Text("\(game.result) · \(game.coverage)")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -1293,7 +1294,7 @@ struct GameInfoPreviewView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let catalogGame {
                     Text(catalogPhaseDescription(catalogGame))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -1302,7 +1303,7 @@ struct GameInfoPreviewView: View {
                 Section {
                     Text("All metadata on this screen is a design fixture.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                 }
             }
         }
@@ -1325,7 +1326,7 @@ struct GameInfoPreviewView: View {
                         symbol: "play.fill"
                     )
                 }
-                .buttonStyle(.borderedProminent)
+                .fluencyProminentButtonStyle()
                 .controlSize(.large)
                 .accessibilityIdentifier("practice-this-game")
 
@@ -1376,6 +1377,7 @@ struct GameInfoPreviewView: View {
 struct ImportPGNView: View {
     @Bindable var model: FluencyPrototypeModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
     @State private var pgnText = ""
     @State private var isFileImporterPresented = false
 
@@ -1401,7 +1403,7 @@ struct ImportPGNView: View {
                             .accessibilityIdentifier("import-pgn-title")
                         Text("Paste one or more games, or choose a PGN file. Each game is validated before it is saved.")
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -1428,7 +1430,7 @@ struct ImportPGNView: View {
                                 Button("Choose PGN File…") {
                                     isFileImporterPresented = true
                                 }
-                                .buttonStyle(.bordered)
+                                .fluencySecondaryButtonStyle()
                                 .accessibilityIdentifier("choose-pgn-file")
 
                                 Spacer()
@@ -1441,7 +1443,7 @@ struct ImportPGNView: View {
                                         }
                                     }
                                 }
-                                .buttonStyle(.borderedProminent)
+                                .fluencyProminentButtonStyle()
                                 .disabled(
                                     pgnText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                         || model.pgnImportStatus == .importing
@@ -1455,7 +1457,7 @@ struct ImportPGNView: View {
 
                     Text("Imported games are private, survive Reset Statistics, and synchronize across your devices through the app’s iCloud storage.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1476,7 +1478,7 @@ struct ImportPGNView: View {
                             .frame(minWidth: 36, minHeight: 30)
                         #endif
                     }
-                    .buttonStyle(.borderedProminent)
+                    .fluencyProminentButtonStyle()
                     .accessibilityLabel("Done")
                     .accessibilityIdentifier("import-pgn-close")
                 }
@@ -1509,6 +1511,12 @@ struct ImportPGNView: View {
             }
         }
         .accessibilityIdentifier("import-pgn-sheet")
+        .onChange(of: model.pgnImportStatus) { _, status in
+            guard isVoiceOverEnabled,
+                  let message = importAnnouncement(for: status)
+            else { return }
+            AccessibilityNotification.Announcement(message).post()
+        }
     }
 
     @ViewBuilder
@@ -1522,18 +1530,32 @@ struct ImportPGNView: View {
                 Text("Validating and saving…")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
             .accessibilityIdentifier("import-pgn-status")
         case let .succeeded(addedCount, duplicateCount):
             Label(successMessage(addedCount: addedCount, duplicateCount: duplicateCount), systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+                .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("import-pgn-status")
         case let .failed(message):
             Label(message, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.red)
+                .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("import-pgn-status")
+        }
+    }
+
+    private func importAnnouncement(for status: PGNImportStatus) -> String? {
+        switch status {
+        case .idle, .importing:
+            nil
+        case let .succeeded(addedCount, duplicateCount):
+            successMessage(addedCount: addedCount, duplicateCount: duplicateCount)
+        case let .failed(message):
+            "Import failed. \(message)"
         }
     }
 

@@ -46,7 +46,7 @@ struct PrototypeOnboardingView: View {
             } label: {
                 PrimaryActionLabel("Start Practicing", symbol: "arrow.right")
             }
-            .buttonStyle(.borderedProminent)
+            .fluencyProminentButtonStyle()
             .controlSize(.large)
             .frame(maxWidth: 520)
             .accessibilityIdentifier("onboarding-continue")

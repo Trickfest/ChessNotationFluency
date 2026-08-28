@@ -40,6 +40,9 @@ struct BrowsingShellView: View {
                             Button("Done") {
                                 model.isMobileSettingsPresented = false
                             }
+                            .buttonStyle(.plain)
+                            .foregroundColor(.primary)
+                            .frame(minWidth: 44, minHeight: 44)
                         }
                     }
             }
@@ -97,12 +100,14 @@ struct BrowsingShellView: View {
                 Section {
                     ForEach(FluencyDestination.allCases.filter { $0 != .settings }) { destination in
                         Label(destination.title, systemImage: destination.symbol)
+                            .foregroundStyle(.primary)
                             .tag(destination)
                     }
                 }
 
                 Section {
                     Label(FluencyDestination.settings.title, systemImage: FluencyDestination.settings.symbol)
+                        .foregroundStyle(.primary)
                         .tag(FluencyDestination.settings)
                 }
             }

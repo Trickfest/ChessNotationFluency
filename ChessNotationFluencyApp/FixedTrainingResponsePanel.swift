@@ -17,6 +17,7 @@ struct FixedTrainingResponsePanel: View {
     let isSANHardwareCaptureFocused: FocusState<Bool>.Binding
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     @State private var isCompactFeedbackPresented = false
     @State private var editableSAN = ""
@@ -171,12 +172,12 @@ struct FixedTrainingResponsePanel: View {
                             : "keyboard"
                     )
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(accessibleSecondaryTint)
                     .frame(width: 44, height: 44)
-                    .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
+                    .background(accessibleSecondaryTint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
                     .overlay {
                         RoundedRectangle(cornerRadius: 9)
-                            .stroke(.tint.opacity(0.35), lineWidth: 1)
+                            .stroke(accessibleSecondaryTint.opacity(0.5), lineWidth: 1)
                     }
                     .contentShape(Rectangle())
                 }
@@ -341,12 +342,12 @@ struct FixedTrainingResponsePanel: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.tint)
+                .foregroundStyle(accessibleSecondaryTint)
                 .frame(width: 44, height: 44)
-                .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
+                .background(accessibleSecondaryTint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
                 .overlay {
                     RoundedRectangle(cornerRadius: 9)
-                        .stroke(.tint.opacity(0.35), lineWidth: 1)
+                        .stroke(accessibleSecondaryTint.opacity(0.5), lineWidth: 1)
                 }
         }
         .buttonStyle(.plain)
@@ -417,15 +418,22 @@ struct FixedTrainingResponsePanel: View {
     }
 
     private func hardwarePrimaryButton(identifier: String) -> some View {
-        Button(
-            keypadPrimary.title,
-            systemImage: keypadPrimary.symbol,
-            action: keypadPrimary.action ?? {}
-        )
-        .buttonStyle(.borderedProminent)
+        Button(action: keypadPrimary.action ?? {}) {
+            if dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: keypadPrimary.symbol)
+                    .font(.headline.weight(.semibold))
+            } else {
+                Label(keypadPrimary.title, systemImage: keypadPrimary.symbol)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+            }
+        }
+        .fluencyProminentButtonStyle()
         .tint(keypadPrimary.tint)
         .controlSize(.large)
+        .frame(maxWidth: .infinity, minHeight: 44)
         .disabled(keypadPrimary.isDisabled)
+        .accessibilityLabel(keypadPrimary.title)
         .accessibilityIdentifier(identifier)
     }
 
@@ -448,13 +456,13 @@ struct FixedTrainingResponsePanel: View {
             manualContinuationButton
         } else if !model.isLiveTrainingSession, model.trainingState == .orientation {
             Button("Show My Move", systemImage: "arrow.right", action: model.continueFixture)
-                .buttonStyle(.borderedProminent)
+                .fluencyProminentButtonStyle()
                 .controlSize(.large)
                 .accessibilityIdentifier("training-primary-action")
         } else if !model.isLiveTrainingSession,
                   model.trainingState == .wrongMove || model.trainingState == .illegalMove {
             Button("Try Again", systemImage: "arrow.clockwise", action: model.retryFixture)
-                .buttonStyle(.borderedProminent)
+                .fluencyProminentButtonStyle()
                 .controlSize(.large)
                 .accessibilityIdentifier("training-primary-action")
         } else if model.isLiveBoardInputEnabled || isFixtureBoardInput {
@@ -505,6 +513,10 @@ struct FixedTrainingResponsePanel: View {
         return model.isKeypadVisible
             || model.trainingState == .keypadWhiteMiddlegame
             || model.trainingState == .keypadBlackMiddlegame
+    }
+
+    private var accessibleSecondaryTint: Color {
+        colorScheme == .dark ? FluencyDesign.accent : FluencyDesign.prominentActionTint
     }
 
     private var shouldUseEditableTextField: Bool {

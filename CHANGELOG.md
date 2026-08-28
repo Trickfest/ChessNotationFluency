@@ -6,6 +6,22 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Implemented the Step 24 accessibility candidate across the integrated app.
+  Semantic labels, values, hints, heading traits, selected-state descriptions,
+  color-independent feedback, adaptive button contrast, Dynamic Type layouts,
+  reduced-motion behavior, touch targets, physical-keyboard controls, and
+  VoiceOver's announced longer `Correct` dwell now share an explicit contract.
+  Read & Play never places a full-frame accessibility container around an
+  interactive board and instead exposes the reusable board's native spatial
+  square controls directly to touch exploration. Hands-on review on a physical
+  iPhone then used VoiceOver to announce squares, select source and destination
+  controls, make repeated moves, and complete a full three-round Read & Play
+  exercise.
+  Focused iPhone and iPad system audits and appearance/layout checks pass;
+  deterministic Mac large-text, keyboard, geometry, Settings, and VoiceOver-
+  dwell checks pass. XCTest's noisy macOS SwiftUI system-audit-only cases are
+  explicit skips and are covered by the pending hands-on checklist instead.
+
 - Implemented Step 23 personal PGN import as a Full Game Library feature. The
   app accepts pasted text or a selected `.pgn` file, validates and replays every
   standard-position mainline through `ChessCore`, skips content-identical

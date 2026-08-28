@@ -96,7 +96,7 @@ struct ProfileUnavailableView: View {
                         } label: {
                             PrimaryActionLabel("Retry", symbol: "arrow.clockwise")
                         }
-                        .buttonStyle(.borderedProminent)
+                        .fluencyProminentButtonStyle()
                         .controlSize(.large)
                         .accessibilityHint("Retries the automatic profile check")
                         .accessibilityIdentifier("profile-retry")
