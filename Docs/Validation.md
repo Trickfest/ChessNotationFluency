@@ -765,8 +765,7 @@ removed from `main`, preserving the established SAN typing and app-keypad
 implementation. The exact unverified experiment remains available at
 `branch/ipad-full-keyboard-access-tab-order-experiment-2026-08-30` commit
 `6f51fec` for retesting on a future iPadOS release. Physical-iPad response-bar
-Tab traversal is an accepted deferred limitation; pointer/hover review also
-remains open.
+Tab traversal is an accepted deferred limitation.
 
 The clean rollback received focused automated coverage on August 30. Three
 iPad Pro 13-inch (M5) simulator cases passed: the established physical-keyboard
@@ -782,6 +781,11 @@ hardware-keyboard SAN entry and Return, keypad toggling with partial-answer
 preservation, touch-only keypad entry, and the equivalent Mac keyboard/keypad
 flow all passed. The rollback is therefore accepted; only the separately
 documented iPad Full Keyboard Access Tab limitation remains deferred.
+The final pointer/hover review also passed on physical iPad and Mac. iPad showed
+its standard hover feedback, while Mac controls behaved according to native
+platform conventions without requiring universal hover animation or implying
+unavailable actions. The user accepted the complete Step 24 hands-on checklist
+on August 30, 2026.
 
 The iPad system audits intentionally run serially. XCTest can retain a stale
 selected-row width for native `NavigationSplitView` sidebar labels when these
@@ -794,12 +798,11 @@ for system-owned hierarchy nodes, including unknown roles, missing descriptions,
 and parent/child mismatches. The five system-audit-only Mac cases are explicit
 skips rather than ignored failures. Mac VoiceOver, appearance, contrast, and
 Full Keyboard Access now have hands-on approval. Physical-iPad response-bar
-keyboard navigation is deferred. Pointer/hover behavior is the only remaining
-hands-on exit evidence.
+keyboard navigation is deferred and accepted as a known limitation.
 
 Use `Step24AccessibilityChecklist.md` for the complete three-platform review.
-Step 24 remains open until the user accepts that checklist. Step 25 still owns
-the complete cross-platform automated gate.
+The user accepted that checklist on August 30, 2026, completing Step 24. Step 25
+now owns the complete cross-platform automated gate.
 
 ## Debug Design Fixtures
 

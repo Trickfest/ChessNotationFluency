@@ -267,6 +267,12 @@ and [Mac text-size compatibility](https://support.apple.com/guide/mac-help/mchld
 3. On iPad and Mac, inspect pointer and hover feedback for buttons, Library
    rows, recovery controls, and the board. Confirm the pointer does not imply an
    unavailable action.
+
+   **Hands-on result, August 30, 2026:** Passed on physical iPad and Mac. iPad
+   showed its standard pointer hover feedback. Mac behavior matched native
+   platform expectations: controls remained accurate and usable without
+   requiring an iPad-style universal hover animation, and no pointer treatment
+   implied an unavailable action.
 4. Use Full Keyboard Access or Switch Control on a representative touch device
    to reach the primary action, answer controls, Replay, Reveal, pause, and exit.
 
@@ -277,6 +283,8 @@ and [Mac text-size compatibility](https://support.apple.com/guide/mac-help/mchld
 
 ## Exit
 
-Step 24 is complete only after the user accepts this hands-on visual and
-accessibility review. Release-only confirmation that the Debug design-fixture
-brush is absent remains part of the later release gate.
+**Accepted August 30, 2026:** The user completed and approved this hands-on
+visual and accessibility review. Step 24 is complete, with the physical-iPad
+Full Keyboard Access Tab limitation explicitly accepted and deferred as noted
+above. Release-only confirmation that the Debug design-fixture brush is absent
+remains part of the later release gate.

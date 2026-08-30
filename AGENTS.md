@@ -71,8 +71,9 @@ unverified response-bar experiment is preserved at
 the user physically verified iPad hardware-keyboard SAN entry and Return,
 keypad toggling with buffer preservation, touch-only keypad entry, and the
 equivalent Mac keyboard/keypad flow after the rollback. The iPad Tab limitation
-remains an accepted deferral. Pointer/hover review is the only remaining Step 24
-hands-on item, so the step is not yet complete.
+remains an accepted deferral. Pointer/hover behavior then passed hands-on iPad
+and Mac review, and the user approved Step 24 as complete on August 30, 2026.
+Step 25 is the next milestone and owns the complete automated validation gate.
 
 ## Approved Design Contract
 
