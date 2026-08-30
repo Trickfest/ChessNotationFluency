@@ -111,9 +111,13 @@ gestures before reviewing the app.
 
 **Text, appearance, and motion**
 
-1. Open **System Settings > Accessibility > Display > Text size** and increase
-   the preferred reading size for the large-text review. Record the original
-   slider position and restore it afterward.
+1. macOS's **System Settings > Accessibility > Display > Text size** preference
+   affects compatible apps and system features, but it does not automatically
+   resize this app's SwiftUI-owned content. It is therefore expected that the
+   native sidebar can change while most app content remains unchanged. The
+   injected large-text fixture and focused Mac UI test provide the app-content
+   layout evidence; do not treat an unchanged content area under the system
+   preference as a failure.
 2. **Increase contrast** and **Reduce transparency** are in **System Settings >
    Accessibility > Display**. Restore their original values after the review.
 3. **Reduce motion** is in **System Settings > Accessibility > Motion**. Restore
@@ -137,7 +141,8 @@ Apple's current reference instructions are available for
 [Accessibility Shortcut on iPhone](https://support.apple.com/guide/iphone/iph3e2e31a5/ios),
 [Full Keyboard Access on iPad](https://support.apple.com/guide/ipad/ipad5f765d6f/ipados),
 [VoiceOver on Mac](https://support.apple.com/guide/voiceover/turn-voiceover-on-or-off-vo2682/mac),
-and [Full Keyboard Access on Mac](https://support.apple.com/guide/mac-help/mchlc06d1059/mac).
+[Full Keyboard Access on Mac](https://support.apple.com/guide/mac-help/mchlc06d1059/mac),
+and [Mac text-size compatibility](https://support.apple.com/guide/mac-help/mchld786f2cd/mac).
 
 ### VoiceOver
 
@@ -203,28 +208,72 @@ and [Full Keyboard Access on Mac](https://support.apple.com/guide/mac-help/mchlc
 
 ### Text, Appearance, And Motion
 
-1. Review the main surfaces at Accessibility 3 Dynamic Type. Confirm text is
-   readable without clipping and ordinary browsing screens remain scrollable.
-2. Review Light and Dark Mode with Increase Contrast and Reduce Transparency.
-   Confirm selection, success, error, reveal, and disabled states remain clear.
-3. Enable Reduce Motion and repeat a short practice session. Confirm task
+1. On iPhone and iPad, review the main surfaces at Accessibility 3 Dynamic
+   Type. Confirm text is readable without clipping and ordinary browsing
+   screens remain scrollable. On Mac, rely on the injected large-text fixture
+   and focused UI test described above because the system Text Size preference
+   does not automatically resize this app's SwiftUI-owned content.
+
+   **Hands-on result, August 29, 2026:** Passed on a physical iPhone and iPad
+   Pro. The user increased text into the accessibility range and found the app
+   readable and correctly laid out on both platforms. The Mac system preference
+   changed the system-owned sidebar but not most app-owned text, which is
+   expected platform behavior rather than a failed app check.
+2. Review Light and Dark Mode on iPhone, iPad, and Mac.
+
+   **Hands-on result, August 29, 2026:** Passed on all three platforms.
+3. Enable Increase Contrast and Reduce Transparency. Confirm selection,
+   success, error, reveal, and disabled states remain clear.
+
+   **Hands-on result, August 29, 2026:** Passed on iPhone, iPad, and Mac.
+4. Enable Reduce Motion and repeat a short practice session. Confirm task
    changes remain understandable without depending on motion.
-4. Confirm no status depends on color alone; text, symbols, borders, and
+
+   **Hands-on result, August 29, 2026:** Passed.
+5. Confirm no status depends on color alone; text, symbols, borders, and
    selection traits carry the same meaning.
+
+   **Hands-on result, August 29, 2026:** Passed as part of the contrast and
+   appearance review.
 
 ### Interaction
 
 1. On iPhone and iPad, confirm every essential control has a comfortable touch
    target, all multiple-choice answers are reachable, and the app SAN keypad
    remains operable in both orientations.
+
+   **Hands-on result, August 29, 2026:** Passed on iPhone and iPad.
 2. With an attached iPad keyboard and on Mac, use Tab or standard keyboard
    navigation where the platform provides it. Type SAN, press Return to check,
    show and hide the app keypad, and confirm the partial answer is preserved.
+
+   **Hands-on result, August 29, 2026:** Passed on Mac after Full Keyboard
+   Access was enabled. On the current physical iPad, Full Keyboard Access can
+   traverse the rest of the app but skips the complete fixed response bar: SAN
+   answer, keypad toggle, Replay Move, and Reveal Move. Multiple attempted
+   SwiftUI focus corrections passed simulator structure checks but did not
+   change that physical-device behavior. The user chose to defer the limitation
+   and retain the proven SAN-input implementation. The exact unverified
+   experiment is preserved at
+   `branch/ipad-full-keyboard-access-tab-order-experiment-2026-08-30` commit
+   `6f51fec` for a future iPadOS retest.
+
+   **Post-rollback verification, August 30, 2026:** Passed on physical hardware.
+   On iPad, hardware-keyboard SAN entry and Return work, showing and hiding the
+   app keypad preserves the partial answer, and touch-only keypad entry remains
+   functional. On Mac, SAN entry and keypad toggling also work. This verifies
+   the retained input implementation without changing the deferred iPad Full
+   Keyboard Access Tab limitation.
 3. On iPad and Mac, inspect pointer and hover feedback for buttons, Library
    rows, recovery controls, and the board. Confirm the pointer does not imply an
    unavailable action.
 4. Use Full Keyboard Access or Switch Control on a representative touch device
    to reach the primary action, answer controls, Replay, Reveal, pause, and exit.
+
+   **Deferred, August 29, 2026:** Full Keyboard Access reaches ordinary iPad
+   controls but not the fixed training response bar described in item 2. This
+   remains an accepted known limitation pending a future platform retest or a
+   smaller independently proven implementation.
 
 ## Exit
 

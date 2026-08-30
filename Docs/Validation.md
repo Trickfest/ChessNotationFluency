@@ -743,7 +743,45 @@ landscape, and Accessibility 3 layouts after the change. The user then
 confirmed the corrected alignment on the physical landscape iPad Pro and signed
 off on the iPad VoiceOver verification. The user subsequently completed and
 approved a Mac VoiceOver smoke test, closing hands-on VoiceOver review across
-iPhone, iPad, and Mac. The remaining non-VoiceOver checklist items remain open.
+iPhone, iPad, and Mac.
+
+On August 29, the user approved Light and Dark Mode on iPhone, iPad, and Mac,
+approved physical-iPhone and physical-iPad Pro accessibility text-size reviews,
+and approved a short practice session with Reduce Motion enabled. The Mac
+system Text Size preference changed the system-owned sidebar but not most
+app-owned content. That is expected because the preference does not
+automatically resize this app's SwiftUI-owned content; the passing injected Mac
+large-text fixture remains the app-content layout evidence. The same hands-on
+review approved Increase Contrast and Reduce Transparency on all three
+platforms, including color-independent selection and result states, and
+approved iPhone/iPad touch targets and orientation behavior.
+
+Full Keyboard Access passed on Mac. On the current physical iPad, it traverses
+the rest of the app but skips the complete fixed response bar: SAN answer,
+keypad toggle, Replay Move, and Reveal Move. Multiple attempted SwiftUI focus
+corrections passed simulator structure checks but did not change the physical-
+device behavior. Those experimental code and test changes were therefore
+removed from `main`, preserving the established SAN typing and app-keypad
+implementation. The exact unverified experiment remains available at
+`branch/ipad-full-keyboard-access-tab-order-experiment-2026-08-30` commit
+`6f51fec` for retesting on a future iPadOS release. Physical-iPad response-bar
+Tab traversal is an accepted deferred limitation; pointer/hover review also
+remains open.
+
+The clean rollback received focused automated coverage on August 30. Three
+iPad Pro 13-inch (M5) simulator cases passed: the established physical-keyboard
+buffer/keypad transition, the touch-only app-keypad path, and the live-training
+accessibility audit. The result is
+`.build/xcode-step24-rollback-ipad/Logs/Test/Test-ChessNotationFluency-2026.08.30_09-16-29--0400.xcresult`.
+On arm64 Mac, the physical-keyboard buffer/keypad transition passed in the
+combined run. The wide-stage case initially failed before reaching Home, then
+passed when rerun alone; no app-behavior assertion failed. Its passing rerun is
+`.build/xcode-step24-rollback-mac/Logs/Test/Test-ChessNotationFluency-2026.08.30_09-21-36--0400.xcresult`.
+The user then completed the physical rollback sanity pass on August 30: iPad
+hardware-keyboard SAN entry and Return, keypad toggling with partial-answer
+preservation, touch-only keypad entry, and the equivalent Mac keyboard/keypad
+flow all passed. The rollback is therefore accepted; only the separately
+documented iPad Full Keyboard Access Tab limitation remains deferred.
 
 The iPad system audits intentionally run serially. XCTest can retain a stale
 selected-row width for native `NavigationSplitView` sidebar labels when these
@@ -754,9 +792,10 @@ the app-owned page headings and content.
 XCTest's macOS SwiftUI accessibility audit reports platform false positives
 for system-owned hierarchy nodes, including unknown roles, missing descriptions,
 and parent/child mismatches. The five system-audit-only Mac cases are explicit
-skips rather than ignored failures. Mac VoiceOver now has hands-on approval;
-appearance, pointer, and keyboard/switch behavior remain required hands-on exit
-evidence.
+skips rather than ignored failures. Mac VoiceOver, appearance, contrast, and
+Full Keyboard Access now have hands-on approval. Physical-iPad response-bar
+keyboard navigation is deferred. Pointer/hover behavior is the only remaining
+hands-on exit evidence.
 
 Use `Step24AccessibilityChecklist.md` for the complete three-platform review.
 Step 24 remains open until the user accepts that checklist. Step 25 still owns

@@ -60,9 +60,19 @@ integration, deletion, and an Imported Library scope. Focused core tests and
 Mac/iPhone/iPad builds pass; the user completed hands-on review and approved
 Step 23 on August 24, 2026. Step 24 accessibility implementation and focused
 iPhone, iPad, and Mac validation are complete. Hands-on VoiceOver review is
-approved across all three platforms. The final appearance, motion,
-keyboard/switch, pointer, and hit-target checklist remains pending user review,
-so Step 24 is not yet complete.
+approved across all three platforms. Hands-on Light and Dark Mode, Increase
+Contrast, Reduce Transparency, iPhone/iPad large-text, Reduce Motion, and
+iPhone/iPad touch-target and orientation review are also approved. Full
+Keyboard Access passed on Mac. On the current physical iPad, Full Keyboard
+Access can traverse the app but skips the fixed training response bar. The
+unverified response-bar experiment is preserved at
+`branch/ipad-full-keyboard-access-tab-order-experiment-2026-08-30` commit
+`6f51fec`; `main` retains the proven SAN-input implementation. On August 30,
+the user physically verified iPad hardware-keyboard SAN entry and Return,
+keypad toggling with buffer preservation, touch-only keypad entry, and the
+equivalent Mac keyboard/keypad flow after the rollback. The iPad Tab limitation
+remains an accepted deferral. Pointer/hover review is the only remaining Step 24
+hands-on item, so the step is not yet complete.
 
 ## Approved Design Contract
 
