@@ -45,12 +45,14 @@ personal PGN import is complete and received hands-on approval on August 24,
 2026. It accepts pasted text or `.pgn` files, validates complete standard-
 position mainlines, stores personal games independently in private iCloud-
 backed app storage, and integrates them into Library and Practice.
-Step 24 accessibility implementation and focused automated validation are now
-complete. VoiceOver semantics, the announced correct-answer dwell, Dynamic
-Type, adaptive appearances, reduced-motion behavior, hit targets, and
-keyboard/touch interaction have been strengthened across the integrated app.
-The final hands-on checklist is pending user review before Step 24 is marked
-complete.
+Step 24 accessibility implementation, focused automation, and hands-on review
+are complete and approved as of August 30, 2026. VoiceOver semantics, the
+announced correct-answer dwell, Dynamic Type, adaptive appearances,
+reduced-motion behavior, hit targets, and keyboard/touch interaction have been
+strengthened across the integrated app. Step 25's complete automated gate then
+passed on August 31, including the 5,000-game every-move catalog audit, all
+representative iPhone/iPad/Mac suites, both Release builds, and direct checks of
+the shipped bundles. Step 26 device and workflow validation is next.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and

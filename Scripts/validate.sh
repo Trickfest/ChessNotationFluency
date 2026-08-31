@@ -173,14 +173,14 @@ otool -l "$MAC_APP/Contents/MacOS/ChessNotationFluency.debug.dylib" \
     | grep -Fq "path @executable_path/../Frameworks"
 
 echo "Verifying Release resources and Debug-only fixture exclusion"
-test -f "$RELEASE_IOS_APP/catalog.json"
-test -f "$RELEASE_IOS_APP/games.pgnpack"
-test ! -e "$RELEASE_IOS_APP/FullGameLibrary.storekit"
-test -f "$RELEASE_MAC_APP/Contents/Resources/catalog.json"
-test -f "$RELEASE_MAC_APP/Contents/Resources/games.pgnpack"
-test ! -e "$RELEASE_MAC_APP/Contents/Resources/FullGameLibrary.storekit"
 test -d "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework"
 test -d "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework"
+test -f "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework/catalog.json"
+test -f "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework/games.pgnpack"
+test -f "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework/Resources/catalog.json"
+test -f "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework/Resources/games.pgnpack"
+test -z "$(find "$RELEASE_IOS_APP" -name '*.storekit' -print -quit)"
+test -z "$(find "$RELEASE_MAC_APP" -name '*.storekit' -print -quit)"
 otool -l "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
     | grep -Fq "path @executable_path/../Frameworks"
 ! strings "$RELEASE_IOS_APP/ChessNotationFluency" \

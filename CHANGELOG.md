@@ -6,6 +6,15 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Completed the Step 25 cross-platform automated gate. The gate now builds and
+  inspects both Release products, runs the platform-independent all-5,000-game
+  every-move distractor audit exactly once on Mac, verifies that StoreKit and
+  design fixtures do not leak into Release bundles, and checks the catalog in
+  its actual embedded core-framework location. The audit exposed and fixed a
+  lowercase b-file capture-promotion grading defect. A Mac Library regression
+  now measures the real detail-column space instead of its one-point presence
+  marker. All primary/compact iPhone, iPad, Mac unit/UI, Release-build, and
+  shipped-artifact evidence passed on August 31, 2026.
 - Implemented the Step 24 accessibility candidate across the integrated app.
   Semantic labels, values, hints, heading traits, selected-state descriptions,
   color-independent feedback, adaptive button contrast, Dynamic Type layouts,

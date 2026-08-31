@@ -1138,7 +1138,11 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertLessThanOrEqual(sidebar.frame.width, 322)
         XCTAssertGreaterThanOrEqual(gameList.frame.width, 318)
         XCTAssertLessThanOrEqual(gameList.frame.width, 412)
-        XCTAssertGreaterThan(gameInfo.frame.width, 200)
+        XCTAssertGreaterThan(
+            app.windows.firstMatch.frame.maxX - gameList.frame.maxX,
+            200,
+            "The Game Info column must retain readable space beside the game list"
+        )
 
         #if os(macOS)
         let initialSelectionListFrame = gameList.frame
@@ -1167,7 +1171,11 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(gameList.waitForExistence(timeout: 3))
         XCTAssertTrue(gameInfo.waitForExistence(timeout: 3))
         XCTAssertGreaterThanOrEqual(gameList.frame.width, 318)
-        XCTAssertGreaterThan(gameInfo.frame.width, 200)
+        XCTAssertGreaterThan(
+            window.frame.maxX - gameList.frame.maxX,
+            200,
+            "Resizing the window must not collapse the Game Info column"
+        )
         #endif
 
         let initialSidebarFrame = sidebar.frame

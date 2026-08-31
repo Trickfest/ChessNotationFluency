@@ -36,11 +36,15 @@ The script performs:
 - Mac unit tests while building the Mac application
 - when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, stable Library
   column, and single-window sidebar-to-Settings UI tests
+- universal iOS Simulator and arm64 Mac Release builds
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
 - a Mac runtime-search-path check for the embedded framework
 - generated Icon Composer resources and bundle declarations for iPhone, iPad,
   and Mac
 - generated Debug build-identity resources for iPhone, iPad, and Mac
+- Release catalog resources inside the embedded core frameworks, absence of
+  StoreKit test configurations anywhere in either Release app, and absence of
+  the Debug-only design fixture from the compiled Release executables
 
 All generated output stays under ignored `.build/xcode-validation`.
 The Mac test build disables code signing so this source-validation gate does not
@@ -48,6 +52,58 @@ depend on interactive access to a developer certificate. Distribution signing
 and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
+
+### Step 25 complete automated gate
+
+Status: Complete on August 31, 2026, using Xcode 26.6 on macOS 26.6.2 with iOS
+and iPadOS 26.5 simulators. All current tests and shipping-artifact assertions
+are accounted for:
+
+- the primary iPhone 17 Pro run completed 173 tests and two existing intentional
+  skips before the machine was stopped during the formerly duplicated exhaustive
+  catalog audit; the current iOS-only invocation verifies that audit is now the
+  third intentional skip, giving 176 covered cases with 173 passes and three
+  intentional skips
+- iPhone 17e passed all 12 compact portrait/landscape, keypad, move-strip,
+  multiple-choice, recovery, and adaptive-Practice cases
+- iPad Pro 13-inch (M5) passed all nine representative layout, input, recovery,
+  and Library cases
+- Mac passed 125 non-exhaustive unit cases, while the preserved current-core
+  distractor result passed its eight focused cases including the 53-minute
+  all-5,000-game every-move audit; after accounting for the seven overlapping
+  focused cases, all 126 unique Mac unit cases passed
+- two unaffected representative Mac UI cases passed in the initial run; the
+  Library case then passed alone after its assertion was corrected to measure
+  the real detail-column span instead of a one-point accessibility presence
+  marker, accounting for all three representative Mac UI cases
+- universal iOS Simulator and arm64 Mac Release builds succeeded
+- StoreKit scheme resolution, Debug framework/icon/build-identity assertions,
+  Debug and Release Mac framework runpaths, Release catalog resources, complete
+  Release-bundle StoreKit-fixture exclusion, and compiled Debug-design-fixture
+  exclusion all passed
+
+The result bundles retained for this composite checkpoint are:
+
+- `.build/xcode-validation/iphone/Logs/Test/Test-ChessNotationFluency-2026.08.30_20-26-48--0400.xcresult`
+- `.build/xcode-step25-resume-iphone-skip/Logs/Test/Test-ChessNotationFluency-2026.08.31_07-52-15--0400.xcresult`
+- `.build/xcode-validation/compact-iphone/Logs/Test/Test-ChessNotationFluency-2026.08.31_07-53-21--0400.xcresult`
+- `.build/xcode-validation/ipad/Logs/Test/Test-ChessNotationFluency-2026.08.31_08-03-32--0400.xcresult`
+- `.build/xcode-step25-focused-mac/Logs/Test/Test-ChessNotationFluency-2026.08.30_18-49-30--0400.xcresult`
+- `.build/xcode-validation/macos/Logs/Test/Test-ChessNotationFluency-2026.08.31_08-19-07--0400.xcresult`
+- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.31_08-10-42--0400.xcresult`
+- `.build/xcode-validation/macos-ui/Logs/Test/Test-ChessNotationFluency-2026.08.31_08-17-30--0400.xcresult`
+
+This gate exposed a real app-core defect before completion: lowercase `b` in a
+pawn capture such as `bxc8=Q+` could be mistaken for a bishop marker while
+constructing notation-focused choices. The canonical SAN parser now preserves
+that b-file capture/promotion structure, and a focused regression accompanies
+the exhaustive audit. The other two issues surfaced during the resumed run
+were validation-code defects rather than product defects: the Mac Library test
+measured an invisible presence marker, and the new Release checks initially
+looked for framework-owned catalog resources at the app root. Both checks now
+inspect the real shipping structures.
+
+### Historical Step 19 baseline
 
 The Step 19 implementation passed the complete automated gate on August 21,
 2026, with Xcode 26.6 on macOS 26.5.2. The destinations and results were:
@@ -824,6 +880,10 @@ Retain the exhaustive macOS audit after any shipping-catalog, canonical-SAN, or
 distractor-generator change and for the final release gate. Do not require a
 second exhaustive pass on iPhone or iPad unless the audited implementation later
 acquires genuine platform-specific behavior.
+
+Step 25 completed under this policy on August 31, 2026. The preserved Mac audit
+passed, and a focused iOS run confirmed the duplicate platform invocation now
+skips immediately as intended.
 
 ## Debug Design Fixtures
 

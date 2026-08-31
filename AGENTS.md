@@ -73,7 +73,13 @@ keypad toggling with buffer preservation, touch-only keypad entry, and the
 equivalent Mac keyboard/keypad flow after the rollback. The iPad Tab limitation
 remains an accepted deferral. Pointer/hover behavior then passed hands-on iPad
 and Mac review, and the user approved Step 24 as complete on August 30, 2026.
-Step 25 is the next milestone and owns the complete automated validation gate.
+Step 25's complete automated gate passed on August 31, 2026. Its evidence
+accounts for 176 primary-iPhone cases, 12 compact-iPhone UI cases, nine iPad UI
+cases, 126 unique Mac unit cases including the all-5,000-game every-move audit,
+and three representative Mac UI cases. Both Release products built, and their
+catalog resources, embedded frameworks, runpaths, StoreKit-fixture exclusion,
+and Debug-fixture exclusion passed direct artifact inspection. Step 26 device
+and workflow validation is next.
 
 ## Approved Design Contract
 
