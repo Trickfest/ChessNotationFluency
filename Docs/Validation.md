@@ -804,6 +804,27 @@ Use `Step24AccessibilityChecklist.md` for the complete three-platform review.
 The user accepted that checklist on August 30, 2026, completing Step 24. Step 25
 now owns the complete cross-platform automated gate.
 
+## Exhaustive Catalog Audit Policy
+
+The bundled-catalog distractor audit loads all 5,000 games and generates answer
+choices for every move. It verifies that each position produces three or four
+unique choices, contains the canonical SAN exactly once, and identifies that
+answer at the recorded correct index. This check is valuable release evidence:
+the first Step 25 run exposed a real lowercase b-file capture/promotion parsing
+defect that focused fixtures had missed.
+
+The audited SAN and distractor code is platform independent. The complete gate
+therefore runs this expensive audit exactly once in the native macOS unit stage.
+The same test intentionally skips in the iPhone unit stage instead of repeating
+roughly the same hour of computation. Focused SAN edge cases, representative
+catalog replay, and platform-specific integration and UI tests continue to run
+on their normal destinations.
+
+Retain the exhaustive macOS audit after any shipping-catalog, canonical-SAN, or
+distractor-generator change and for the final release gate. Do not require a
+second exhaustive pass on iPhone or iPad unless the audited implementation later
+acquires genuine platform-specific behavior.
+
 ## Debug Design Fixtures
 
 Every approved fixture remains available through the paintbrush design browser

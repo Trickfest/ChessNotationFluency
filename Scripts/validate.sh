@@ -49,6 +49,7 @@ echo "Verifying the shared StoreKit test configuration"
 verify_storekit_scheme_configuration
 
 echo "Running iPhone unit and UI tests on $IPHONE_NAME"
+echo "The platform-independent exhaustive catalog audit intentionally skips here and runs once on macOS"
 run_xcodebuild \
     -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
     -derivedDataPath "$VALIDATION_ROOT/iphone" \
@@ -104,7 +105,7 @@ else
     echo "Skipping optional macOS UI automation (set RUN_MAC_UI_TESTS=1 to enable)"
 fi
 
-echo "Running macOS unit tests"
+echo "Running macOS unit tests, including the single exhaustive bundled-catalog distractor audit"
 run_xcodebuild \
     -destination "platform=macOS,arch=arm64" \
     -derivedDataPath "$VALIDATION_ROOT/macos" \

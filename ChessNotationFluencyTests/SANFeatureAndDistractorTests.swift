@@ -57,6 +57,11 @@ final class SANFeatureAndDistractorTests: XCTestCase {
     }
 
     func testEveryBundledMoveProducesThreeOrFourUniqueChoices() throws {
+#if os(iOS)
+        throw XCTSkip(
+            "The platform-independent exhaustive catalog audit runs once in the macOS validation stage."
+        )
+#else
         let catalog = try TrainingCatalog.bundled()
 
         for game in catalog.games {
@@ -77,6 +82,7 @@ final class SANFeatureAndDistractorTests: XCTestCase {
                 XCTAssertEqual(set.choices[set.correctIndex], set.canonicalSAN)
             }
         }
+#endif
     }
 
     func testSeedControlsStableAnswerPlacement() throws {

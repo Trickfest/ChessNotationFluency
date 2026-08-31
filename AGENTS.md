@@ -124,6 +124,13 @@ Follow `Docs/Validation.md` for direct-launch review commands. Local validation
 is required; GitHub-hosted workflows are optional diagnostics and must not
 become a release gate.
 
+The all-5,000-game distractor audit is deliberately exhaustive, expensive, and
+platform independent. Run it exactly once in the macOS unit stage of the full
+gate; its iOS invocation is an intentional skip. Keep the focused SAN edge-case
+and representative catalog checks on every platform. Do not duplicate the
+exhaustive audit across Apple destinations. It remains required after shipping-
+catalog, canonical-SAN, or distractor-generator changes and before release.
+
 The completed Step 18 gate ran 126 cases on the primary iPhone destination
 (125 passed and one intentional destination-specific skip), 12 compact-iPhone
 UI checks, nine iPad UI checks, 90 Mac unit tests, and three optional Mac UI
