@@ -119,10 +119,12 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
 
         let version = element(in: app, identifier: "about-version")
+        scrollUntilExists(version, in: app)
         XCTAssertTrue(version.exists)
         XCTAssertTrue(version.label.contains("0.1.0 (1)"))
 
         let aboutIdentity = element(in: app, identifier: "about-development-build")
+        scrollUntilExists(aboutIdentity, in: app)
         XCTAssertTrue(aboutIdentity.exists)
         XCTAssertEqual(developmentBuildToken(in: aboutIdentity.label), homeToken)
     }
@@ -359,11 +361,13 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         let app = launchDesignState("training-san2board-white-opening")
         defer { app.terminate() }
 
-        let board = element(in: app, identifier: "training-board")
-        XCTAssertTrue(board.waitForExistence(timeout: 5))
+        let source = element(in: app, identifier: "ChessUI.square.c4")
+        let destination = element(in: app, identifier: "ChessUI.square.b5")
+        XCTAssertTrue(source.waitForExistence(timeout: 5))
+        XCTAssertTrue(destination.exists)
 
-        board.coordinate(withNormalizedOffset: CGVector(dx: 2.5 / 8, dy: 4.5 / 8)).tap()
-        board.coordinate(withNormalizedOffset: CGVector(dx: 1.5 / 8, dy: 3.5 / 8)).tap()
+        source.tap()
+        destination.tap()
 
         assertDesignState("training-answer-correct", in: app)
         let feedback = element(in: app, identifier: "training-feedback")
@@ -580,6 +584,14 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             "import-pgn-success",
         ] {
             let app = launchDesignState(state)
+            if state == "import-pgn-success" {
+                let importButton = app.buttons["import-pgn-submit"]
+                XCTAssertTrue(importButton.waitForExistence(timeout: 3))
+                XCTAssertFalse(
+                    importButton.isEnabled,
+                    "Import must be disabled when the editor is empty after a successful import"
+                )
+            }
             try performProductAccessibilityAudit(
                 in: app,
                 ignoresModalBackgroundDetection: state == "import-pgn-success"
@@ -900,7 +912,16 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        XCTAssertTrue(element(in: app, identifier: "training-board").waitForExistence(timeout: 5), file: file, line: line)
+        let readOnlyBoard = element(in: app, identifier: "training-board")
+        let inputSquare = element(in: app, identifier: "ChessUI.square.a8")
+        let hasReadOnlyBoard = readOnlyBoard.waitForExistence(timeout: 1)
+        let hasInputSquares = hasReadOnlyBoard ? false : inputSquare.waitForExistence(timeout: 4)
+        XCTAssertTrue(
+            hasReadOnlyBoard || hasInputSquares,
+            "Training must expose either its read-only board or individual input squares",
+            file: file,
+            line: line
+        )
         XCTAssertTrue(element(in: app, identifier: "training-fixed-stage").exists, file: file, line: line)
         XCTAssertTrue(element(in: app, identifier: "training-response-deck").exists, file: file, line: line)
         XCTAssertTrue(element(in: app, identifier: "training-prompt").exists, file: file, line: line)
@@ -1126,6 +1147,19 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             case .up: app.swipeUp()
             case .down: app.swipeDown()
             }
+            attempts += 1
+        }
+    }
+
+    @MainActor
+    private func scrollUntilExists(
+        _ element: XCUIElement,
+        in app: XCUIApplication,
+        maxSwipes: Int = 6
+    ) {
+        var attempts = 0
+        while !element.exists, attempts < maxSwipes {
+            app.swipeUp()
             attempts += 1
         }
     }

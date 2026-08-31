@@ -153,10 +153,11 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         app.buttons["Home"].tap()
         let startPractice = app.buttons["quick-practice"]
         XCTAssertTrue(startPractice.waitForExistence(timeout: 3))
-        XCTAssertTrue(startPractice.label.contains("SAN to Board"))
-        XCTAssertTrue(startPractice.label.contains("Black"))
-        XCTAssertTrue(startPractice.label.contains("Full Game"))
-        XCTAssertFalse(startPractice.label.contains("Opening"))
+        let configuration = startPractice.value as? String ?? ""
+        XCTAssertTrue(configuration.contains("SAN to Board"))
+        XCTAssertTrue(configuration.contains("Black"))
+        XCTAssertTrue(configuration.contains("Full Game"))
+        XCTAssertFalse(configuration.contains("Opening"))
         app.terminate()
 
         let relaunched = launchFunctionalApp(
@@ -169,10 +170,11 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         let relaunchedStartPractice = relaunched.buttons["quick-practice"]
         XCTAssertTrue(relaunchedStartPractice.waitForExistence(timeout: 3))
-        XCTAssertTrue(relaunchedStartPractice.label.contains("SAN to Board"))
-        XCTAssertTrue(relaunchedStartPractice.label.contains("Black"))
-        XCTAssertTrue(relaunchedStartPractice.label.contains("Full Game"))
-        XCTAssertFalse(relaunchedStartPractice.label.contains("Opening"))
+        let relaunchedConfiguration = relaunchedStartPractice.value as? String ?? ""
+        XCTAssertTrue(relaunchedConfiguration.contains("SAN to Board"))
+        XCTAssertTrue(relaunchedConfiguration.contains("Black"))
+        XCTAssertTrue(relaunchedConfiguration.contains("Full Game"))
+        XCTAssertFalse(relaunchedConfiguration.contains("Opening"))
     }
 
     @MainActor
@@ -349,7 +351,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(unlockedImportButton.isHittable)
         unlockedImportButton.tap()
         XCTAssertTrue(element(in: app, identifier: "import-pgn-sheet").waitForExistence(timeout: 3))
-        XCTAssertTrue(labeledElement(in: app, containing: "Full Game Library feature").exists)
+        XCTAssertTrue(labeledElement(in: app, containing: "Imported games are private").exists)
     }
 
     @MainActor
@@ -369,7 +371,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let startSelectedGame = app.buttons["practice-this-game"]
         XCTAssertTrue(startSelectedGame.waitForExistence(timeout: 3))
         XCTAssertTrue(startSelectedGame.label.contains("Practice This Game"))
-        XCTAssertTrue(startSelectedGame.label.contains("Board to SAN"))
+        XCTAssertTrue((startSelectedGame.value as? String)?.contains("Board to SAN") == true)
         startSelectedGame.tap()
 
         assertLiveTrainingFoundation(in: app)
@@ -1751,7 +1753,16 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        XCTAssertTrue(element(in: app, identifier: "training-board").waitForExistence(timeout: 5), file: file, line: line)
+        let readOnlyBoard = element(in: app, identifier: "training-board")
+        let inputSquare = element(in: app, identifier: "ChessUI.square.a8")
+        let hasReadOnlyBoard = readOnlyBoard.waitForExistence(timeout: 1)
+        let hasInputSquares = hasReadOnlyBoard ? false : inputSquare.waitForExistence(timeout: 4)
+        XCTAssertTrue(
+            hasReadOnlyBoard || hasInputSquares,
+            "Training must expose either its read-only board or individual input squares",
+            file: file,
+            line: line
+        )
         XCTAssertTrue(element(in: app, identifier: "training-fixed-stage").exists, file: file, line: line)
         XCTAssertTrue(element(in: app, identifier: "training-response-deck").exists, file: file, line: line)
         XCTAssertTrue(element(in: app, identifier: "training-prompt").exists, file: file, line: line)
@@ -1892,35 +1903,53 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     ) -> FixedStageFrames {
         let window = app.windows.firstMatch
         let stage = element(in: app, identifier: "training-fixed-stage")
-        let board = element(in: app, identifier: "training-board")
         let responseDeck = element(in: app, identifier: "training-response-deck")
         let moveStrip = element(in: app, identifier: "training-move-strip")
 
-        for surface in [window, stage, board, responseDeck, moveStrip] {
+        for surface in [window, stage, responseDeck, moveStrip] {
             XCTAssertTrue(surface.waitForExistence(timeout: 3), "Missing fixed-stage surface \(surface)", file: file, line: line)
         }
+        let boardFrame = trainingBoardFrame(in: app, file: file, line: line)
 
-        XCTAssertLessThanOrEqual(abs(board.frame.width - board.frame.height), 2, file: file, line: line)
-        XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(board.frame), file: file, line: line)
+        XCTAssertLessThanOrEqual(abs(boardFrame.width - boardFrame.height), 2, file: file, line: line)
+        XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(boardFrame), file: file, line: line)
         XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(responseDeck.frame), file: file, line: line)
-        XCTAssertEqual(moveStrip.frame.minX, board.frame.minX, accuracy: 2, file: file, line: line)
-        XCTAssertEqual(moveStrip.frame.width, board.frame.width, accuracy: 2, file: file, line: line)
-        XCTAssertGreaterThanOrEqual(moveStrip.frame.minY, board.frame.maxY - 1, file: file, line: line)
-        XCTAssertLessThanOrEqual(moveStrip.frame.minY - board.frame.maxY, 6, file: file, line: line)
-        XCTAssertFalse(board.frame.intersects(moveStrip.frame), file: file, line: line)
+        XCTAssertEqual(moveStrip.frame.minX, boardFrame.minX, accuracy: 2, file: file, line: line)
+        XCTAssertEqual(moveStrip.frame.width, boardFrame.width, accuracy: 2, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(moveStrip.frame.minY, boardFrame.maxY - 1, file: file, line: line)
+        XCTAssertLessThanOrEqual(moveStrip.frame.minY - boardFrame.maxY, 6, file: file, line: line)
+        XCTAssertFalse(boardFrame.intersects(moveStrip.frame), file: file, line: line)
         XCTAssertFalse(responseDeck.frame.intersects(moveStrip.frame), file: file, line: line)
-        XCTAssertFalse(board.frame.intersects(responseDeck.frame), file: file, line: line)
+        XCTAssertFalse(boardFrame.intersects(responseDeck.frame), file: file, line: line)
         if responseDeck.frame.minY >= moveStrip.frame.maxY - 1 {
-            XCTAssertEqual(responseDeck.frame.minX, board.frame.minX, accuracy: 2, file: file, line: line)
-            XCTAssertEqual(responseDeck.frame.width, board.frame.width, accuracy: 2, file: file, line: line)
+            XCTAssertEqual(responseDeck.frame.minX, boardFrame.minX, accuracy: 2, file: file, line: line)
+            XCTAssertEqual(responseDeck.frame.width, boardFrame.width, accuracy: 2, file: file, line: line)
         }
 
         return FixedStageFrames(
             stage: stage.frame,
-            board: board.frame,
+            board: boardFrame,
             responseDeck: responseDeck.frame,
             moveStrip: moveStrip.frame
         )
+    }
+
+    @MainActor
+    private func trainingBoardFrame(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> CGRect {
+        let readOnlyBoard = element(in: app, identifier: "training-board")
+        if readOnlyBoard.waitForExistence(timeout: 1) {
+            return readOnlyBoard.frame
+        }
+
+        let firstCorner = element(in: app, identifier: "ChessUI.square.a8")
+        let oppositeCorner = element(in: app, identifier: "ChessUI.square.h1")
+        XCTAssertTrue(firstCorner.waitForExistence(timeout: 3), "Missing board corner a8", file: file, line: line)
+        XCTAssertTrue(oppositeCorner.waitForExistence(timeout: 3), "Missing board corner h1", file: file, line: line)
+        return firstCorner.frame.union(oppositeCorner.frame)
     }
 
     @MainActor

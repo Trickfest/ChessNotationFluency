@@ -42,6 +42,20 @@ final class SANFeatureAndDistractorTests: XCTestCase {
         XCTAssertEqual(first.choices[first.correctIndex], first.canonicalSAN)
     }
 
+    func testBFileCapturePromotionWithCheckProducesPlausibleChoices() throws {
+        let position = try CoreTestSupport.position("2r4k/1P6/8/8/8/8/8/K7 w - - 0 1")
+        let choices = try generator.choices(
+            for: CoreTestSupport.move("b7c8q"),
+            in: position,
+            seed: 17
+        )
+
+        XCTAssertEqual(choices.canonicalSAN, "bxc8=Q+")
+        XCTAssertEqual(choices.choices.count, 4)
+        XCTAssertEqual(Set(choices.choices).count, choices.choices.count)
+        XCTAssertEqual(choices.choices[choices.correctIndex], choices.canonicalSAN)
+    }
+
     func testEveryBundledMoveProducesThreeOrFourUniqueChoices() throws {
         let catalog = try TrainingCatalog.bundled()
 

@@ -412,7 +412,14 @@ struct SANStructure: Equatable, Sendable {
         var pieceHadCanonicalCase = true
         if let first = prefix.first {
             let upper = Character(String(first).uppercased())
-            if "KQRBN".contains(upper) {
+            // A lowercase `b` followed by the capture marker is a b-file
+            // pawn capture, not a noncanonical bishop. Uppercase `B` remains
+            // unambiguously a bishop, while lowercase piece input such as
+            // `nf3` can still receive a useful case-mismatch diagnostic.
+            let isBFilePawnCapture = first == "b"
+                && prefix.count == 2
+                && (prefix.last == "x" || prefix.last == "X")
+            if "KQRBN".contains(upper), !isBFilePawnCapture {
                 piece = upper
                 pieceHadCanonicalCase = first == upper
                 prefix.removeFirst()

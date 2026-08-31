@@ -531,7 +531,6 @@ private struct DirectionChoice: View {
             .clipShape(RoundedRectangle(cornerRadius: 13))
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(direction.rawValue)
         .accessibilityValue(direction.subtitle)
         .accessibilityHint("Selects this practice direction")

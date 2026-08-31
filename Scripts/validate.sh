@@ -37,6 +37,14 @@ run_xcodebuild() {
         "$@"
 }
 
+run_release_xcodebuild() {
+    xcodebuild \
+        -project "$PROJECT" \
+        -scheme "$SCHEME" \
+        -configuration Release \
+        "$@"
+}
+
 echo "Verifying the shared StoreKit test configuration"
 verify_storekit_scheme_configuration
 
@@ -105,9 +113,27 @@ run_xcodebuild \
     CODE_SIGNING_ALLOWED=NO \
     test
 
+echo "Building the universal iOS Release application"
+run_release_xcodebuild \
+    -destination "generic/platform=iOS Simulator" \
+    -derivedDataPath "$VALIDATION_ROOT/release-ios" \
+    -clonedSourcePackagesDirPath "$VALIDATION_ROOT/release-ios/SourcePackages" \
+    CODE_SIGNING_ALLOWED=NO \
+    build
+
+echo "Building the arm64 macOS Release application"
+run_release_xcodebuild \
+    -destination "platform=macOS,arch=arm64" \
+    -derivedDataPath "$VALIDATION_ROOT/release-macos" \
+    -clonedSourcePackagesDirPath "$VALIDATION_ROOT/release-macos/SourcePackages" \
+    CODE_SIGNING_ALLOWED=NO \
+    build
+
 IPHONE_APP="$VALIDATION_ROOT/iphone/Build/Products/Debug-iphonesimulator/ChessNotationFluency.app"
 IPAD_APP="$VALIDATION_ROOT/ipad/Build/Products/Debug-iphonesimulator/ChessNotationFluency.app"
 MAC_APP="$VALIDATION_ROOT/macos/Build/Products/Debug/ChessNotationFluency.app"
+RELEASE_IOS_APP="$VALIDATION_ROOT/release-ios/Build/Products/Release-iphonesimulator/ChessNotationFluency.app"
+RELEASE_MAC_APP="$VALIDATION_ROOT/release-macos/Build/Products/Release/ChessNotationFluency.app"
 
 echo "Verifying embedded app-owned frameworks"
 test -d "$IPHONE_APP/Frameworks/ChessNotationFluencyCore.framework"
@@ -144,5 +170,21 @@ verify_development_build_identity "$MAC_APP/Contents/Resources/DevelopmentBuildI
 echo "Verifying the Mac embedded-framework runpath"
 otool -l "$MAC_APP/Contents/MacOS/ChessNotationFluency.debug.dylib" \
     | grep -Fq "path @executable_path/../Frameworks"
+
+echo "Verifying Release resources and Debug-only fixture exclusion"
+test -f "$RELEASE_IOS_APP/catalog.json"
+test -f "$RELEASE_IOS_APP/games.pgnpack"
+test ! -e "$RELEASE_IOS_APP/FullGameLibrary.storekit"
+test -f "$RELEASE_MAC_APP/Contents/Resources/catalog.json"
+test -f "$RELEASE_MAC_APP/Contents/Resources/games.pgnpack"
+test ! -e "$RELEASE_MAC_APP/Contents/Resources/FullGameLibrary.storekit"
+test -d "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework"
+test -d "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework"
+otool -l "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
+    | grep -Fq "path @executable_path/../Frameworks"
+! strings "$RELEASE_IOS_APP/ChessNotationFluency" \
+    | grep -Eq "Design fixture using sample data|paintbrush.pointed"
+! strings "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
+    | grep -Eq "Design fixture using sample data|paintbrush.pointed"
 
 echo "ChessNotationFluency validation passed."

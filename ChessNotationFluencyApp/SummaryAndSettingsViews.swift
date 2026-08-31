@@ -164,6 +164,7 @@ struct SessionSummaryView: View {
 
 struct PrototypeSettingsView: View {
     @Bindable var model: FluencyPrototypeModel
+    @Environment(\.colorScheme) private var colorScheme
     @State private var isResetStatisticsConfirmationPresented = false
     private let buildIdentity = ApplicationBuildIdentity.current
 
@@ -245,19 +246,17 @@ struct PrototypeSettingsView: View {
             }
 
             Section {
-                Button {
+                Button(role: .destructive) {
                     isResetStatisticsConfirmationPresented = true
                 } label: {
                     if model.isResettingStatistics {
                         Label("Resetting Statistics…", systemImage: "arrow.triangle.2.circlepath")
                     } else {
                         Text("Reset Statistics…")
-                            .foregroundColor(.primary)
                     }
                 }
-                .buttonStyle(.plain)
-                .frame(minHeight: 44)
                 .disabled(!model.canResetStatistics)
+                .foregroundStyle(destructiveActionColor)
                 .accessibilityIdentifier("reset-statistics-action")
 
                 Text(model.resetStatisticsAvailabilityDetail)
@@ -339,6 +338,15 @@ struct PrototypeSettingsView: View {
             .font(.headline)
             .foregroundColor(.primary)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    private var destructiveActionColor: Color {
+        // The system destructive red is slightly below the text-contrast
+        // threshold on the light grouped Form. Keep the destructive meaning,
+        // but use a shade that remains legible in either appearance.
+        colorScheme == .dark
+            ? Color(red: 1, green: 0.42, blue: 0.38)
+            : Color(red: 0.68, green: 0, blue: 0)
     }
 }
 

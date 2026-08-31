@@ -1444,9 +1444,10 @@ struct ImportPGNView: View {
                                     }
                                 }
                                 .fluencyProminentButtonStyle()
-                                .disabled(
-                                    pgnText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                        || model.pgnImportStatus == .importing
+                                .disabled(!canSubmitImport)
+                                .accessibilityRespondsToUserInteraction(
+                                    canSubmitImport,
+                                    isEnabled: canSubmitImport
                                 )
                                 .accessibilityIdentifier("import-pgn-submit")
                             }
@@ -1569,5 +1570,10 @@ struct ImportPGNView: View {
         guard duplicateCount > 0 else { return added }
         let duplicates = duplicateCount == 1 ? "1 duplicate skipped." : "\(duplicateCount) duplicates skipped."
         return "\(added) \(duplicates)"
+    }
+
+    private var canSubmitImport: Bool {
+        !pgnText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && model.pgnImportStatus != .importing
     }
 }
