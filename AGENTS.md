@@ -103,6 +103,14 @@ governs a one-time `Full Game Library` unlock for the anonymized full catalog.
 Material changes to the approved layout or interaction model require renewed
 user review.
 
+For the version 1 release, configure the free app and `Full Game Library`
+non-consumable as one universal purchase across iPhone, iPad, and Mac. Enable
+Family Sharing for the non-consumable in App Store Connect so an eligible
+purchase can be shared with up to five additional family members. The Family
+Sharing switch is irreversible: turn it on during Step 27, expose related copy
+only when StoreKit reports `isFamilyShareable`, and validate entitlement gain,
+restore, and revocation with a Sandbox Test Family.
+
 ## Architecture Boundary
 
 - Use native Swift and SwiftUI for the product experience.

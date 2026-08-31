@@ -6,6 +6,14 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Kept the Game Library on its default All scope while previously imported
+  games finish loading. A successful new PGN import still switches directly to
+  Imported so the newly added game is easy to find.
+- Corrected Full Game Library delivery so a verified purchase or restored
+  transaction unlocks the catalog before the transaction is finished. Startup
+  and restore reconciliation now retain StoreKit as the authority while using
+  the latest verified non-consumable transaction when a physical device briefly
+  omits a newly restored purchase from `currentEntitlements`.
 - Completed the Step 25 cross-platform automated gate. The gate now builds and
   inspects both Release products, runs the platform-independent all-5,000-game
   every-move distractor audit exactly once on Mac, verifies that StoreKit and

@@ -95,8 +95,12 @@ final class FullGameLibraryStore {
             switch try await product.purchase() {
             case let .success(result):
                 let transaction = try verified(result)
+                guard transaction.productID == Self.productID else {
+                    status = .failed("The purchase could not be completed.")
+                    return
+                }
+                apply(transaction)
                 await transaction.finish()
-                await refreshEntitlement()
             case .pending:
                 status = .pending
             case .userCancelled:
@@ -133,27 +137,51 @@ final class FullGameLibraryStore {
 
     func refreshEntitlement() async {
         guard forcedEntitlement == nil else { return }
-        var unlocked = false
-        for await result in Transaction.currentEntitlements {
+        var currentTransaction: StoreKit.Transaction?
+        for await result in StoreKit.Transaction.currentEntitlements {
             guard case let .verified(transaction) = result,
-                  transaction.productID == Self.productID,
-                  transaction.revocationDate == nil
+                  transaction.productID == Self.productID
             else { continue }
-            unlocked = true
+            currentTransaction = transaction
             break
         }
-        entitlement = unlocked ? .fullLibrary : .starter
-        status = unlocked ? .unlocked : .locked
+
+        if let currentTransaction {
+            apply(currentTransaction)
+            return
+        }
+
+        // A just-restored local StoreKit transaction can briefly be absent from
+        // currentEntitlements on a physical device. The latest verified
+        // non-consumable transaction is still authoritative, including its
+        // revocation state.
+        if let latest = await StoreKit.Transaction.latest(for: Self.productID),
+           case let .verified(transaction) = latest,
+           transaction.productID == Self.productID {
+            apply(transaction)
+            return
+        }
+
+        setEntitlement(.starter)
+    }
+
+    private func apply(_ transaction: StoreKit.Transaction) {
+        setEntitlement(transaction.revocationDate == nil ? .fullLibrary : .starter)
+    }
+
+    private func setEntitlement(_ newEntitlement: TrainingCatalogEntitlement) {
+        entitlement = newEntitlement
+        status = newEntitlement == .fullLibrary ? .unlocked : .locked
     }
 
     private func observeTransactionUpdates() -> Task<Void, Never> {
         Task { [weak self] in
-            for await result in Transaction.updates {
+            for await result in StoreKit.Transaction.updates {
                 guard !Task.isCancelled else { return }
                 if case let .verified(transaction) = result,
                    transaction.productID == Self.productID {
+                    self?.apply(transaction)
                     await transaction.finish()
-                    await self?.refreshEntitlement()
                 }
             }
         }

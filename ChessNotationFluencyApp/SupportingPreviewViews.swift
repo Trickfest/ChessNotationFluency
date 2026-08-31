@@ -598,13 +598,17 @@ struct LibraryPreviewView: View {
                 model.selectedCatalogLibraryGameID = filteredCatalogGames.first?.id
             }
         }
-        .onChange(of: model.importedCatalogGameCount) { previous, current in
-            if current > previous {
+        .onChange(of: model.pgnImportStatus) { _, status in
+            if case let .succeeded(addedCount, _) = status, addedCount > 0 {
                 libraryScope = .imported
-            } else if libraryScope == .imported,
-                      !filteredCatalogGames.contains(where: {
-                          $0.id == model.selectedCatalogLibraryGameID
-                      }) {
+            }
+        }
+        .onChange(of: model.importedCatalogGameCount) { previous, current in
+            if current <= previous,
+               libraryScope == .imported,
+               !filteredCatalogGames.contains(where: {
+                   $0.id == model.selectedCatalogLibraryGameID
+               }) {
                 model.selectedCatalogLibraryGameID = filteredCatalogGames.first?.id
             }
         }

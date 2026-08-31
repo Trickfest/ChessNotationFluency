@@ -1016,11 +1016,17 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         purchase.tap()
         XCTAssertTrue(labeledElement(in: app, containing: "Full library unlocked").waitForExistence(timeout: 5))
         XCTAssertTrue(labeledElement(in: app, containing: "All 5,000 games are available offline.").exists)
+        tapSidebarDestination("Library", in: app)
+        XCTAssertTrue(app.buttons["library-game-number-3"].waitForExistence(timeout: 5))
 
         app.terminate()
         app = launchFunctionalApp()
         tapSidebarDestination("Settings", in: app)
         XCTAssertTrue(labeledElement(in: app, containing: "Full library unlocked").waitForExistence(timeout: 5))
+        app.buttons["restore-full-game-library"].tap()
+        XCTAssertTrue(labeledElement(in: app, containing: "Full library unlocked").waitForExistence(timeout: 5))
+        tapSidebarDestination("Library", in: app)
+        XCTAssertTrue(app.buttons["library-game-number-3"].waitForExistence(timeout: 5))
 
         let transaction = try XCTUnwrap(
             session.allTransactions().first(where: {
@@ -1028,6 +1034,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             })
         )
         _ = try session.refundTransaction(identifier: transaction.identifier)
+        tapSidebarDestination("Settings", in: app)
         XCTAssertTrue(labeledElement(in: app, containing: "Two starter games included").waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["purchase-full-game-library"].exists)
     }
