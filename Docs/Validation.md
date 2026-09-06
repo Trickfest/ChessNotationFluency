@@ -24,6 +24,9 @@ The script performs:
 
 - a preflight check that the shared Xcode scheme resolves its local StoreKit
   configuration before any build can mask a broken relative path
+- source checks that iPhone/iPad retain the private iCloud entitlement set,
+  Mac adds App Sandbox plus read-only user-selected file access, and Xcode
+  routes each platform to the intended entitlement file
 - iPhone unit tests plus the complete design-fixture and functional UI suites
 - compact-iPhone portrait and landscape fixed-stage, adaptive Practice,
   immediately available multiple-choice answers, touch-only keypad, move-strip,
@@ -52,6 +55,31 @@ depend on interactive access to a developer certificate. Distribution signing
 and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
+
+### Step 27 platform entitlements and Mac sandbox
+
+Status: Complete on September 6, 2026. Automatic Release signing resolves to
+team `LVYMXM9579` and bundle identifier
+`com.trickfest.ChessNotationFluency`. iPhone/iPad keep the established private
+iCloud document-container entitlements. Mac uses a separate entitlement file
+with the same iCloud container plus App Sandbox and the minimum read-only
+user-selected-file permission required by Import PGN.
+
+The Apple Developer App ID audit confirmed iCloud and CloudKit support with
+exactly `iCloud.com.trickfest.ChessNotationFluency` assigned. Development-signed
+generic iPhone/iPad and arm64 Mac Release builds succeeded. Their embedded
+profiles and compiled DER entitlements contain the expected team, app, and
+iCloud identifiers; the sandbox and read-only file key appear only in the Mac
+product. The signed Mac Release app then launched, loaded its existing private
+iCloud profile, and used the standard file picker to stage an external temporary
+PGN in the import editor without saving it. The temporary file was removed.
+
+All eight focused `ImportedGameLibraryTests` passed. Their result bundle is:
+
+- `.build/xcode-step27-entitlements-macos-tests/Logs/Test/Test-ChessNotationFluency-2026.09.06_16-41-45--0500.xcresult`
+
+Distribution archive signing, export, installation, and validation remain a
+later Step 27 checkpoint.
 
 ### Step 27 release identity
 

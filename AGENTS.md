@@ -87,7 +87,12 @@ version `1.0 (1)`, with the existing bundle and non-consumable identifiers and
 the accepted `$1.99` price decision. A single App Store Connect record now
 contains the iOS/iPadOS and macOS platforms under Apple ID `6809233054`, with
 the exact release name and shared bundle identifier accepted. Production
-purchase configuration remains later Step 27 work.
+purchase configuration remains later Step 27 work. The platform signing and
+entitlement checkpoint is complete: iPhone/iPad retain private iCloud document
+access, Mac uses the same private container with App Sandbox and read-only
+user-selected PGN access, and signed Release builds, embedded-entitlement
+inspection, direct sandboxed Mac PGN selection, and focused imported-game tests
+pass.
 
 ## Approved Design Contract
 

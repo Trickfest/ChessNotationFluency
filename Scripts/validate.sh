@@ -11,6 +11,8 @@ COMPACT_IPHONE_NAME="${COMPACT_IOS_SIMULATOR_NAME:-iPhone 17e}"
 IPAD_NAME="${IPADOS_SIMULATOR_NAME:-iPad Pro 13-inch (M5)}"
 VALIDATION_ROOT="$REPO_ROOT/.build/xcode-validation"
 SHARED_SCHEME="$PROJECT/xcshareddata/xcschemes/$SCHEME.xcscheme"
+IOS_ENTITLEMENTS="$REPO_ROOT/ChessNotationFluencyApp/ChessNotationFluency.entitlements"
+MACOS_ENTITLEMENTS="$REPO_ROOT/ChessNotationFluencyApp/ChessNotationFluency.macOS.entitlements"
 
 verify_storekit_scheme_configuration() {
     local identifier
@@ -27,6 +29,31 @@ verify_storekit_scheme_configuration() {
         cd "$reference_root"
         test -f "$identifier"
     )
+}
+
+verify_platform_entitlement_sources() {
+    local project_file="$PROJECT/project.pbxproj"
+    local entitlements
+
+    plutil -lint "$IOS_ENTITLEMENTS" "$MACOS_ENTITLEMENTS" >/dev/null
+
+    for entitlements in "$IOS_ENTITLEMENTS" "$MACOS_ENTITLEMENTS"; do
+        test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.icloud-container-identifiers:0' "$entitlements")" = \
+            "iCloud.com.trickfest.ChessNotationFluency"
+        test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.icloud-services:0' "$entitlements")" = \
+            "CloudDocuments"
+        test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.ubiquity-container-identifiers:0' "$entitlements")" = \
+            "iCloud.com.trickfest.ChessNotationFluency"
+    done
+
+    test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.app-sandbox' "$MACOS_ENTITLEMENTS")" = "true"
+    test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-only' "$MACOS_ENTITLEMENTS")" = "true"
+
+    ! /usr/libexec/PlistBuddy -c 'Print :com.apple.security.app-sandbox' "$IOS_ENTITLEMENTS" >/dev/null 2>&1
+    ! /usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-only' "$IOS_ENTITLEMENTS" >/dev/null 2>&1
+
+    test "$(grep -Fc 'CODE_SIGN_ENTITLEMENTS = ChessNotationFluencyApp/ChessNotationFluency.entitlements;' "$project_file")" -eq 2
+    test "$(grep -Fc '"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = ChessNotationFluencyApp/ChessNotationFluency.macOS.entitlements;' "$project_file")" -eq 2
 }
 
 run_xcodebuild() {
@@ -47,6 +74,9 @@ run_release_xcodebuild() {
 
 echo "Verifying the shared StoreKit test configuration"
 verify_storekit_scheme_configuration
+
+echo "Verifying platform-specific entitlement sources"
+verify_platform_entitlement_sources
 
 echo "Running iPhone unit and UI tests on $IPHONE_NAME"
 echo "The platform-independent exhaustive catalog audit intentionally skips here and runs once on macOS"

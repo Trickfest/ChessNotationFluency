@@ -59,8 +59,12 @@ Step 26 is complete. Step 27 release preparation is in progress, with the
 source identity now locked as `Chess Notation Fluency` version `1.0 (1)` and
 the existing bundle and Full Game Library product identifiers retained. App
 Store Connect now has one universal app record for iOS/iPadOS and macOS under
-Apple ID `6809233054`; production purchase and remaining distribution settings
-are still pending.
+Apple ID `6809233054`. The platform signing checkpoint is also complete:
+iPhone/iPad retain private iCloud document access, while Mac now adds App
+Sandbox and read-only access to user-selected PGN files through a separate
+entitlement set. Signed Release builds, embedded-entitlement inspection, a
+direct sandboxed Mac file-selection check, and focused imported-game tests pass;
+production purchase and remaining distribution settings are still pending.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and

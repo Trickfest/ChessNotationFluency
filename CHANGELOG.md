@@ -6,6 +6,14 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Configured the release platforms for minimum-privilege file access. iPhone
+  and iPad retain the private iCloud document-container entitlements, while Mac
+  now uses a separate entitlement file with the same iCloud container plus App
+  Sandbox and read-only access to learner-selected PGN files. The complete gate
+  now verifies both entitlement sources and Xcode's platform routing. Signed
+  generic iPhone/iPad and arm64 Mac Release builds, embedded provisioning and
+  compiled-entitlement inspection, a direct sandboxed Mac PGN-selection check,
+  and all eight imported-game tests passed.
 - Created the single App Store Connect record for `Chess Notation Fluency`
   under Apple ID `6809233054`, with iOS/iPadOS and macOS sharing the locked
   bundle identifier and version `1.0` universal-purchase structure.

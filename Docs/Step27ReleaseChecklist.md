@@ -74,9 +74,50 @@ This checkpoint created only the app record. It did not upload a build,
 configure the production non-consumable or its price, enable Family Sharing,
 start TestFlight, add the app for review, or submit anything to App Review.
 
+## 4. Configure Platform Signing, iCloud, And Mac Sandbox Access
+
+Status: Complete in source and the Apple Developer account on September 6,
+2026.
+
+- Automatic signing remains enabled for team `LVYMXM9579` and bundle identifier
+  `com.trickfest.ChessNotationFluency` on iPhone, iPad, and Mac.
+- The existing iPhone/iPad entitlement file remains limited to the private
+  `iCloud.com.trickfest.ChessNotationFluency` document container.
+- Mac now uses a separate entitlement file containing the same private iCloud
+  container plus App Sandbox and read-only access to files the learner chooses.
+- Mac does not request broad Downloads, Documents, write, or network access.
+  A chosen PGN is read through the existing security-scoped file-picker URL,
+  validated, and copied into app-private storage.
+- The Apple Developer App ID is explicit, has iCloud and CloudKit support
+  enabled, and assigns exactly the expected
+  `iCloud.com.trickfest.ChessNotationFluency` container. No portal mutation was
+  needed during this audit.
+
+Focused validation passed on September 6, 2026:
+
+- Xcode Release build settings resolve the established entitlement file for
+  iPhone/iPad and the sandboxed entitlement file for Mac.
+- Development-signed generic iPhone/iPad and arm64 Mac Release builds succeed
+  with the expected team provisioning profiles.
+- Embedded provisioning profiles identify team `LVYMXM9579`, bundle identifier
+  `com.trickfest.ChessNotationFluency`, and the expected iCloud container.
+- Compiled DER entitlements preserve iCloud on both products, add App Sandbox
+  and read-only user-selected file access only to Mac, and omit those Mac-only
+  keys from iPhone/iPad.
+- The signed Mac Release app launches, reads its existing iCloud-backed profile
+  and full catalog, presents Import PGN, and loads a temporary PGN selected from
+  outside its container into the editor. The test did not import the game and
+  removed the temporary file afterward.
+- All eight focused `ImportedGameLibraryTests` pass. The result bundle is
+  `.build/xcode-step27-entitlements-macos-tests/Logs/Test/Test-ChessNotationFluency-2026.09.06_16-41-45--0500.xcresult`.
+- `Scripts/validate.sh` now checks the platform entitlement files and Xcode
+  routing on every complete local gate.
+
+This checkpoint does not replace the later App Store distribution archive,
+export, installation, and validation pass.
+
 ## Remaining Work
 
-- Configure Mac App Sandbox, signing, iCloud, and user-selected PGN access.
 - Complete the privacy-manifest audit and public privacy/support pages.
 - Configure and validate the production non-consumable.
 - Obtain explicit authorization before irreversibly enabling Family Sharing,
