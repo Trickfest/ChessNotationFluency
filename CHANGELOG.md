@@ -6,6 +6,11 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Locked the version 1 release identity: `Chess Notation Fluency` version
+  `1.0 (1)`, bundle identifier `com.trickfest.ChessNotationFluency`, and the
+  existing `$1.99` `Full Game Library` non-consumable product identifier. The
+  production App Store record and price-point configuration remain later Step
+  27 account-side work.
 - Completed the Step 26 physical-device and workflow review. The user approved
   all seven concise iPhone, iPad, Mac, lifecycle, iCloud, personal-PGN, and
   Reset Statistics groups, then verified the purchase-delivery, Library-scope,

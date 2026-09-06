@@ -53,6 +53,20 @@ and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
 
+### Step 27 release identity
+
+Status: Source identity locked on September 6, 2026. All Debug and Release app,
+framework, unit-test, and UI-test configurations use marketing version `1.0`
+and build `1`. The customer-visible About assertion expects `1.0 (1)`. The app
+name, bundle identifier, non-consumable product identifier, and `$1.99` local
+StoreKit price remain unchanged. App Store Connect registration is a separate
+account-side release check. The focused About-screen UI test passed, as did
+universal iOS Simulator and arm64 Mac Release builds. Direct inspection of both
+Release property lists confirmed the display name, `1.0` version, build `1`,
+and app bundle identifier. The focused UI result is retained at:
+
+- `.build/xcode-step27-release-identity/Logs/Test/Test-ChessNotationFluency-2026.09.06_07-48-55--0500.xcresult`
+
 ### Step 26 complete device and workflow gate
 
 Status: Complete on August 31, 2026. The user approved all seven groups in the
@@ -173,8 +187,9 @@ The validation gate checks the resource on all three platforms. Generation
 uses a sandboxed Xcode build phase with a declared source-script input and
 bundle-resource output; it does not edit the repository or replace the
 release-controlled `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` values.
-The full iPhone UI suite also verifies that Home and About display the same
-generated token while About retains the canonical `0.1.0 (1)` version.
+The full iPhone UI suite also verified that Home and About displayed the same
+generated token while About retained the then-current `0.1.0 (1)` version.
+Step 27 subsequently advances the current assertion to `1.0 (1)`.
 
 The adaptive-Practice check proves that direction choices stack in portrait,
 share a row when a wide iPhone or iPad pane can fit them, return to a stack for

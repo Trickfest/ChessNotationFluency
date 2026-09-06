@@ -121,7 +121,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         let version = element(in: app, identifier: "about-version")
         scrollUntilExists(version, in: app)
         XCTAssertTrue(version.exists)
-        XCTAssertTrue(version.label.contains("0.1.0 (1)"))
+        XCTAssertTrue(version.label.contains("1.0 (1)"))
 
         let aboutIdentity = element(in: app, identifier: "about-development-build")
         scrollUntilExists(aboutIdentity, in: app)

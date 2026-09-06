@@ -81,7 +81,11 @@ catalog resources, embedded frameworks, runpaths, StoreKit-fixture exclusion,
 and Debug-fixture exclusion passed direct artifact inspection. The user then
 approved all seven Step 26 device and workflow groups on August 31, 2026 and
 verified the follow-up purchase-delivery, Library-scope, and friendly-piece-
-reselection fixes. Step 26 is complete; Step 27 release preparation is next.
+reselection fixes. Step 26 is complete. Step 27 release preparation is now in
+progress: the source release identity is locked as `Chess Notation Fluency`
+version `1.0 (1)`, with the existing bundle and non-consumable identifiers and
+the accepted `$1.99` price decision. App Store Connect registration remains a
+separate account-side check.
 
 ## Approved Design Contract
 
