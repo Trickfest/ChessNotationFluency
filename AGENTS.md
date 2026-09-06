@@ -84,8 +84,10 @@ verified the follow-up purchase-delivery, Library-scope, and friendly-piece-
 reselection fixes. Step 26 is complete. Step 27 release preparation is now in
 progress: the source release identity is locked as `Chess Notation Fluency`
 version `1.0 (1)`, with the existing bundle and non-consumable identifiers and
-the accepted `$1.99` price decision. App Store Connect registration remains a
-separate account-side check.
+the accepted `$1.99` price decision. A single App Store Connect record now
+contains the iOS/iPadOS and macOS platforms under Apple ID `6809233054`, with
+the exact release name and shared bundle identifier accepted. Production
+purchase configuration remains later Step 27 work.
 
 ## Approved Design Contract
 

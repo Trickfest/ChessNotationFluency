@@ -50,9 +50,32 @@ The focused UI result bundle is:
 
 - `.build/xcode-step27-release-identity/Logs/Test/Test-ChessNotationFluency-2026.09.06_07-48-55--0500.xcresult`
 
+## 3. Configure The Universal App Store Record
+
+Status: Complete in App Store Connect on September 6, 2026.
+
+- App Store name: `Chess Notation Fluency`
+- Apple ID: `6809233054`
+- Primary language: English (U.S.)
+- SKU: `com.trickfest.ChessNotationFluency`
+- Bundle identifier: `com.trickfest.ChessNotationFluency`
+- Platforms in the single app record: iOS and macOS
+- Initial platform versions: `1.0` for iOS and `1.0` for macOS
+- Initial platform status: Prepare for Submission
+- User access: all App Store Connect users have access
+
+The iOS platform covers both iPhone and iPad. The separate macOS platform is
+part of the same App Store Connect record and shares the Apple ID, SKU, and
+bundle identifier, establishing the required universal-purchase structure.
+There is no separate Chess Notation Fluency Mac app record. App Store Connect
+accepted the exact release name.
+
+This checkpoint created only the app record. It did not upload a build,
+configure the production non-consumable or its price, enable Family Sharing,
+start TestFlight, add the app for review, or submit anything to App Review.
+
 ## Remaining Work
 
-- Configure the universal iOS/iPadOS and macOS App Store record.
 - Configure Mac App Sandbox, signing, iCloud, and user-selected PGN access.
 - Complete the privacy-manifest audit and public privacy/support pages.
 - Configure and validate the production non-consumable.

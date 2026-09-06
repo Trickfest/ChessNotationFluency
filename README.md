@@ -57,7 +57,10 @@ device and workflow review on August 31, then verified the purchase-delivery,
 Library-scope, and friendly-piece-reselection fixes found around that review.
 Step 26 is complete. Step 27 release preparation is in progress, with the
 source identity now locked as `Chess Notation Fluency` version `1.0 (1)` and
-the existing bundle and Full Game Library product identifiers retained.
+the existing bundle and Full Game Library product identifiers retained. App
+Store Connect now has one universal app record for iOS/iPadOS and macOS under
+Apple ID `6809233054`; production purchase and remaining distribution settings
+are still pending.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and

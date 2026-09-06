@@ -6,6 +6,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Created the single App Store Connect record for `Chess Notation Fluency`
+  under Apple ID `6809233054`, with iOS/iPadOS and macOS sharing the locked
+  bundle identifier and version `1.0` universal-purchase structure.
 - Locked the version 1 release identity: `Chess Notation Fluency` version
   `1.0 (1)`, bundle identifier `com.trickfest.ChessNotationFluency`, and the
   existing `$1.99` `Full Game Library` non-consumable product identifier. The
