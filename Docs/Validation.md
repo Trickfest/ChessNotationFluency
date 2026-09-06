@@ -53,6 +53,25 @@ and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
 
+### Step 26 complete device and workflow gate
+
+Status: Complete on August 31, 2026. The user approved all seven groups in the
+concise hands-on matrix on current iPhone, iPad, and Mac development builds:
+representative practice and summaries, iPad adaptation, Mac input and
+navigation, background/termination behavior, sequential and offline iCloud
+synchronization, imported-game synchronization and deletion, and Reset
+Statistics propagation.
+
+The review reused already accepted physical-device evidence from Steps 19, 21,
+23, and 24. It did not repeat disruptive iCloud sign-out scenarios or manually
+search the catalog for every SAN feature already covered by the automated gate.
+After the initial sign-off, app commit `8776ac1` fixed purchase delivery and
+Library-scope restoration, while SwiftChessTools commit `24c66f6` made a second
+friendly-piece selection restart source selection without recording an error.
+The user verified those follow-up behaviors before Step 26 was closed. The full
+accepted matrix and boundary are recorded in
+`Docs/Step26DeviceWorkflowChecklist.md`.
+
 ### Step 25 complete automated gate
 
 Status: Complete on August 31, 2026, using Xcode 26.6 on macOS 26.6.2 with iOS

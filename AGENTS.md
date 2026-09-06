@@ -78,8 +78,10 @@ accounts for 176 primary-iPhone cases, 12 compact-iPhone UI cases, nine iPad UI
 cases, 126 unique Mac unit cases including the all-5,000-game every-move audit,
 and three representative Mac UI cases. Both Release products built, and their
 catalog resources, embedded frameworks, runpaths, StoreKit-fixture exclusion,
-and Debug-fixture exclusion passed direct artifact inspection. Step 26 device
-and workflow validation is next.
+and Debug-fixture exclusion passed direct artifact inspection. The user then
+approved all seven Step 26 device and workflow groups on August 31, 2026 and
+verified the follow-up purchase-delivery, Library-scope, and friendly-piece-
+reselection fixes. Step 26 is complete; Step 27 release preparation is next.
 
 ## Approved Design Contract
 

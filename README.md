@@ -52,7 +52,10 @@ reduced-motion behavior, hit targets, and keyboard/touch interaction have been
 strengthened across the integrated app. Step 25's complete automated gate then
 passed on August 31, including the 5,000-game every-move catalog audit, all
 representative iPhone/iPad/Mac suites, both Release builds, and direct checks of
-the shipped bundles. Step 26 device and workflow validation is next.
+the shipped bundles. The user completed and approved the seven-group Step 26
+device and workflow review on August 31, then verified the purchase-delivery,
+Library-scope, and friendly-piece-reselection fixes found around that review.
+Step 26 is complete, and Step 27 release preparation is next.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and

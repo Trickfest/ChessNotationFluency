@@ -6,6 +6,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Completed the Step 26 physical-device and workflow review. The user approved
+  all seven concise iPhone, iPad, Mac, lifecycle, iCloud, personal-PGN, and
+  Reset Statistics groups, then verified the purchase-delivery, Library-scope,
+  and friendly-piece-reselection fixes that followed the initial review.
 - Kept the Game Library on its default All scope while previously imported
   games finish loading. A successful new PGN import still switches directly to
   Imported so the newly added game is easy to find.
