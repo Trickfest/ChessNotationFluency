@@ -116,9 +116,26 @@ Focused validation passed on September 6, 2026:
 This checkpoint does not replace the later App Store distribution archive,
 export, installation, and validation pass.
 
+## 5. Privacy Audit And Public Website
+
+Status: In progress. The owner is reviewing the website work one step at a time.
+
+- Website steps 1 and 2: domain baseline and private shared website repository
+  established at `/Users/markharris/src/marktharris-website`.
+- Website step 3: source/dependency privacy audit complete September 7, 2026.
+  See `Docs/Step27PrivacyAudit.md` for the inventory and proposed App Store
+  answers. A missing app-only UserDefaults declaration was corrected with
+  `PrivacyInfo.xcprivacy` and reason `CA92.1`. Generic iPhone/iPad and Mac
+  unsigned Release builds and packaged-manifest checks passed.
+- Public copy, hosting/deployment, live app links, and account-side privacy
+  answers are still pending. Contact: `trickfest@gmail.com`. Canonical paths:
+  `https://www.marktharris.com/apps/chess-notation-fluency/privacy/` and
+  `https://www.marktharris.com/apps/chess-notation-fluency/support/`.
+- Final distribution-archive privacy reports remain later archive work.
+
 ## Remaining Work
 
-- Complete the privacy-manifest audit and public privacy/support pages.
+- Complete and approve the public privacy/support pages and live integration.
 - Configure and validate the production non-consumable.
 - Obtain explicit authorization before irreversibly enabling Family Sharing,
   then validate it with a Sandbox Test Family.

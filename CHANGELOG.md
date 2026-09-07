@@ -6,6 +6,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Added the application privacy manifest declaring app-only preference access
+  (`CA92.1`), no tracking, and no collected data types. Recorded the Step 27
+  source/dependency privacy audit and proposed App Store privacy answers.
 - Configured the release platforms for minimum-privilege file access. iPhone
   and iPad retain the private iCloud document-container entitlements, while Mac
   now uses a separate entitlement file with the same iCloud container plus App
