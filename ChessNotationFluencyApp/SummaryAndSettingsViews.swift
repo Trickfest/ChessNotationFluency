@@ -368,6 +368,14 @@ private struct ThirdPartyAcknowledgementsView: View {
                 Link("Support Lichess", destination: URL(string: "https://lichess.org/patron")!)
             }
 
+            Section("SwiftChessTools") {
+                Text("Chess Notation Fluency uses SwiftChessTools for chess rules, notation, and its interactive chessboard.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Link("Swift Package Index", destination: URL(string: "https://swiftpackageindex.com/Trickfest/SwiftChessTools")!)
+                Link("GitHub repository", destination: URL(string: "https://github.com/Trickfest/SwiftChessTools")!)
+            }
+
             Section {
                 Text("Chess Notation Fluency is not affiliated with or endorsed by Lichess.")
                     .font(.footnote)

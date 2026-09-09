@@ -6,6 +6,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Added a concise SwiftChessTools acknowledgement with Swift Package Index and
+  GitHub links, plus brief SwiftChessTools and Lichess credits in the native Mac
+  About panel.
 - Added the approved live Privacy Policy and Support destinations to the app's
   About area while retaining the concise in-app privacy summary.
 - Added the application privacy manifest declaring app-only preference access

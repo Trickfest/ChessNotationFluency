@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if os(macOS)
+import AppKit
+#endif
+
 @main
 struct ChessNotationFluencyApp: App {
     @State private var prototype = FluencyPrototypeModel()
@@ -27,6 +31,16 @@ private struct ChessNotationFluencyCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About Chess Notation Fluency") {
+                NSApplication.shared.orderFrontStandardAboutPanel(options: [
+                    .credits: NSAttributedString(
+                        string: "Built with SwiftChessTools. Training catalog curated from the Lichess open game database."
+                    )
+                ])
+            }
+        }
+
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") {
                 openMainWindow()
