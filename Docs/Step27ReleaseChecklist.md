@@ -120,7 +120,8 @@ export, installation, and validation pass.
 
 Status: Complete on September 9, 2026.
 
-- Website steps 1 through 9 are complete in the private shared website
+- All ten website implementation and maintenance steps are complete in the
+  private shared website
   repository at `/Users/markharris/src/marktharris-website`. The responsive
   static site is deployed through Azure Static Web Apps, `www.marktharris.com`
   is the canonical default domain, and the Azure-backed apex preserves deep
@@ -140,6 +141,9 @@ Status: Complete on September 9, 2026.
 - App Store Connect records the same Support URL for iOS/iPadOS and macOS. Its
   shared Privacy Policy URL is the canonical public policy above. The approved
   `Data Not Collected` response was published on September 9, 2026.
+- The website repository records the complete manual deployment, live
+  validation, content rollback, Azure/DNS recovery, privacy-review, and
+  future-application procedures. Step 27 item 5 is closed.
 - Final distribution-archive privacy reports remain later archive work.
 
 ## Remaining Work
