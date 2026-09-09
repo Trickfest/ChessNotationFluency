@@ -464,6 +464,42 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    func testPrivacyPolicyAndSupportLinksAreAvailable() {
+        let app = launchFunctionalApp(
+            additionalArguments: ["-functionalStarterLibrary"]
+        )
+        defer { app.terminate() }
+
+        let settingsButton = app.buttons["Settings"].firstMatch
+        if settingsButton.waitForExistence(timeout: 2) {
+            settingsButton.tap()
+        } else {
+            tapSidebarDestination("Settings", in: app)
+        }
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
+
+        let support = element(in: app, identifier: "support-link")
+        scrollUntilHittable(support, in: app)
+        XCTAssertTrue(support.waitForExistence(timeout: 3))
+        XCTAssertTrue(support.isHittable)
+
+        let privacy = app.buttons["Privacy"]
+        scrollUntilHittable(privacy, in: app)
+        XCTAssertTrue(privacy.waitForExistence(timeout: 3))
+        XCTAssertTrue(privacy.isHittable)
+        privacy.tap()
+
+        XCTAssertTrue(element(in: app, identifier: "privacy-root").waitForExistence(timeout: 3))
+        let privacyPolicy = element(in: app, identifier: "privacy-policy-link")
+        XCTAssertTrue(privacyPolicy.waitForExistence(timeout: 3))
+        XCTAssertTrue(privacyPolicy.isHittable)
+
+        #if os(macOS)
+        XCTAssertEqual(app.windows.count, 1)
+        #endif
+    }
+
+    @MainActor
     func testCompactMultipleChoiceKeepsAllFourAnswersVisible() {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
@@ -1224,12 +1260,34 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
         XCTAssertEqual(app.windows.count, 1)
 
+        let support = element(in: app, identifier: "support-link")
+        XCTAssertTrue(support.waitForExistence(timeout: 3))
+
         let acknowledgements = app.buttons["Acknowledgements"]
         scrollUntilHittable(acknowledgements, in: app)
         XCTAssertTrue(acknowledgements.waitForExistence(timeout: 3))
         XCTAssertTrue(acknowledgements.isHittable)
         acknowledgements.tap()
         XCTAssertTrue(element(in: app, identifier: "acknowledgements-root").waitForExistence(timeout: 3))
+        XCTAssertEqual(app.windows.count, 1)
+    }
+
+    @MainActor
+    func testMacPrivacyStaysInMainWindow() {
+        let app = launchFunctionalApp()
+        defer { app.terminate() }
+
+        tapSidebarDestination("Settings", in: app)
+        XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
+
+        let privacy = app.buttons["Privacy"]
+        scrollUntilHittable(privacy, in: app)
+        XCTAssertTrue(privacy.waitForExistence(timeout: 3))
+        XCTAssertTrue(privacy.isHittable)
+        privacy.tap()
+
+        XCTAssertTrue(element(in: app, identifier: "privacy-root").waitForExistence(timeout: 3))
+        XCTAssertTrue(element(in: app, identifier: "privacy-policy-link").waitForExistence(timeout: 3))
         XCTAssertEqual(app.windows.count, 1)
     }
     #endif

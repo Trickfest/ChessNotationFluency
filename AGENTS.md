@@ -92,7 +92,9 @@ entitlement checkpoint is complete: iPhone/iPad retain private iCloud document
 access, Mac uses the same private container with App Sandbox and read-only
 user-selected PGN access, and signed Release builds, embedded-entitlement
 inspection, direct sandboxed Mac PGN selection, and focused imported-game tests
-pass.
+pass. The approved Azure-hosted Privacy and Support pages are live, the app
+links to both, and App Store Connect now has the matching platform Support URLs,
+shared Privacy Policy URL, and a published `Data Not Collected` response.
 
 ## Approved Design Contract
 

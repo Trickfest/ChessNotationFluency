@@ -286,6 +286,9 @@ struct PrototypeSettingsView: View {
                 NavigationLink("Privacy") {
                     PrivacySettingsView()
                 }
+
+                Link("Support", destination: AppWebsite.supportURL)
+                    .accessibilityIdentifier("support-link")
             } header: {
                 settingsSectionHeader("About")
             }
@@ -378,12 +381,25 @@ private struct ThirdPartyAcknowledgementsView: View {
 
 private struct PrivacySettingsView: View {
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("Practice data stays in one app-managed Fluency Profile. It is stored privately in iCloud when available, or privately on this device when iCloud is disabled. The profile is not exposed in Files or Finder.")
-                .padding()
-            Spacer()
+        List {
+            Section {
+                Text("Practice choices, exercise history, and imported games stay in app-managed local storage or your private iCloud storage. Purchases are processed by Apple. Chess Notation Fluency has no advertising, analytics, or developer account system.")
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Link("View Privacy Policy", destination: AppWebsite.privacyPolicyURL)
+                    .accessibilityIdentifier("privacy-policy-link")
+            }
         }
         .navigationTitle("Privacy")
         .accessibilityIdentifier("privacy-root")
     }
+}
+
+private enum AppWebsite {
+    static let privacyPolicyURL = URL(
+        string: "https://www.marktharris.com/apps/chess-notation-fluency/privacy/"
+    )!
+    static let supportURL = URL(
+        string: "https://www.marktharris.com/apps/chess-notation-fluency/support/"
+    )!
 }

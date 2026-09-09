@@ -56,6 +56,26 @@ and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
 
+### Step 27 live privacy and support integration
+
+Status: Complete on September 9, 2026. The About area exposes the approved
+public Support page, and its in-app Privacy screen links to the approved public
+policy while summarizing local/private-iCloud storage, Apple-managed purchases,
+and the absence of advertising, analytics, and a developer account system.
+
+The focused iPhone test passed its one link-availability case. The focused Mac
+run passed both Settings/Support and in-window Privacy navigation cases:
+
+- `.build/xcode-step27-live-links-ios/Logs/Test/Test-ChessNotationFluency-2026.09.09_08-03-45--0500.xcresult`
+- `.build/xcode-step27-live-links-macos/Logs/Test/Test-ChessNotationFluency-2026.09.09_08-08-14--0500.xcresult`
+
+Live HTTPS checks passed for the canonical overview, privacy, and support
+routes. App Store Connect readback confirms the matching iOS/iPadOS and macOS
+Support URLs, the shared Privacy Policy URL, and the published `Data Not
+Collected` response. This focused pass did not repeat the complete Step 25
+gate; final signed-archive privacy reports remain part of the distribution
+archive checkpoint.
+
 ### Step 27 platform entitlements and Mac sandbox
 
 Status: Complete on September 6, 2026. Automatic Release signing resolves to

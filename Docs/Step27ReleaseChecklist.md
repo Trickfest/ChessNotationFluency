@@ -1,6 +1,6 @@
 # Step 27 Release Checklist
 
-Status: In progress as of September 6, 2026.
+Status: In progress as of September 9, 2026.
 
 Step 27 prepares the version 1 release but does not upload a build, start
 TestFlight, submit the app for review, publish the private repository, or create
@@ -118,24 +118,32 @@ export, installation, and validation pass.
 
 ## 5. Privacy Audit And Public Website
 
-Status: In progress. The owner is reviewing the website work one step at a time.
+Status: Complete on September 9, 2026.
 
-- Website steps 1 and 2: domain baseline and private shared website repository
-  established at `/Users/markharris/src/marktharris-website`.
+- Website steps 1 through 9 are complete in the private shared website
+  repository at `/Users/markharris/src/marktharris-website`. The responsive
+  static site is deployed through Azure Static Web Apps, `www.marktharris.com`
+  is the canonical default domain, and the Azure-backed apex preserves deep
+  paths while redirecting to `www`.
 - Website step 3: source/dependency privacy audit complete September 7, 2026.
-  See `Docs/Step27PrivacyAudit.md` for the inventory and proposed App Store
+  See `Docs/Step27PrivacyAudit.md` for the inventory and App Store
   answers. A missing app-only UserDefaults declaration was corrected with
   `PrivacyInfo.xcprivacy` and reason `CA92.1`. Generic iPhone/iPad and Mac
   unsigned Release builds and packaged-manifest checks passed.
-- Public copy, hosting/deployment, live app links, and account-side privacy
-  answers are still pending. Contact: `trickfest@gmail.com`. Canonical paths:
+- Approved public privacy and support copy is live. Contact:
+  `trickfest@gmail.com`. Canonical paths:
   `https://www.marktharris.com/apps/chess-notation-fluency/privacy/` and
   `https://www.marktharris.com/apps/chess-notation-fluency/support/`.
+- The app's About area links directly to both live destinations and retains a
+  concise in-app privacy summary. Focused UI validation passed one iPhone case
+  and two Mac cases, including the single-window Mac navigation contract.
+- App Store Connect records the same Support URL for iOS/iPadOS and macOS. Its
+  shared Privacy Policy URL is the canonical public policy above. The approved
+  `Data Not Collected` response was published on September 9, 2026.
 - Final distribution-archive privacy reports remain later archive work.
 
 ## Remaining Work
 
-- Complete and approve the public privacy/support pages and live integration.
 - Configure and validate the production non-consumable.
 - Obtain explicit authorization before irreversibly enabling Family Sharing,
   then validate it with a Sandbox Test Family.

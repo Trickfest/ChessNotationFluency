@@ -1,14 +1,17 @@
 # Step 27 privacy audit
 
 Date: September 7, 2026. Website implementation step 3; public copy is step 4.
+The owner approved the audit, and the account-side answer was published on
+September 9, 2026 after the public links and app integration were verified.
 
 Source baseline: ChessNotationFluency `4f7f178`, SwiftChessTools `24c66f6`.
-The audit adds the application privacy manifest described below. It does not
-publish a policy, enter App Store Connect answers, or upload a build.
+The audit added the application privacy manifest described below. It did not
+upload a build; the later approved website-integration pass published the
+policy URL and App Store Connect response.
 
-## Conclusion and proposed App Store answers
+## Conclusion and App Store answers
 
-Proposed answer: **No, we do not collect data from this app.** No tracking, no
+Published answer: **No, we do not collect data from this app.** No tracking, no
 tracking domains, and no collected-data categories are declared in the manifest.
 This is an assessment of the reviewed implementation under Apple's App Store
 definition of collection, not a claim that the app stores no personal data.
@@ -145,7 +148,11 @@ No behavior or UI changes were made, so this checkpoint used focused Release
 build/resource verification rather than a repeat full exercise/UI gate.
 Final signed distribution archive
 privacy reports and Apple validation remain part of the later archive step.
-App Store Connect answers remain proposed until owner review and entry.
+The owner approved this assessment. App Store Connect now shows the canonical
+Privacy Policy URL and the published product-page statement `Data Not
+Collected`. The iOS/iPadOS and macOS version records both use the canonical
+Support URL. Reassess and update these answers if the app's data practices or
+third-party dependencies change.
 
 ## References
 
