@@ -6,6 +6,15 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Completed Step 27 release preparation. Signed iOS/iPadOS and Mac Release
+  archives and local App Store Connect distribution exports passed signature,
+  entitlement, identity, architecture, privacy-manifest, embedded-framework,
+  Release-only resource, and 5,000-game catalog inspection. The exported
+  archived iOS app installed on physical iPhone and iPad; hands-on practice,
+  entitlement, version, and Release-presentation checks passed on both. The Mac
+  archive and local export passed launch and representative workflow smoke
+  checks. No build was uploaded or submitted; Step 28 remains the explicit
+  distribution boundary.
 - Configured the production `Full Game Library` non-consumable in App Store
   Connect under Apple ID `6810321392`, with the established product identifier,
   `$1.99` United States price, all-region availability, English localization,

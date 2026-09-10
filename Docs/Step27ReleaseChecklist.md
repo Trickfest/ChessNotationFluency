@@ -1,6 +1,6 @@
 # Step 27 Release Checklist
 
-Status: In progress as of September 9, 2026.
+Status: Complete on September 10, 2026.
 
 Step 27 prepares the version 1 release but does not upload a build, start
 TestFlight, submit the app for review, publish the private repository, or create
@@ -209,8 +209,48 @@ explicit local StoreKit testing. The confirmation dialog's environment label is
 a useful guardrail: `[Environment: Xcode]` indicates local simulation and is not
 valid evidence for Sandbox Family Sharing.
 
-## Remaining Work
+## 7. Produce, Inspect, Install, And Test Release Archives
 
-- Produce, inspect, install, and test the iOS/iPadOS and Mac Release archives.
-- Record the completed release evidence and leave both repositories clean and
-  synchronized.
+Status: Complete on September 10, 2026.
+
+- Xcode produced signed Release archives for the generic iOS and macOS
+  destinations. Both archive actions completed Xcode's built-in store
+  validation step and ended with `ARCHIVE SUCCEEDED`.
+- Direct inspection confirmed `Chess Notation Fluency` version `1.0 (1)`, the
+  expected bundle identifier, arm64 iOS support for iPhone and iPad, a universal
+  Apple-silicon/Intel Mac binary, valid signatures, correct embedded-framework
+  layout, and the complete 5,000-game catalog.
+- iPhone and iPad retain the private iCloud document entitlement. Mac retains
+  the same private container plus App Sandbox and read-only user-selected file
+  access. Local App Store Connect exports succeeded with the Production iCloud
+  environment on both platforms.
+- The App Store Connect exports contain no StoreKit test configuration,
+  development-build identity, or Debug design fixture. Their app identity,
+  Release-only resources, signatures, entitlements, and 5,000-game catalog all
+  passed direct packaged-artifact assertions.
+- Xcode Organizer generated aggregate privacy reports for both archives. Their
+  empty report content is consistent with the packaged manifests' declarations
+  of no tracking and no collected data; direct manifest inspection also
+  confirmed the app-only UserDefaults reason `CA92.1`.
+- A local development export of the exact iOS archive installed and launched on
+  the physical iPhone and iPad. The user confirmed the 5,000-game entitlement,
+  completed a practice session on each device, verified About shows `1.0 (1)`,
+  and confirmed the development timestamp and design brush are absent.
+- The archived and locally exported Mac Release app launched successfully. A
+  direct smoke check covered Home, Library, Settings, version `1.0 (1)`, and
+  starting and safely ending a practice session with no unanswered move saved.
+
+Ignored local evidence is retained under
+`.build/xcode-step27-final-archives-2026-09-10/`, including both archives,
+local development and App Store Connect exports, packaging logs, distribution
+summaries, and the two generated privacy-report PDFs.
+
+No build was uploaded, added to TestFlight, attached for review, or submitted.
+Apple's server-side validation and upload remain explicit Step 28 actions.
+
+## Completion
+
+Step 27 is complete. The version 1 source, account configuration, purchase,
+Family Sharing behavior, public policy/support surface, signed archives, local
+distribution exports, and installed archived applications have all reached the
+agreed release-preparation gate. Step 28 is the next milestone.

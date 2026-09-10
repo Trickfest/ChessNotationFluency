@@ -81,9 +81,10 @@ catalog resources, embedded frameworks, runpaths, StoreKit-fixture exclusion,
 and Debug-fixture exclusion passed direct artifact inspection. The user then
 approved all seven Step 26 device and workflow groups on August 31, 2026 and
 verified the follow-up purchase-delivery, Library-scope, and friendly-piece-
-reselection fixes. Step 26 is complete. Step 27 release preparation is now in
-progress: the source release identity is locked as `Chess Notation Fluency`
-version `1.0 (1)`, with the existing bundle and non-consumable identifiers and
+reselection fixes. Step 26 is complete. Step 27 release preparation completed
+on September 10, 2026: the source release identity is locked as
+`Chess Notation Fluency` version `1.0 (1)`, with the existing bundle and
+non-consumable identifiers and
 the accepted `$1.99` price decision. A single App Store Connect record now
 contains the iOS/iPadOS and macOS platforms under Apple ID `6809233054`, with
 the exact release name and shared bundle identifier accepted. Production
@@ -101,7 +102,7 @@ revocation exercise confirmed the family account was Not Sharing, but Apple
 Sandbox continued to return a verified current family-shared entitlement with
 no revocation. The app now uses StoreKit current entitlements as its sole
 steady-state authority, and the user accepted the unpropagated Sandbox result
-as nonblocking. Archive and distribution validation remain. The platform signing and
+as nonblocking. The platform signing and
 entitlement checkpoint is complete: iPhone/iPad retain private iCloud document
 access, Mac uses the same private container with App Sandbox and read-only
 user-selected PGN access, and signed Release builds, embedded-entitlement
@@ -109,6 +110,10 @@ inspection, direct sandboxed Mac PGN selection, and focused imported-game tests
 pass. The approved Azure-hosted Privacy and Support pages are live, the app
 links to both, and App Store Connect now has the matching platform Support URLs,
 shared Privacy Policy URL, and a published `Data Not Collected` response.
+Signed iOS/iPadOS and Mac Release archives, local App Store Connect exports,
+aggregate privacy reports, packaged-artifact inspection, physical iPhone/iPad
+installation and practice, and a Mac archive smoke check passed. No build was
+uploaded or submitted; Step 28 is next.
 
 ## Approved Design Contract
 

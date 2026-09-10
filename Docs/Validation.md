@@ -56,6 +56,34 @@ and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
 
+### Step 27 Release archives and local distribution exports
+
+Status: Complete on September 10, 2026. Signed generic iOS and macOS Release
+archives completed successfully. Direct archive inspection confirmed version
+`1.0 (1)`, the expected bundle identifier, correct platform architectures,
+valid signatures, the intended iCloud and Mac sandbox entitlements, correct
+embedded-framework layout, and the complete 5,000-game catalog.
+
+Local App Store Connect exports also completed successfully without uploading.
+Their packaged apps use the Production iCloud environment, preserve the Mac
+App Sandbox and read-only user-selected-file permission only on Mac, and omit
+the local StoreKit configuration, development-build identity, and Debug design
+fixture. Xcode Organizer generated both aggregate privacy reports; the reports
+contain no collection or tracking entries, matching the packaged manifests.
+
+The locally exported archived iOS app was installed and launched on the
+physical iPhone and iPad. The user confirmed all 5,000 games, completed a
+practice session on each device, verified About shows `1.0 (1)`, and confirmed
+that neither the development timestamp nor design brush is present. The
+archived and locally exported Mac app also launched successfully; direct smoke
+coverage included Home, Library, Settings, version display, and safe entry to
+and exit from Practice.
+
+Evidence is retained under the ignored directory
+`.build/xcode-step27-final-archives-2026-09-10/`. No build was uploaded or
+submitted. Server-side App Store validation, upload, and TestFlight belong to
+Step 28.
+
 ### Step 27 live privacy and support integration
 
 Status: Complete on September 9, 2026. The About area exposes the approved

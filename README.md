@@ -55,9 +55,9 @@ representative iPhone/iPad/Mac suites, both Release builds, and direct checks of
 the shipped bundles. The user completed and approved the seven-group Step 26
 device and workflow review on August 31, then verified the purchase-delivery,
 Library-scope, and friendly-piece-reselection fixes found around that review.
-Step 26 is complete. Step 27 release preparation is in progress, with the
-source identity now locked as `Chess Notation Fluency` version `1.0 (1)` and
-the existing bundle and Full Game Library product identifiers retained. App
+Step 26 is complete. Step 27 release preparation is complete as of September
+10, 2026, with the source identity locked as `Chess Notation Fluency` version
+`1.0 (1)` and the existing bundle and Full Game Library product identifiers retained. App
 Store Connect now has one universal app record for iOS/iPadOS and macOS under
 Apple ID `6809233054`. The platform signing checkpoint is also complete:
 iPhone/iPad retain private iCloud document access, while Mac now adds App
@@ -76,8 +76,11 @@ both succeeded, and the family account received all 5,000 games. A Sandbox
 revocation exercise continued to return a verified current family-shared
 entitlement even after the account was confirmed Not Sharing; the app's
 current-entitlement-only reconciliation is in place, and the user accepted the
-unpropagated Sandbox result as nonblocking. Archive and distribution validation
-are still pending.
+unpropagated Sandbox result as nonblocking. Signed iOS/iPadOS and Mac Release
+archives, local App Store Connect exports, aggregate privacy reports, packaged-
+artifact inspection, physical iPhone/iPad installation and practice, and a Mac
+archive smoke check all passed. No build was uploaded or submitted. Step 28 is
+the next milestone.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and
