@@ -6,6 +6,20 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Configured the production `Full Game Library` non-consumable in App Store
+  Connect under Apple ID `6810321392`, with the established product identifier,
+  `$1.99` United States price, all-region availability, English localization,
+  and review information. The saved product remains at Prepare for Submission;
+  it has not been added for review. Family Sharing was enabled after the
+  separately required irreversible-action confirmation and verified after a
+  full App Store Connect reload. A dedicated two-account United States Sandbox
+  Test Family is configured with purchase sharing enabled; its credentials are
+  intentionally kept out of source control. Physical-device Sandbox validation
+  confirmed the organizer purchase on iPhone and a Family Sharing restore on
+  iPad, with all 5,000 games available to the family account.
+- Removed the local StoreKit test configuration from the shared Run scheme so
+  ordinary physical-device launches use Apple's Sandbox environment. The
+  configuration remains in the project for explicit local StoreKit testing.
 - Added a concise SwiftChessTools acknowledgement with Swift Package Index and
   GitHub links, plus brief SwiftChessTools and Lichess credits in the native Mac
   About panel.

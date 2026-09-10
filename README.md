@@ -64,7 +64,16 @@ iPhone/iPad retain private iCloud document access, while Mac now adds App
 Sandbox and read-only access to user-selected PGN files through a separate
 entitlement set. Signed Release builds, embedded-entitlement inspection, a
 direct sandboxed Mac file-selection check, and focused imported-game tests pass;
-production purchase and remaining distribution settings are still pending.
+the production `Full Game Library` non-consumable is now saved in App Store
+Connect under Apple ID `6810321392` with the agreed `$1.99` United States price,
+all-region availability, English localization, and review information. It
+remains at Prepare for Submission and has not been added for review. Family
+Sharing was enabled after separate confirmation of the irreversible switch and
+verified after a full App Store Connect reload. A dedicated two-account United
+States Sandbox Test Family is configured with purchase sharing enabled. A
+physical iPhone organizer purchase and physical iPad Family Sharing restore
+both succeeded, and the family account received all 5,000 games. Sandbox
+revocation, archive, and distribution validation are still pending.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and

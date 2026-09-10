@@ -146,11 +146,59 @@ Status: Complete on September 9, 2026.
   future-application procedures. Step 27 item 5 is closed.
 - Final distribution-archive privacy reports remain later archive work.
 
+## 6. Configure The Production Full Game Library Purchase
+
+Status: Complete in App Store Connect on September 9, 2026, including the
+separately confirmed irreversible Family Sharing activation.
+
+- Type: non-consumable
+- Reference name and English (U.S.) display name: `Full Game Library`
+- Product identifier:
+  `com.trickfest.ChessNotationFluency.fullGameLibrary`
+- In-App Purchase Apple ID: `6810321392`
+- App Store Connect status: Prepare for Submission
+- Base country or region: United States (USD)
+- United States price: `$1.99`
+- Availability: all 175 currently available countries or regions, with future
+  countries or regions included automatically
+- English (U.S.) description:
+  `Unlock thousands of curated games for offline practice.`
+- Tax category: match the parent app
+- Family Sharing: enabled after explicit confirmation; App Store Connect now
+  states that the purchase can be shared by everyone in a family group
+- Review screenshot: the accepted 1280-by-800 Mac Settings view clearly shows
+  the two-game starter state and the `$1.99` unlock action
+- Review notes explain the one-time unlock, the 5,000-game offline catalog,
+  paid PGN import, the Settings purchase route, and the functional two-game
+  starter experience
+
+The product belongs to the single universal Chess Notation Fluency app record,
+so this one identifier and entitlement cover the record's iOS/iPadOS and macOS
+platforms. App Store Connect has no separate platform switch for this app-level
+in-app purchase. The record is saved, but it has not been added for review or
+submitted; Apple requires this first non-consumable to accompany a new app
+version.
+
+The irreversible Family Sharing action was confirmed by the user immediately
+before activation. The initial page view briefly retained stale `Turn On` copy;
+a full reload confirmed the persisted enabled state. A United States Sandbox
+Test Family was created on September 9, 2026 with dedicated `CNF Owner`
+(organizer) and `CNF Family` (member) test accounts; purchase sharing is enabled
+for both. Their credentials are intentionally not stored in this repository.
+On September 10, 2026, hands-on physical-device validation confirmed the
+organizer's Sandbox purchase on iPhone and a Family Sharing restore by the
+family account on iPad. The restored entitlement unlocked all 5,000 games.
+
+The shared Xcode Run scheme now leaves StoreKit Configuration set to `None`, so
+ordinary physical-device runs reach Apple's Sandbox rather than Xcode's local
+StoreKit simulation. `FullGameLibrary.storekit` remains in the project for
+explicit local StoreKit testing. The confirmation dialog's environment label is
+a useful guardrail: `[Environment: Xcode]` indicates local simulation and is not
+valid evidence for Sandbox Family Sharing.
+
 ## Remaining Work
 
-- Configure and validate the production non-consumable.
-- Obtain explicit authorization before irreversibly enabling Family Sharing,
-  then validate it with a Sandbox Test Family.
+- Validate Sandbox entitlement revocation/loss behavior on a physical device.
 - Produce, inspect, install, and test the iOS/iPadOS and Mac Release archives.
 - Record the completed release evidence and leave both repositories clean and
   synchronized.

@@ -87,7 +87,17 @@ version `1.0 (1)`, with the existing bundle and non-consumable identifiers and
 the accepted `$1.99` price decision. A single App Store Connect record now
 contains the iOS/iPadOS and macOS platforms under Apple ID `6809233054`, with
 the exact release name and shared bundle identifier accepted. Production
-purchase configuration remains later Step 27 work. The platform signing and
+purchase configuration is complete: the
+non-consumable is saved under Apple ID `6810321392`, costs `$1.99` in the United
+States, is available in all current and future regions, and has its English
+localization and review information. It remains at Prepare for Submission and
+has not been added for review. After explicit confirmation of the irreversible
+action, Family Sharing was enabled and verified after a full App Store Connect
+reload. A dedicated two-account United States Sandbox Test Family is configured
+with purchase sharing enabled. On September 10, hands-on physical-device
+validation confirmed the organizer purchase on iPhone and Family Sharing
+restore on iPad, including access to all 5,000 games; revocation validation
+remains. The platform signing and
 entitlement checkpoint is complete: iPhone/iPad retain private iCloud document
 access, Mac uses the same private container with App Sandbox and read-only
 user-selected PGN access, and signed Release builds, embedded-entitlement
