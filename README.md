@@ -72,8 +72,12 @@ Sharing was enabled after separate confirmation of the irreversible switch and
 verified after a full App Store Connect reload. A dedicated two-account United
 States Sandbox Test Family is configured with purchase sharing enabled. A
 physical iPhone organizer purchase and physical iPad Family Sharing restore
-both succeeded, and the family account received all 5,000 games. Sandbox
-revocation, archive, and distribution validation are still pending.
+both succeeded, and the family account received all 5,000 games. A Sandbox
+revocation exercise continued to return a verified current family-shared
+entitlement even after the account was confirmed Not Sharing; the app's
+current-entitlement-only reconciliation is in place, and the user accepted the
+unpropagated Sandbox result as nonblocking. Archive and distribution validation
+are still pending.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and

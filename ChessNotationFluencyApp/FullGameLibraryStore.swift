@@ -7,6 +7,12 @@ import SwiftUI
 final class FullGameLibraryStore {
     static let productID = "com.trickfest.ChessNotationFluency.fullGameLibrary"
 
+    private static let restoreEntitlementRetryDelays: [Duration] = [
+        .milliseconds(250),
+        .milliseconds(500),
+        .seconds(1),
+    ]
+
     enum Status: Equatable {
         case loading
         case locked
@@ -124,7 +130,7 @@ final class FullGameLibraryStore {
         status = .loading
         do {
             try await AppStore.sync()
-            await refreshEntitlement()
+            await refreshEntitlement(retryDelays: Self.restoreEntitlementRetryDelays)
             if product == nil {
                 await loadProduct()
             }
@@ -136,33 +142,43 @@ final class FullGameLibraryStore {
     }
 
     func refreshEntitlement() async {
-        guard forcedEntitlement == nil else { return }
-        var currentTransaction: StoreKit.Transaction?
-        for await result in StoreKit.Transaction.currentEntitlements {
-            guard case let .verified(transaction) = result,
-                  transaction.productID == Self.productID
-            else { continue }
-            currentTransaction = transaction
-            break
-        }
+        await refreshEntitlement(retryDelays: [])
+    }
 
-        if let currentTransaction {
+    private func refreshEntitlement(retryDelays: [Duration]) async {
+        guard forcedEntitlement == nil else { return }
+        if let currentTransaction = await currentEntitlementTransaction() {
             apply(currentTransaction)
             return
         }
 
-        // A just-restored local StoreKit transaction can briefly be absent from
-        // currentEntitlements on a physical device. The latest verified
-        // non-consumable transaction is still authoritative, including its
-        // revocation state.
-        if let latest = await StoreKit.Transaction.latest(for: Self.productID),
-           case let .verified(transaction) = latest,
-           transaction.productID == Self.productID {
-            apply(transaction)
-            return
+        // AppStore.sync() can return just before a restored entitlement appears.
+        // Retry the current entitlement rather than consulting transaction
+        // history, which may contain a purchase that is no longer shared.
+        for delay in retryDelays {
+            do {
+                try await Task.sleep(for: delay)
+            } catch {
+                return
+            }
+
+            if let currentTransaction = await currentEntitlementTransaction() {
+                apply(currentTransaction)
+                return
+            }
         }
 
         setEntitlement(.starter)
+    }
+
+    private func currentEntitlementTransaction() async -> StoreKit.Transaction? {
+        for await result in StoreKit.Transaction.currentEntitlements {
+            guard case let .verified(transaction) = result,
+                  transaction.productID == Self.productID
+            else { continue }
+            return transaction
+        }
+        return nil
     }
 
     private func apply(_ transaction: StoreKit.Transaction) {

@@ -96,8 +96,12 @@ action, Family Sharing was enabled and verified after a full App Store Connect
 reload. A dedicated two-account United States Sandbox Test Family is configured
 with purchase sharing enabled. On September 10, hands-on physical-device
 validation confirmed the organizer purchase on iPhone and Family Sharing
-restore on iPad, including access to all 5,000 games; revocation validation
-remains. The platform signing and
+restore on iPad, including access to all 5,000 games. A physical-iPad
+revocation exercise confirmed the family account was Not Sharing, but Apple
+Sandbox continued to return a verified current family-shared entitlement with
+no revocation. The app now uses StoreKit current entitlements as its sole
+steady-state authority, and the user accepted the unpropagated Sandbox result
+as nonblocking. Archive and distribution validation remain. The platform signing and
 entitlement checkpoint is complete: iPhone/iPad retain private iCloud document
 access, Mac uses the same private container with App Sandbox and read-only
 user-selected PGN access, and signed Release builds, embedded-entitlement

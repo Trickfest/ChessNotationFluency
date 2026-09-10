@@ -189,6 +189,19 @@ On September 10, 2026, hands-on physical-device validation confirmed the
 organizer's Sandbox purchase on iPhone and a Family Sharing restore by the
 family account on iPad. The restored entitlement unlocked all 5,000 games.
 
+Revocation/loss validation was also exercised on September 10. The family
+account was changed to Not Sharing in App Store Connect, and the physical iPad
+confirmed that account offered `Start Sharing Purchases`. After sign-out,
+sign-in, and app relaunch checks, Apple Sandbox nevertheless continued to
+return a verified current transaction with family-shared ownership and no
+revocation. The app now treats StoreKit's current entitlements as the sole
+steady-state access authority; Restore Purchases only adds a short bounded
+current-entitlement retry after `AppStore.sync()`. Consequently, a revocation
+will return the app to the starter catalog as soon as StoreKit stops reporting
+the entitlement. The user accepted the unpropagated Sandbox result as a
+nonblocking test-environment limitation rather than requiring destructive
+family removal and recreation.
+
 The shared Xcode Run scheme now leaves StoreKit Configuration set to `None`, so
 ordinary physical-device runs reach Apple's Sandbox rather than Xcode's local
 StoreKit simulation. `FullGameLibrary.storekit` remains in the project for
@@ -198,7 +211,6 @@ valid evidence for Sandbox Family Sharing.
 
 ## Remaining Work
 
-- Validate Sandbox entitlement revocation/loss behavior on a physical device.
 - Produce, inspect, install, and test the iOS/iPadOS and Mac Release archives.
 - Record the completed release evidence and leave both repositories clean and
   synchronized.
