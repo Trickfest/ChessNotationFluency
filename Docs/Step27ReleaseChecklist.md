@@ -23,12 +23,13 @@ Status: Complete in source on September 6, 2026.
 - Purchase type: non-consumable
 - Purchase identifier:
   `com.trickfest.ChessNotationFluency.fullGameLibrary`
-- Agreed United States price: `$1.99`
+- Current United States price: `$4.99`
 
 The name, version, build, and identifiers are now consistent across the Xcode
 project, application code, UI automation, and local StoreKit configuration.
-The `$1.99` local StoreKit price matches the accepted production-price decision;
-the real storefront price point is configured later in App Store Connect.
+The local StoreKit price matches the current `$4.99` production-price decision.
+This replaces the `$1.99` price recorded when Step 27 was completed on September
+10, 2026.
 
 App Store Connect remains the definitive account-side check that the name and
 build number can be registered. If build `1` has already been uploaded under
@@ -158,7 +159,7 @@ separately confirmed irreversible Family Sharing activation.
 - In-App Purchase Apple ID: `6810321392`
 - App Store Connect status: Prepare for Submission
 - Base country or region: United States (USD)
-- United States price: `$1.99`
+- United States price: `$4.99`
 - Availability: all 175 currently available countries or regions, with future
   countries or regions included automatically
 - English (U.S.) description:
@@ -167,7 +168,9 @@ separately confirmed irreversible Family Sharing activation.
 - Family Sharing: enabled after explicit confirmation; App Store Connect now
   states that the purchase can be shared by everyone in a family group
 - Review screenshot: the accepted 1280-by-800 Mac Settings view clearly shows
-  the two-game starter state and the `$1.99` unlock action
+  the two-game starter state and the original `$1.99` unlock action; replace this
+  review image with a current `$4.99` capture before submitting the purchase
+  for review
 - Review notes explain the one-time unlock, the 5,000-game offline catalog,
   paid PGN import, the Settings purchase route, and the functional two-game
   starter experience

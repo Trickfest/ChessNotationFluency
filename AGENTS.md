@@ -84,12 +84,12 @@ verified the follow-up purchase-delivery, Library-scope, and friendly-piece-
 reselection fixes. Step 26 is complete. Step 27 release preparation completed
 on September 10, 2026: the source release identity is locked as
 `Chess Notation Fluency` version `1.0 (1)`, with the existing bundle and
-non-consumable identifiers and
-the accepted `$1.99` price decision. A single App Store Connect record now
+non-consumable identifiers. The `$1.99` price recorded at the Step 27 checkpoint
+was revised to `$4.99` on September 13, 2026. A single App Store Connect record now
 contains the iOS/iPadOS and macOS platforms under Apple ID `6809233054`, with
 the exact release name and shared bundle identifier accepted. Production
 purchase configuration is complete: the
-non-consumable is saved under Apple ID `6810321392`, costs `$1.99` in the United
+non-consumable is saved under Apple ID `6810321392`, costs `$4.99` in the United
 States, is available in all current and future regions, and has its English
 localization and review information. It remains at Prepare for Submission and
 has not been added for review. After explicit confirmation of the irreversible

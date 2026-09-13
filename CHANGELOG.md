@@ -6,6 +6,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Revised the launch price of the one-time `Full Game Library` unlock from
+  `$1.99` to `$4.99` in the local StoreKit configuration and App Store Connect.
+  The app itself remains free with two starter games, and the product remains
+  unsubmitted for public App Store review.
 - Completed Step 27 release preparation. Signed iOS/iPadOS and Mac Release
   archives and local App Store Connect distribution exports passed signature,
   entitlement, identity, architecture, privacy-manifest, embedded-framework,
@@ -17,8 +21,8 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   distribution boundary.
 - Configured the production `Full Game Library` non-consumable in App Store
   Connect under Apple ID `6810321392`, with the established product identifier,
-  `$1.99` United States price, all-region availability, English localization,
-  and review information. The saved product remains at Prepare for Submission;
+  the then-current `$1.99` United States price, all-region availability, English
+  localization, and review information. The saved product remains at Prepare for Submission;
   it has not been added for review. Family Sharing was enabled after the
   separately required irreversible-action confirmation and verified after a
   full App Store Connect reload. A dedicated two-account United States Sandbox
@@ -51,7 +55,8 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   bundle identifier and version `1.0` universal-purchase structure.
 - Locked the version 1 release identity: `Chess Notation Fluency` version
   `1.0 (1)`, bundle identifier `com.trickfest.ChessNotationFluency`, and the
-  existing `$1.99` `Full Game Library` non-consumable product identifier. The
+  existing `Full Game Library` non-consumable product identifier and the
+  then-current `$1.99` price decision. The
   production App Store record and price-point configuration remain later Step
   27 account-side work.
 - Completed the Step 26 physical-device and workflow review. The user approved
@@ -170,8 +175,8 @@ All notable changes to Chess Notation Fluency will be documented in this file.
   identity removal and deduplication, starter/full eligibility assignment,
   integrity checks, audit/coverage reports, and curator tests.
 - Added StoreKit 2 ownership for the non-consumable `Full Game Library`, with a
-  $1.99 local configuration, verified entitlement loading, purchase, pending,
-  cancellation/failure, restore, transaction-update, refund/revocation, offline
+  initial $1.99 local configuration, verified entitlement loading, purchase,
+  pending, cancellation/failure, restore, transaction-update, refund/revocation, offline
   cached-entitlement, and Family Sharing behavior where Apple supplies it.
   Settings and Library expose restrained purchase/restore paths, while the
   Fluency Profile remains outside purchase authority. App Store Connect setup

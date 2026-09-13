@@ -65,7 +65,7 @@ Sandbox and read-only access to user-selected PGN files through a separate
 entitlement set. Signed Release builds, embedded-entitlement inspection, a
 direct sandboxed Mac file-selection check, and focused imported-game tests pass;
 the production `Full Game Library` non-consumable is now saved in App Store
-Connect under Apple ID `6810321392` with the agreed `$1.99` United States price,
+Connect under Apple ID `6810321392` with the current `$4.99` United States price,
 all-region availability, English localization, and review information. It
 remains at Prepare for Submission and has not been added for review. Family
 Sharing was enabled after separate confirmation of the irreversible switch and

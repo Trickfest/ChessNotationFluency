@@ -134,9 +134,11 @@ later Step 27 checkpoint.
 Status: Source identity locked on September 6, 2026. All Debug and Release app,
 framework, unit-test, and UI-test configurations use marketing version `1.0`
 and build `1`. The customer-visible About assertion expects `1.0 (1)`. The app
-name, bundle identifier, non-consumable product identifier, and `$1.99` local
-StoreKit price remain unchanged. App Store Connect registration is a separate
-account-side release check. The focused About-screen UI test passed, as did
+name, bundle identifier, and non-consumable product identifier remain unchanged.
+The local StoreKit price was revised from the Step 27 `$1.99` checkpoint to
+`$4.99` on September 13, 2026, matching the current production-price decision.
+App Store Connect registration is a separate account-side release check. The
+focused About-screen UI test passed, as did
 universal iOS Simulator and arm64 Mac Release builds. Direct inspection of both
 Release property lists confirmed the display name, `1.0` version, build `1`,
 and app bundle identifier. The focused UI result is retained at:
