@@ -1,0 +1,307 @@
+# Chess Notation Fluency Post-1.0 Enhancement Backlog
+
+Date: September 13, 2026
+
+Status: Proposed. This document records product direction for releases after
+version 1.0; it does not authorize implementation or establish a release order.
+
+## Version 1.0 Boundary
+
+Version 1.0 remains feature-frozen. Until the first public release, work should
+be limited to release preparation, defects, accessibility corrections, and
+small polish changes. None of the enhancements below blocks version 1.0.
+
+Post-1.0 work should preserve the product's current character:
+
+- a serious notation-learning tool rather than an arcade game
+- native iPhone, iPad, and Mac experiences
+- private, offline-first use without an app account or advertising
+- no chess engine unless a later, separately approved feature truly requires one
+- app-specific training and storage behavior in Chess Notation Fluency, with
+  reusable chess rules, notation, and board behavior in SwiftChessTools
+
+## 1. Voice as a First-Class SAN Answer Method
+
+Priority: High
+
+### Goal
+
+Add `Voice` beside the existing typed/keypad and multiple-choice answer methods.
+Voice should be a native input path, not a thin wrapper around keyboard
+dictation and not a third-party speech service.
+
+Practice configuration, completed-exercise records, and statistics should
+identify Voice as its own answer method even though it ultimately submits
+canonical SAN through the same grading engine as typed input.
+
+The learner should be able to speak either notation or natural chess language.
+Representative accepted phrases include:
+
+- `R C6` or `rook C6`
+- `rook takes C6` or `rook captures C6`
+- `knight F3`, `knight takes F7 check`, or `pawn to D4`
+- `king-side castle` or `short castle`
+- `queen-side castle` or `long castle`
+- natural promotion, check, mate, and source-disambiguation phrases
+
+The vocabulary and grammar must be deliberately flexible about capitalization,
+spacing, filler words such as `to`, spoken file names, and common variants such
+as `takes` and `captures`.
+
+### Recommended interaction
+
+Use push-to-talk rather than an always-listening microphone. The response area
+should show an unmistakable listening state, a live or final transcript, and
+the canonical SAN interpretation.
+
+By default, a recognized phrase should populate the same answer field used by
+typed input and wait for the learner to press `Check Answer`. It should not
+submit automatically. This gives the learner a chance to verify recognition and
+prevents a speech error from being counted as a notation mistake. A later
+preference could permit automatic submission only for high-confidence,
+unambiguous interpretations, but it should be opt-in.
+
+If speech identifies exactly one legal move, the app should generate and show
+that move's canonical SAN. For example, `rook C6` may become `Rc6` or `Rxc6`
+according to the actual board position. This is intentionally a natural-speech
+mode: it tests recognition of the move and reinforces the correct notation by
+showing the canonical result before grading.
+
+If more than one legal move matches, the app must not guess or record an
+attempt. It should ask for clarification using the smallest useful distinction,
+such as which rook or source file, and may also present the legal candidates.
+An unrecognized or illegal phrase likewise remains an input problem, not a
+scored chess error.
+
+### Parsing approach
+
+Do not grade the raw transcript as a string. Parse it into a small spoken-move
+intent containing, as applicable:
+
+- piece or pawn
+- destination square
+- optional source file, rank, or square
+- capture wording
+- promotion piece
+- castling side
+- optional check or mate wording
+
+Resolve that intent against the legal moves in the current position. Use
+SwiftChessTools to generate canonical SAN for each matching legal move, then
+feed the selected canonical SAN through the existing answer and grading path.
+This makes legality and the board position authoritative instead of an
+ever-growing list of transcript substitutions.
+
+Microphone capture, permission handling, listening UI, answer confirmation,
+and training statistics belong in Chess Notation Fluency. A UI-independent
+spoken-chess parser and legal-move resolver should live in SwiftChessTools if a
+prototype demonstrates that it is reusable by the recorder or other chess apps.
+
+### Apple-only, on-device speech boundary
+
+Use Apple's Speech and AVFoundation frameworks only. The implementation should
+evaluate the current `SpeechAnalyzer` stack with both `SpeechTranscriber` and
+`DictationTranscriber` on the shipping iOS, iPadOS, and macOS SDKs before making
+the final API choice:
+
+- `SpeechTranscriber` exposes Apple's newer general-purpose on-device model.
+- `DictationTranscriber` supports on-device dictation models plus contextual
+  strings and custom vocabulary, which may be valuable for short chess phrases.
+- `AnalysisContext` can bias recognition toward piece names, files, castling,
+  captures, promotion, check, and mate.
+- Apple manages the speech-model assets in system storage; the app should not
+  bundle or manage a third-party model.
+
+There must be no server fallback. If the required on-device model or locale is
+unavailable, Voice should explain that clearly and leave typed/keypad and
+multiple-choice entry fully usable. If a compatibility implementation uses
+`SFSpeechRecognizer`, it may run only when on-device recognition is supported
+and required.
+
+Request microphone access only when the learner first invokes Voice. Do not
+save raw audio, upload audio or transcripts, or retain the transcript beyond
+what is necessary to confirm and record the submitted answer. Revisit the
+privacy policy and App Store privacy answers when the feature is implemented,
+even if all processing remains local and no data is collected.
+
+### Acceptance direction
+
+- Voice works on supported iPhone, iPad, and Mac hardware without a network.
+- Spoken SAN and the approved natural-language variants resolve to the correct
+  canonical SAN across quiet moves, captures, checks, mates, castling,
+  promotion, and disambiguation.
+- Ambiguous, unavailable, interrupted, and low-confidence recognition never
+  creates a scored attempt without confirmation.
+- VoiceOver announces listening, transcript, interpretation, ambiguity, and
+  permission/error states without competing with speech capture.
+- The existing input methods remain unchanged and available.
+
+## 2. Casual Game Recorder
+
+Priority: High, but a distinct product surface rather than an extension of the
+practice loop
+
+### Goal
+
+Provide an electronic scoresheet for casual over-the-board games. The learner
+can record each move by moving a piece on the board, typing SAN with the
+existing keypad or physical keyboard, or using the proposed Voice input. All
+three paths should append the same legal move and canonical SAN to one game.
+
+This is explicitly a recorder, not an analysis engine. The app should say so in
+the interface and help text. It should also explain that electronic-device use
+may be prohibited in tournaments and that the feature is intended for casual
+games where the other player permits it.
+
+### Recommended first release
+
+1. Start from the standard initial position.
+2. Optionally enter White, Black, event/location, and date metadata.
+3. Choose board orientation and begin with White to move.
+4. Enter each move through board, SAN keypad/keyboard, or Voice.
+5. Validate legality, generate canonical SAN, update the board, and append the
+   move to a visible scoresheet.
+6. Autosave the draft after every accepted move so an interruption does not
+   lose the game.
+7. Allow repeated Undo and Redo. Editing an earlier move should require
+   confirmation before discarding the later branch.
+8. Finish with `1-0`, `0-1`, draw, or unfinished as the result.
+9. Save the finished game into the private personal-game library, synchronize
+   it through the existing private iCloud/local-storage policy, and allow PGN
+   export through the system share sheet.
+
+Illegal board moves, invalid SAN, recognition failures, and voice ambiguities
+must not advance the position. Selecting another friendly piece should retain
+the existing reselection behavior and should not create a move or error.
+
+The first recorder release should omit clocks, engine evaluation, opening
+advice, and arbitrary-position setup. Those features would substantially widen
+the scope and are unnecessary for replacing a paper scoresheet in a casual
+game. Starting-position import and clock support can be considered later if
+real use demonstrates a need.
+
+### Architecture boundary
+
+SwiftChessTools already owns legal move application, canonical SAN, PGN
+serialization, board interaction, and move-list presentation; reusable
+recorder primitives should remain there. Chess Notation Fluency should own the
+recorder route, draft lifecycle, metadata form, private persistence, iCloud
+synchronization, and integration with its personal Library and Practice flows.
+
+The Voice parser from enhancement 1 should be shared by training and recording.
+The recorder should therefore follow Voice rather than building an independent
+speech implementation.
+
+### Product-placement decision still needed
+
+The recorder needs quick access during a real game, but it should not crowd the
+version 1 training navigation. Before implementation, prototype two options:
+
+- a prominent `Record Game` action in Library plus a secondary Home action
+- a dedicated top-level `Record` destination if hands-on use shows it is frequent
+
+Choose the smallest presentation that remains immediately discoverable.
+
+## Additional Candidates
+
+These are recommendations, not approved commitments.
+
+### 3. Explain This SAN
+
+After an answer, offer a concise breakdown such as `Raxd1+` = rook, the rook
+from the a-file, captures on d1, giving check. This would teach why the canonical
+answer has each symbol without introducing engine analysis.
+
+### 4. Practice Mistake Patterns
+
+Turn the existing Progress mistake-pattern summaries into a short targeted
+practice action. Generate sessions emphasizing the learner's actual weak
+features—captures, checks, mates, castling, promotion, or disambiguation—while
+retaining real-game positions and the current side-specific flow. Keep the
+selection explainable and avoid opaque difficulty scores.
+
+### 5. Saved Practice Presets
+
+Let learners save a few named combinations of direction, perspective, answer
+method, phase, and length. Home could expose the most recently used preset
+without adding another setup step to normal practice.
+
+### 6. Personal-Game Organization and Export
+
+As imported and recorded collections grow, add favorites, lightweight tags or
+collections, metadata editing, multi-select deletion, and export of one or more
+personal games as PGN. This should operate only on personal games; the bundled
+catalog remains curated and read-only.
+
+### 7. App Shortcuts for Practice
+
+Expose native App Intents for starting the current configuration or a saved
+preset. This could support Shortcuts, Siri, Spotlight, and widgets without an
+account or remote service. It should follow saved presets rather than creating
+a second configuration system.
+
+### 8. Timed Fluency Challenges and Personal Bests
+
+Add an optional challenge mode built around short time limits such as 30, 60,
+or 120 seconds. The learner's primary goal is to complete as many correct
+exercises as possible before time expires. Record personal bests without adding
+public leaderboards, virtual currency, lives, or other arcade framing.
+
+A score is meaningful only when compared with the same challenge category.
+At minimum, the personal-best key should include:
+
+- time limit
+- direction: Board to SAN, SAN to Board, or Mixed
+- answer method: typed/keypad, multiple choice, or the proposed Voice method
+- perspective: White or Black
+- starting phase: opening, middlegame, endgame, or any
+
+Do not compare a 60-second opening multiple-choice result with a 60-second
+middlegame typed result. Positions later in a game are generally more complex,
+and the different input methods have materially different interaction costs.
+If future testing shows that some of the categories are statistically
+equivalent, they can be combined later; the initial data model should retain
+the distinctions.
+
+Use first-try correct exercises as the primary score. Accuracy, total attempts,
+and average response time can provide context and deterministic tie-breaking.
+Revealed answers do not score. An incorrect answer remains part of the session
+statistics but should not produce a negative point system.
+
+For fairness, count down only while the learner is able to respond. Pause the
+challenge clock during automatic move presentation, transition animation,
+system permission prompts, voice ambiguity clarification, and the app's Pause
+screen. This keeps the record dependent on notation fluency rather than device
+performance or fixed interface delays. The timer should stop cleanly at zero
+without turning a partially entered answer into a mistake.
+
+Store challenge results and personal bests in the private Fluency Profile so
+they synchronize through the existing iCloud/local-storage policy. Progress
+should show the current score, prior best for the exact category, and a concise
+history. Keep this mode optional and separate from ordinary untimed practice so
+the existing calm learning experience remains the default.
+
+## Suggested Sequence
+
+1. Run a small physical-device speech prototype against Apple's current SDK and
+   compare the available on-device transcribers with chess vocabulary.
+2. Build and unit-test the spoken-intent parser independently from microphone UI.
+3. Implement Voice input with explicit confirmation and cross-platform hands-on
+   review.
+4. Add any personal-library metadata/export foundation required by recording.
+5. Implement the casual recorder using the proven parser and existing
+   SwiftChessTools legality, SAN, PGN, board, and move-list capabilities.
+6. Prototype timed challenges after establishing fair clock semantics and the
+   exact personal-best category key.
+7. Choose among the additional candidates using post-launch feedback rather
+   than expanding all of them at once.
+
+## Apple References for the Future Speech Spike
+
+- [Speech framework](https://developer.apple.com/documentation/speech/)
+- [SpeechAnalyzer](https://developer.apple.com/documentation/speech/speechanalyzer)
+- [SpeechTranscriber](https://developer.apple.com/documentation/speech/speechtranscriber)
+- [DictationTranscriber](https://developer.apple.com/documentation/speech/dictationtranscriber)
+- [AnalysisContext contextual strings](https://developer.apple.com/documentation/speech/analysiscontext/contextualstrings)
+- [On-device recognition support](https://developer.apple.com/documentation/speech/sfspeechrecognizer/supportsondevicerecognition)
+- [Requiring on-device recognition](https://developer.apple.com/documentation/speech/sfspeechrecognitionrequest/requiresondevicerecognition)

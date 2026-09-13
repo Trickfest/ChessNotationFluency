@@ -221,6 +221,10 @@ intentionally not duplicated into this child repository:
 - `/Users/markharris/src/chess-workspace/ChessNotationFluencyNextSteps.md`
 - `/Users/markharris/src/chess-workspace/ChessNotationFluencyImplementationPlan.md`
 
+Post-version-1 ideas are kept separate from the frozen release scope in
+[`Docs/Post1EnhancementBacklog.md`](Docs/Post1EnhancementBacklog.md). The backlog
+records proposals only; none of them is a version 1 release requirement.
+
 ## Validation
 
 Run the complete local gate:
