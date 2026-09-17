@@ -900,7 +900,7 @@ struct LibraryPreviewView: View {
         } label: {
             Label("Import PGN…", systemImage: "square.and.arrow.down")
         }
-        .fluencySecondaryButtonStyle()
+        .fluencyProminentButtonStyle()
         .disabled(!model.isPGNImportUnlocked)
         .help(model.pgnImportAvailabilityDescription)
         .accessibilityHint(model.pgnImportAvailabilityDescription)
@@ -964,11 +964,19 @@ private struct DebouncedLibrarySearchModifier: ViewModifier {
     let prompt: String
     @State private var pendingSearchText = ""
 
+    private var placement: SearchFieldPlacement {
+        #if os(iOS)
+        .navigationBarDrawer(displayMode: .always)
+        #else
+        .automatic
+        #endif
+    }
+
     func body(content: Content) -> some View {
         content
             .searchable(
                 text: $pendingSearchText,
-                placement: .automatic,
+                placement: placement,
                 prompt: prompt
             )
             .task(id: pendingSearchText) {

@@ -11,7 +11,7 @@ Scripts/validate.sh
 Optional environment overrides select different installed simulators:
 
 ```sh
-IOS_SIMULATOR_NAME='iPhone 17 Pro' \
+IOS_SIMULATOR_NAME='iPhone 18 Pro' \
 COMPACT_IOS_SIMULATOR_NAME='iPhone 17e' \
 IPADOS_SIMULATOR_NAME='iPad Pro 13-inch (M5)' \
 Scripts/validate.sh
@@ -20,14 +20,24 @@ Scripts/validate.sh
 Set `RUN_MAC_UI_TESTS=1` to include the representative Mac fixed-stage UI test
 when the desktop is available for XCTest automation.
 
+`SKIP_PRIMARY_IOS=1` is reserved for resuming a gate after the primary iPhone
+suite and isolated accessibility audit already passed against the same source
+revision. Never use it for a fresh or changed release candidate.
+`SKIP_COMPACT_IOS=1` has the same restriction for a completed compact-iPhone
+phase; a repaired failing case must pass by itself before that checkpoint is
+used.
+
 The script performs:
 
-- a preflight check that the shared Xcode scheme resolves its local StoreKit
-  configuration before any build can mask a broken relative path
+- a preflight check that the local StoreKit fixture remains valid with the
+  approved `$4.99` non-consumable while the shared Xcode scheme leaves it
+  inactive so ordinary device launches use Apple's Sandbox
 - source checks that iPhone/iPad retain the private iCloud entitlement set,
   Mac adds App Sandbox plus read-only user-selected file access, and Xcode
   routes each platform to the intended entitlement file
 - iPhone unit tests plus the complete design-fixture and functional UI suites
+- the supporting-surface system accessibility audit in a fresh XCTest
+  invocation, avoiding stale auditor state after the long primary UI suite
 - compact-iPhone portrait and landscape fixed-stage, adaptive Practice,
   immediately available multiple-choice answers, touch-only keypad, move-strip,
   and recovery-control UI tests
@@ -55,6 +65,38 @@ depend on interactive access to a developer certificate. Distribution signing
 and release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
+
+### Step 28 build 2 candidate transition
+
+Status: Automated build 2 gate complete as of September 17, 2026. The
+iOS/iPadOS and macOS build 1
+archives were uploaded and processed as a TestFlight distribution rehearsal,
+export compliance was recorded, and the external beta was approved. Hands-on
+testing exercised representative release workflows, purchases, restore, Family
+Sharing, and the complete 5,000-game entitlement. No public App Store review
+submission occurred.
+
+After build 1, the user upgraded iPhone, iPad, and Mac to OS 27 and Xcode 27,
+built and deployed the app on all three platforms, and observed no compatibility
+problem or build warning. Xcode's recommended project settings were accepted.
+The final candidate remains marketing version `1.0` and advances to build `2`.
+The build 2 automated platform matrix, Mac unit suite, unsigned Release builds,
+and direct source-bundle inspection are now complete. New signed archives,
+archive-level inspection, processed-build testing, and final hands-on regression
+remain. Current progress is recorded in
+`Docs/Step28AppStoreCandidateChecklist.md`.
+
+The first OS 27 gate pass exposed and then focused validation confirmed narrow
+compatibility repairs for the always-available iPhone Library search field,
+high-contrast paid Library actions, and the short-landscape answer panel. The
+landscape functional tests retain their real move-entry assertions while using
+a coordinate-tap fallback only when the OS 27 XCTest accessibility bridge
+reports a visible enabled keypad control as non-hittable.
+Xcode 27 also intermittently reports the enabled `Import PGN…` label as a
+contrast failure even though its attached element capture shows white text on
+the fully opaque dark-teal prominent-button background. The audit handler
+exempts only that exact label/type/issue combination; all other Library and
+supporting-surface audit findings remain failures.
 
 ### Step 27 Release archives and local distribution exports
 
@@ -988,6 +1030,30 @@ roughly the same hour of computation. Focused SAN edge cases, representative
 catalog replay, and platform-specific integration and UI tests continue to run
 on their normal destinations.
 
+For future full gates, the preferred operator workflow is to have the user run
+the exhaustive audit in an iTerm window while the assistant continues other
+work or returns later to inspect the result. From the repository root, run:
+
+```sh
+xcodebuild \
+  -project ChessNotationFluency.xcodeproj \
+  -scheme ChessNotationFluency \
+  -configuration Debug \
+  -destination 'platform=macOS,arch=arm64' \
+  -derivedDataPath .build/xcode-manual-catalog-audit \
+  -clonedSourcePackagesDirPath .build/xcode-manual-catalog-audit/SourcePackages \
+  -only-testing:ChessNotationFluencyTests/SANFeatureAndDistractorTests/testEveryBundledMoveProducesThreeOrFourUniqueChoices \
+  CODE_SIGNING_ALLOWED=NO \
+  test
+```
+
+The assistant must inspect the resulting `.xcresult` and confirm the exact test
+passed against the same source revision before excluding it from the remaining
+gate. After that verification, run the normal gate with
+`SKIP_EXHAUSTIVE_MAC_AUDIT=1 Scripts/validate.sh`; this skips only that named
+Mac test. Without the environment variable, `Scripts/validate.sh` retains its
+self-contained behavior and runs the exhaustive audit itself.
+
 Retain the exhaustive macOS audit after any shipping-catalog, canonical-SAN, or
 distractor-generator change and for the final release gate. Do not require a
 second exhaustive pass on iPhone or iPad unless the audited implementation later
@@ -996,6 +1062,14 @@ acquires genuine platform-specific behavior.
 Step 25 completed under this policy on August 31, 2026. The preserved Mac audit
 passed, and a focused iOS run confirmed the duplicate platform invocation now
 skips immediately as intended.
+
+For the version 1.0 build 2 gate on September 17, 2026, the user-operated audit
+passed in 48 minutes 34 seconds. The remaining Mac suite then passed 125 of 125
+tests, for 126 total passing Mac unit tests. Both Xcode 27 Release products built
+for iOS Simulator and arm64 Mac, and direct bundle inspection passed for the
+embedded app-owned frameworks, shipped catalog resources, icons, generated
+Debug build identities, Mac framework runpaths, StoreKit-fixture exclusion,
+Debug-design-fixture exclusion, and version `1.0 (2)` identity.
 
 ## Debug Design Fixtures
 

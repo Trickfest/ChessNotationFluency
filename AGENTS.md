@@ -112,8 +112,14 @@ links to both, and App Store Connect now has the matching platform Support URLs,
 shared Privacy Policy URL, and a published `Data Not Collected` response.
 Signed iOS/iPadOS and Mac Release archives, local App Store Connect exports,
 aggregate privacy reports, packaged-artifact inspection, physical iPhone/iPad
-installation and practice, and a Mac archive smoke check passed. No build was
-uploaded or submitted; Step 28 is next.
+installation and practice, and a Mac archive smoke check passed. No build had
+been uploaded when Step 27 closed. Step 28 is now in progress: the iOS/iPadOS
+and macOS build 1 archives were uploaded and processed as a TestFlight
+distribution rehearsal, the external beta was approved, and no public App
+Review submission occurred. The user then smoke-tested the app on OS 27 across
+iPhone, iPad, and Mac with Xcode 27. After accepting Xcode 27's recommended
+project settings, version `1.0 (2)` is the intended final candidate. Track the
+remaining gate in `Docs/Step28AppStoreCandidateChecklist.md`.
 
 ## Approved Design Contract
 
@@ -178,6 +184,10 @@ gate; its iOS invocation is an intentional skip. Keep the focused SAN edge-case
 and representative catalog checks on every platform. Do not duplicate the
 exhaustive audit across Apple destinations. It remains required after shipping-
 catalog, canonical-SAN, or distractor-generator changes and before release.
+For future gates, ask the user to run this one audit in iTerm, inspect its
+`.xcresult`, and only after confirming a same-revision pass resume the remaining
+gate with `SKIP_EXHAUSTIVE_MAC_AUDIT=1`. Do not start the expensive audit through
+the assistant unless the user requests a different workflow.
 
 The completed Step 18 gate ran 126 cases on the primary iPhone destination
 (125 passed and one intentional destination-specific skip), 12 compact-iPhone

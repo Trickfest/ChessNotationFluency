@@ -362,19 +362,17 @@ struct TrainingPrototypeView: View {
         NavigationStack {
             GeometryReader { proxy in
                 let panelWidth = min(520, max(0, proxy.size.width - 8))
-                ViewThatFits(in: .vertical) {
+                // Only this deliberate answer page may scroll. With
+                // content-sized bounce behavior it remains stationary when
+                // everything fits, while short landscape panes and large text
+                // can reach every 44-point keypad row. The board page remains
+                // fixed throughout.
+                ScrollView {
                     pagedResponsePanel(width: panelWidth)
-
-                    // Only the deliberate fallback answer page may scroll, and
-                    // only when a very short pane or Accessibility text cannot
-                    // physically fit five 44-point keypad rows. The board page
-                    // remains fixed throughout.
-                    ScrollView {
-                        pagedResponsePanel(width: panelWidth)
-                            .padding(.vertical, 4)
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
+                        .padding(.vertical, 4)
                 }
+                .accessibilityIdentifier("training-answer-scroll")
+                .scrollBounceBehavior(.basedOnSize)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(4)
@@ -411,6 +409,11 @@ struct TrainingPrototypeView: View {
             isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
         )
         .frame(width: width)
+        // Preserve the panel's true five-row keypad height so ViewThatFits
+        // selects the scrollable fallback on a very short landscape phone.
+        // Without this, SwiftUI 7 may compress and clip the first candidate,
+        // leaving visible accessibility controls with no valid hit point.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// The scoresheet is a board accessory, not part of the response controls.

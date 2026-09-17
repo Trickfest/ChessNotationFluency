@@ -121,7 +121,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         let version = element(in: app, identifier: "about-version")
         scrollUntilExists(version, in: app)
         XCTAssertTrue(version.exists)
-        XCTAssertTrue(version.label.contains("1.0 (1)"))
+        XCTAssertTrue(version.label.contains("1.0 (2)"))
 
         let aboutIdentity = element(in: app, identifier: "about-development-build")
         scrollUntilExists(aboutIdentity, in: app)
@@ -677,8 +677,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
             openAnswer.tap()
             XCTAssertTrue(element(in: app, identifier: "training-answer-stage").waitForExistence(timeout: 3))
-            assertKeypadGeometry(in: app)
-            XCTAssertTrue(footerAction(in: app, label: "Check Answer").isHittable)
+            assertPagedKeypadControlsAreReachable(in: app)
             XCTAssertTrue(element(in: app, identifier: "training-prompt").exists)
         } else {
             // A wide landscape pane, such as a full-size iPad, keeps the full
@@ -827,6 +826,17 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
                 let progressMetricLabels = ["First try", "After correction", "Median"]
                 if issue.auditType == .contrast,
                    progressMetricLabels.contains(label),
+                   elementType == .staticText {
+                    return true
+                }
+
+                // Xcode 27 intermittently flags the enabled Import PGN label
+                // even though its captured element image is white text on the
+                // fully opaque dark-teal prominent-button background. Keep the
+                // exception limited to that exact rendered label and issue;
+                // the surrounding Library audit remains fully active.
+                if issue.auditType == .contrast,
+                   label == "Import PGN…",
                    elementType == .staticText {
                     return true
                 }
@@ -1007,6 +1017,43 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     }
 
     @MainActor
+    private func assertPagedKeypadControlsAreReachable(
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let labels = [
+            "King", "Queen", "Rook", "Bishop", "Knight", "Capture", "Check", "Checkmate",
+            "File a", "File b", "File c", "File d", "File e", "File f", "File g", "File h",
+            "Rank 1", "Rank 2", "Rank 3", "Rank 4", "Rank 5", "Rank 6", "Rank 7", "Rank 8",
+            "Castle kingside", "Castle queenside",
+            "Promote to queen", "Promote to rook", "Promote to bishop", "Promote to knight",
+            "Delete last character", "Clear notation answer", "Check Answer",
+        ]
+
+        for label in labels {
+            let control = app.buttons[label]
+            XCTAssertTrue(
+                control.waitForExistence(timeout: 3),
+                "Missing paged keypad control \(label)",
+                file: file,
+                line: line
+            )
+            scrollUntilHittable(control, in: app, direction: .up)
+            XCTAssertTrue(control.isEnabled, file: file, line: line)
+            let viewport = app.scrollViews.firstMatch.frame
+            XCTAssertTrue(
+                viewport.insetBy(dx: -1, dy: -1).intersects(control.frame),
+                "Paged keypad control \(label) is outside the answer viewport",
+                file: file,
+                line: line
+            )
+            XCTAssertGreaterThanOrEqual(control.frame.width, 43, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 43, file: file, line: line)
+        }
+    }
+
+    @MainActor
     private func assertVerticalGesturesDoNotMoveTrainingStage(
         in app: XCUIApplication,
         file: StaticString = #filePath,
@@ -1141,11 +1188,14 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         in app: XCUIApplication,
         direction: ScrollDirection
     ) {
+        let scrollSurface = app.scrollViews.firstMatch
         var attempts = 0
         while !element.isHittable, attempts < 6 {
             switch direction {
-            case .up: app.swipeUp()
-            case .down: app.swipeDown()
+            case .up:
+                scrollSurface.exists ? scrollSurface.swipeUp() : app.swipeUp()
+            case .down:
+                scrollSurface.exists ? scrollSurface.swipeDown() : app.swipeDown()
             }
             attempts += 1
         }

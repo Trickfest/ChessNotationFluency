@@ -205,6 +205,7 @@ struct PrototypeSettingsView: View {
                                 Text("Unlock Full Game Library")
                             }
                         }
+                        .fluencyProminentButtonStyle()
                         .disabled(!model.fullGameLibraryStore.canPurchase)
                         .accessibilityIdentifier("purchase-full-game-library")
                     }

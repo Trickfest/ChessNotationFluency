@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PROJECT="$REPO_ROOT/ChessNotationFluency.xcodeproj"
 SCHEME="ChessNotationFluency"
-IPHONE_NAME="${IOS_SIMULATOR_NAME:-iPhone 17 Pro}"
+IPHONE_NAME="${IOS_SIMULATOR_NAME:-iPhone 18 Pro}"
 COMPACT_IPHONE_NAME="${COMPACT_IOS_SIMULATOR_NAME:-iPhone 17e}"
 IPAD_NAME="${IPADOS_SIMULATOR_NAME:-iPad Pro 13-inch (M5)}"
 VALIDATION_ROOT="$REPO_ROOT/.build/xcode-validation"
@@ -14,21 +14,22 @@ SHARED_SCHEME="$PROJECT/xcshareddata/xcschemes/$SCHEME.xcscheme"
 IOS_ENTITLEMENTS="$REPO_ROOT/ChessNotationFluencyApp/ChessNotationFluency.entitlements"
 MACOS_ENTITLEMENTS="$REPO_ROOT/ChessNotationFluencyApp/ChessNotationFluency.macOS.entitlements"
 
-verify_storekit_scheme_configuration() {
+verify_storekit_configuration_boundary() {
     local identifier
-    local reference_root
+    local configuration="$REPO_ROOT/ChessNotationFluencyApp/FullGameLibrary.storekit"
 
     identifier="$(xmllint --xpath \
         'string(/Scheme/LaunchAction/StoreKitConfigurationFileReference/@identifier)' \
         "$SHARED_SCHEME")"
-    test -n "$identifier"
+    test -z "$identifier"
 
-    # Xcode resolves this scheme reference from xcshareddata, not xcschemes.
-    reference_root="$(dirname "$(dirname "$SHARED_SCHEME")")"
-    (
-        cd "$reference_root"
-        test -f "$identifier"
-    )
+    # Ordinary shared-scheme runs use Apple's Sandbox. Keep the local fixture
+    # valid and available for explicit StoreKit testing without activating it
+    # for every Xcode launch.
+    test -f "$configuration"
+    jq -e \
+        '.products[] | select(.productID == "com.trickfest.ChessNotationFluency.fullGameLibrary") | (.type == "NonConsumable" and .displayPrice == "4.99")' \
+        "$configuration" >/dev/null
 }
 
 verify_platform_entitlement_sources() {
@@ -72,22 +73,37 @@ run_release_xcodebuild() {
         "$@"
 }
 
-echo "Verifying the shared StoreKit test configuration"
-verify_storekit_scheme_configuration
+echo "Verifying the StoreKit fixture and shared-scheme Sandbox boundary"
+verify_storekit_configuration_boundary
 
 echo "Verifying platform-specific entitlement sources"
 verify_platform_entitlement_sources
 
-echo "Running iPhone unit and UI tests on $IPHONE_NAME"
-echo "The platform-independent exhaustive catalog audit intentionally skips here and runs once on macOS"
-run_xcodebuild \
-    -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
-    -derivedDataPath "$VALIDATION_ROOT/iphone" \
-    -clonedSourcePackagesDirPath "$VALIDATION_ROOT/iphone/SourcePackages" \
-    test
+if [[ "${SKIP_PRIMARY_IOS:-0}" != "1" ]]; then
+    echo "Running iPhone unit and UI tests on $IPHONE_NAME"
+    echo "The platform-independent exhaustive catalog audit intentionally skips here and runs once on macOS"
+    run_xcodebuild \
+        -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
+        -derivedDataPath "$VALIDATION_ROOT/iphone" \
+        -clonedSourcePackagesDirPath "$VALIDATION_ROOT/iphone/SourcePackages" \
+        -skip-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testSupportingSurfacesPassSystemAccessibilityAudit \
+        test
 
-echo "Running compact iPhone layout UI tests on $COMPACT_IPHONE_NAME"
-run_xcodebuild \
+    echo "Running supporting-surface system accessibility audit in a fresh XCTest invocation"
+    echo "Isolation avoids stale accessibility-auditor state after the long primary UI suite"
+    run_xcodebuild \
+        -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
+        -derivedDataPath "$VALIDATION_ROOT/iphone-accessibility-audit" \
+        -clonedSourcePackagesDirPath "$VALIDATION_ROOT/iphone-accessibility-audit/SourcePackages" \
+        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testSupportingSurfacesPassSystemAccessibilityAudit \
+        test
+else
+    echo "Skipping primary iPhone tests only for a same-revision checkpoint resume"
+fi
+
+if [[ "${SKIP_COMPACT_IOS:-0}" != "1" ]]; then
+    echo "Running compact iPhone layout UI tests on $COMPACT_IPHONE_NAME"
+    run_xcodebuild \
     -destination "platform=iOS Simulator,name=$COMPACT_IPHONE_NAME,OS=latest" \
     -derivedDataPath "$VALIDATION_ROOT/compact-iphone" \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/compact-iphone/SourcePackages" \
@@ -103,7 +119,10 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMoveStripRedactsCurrentSANAndRevealsOnlyPlayedMoves \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testTouchOnlyTypedPracticeAlwaysUsesAppKeypadWithoutSoftwareKeyboard \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testAccessibilityLandscapeUsesDedicatedAnswerStageWithoutMovingBoard \
-    test
+        test
+else
+    echo "Skipping compact iPhone tests only for a same-revision checkpoint resume"
+fi
 
 echo "Running representative iPad UI and layout tests on $IPAD_NAME"
 run_xcodebuild \
@@ -135,12 +154,21 @@ else
     echo "Skipping optional macOS UI automation (set RUN_MAC_UI_TESTS=1 to enable)"
 fi
 
-echo "Running macOS unit tests, including the single exhaustive bundled-catalog distractor audit"
+MAC_TEST_SELECTION=(-only-testing:ChessNotationFluencyTests)
+if [[ "${SKIP_EXHAUSTIVE_MAC_AUDIT:-0}" == "1" ]]; then
+    echo "Running macOS unit tests without the separately verified exhaustive bundled-catalog distractor audit"
+    MAC_TEST_SELECTION+=(
+        -skip-testing:ChessNotationFluencyTests/SANFeatureAndDistractorTests/testEveryBundledMoveProducesThreeOrFourUniqueChoices
+    )
+else
+    echo "Running macOS unit tests, including the single exhaustive bundled-catalog distractor audit"
+fi
+
 run_xcodebuild \
     -destination "platform=macOS,arch=arm64" \
     -derivedDataPath "$VALIDATION_ROOT/macos" \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/macos/SourcePackages" \
-    -only-testing:ChessNotationFluencyTests \
+    "${MAC_TEST_SELECTION[@]}" \
     CODE_SIGNING_ALLOWED=NO \
     test
 

@@ -2,6 +2,11 @@
 
 Status: Complete on September 10, 2026.
 
+Historical boundary: this checklist records the state when Step 27 closed.
+Subsequent build uploads, TestFlight work, OS 27/Xcode 27 compatibility, and
+the build 2 candidate are tracked in
+`Docs/Step28AppStoreCandidateChecklist.md`.
+
 Step 27 prepares the version 1 release but does not upload a build, start
 TestFlight, submit the app for review, publish the private repository, or create
 a release tag. Those remain separately authorized Step 28 actions.

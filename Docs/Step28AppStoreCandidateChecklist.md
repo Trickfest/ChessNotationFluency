@@ -1,0 +1,115 @@
+# Step 28 App Store Candidate Checklist
+
+Status: In progress as of September 16, 2026.
+
+Step 28 turns the release-preparation baseline into the final App Store
+candidate. Step 27 remains a historical checkpoint: its statements that no
+build had been uploaded were correct when Step 27 closed on September 10.
+
+## 1. Build 1 TestFlight Baseline
+
+Status: Complete as an initial distribution rehearsal.
+
+- iOS/iPadOS and macOS build 1 archives were uploaded to App Store Connect and
+  processed successfully.
+- Export-compliance answers were saved for both uploaded builds.
+- The `Owner Preflight` internal group and `External Beta — Round 1` external
+  group were configured.
+- External beta review was approved, and the invited external tester was
+  notified.
+- Hands-on testing exercised the 5,000-game entitlement, restore purchases,
+  Family Sharing, representative practice, and release-only presentation.
+- Build 1 was not submitted for public App Store review.
+
+Build 1 proved the distribution path. It is not the final submission candidate
+because the source project and toolchain were subsequently updated.
+
+## 2. OS 27 And Xcode 27 Compatibility
+
+Status: Complete as a hands-on compatibility smoke test.
+
+The user upgraded iPhone, iPad, and Mac to OS 27, upgraded to Xcode 27, built
+and deployed the app from Xcode, and exercised all three platforms without a
+warning or observed compatibility defect. Xcode's recommended project settings
+were then accepted, and the resulting project change was committed and pushed.
+
+This compatibility pass does not replace the final automated gate or signed-
+archive inspection for the new candidate.
+
+## 3. Final Candidate Identity
+
+Status: Selected in source on September 16, 2026.
+
+- App name: `Chess Notation Fluency`
+- Marketing version: `1.0`
+- Candidate build number: `2`
+- App bundle identifier: `com.trickfest.ChessNotationFluency`
+- App Store Connect app Apple ID: `6809233054`
+- Full Game Library Apple ID: `6810321392`
+- Full Game Library United States price: `$4.99`
+- Family Sharing: enabled
+
+Build 2 replaces build 1 as the intended public-release candidate. Increasing
+the build number allows App Store Connect to accept the new binaries while the
+customer-facing version remains 1.0.
+
+## 4. Remaining Engineering Gate
+
+Status: Automated source-and-bundle gate complete on September 17, 2026;
+signed candidate distribution work remains.
+
+Before upload:
+
+1. Complete — run the cross-platform validation gate from the final source.
+   The expensive 5,000-game Mac audit was run by the user in iTerm and its
+   `.xcresult` was independently verified before the remaining 125 Mac unit
+   tests were run with that exact test excluded. Together, all 126 Mac unit
+   tests passed. The primary iPhone, compact-iPhone, representative iPad, and
+   focused OS 27 accessibility evidence also passed after the documented
+   repairs and focused reruns.
+2. Complete — build the unsigned validation Release products and inspect their
+   embedded frameworks, catalog resources, icons, runpaths, fixture exclusion,
+   and version `1.0 (2)` identity.
+3. Produce new signed iOS/iPadOS and macOS build 2 archives.
+4. Inspect signatures, entitlements, architectures, privacy manifests,
+   embedded frameworks, release resources, and build identity.
+5. Upload both build 2 archives and confirm App Store Connect processing.
+6. Test the processed iPhone/iPad TestFlight build and the Mac distribution
+   candidate.
+7. Complete the final hands-on regression on the exact candidate.
+
+## 5. Product Page And Accessibility Presentation
+
+Status: Pending final preparation and review.
+
+- Capture polished, legible screenshots from the final candidate for each
+  required display family.
+- Finalize the app name, subtitle, promotional text, description, keywords,
+  support URL, privacy-policy URL, and copyright.
+- Complete the App Store accessibility declarations from the validated
+  VoiceOver, Dynamic Type, appearance, motion, contrast, keyboard, and pointer
+  behavior.
+- Preview each platform's product page before submission.
+
+## 6. Full Game Library Submission
+
+Status: Configured but not yet submitted for review.
+
+- Confirm that the live product still shows the approved `$4.99` United States
+  price, all-region availability, English localization, and Family Sharing.
+- Replace the stale review screenshot that still displays the former `$1.99`
+  price.
+- Add the non-consumable to the first app-version submission so Apple can
+  review the app and its initial in-app purchase together.
+
+## 7. Submission Boundary
+
+Status: Not authorized yet.
+
+Public App Review submission is a separate action. Stop after the build 2
+candidate, metadata, screenshots, in-app purchase, and review notes are ready,
+then obtain explicit user approval before submitting either platform. Use
+manual release so approval does not immediately publish the app.
+
+After the accepted candidate is final, tag the private repository. Keep the
+repository private through the first App Store release.

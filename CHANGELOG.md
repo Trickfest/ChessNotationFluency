@@ -6,6 +6,37 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Completed the build 2 automated source-and-bundle gate on Xcode 27. The
+  user-operated exhaustive 5,000-game audit passed, the remaining 125 Mac unit
+  tests passed separately, both Release products built, and direct artifact
+  inspection passed. Future gates can use the same efficient workflow: after
+  the assistant verifies a same-revision manual audit result, setting
+  `SKIP_EXHAUSTIVE_MAC_AUDIT=1` skips only that named test in the remaining
+  validation script.
+- Corrected the complete gate's stale StoreKit preflight. It now verifies the
+  `$4.99` local fixture and the intentional shared-scheme Sandbox boundary
+  instead of requiring the test fixture to be active for every Xcode launch,
+  and its primary OS 27 simulator default is now `iPhone 18 Pro`.
+- Corrected three OS 27 presentation regressions surfaced by the build 2 gate:
+  Library search now stays available in the iPhone navigation bar, the paid
+  Library actions use the accessible high-contrast prominent style, and the
+  short-landscape response panel keeps its fixed-height keypad reachable in a
+  content-sized scroll region. UI automation now also uses a coordinate-tap
+  fallback for the OS 27 XCTest bridge when a visible enabled keypad control is
+  incorrectly reported as non-hittable. The gate runs the system accessibility
+  audit in a fresh XCTest invocation so accumulated simulator audit state from
+  the long primary UI suite cannot make that system check intermittent. A
+  narrowly scoped Xcode 27 contrast-audit exception covers only the enabled
+  `Import PGN…` label after captured evidence confirmed white text on its fully
+  opaque dark-teal prominent-button background.
+- Advanced the intended App Store candidate from version `1.0 (1)` to
+  `1.0 (2)` after the build 1 TestFlight distribution rehearsal and the Xcode
+  27 project update. The public marketing version remains `1.0`.
+- Adopted Xcode 27's recommended project settings and recorded the Step 28
+  candidate path: rerun the complete gate, produce and inspect build 2 archives,
+  finish the product page and accessibility presentation, replace the stale
+  `$1.99` in-app-purchase review screenshot, and stop for approval before public
+  App Review submission.
 - Revised the launch price of the one-time `Full Game Library` unlock from
   `$1.99` to `$4.99` in the local StoreKit configuration and App Store Connect.
   The app itself remains free with two starter games, and the product remains

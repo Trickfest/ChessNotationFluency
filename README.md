@@ -79,8 +79,15 @@ current-entitlement-only reconciliation is in place, and the user accepted the
 unpropagated Sandbox result as nonblocking. Signed iOS/iPadOS and Mac Release
 archives, local App Store Connect exports, aggregate privacy reports, packaged-
 artifact inspection, physical iPhone/iPad installation and practice, and a Mac
-archive smoke check all passed. No build was uploaded or submitted. Step 28 is
-the next milestone.
+archive smoke check all passed. No build was uploaded or submitted at that
+historical checkpoint. Step 28 is now in progress: the iOS/iPadOS and macOS
+build 1 archives were uploaded and processed as a TestFlight distribution
+rehearsal, the external beta was approved, and no public App Review submission
+occurred. The user subsequently smoke-tested the app on iPhone, iPad, and Mac
+with OS 27 and Xcode 27 without an observed issue. After adopting Xcode 27's
+recommended settings, the intended public candidate is now version `1.0 (2)`.
+Its remaining gate and submission checklist are in
+`Docs/Step28AppStoreCandidateChecklist.md`.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and
