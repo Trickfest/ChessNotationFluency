@@ -119,7 +119,10 @@ distribution rehearsal, the external beta was approved, and no public App
 Review submission occurred. The user then smoke-tested the app on OS 27 across
 iPhone, iPad, and Mac with Xcode 27. After accepting Xcode 27's recommended
 project settings, version `1.0 (2)` is the intended final candidate. Track the
-remaining gate in `Docs/Step28AppStoreCandidateChecklist.md`.
+remaining gate in `Docs/Step28AppStoreCandidateChecklist.md`. Its complete
+automated platform gate, signed iOS/iPadOS and Mac archives, direct packaged-
+artifact inspection, and local App Store Connect exports passed on September
+17, 2026. Nothing from build 2 has been uploaded yet.
 
 ## Approved Design Contract
 

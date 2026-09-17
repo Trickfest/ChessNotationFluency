@@ -81,9 +81,9 @@ built and deployed the app on all three platforms, and observed no compatibility
 problem or build warning. Xcode's recommended project settings were accepted.
 The final candidate remains marketing version `1.0` and advances to build `2`.
 The build 2 automated platform matrix, Mac unit suite, unsigned Release builds,
-and direct source-bundle inspection are now complete. New signed archives,
-archive-level inspection, processed-build testing, and final hands-on regression
-remain. Current progress is recorded in
+direct source-bundle inspection, signed archives, and local App Store Connect
+exports are now complete. Upload, processed-build testing, and final hands-on
+regression remain. Current progress is recorded in
 `Docs/Step28AppStoreCandidateChecklist.md`.
 
 The first OS 27 gate pass exposed and then focused validation confirmed narrow
@@ -97,6 +97,19 @@ contrast failure even though its attached element capture shows white text on
 the fully opaque dark-teal prominent-button background. The audit handler
 exempts only that exact label/type/issue combination; all other Library and
 supporting-surface audit findings remain failures.
+
+The first signed archive inspection also exposed a genuine Release-boundary
+gap: an old Practice-screen fixture explanation left `paintbrush.pointed` in
+both distribution executables even though the fixture path was unreachable in
+ordinary Release use. The explanation is now Debug-only. The validation script
+also consumes the complete `strings` stream rather than using quiet `grep`
+under `pipefail`, preventing an early pipe termination from converting a real
+match into a false pass. Fresh signed build 2 archives and local App Store
+Connect exports then passed identity, architecture, nested signature,
+Production-iCloud entitlement, sandbox, privacy-manifest, framework, icon,
+5,000-game resource, StoreKit-fixture exclusion, development-identity
+exclusion, and zero fixture-string checks. Evidence is retained under
+`.build/xcode-step28-build2-final-archives-2026-09-17/`; nothing was uploaded.
 
 ### Step 27 Release archives and local distribution exports
 

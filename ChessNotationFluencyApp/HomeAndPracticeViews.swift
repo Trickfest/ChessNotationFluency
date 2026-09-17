@@ -293,6 +293,7 @@ struct PracticeConfigurationView: View {
             .opacity(model.isPracticeUnavailable ? 0.58 : 1)
 
             if !compactVertically {
+                #if DEBUG
                 if model.isUsingDesignFixtures {
                     Label {
                         Text("These controls open representative design fixtures for each practice mode. They do not yet select source games, sequence moves, or evaluate answers.")
@@ -310,6 +311,15 @@ struct PracticeConfigurationView: View {
                     .font(.footnote)
                     .foregroundStyle(.primary)
                 }
+                #else
+                Label {
+                    Text("A validated real game and phase checkpoint will be selected from the included offline catalog.")
+                } icon: {
+                    Image(systemName: "checkmark.seal")
+                }
+                .font(.footnote)
+                .foregroundStyle(.primary)
+                #endif
             }
 
             Button {

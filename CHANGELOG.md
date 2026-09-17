@@ -6,6 +6,13 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Removed the last Practice-screen design-fixture explanation from Release
+  binaries while retaining it in Debug builds, and corrected the artifact gate
+  so its string scan cannot mistake an early-pipe termination for a clean
+  executable. Fresh signed build 2 iOS/iPadOS and Mac archives and local App
+  Store Connect exports then passed signature, Production-iCloud entitlement,
+  architecture, privacy, resource, and fixture-exclusion inspection without
+  being uploaded.
 - Completed the build 2 automated source-and-bundle gate on Xcode 27. The
   user-operated exhaustive 5,000-game audit passed, the remaining 125 Mac unit
   tests passed separately, both Release products built, and direct artifact

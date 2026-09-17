@@ -241,9 +241,15 @@ test -z "$(find "$RELEASE_IOS_APP" -name '*.storekit' -print -quit)"
 test -z "$(find "$RELEASE_MAC_APP" -name '*.storekit' -print -quit)"
 otool -l "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
     | grep -Fq "path @executable_path/../Frameworks"
-! strings "$RELEASE_IOS_APP/ChessNotationFluency" \
-    | grep -Eq "Design fixture using sample data|paintbrush.pointed"
-! strings "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
-    | grep -Eq "Design fixture using sample data|paintbrush.pointed"
+if strings "$RELEASE_IOS_APP/ChessNotationFluency" \
+    | grep -E "Design fixture using sample data|paintbrush.pointed" >/dev/null; then
+    echo "Debug-only design fixture content leaked into the iOS Release executable" >&2
+    exit 1
+fi
+if strings "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
+    | grep -E "Design fixture using sample data|paintbrush.pointed" >/dev/null; then
+    echo "Debug-only design fixture content leaked into the Mac Release executable" >&2
+    exit 1
+fi
 
 echo "ChessNotationFluency validation passed."

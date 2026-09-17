@@ -55,8 +55,8 @@ customer-facing version remains 1.0.
 
 ## 4. Remaining Engineering Gate
 
-Status: Automated source-and-bundle gate complete on September 17, 2026;
-signed candidate distribution work remains.
+Status: Automated source-and-bundle gate and signed build 2 archive inspection
+complete on September 17, 2026; upload and processed-build testing remain.
 
 Before upload:
 
@@ -70,13 +70,40 @@ Before upload:
 2. Complete — build the unsigned validation Release products and inspect their
    embedded frameworks, catalog resources, icons, runpaths, fixture exclusion,
    and version `1.0 (2)` identity.
-3. Produce new signed iOS/iPadOS and macOS build 2 archives.
-4. Inspect signatures, entitlements, architectures, privacy manifests,
-   embedded frameworks, release resources, and build identity.
+3. Complete — produce new signed iOS/iPadOS and macOS build 2 archives.
+4. Complete — inspect signatures, entitlements, architectures, privacy
+   manifests, embedded frameworks, release resources, and build identity.
 5. Upload both build 2 archives and confirm App Store Connect processing.
 6. Test the processed iPhone/iPad TestFlight build and the Mac distribution
    candidate.
 7. Complete the final hands-on regression on the exact candidate.
+
+The final ignored local evidence is retained under
+`.build/xcode-step28-build2-final-archives-2026-09-17/`. Both archives completed
+Xcode's store validation and both local App Store Connect exports succeeded
+without upload. Inspection confirmed:
+
+- `Chess Notation Fluency` version `1.0 (2)` and the expected bundle identifier
+- arm64 iOS support for iPhone and iPad, plus universal arm64/x86_64 Mac support
+- valid nested app/framework signatures and an Apple-issued Mac installer chain
+- Production iCloud entitlements on both exports, with Mac App Sandbox and
+  read-only user-selected file access retained
+- one packaged privacy manifest per platform and the complete 5,000-game catalog
+- no StoreKit test configuration or development-build identity
+- no Debug-only design-fixture label or paintbrush symbol in either executable
+
+The original archive inspection caught a lingering Practice-screen paintbrush
+symbol in both Release executables. That fixture explanation is now compiled
+only in Debug, and the artifact assertion was corrected so quiet `grep` cannot
+hide a match through an early-pipe termination. Fresh archives and exports made
+after that repair passed with zero fixture-string hits.
+
+Final local-export SHA-256 values:
+
+- iOS/iPadOS IPA:
+  `552056984067ab408276a6cc4da799faf817f5e30c43abc8570a01d8ca517f82`
+- macOS PKG:
+  `e6093d60e9d825fefec672cdbf7b2885d13256d3cdd5f1db2af1df16808ede13`
 
 ## 5. Product Page And Accessibility Presentation
 
