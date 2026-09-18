@@ -82,8 +82,11 @@ problem or build warning. Xcode's recommended project settings were accepted.
 The final candidate remains marketing version `1.0` and advances to build `2`.
 The build 2 automated platform matrix, Mac unit suite, unsigned Release builds,
 direct source-bundle inspection, signed archives, and local App Store Connect
-exports are now complete. Upload, processed-build testing, and final hands-on
-regression remain. Current progress is recorded in
+exports are complete. On September 18, both platform archives were uploaded,
+processed successfully, and cleared their export-compliance prompts with
+`None of the algorithms mentioned above`; both builds now show `Ready to
+Submit`. Processed-build testing and final hands-on regression remain. Current
+progress is recorded in
 `Docs/Step28AppStoreCandidateChecklist.md`.
 
 The first OS 27 gate pass exposed and then focused validation confirmed narrow
@@ -109,7 +112,9 @@ Connect exports then passed identity, architecture, nested signature,
 Production-iCloud entitlement, sandbox, privacy-manifest, framework, icon,
 5,000-game resource, StoreKit-fixture exclusion, development-identity
 exclusion, and zero fixture-string checks. Evidence is retained under
-`.build/xcode-step28-build2-final-archives-2026-09-17/`; nothing was uploaded.
+`.build/xcode-step28-build2-final-archives-2026-09-17/`. Those exact signed
+archives were uploaded on September 18 and completed App Store Connect
+processing without an upload error.
 
 ### Step 27 Release archives and local distribution exports
 

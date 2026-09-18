@@ -6,6 +6,11 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Uploaded the signed version `1.0 (2)` iOS/iPadOS and macOS archives to App
+  Store Connect. Both uploads completed processing, both builds cleared export
+  compliance as using none of the listed encryption algorithms, and both now
+  show `Ready to Submit`. Neither has been assigned to a TestFlight group or
+  submitted for public App Review.
 - Removed the last Practice-screen design-fixture explanation from Release
   binaries while retaining it in Debug builds, and corrected the artifact gate
   so its string scan cannot mistake an early-pipe termination for a clean

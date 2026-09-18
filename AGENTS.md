@@ -122,7 +122,11 @@ project settings, version `1.0 (2)` is the intended final candidate. Track the
 remaining gate in `Docs/Step28AppStoreCandidateChecklist.md`. Its complete
 automated platform gate, signed iOS/iPadOS and Mac archives, direct packaged-
 artifact inspection, and local App Store Connect exports passed on September
-17, 2026. Nothing from build 2 has been uploaded yet.
+17, 2026. On September 18, both signed build 2 archives were uploaded to App
+Store Connect, completed server-side processing, and had their export-
+compliance answers recorded as using none of the listed encryption algorithms.
+Both platform builds now show `Ready to Submit`; they have not been assigned to
+tester groups or submitted for public App Review.
 
 ## Approved Design Contract
 

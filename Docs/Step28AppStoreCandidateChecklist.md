@@ -55,8 +55,9 @@ customer-facing version remains 1.0.
 
 ## 4. Remaining Engineering Gate
 
-Status: Automated source-and-bundle gate and signed build 2 archive inspection
-complete on September 17, 2026; upload and processed-build testing remain.
+Status: Automated source-and-bundle gate, signed build 2 archive inspection,
+upload, and App Store Connect processing are complete; exact-candidate testing
+remains.
 
 Before upload:
 
@@ -73,7 +74,11 @@ Before upload:
 3. Complete — produce new signed iOS/iPadOS and macOS build 2 archives.
 4. Complete — inspect signatures, entitlements, architectures, privacy
    manifests, embedded frameworks, release resources, and build identity.
-5. Upload both build 2 archives and confirm App Store Connect processing.
+5. Complete — upload both build 2 archives and confirm App Store Connect
+   processing. On September 18, 2026, both uploads completed successfully,
+   Apple marked both upload records `Complete`, and the iOS/iPadOS and macOS
+   builds advanced to `Ready to Submit` after export compliance was recorded
+   as `None of the algorithms mentioned above`.
 6. Test the processed iPhone/iPad TestFlight build and the Mac distribution
    candidate.
 7. Complete the final hands-on regression on the exact candidate.
@@ -104,6 +109,10 @@ Final local-export SHA-256 values:
   `552056984067ab408276a6cc4da799faf817f5e30c43abc8570a01d8ca517f82`
 - macOS PKG:
   `e6093d60e9d825fefec672cdbf7b2885d13256d3cdd5f1db2af1df16808ede13`
+
+Neither build 2 platform binary has been added to a TestFlight group or public
+App Review submission. That preserves the intended boundary before exact-
+candidate installation and hands-on regression.
 
 ## 5. Product Page And Accessibility Presentation
 
