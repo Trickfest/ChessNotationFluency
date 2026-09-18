@@ -1,6 +1,7 @@
 # Step 28 App Store Candidate Checklist
 
-Status: In progress as of September 16, 2026.
+Status: Final build candidate accepted on September 18, 2026; product-page
+preparation remains.
 
 Step 28 turns the release-preparation baseline into the final App Store
 candidate. Step 27 remains a historical checkpoint: its statements that no
@@ -55,9 +56,9 @@ customer-facing version remains 1.0.
 
 ## 4. Remaining Engineering Gate
 
-Status: Automated source-and-bundle gate, signed build 2 archive inspection,
-upload, and App Store Connect processing are complete; exact-candidate testing
-remains.
+Status: Complete. The automated source-and-bundle gate, signed build 2 archive
+inspection, upload, App Store Connect processing, and exact-candidate hands-on
+testing all passed.
 
 Before upload:
 
@@ -79,9 +80,26 @@ Before upload:
    Apple marked both upload records `Complete`, and the iOS/iPadOS and macOS
    builds advanced to `Ready to Submit` after export compliance was recorded
    as `None of the algorithms mentioned above`.
-6. Test the processed iPhone/iPad TestFlight build and the Mac distribution
-   candidate.
-7. Complete the final hands-on regression on the exact candidate.
+6. Complete — add both processed build 2 binaries to the `Owner Preflight`
+   internal group, save the platform-specific `What to Test` guidance, and
+   install the exact TestFlight candidate on iPhone, iPad, and Mac.
+7. Complete — finish the final hands-on regression on the exact candidate.
+   The user accepted build `1.0 (2)` after the following checks passed:
+   - release identity and presentation on all three platforms, with no
+     development timestamp or design brush
+   - representative iPhone, iPad, and Mac practice, including iPad
+     friendly-piece reselection and Mac desktop behavior
+   - starter/full Library scope, search, game details, and cross-platform
+     purchase delivery: purchase on iPhone, automatic entitlement on iPad, and
+     Restore Purchases on Mac
+   - paid PGN import by mobile paste and Mac file picker, plus imported-game
+     availability and deletion behavior
+   - iCloud-backed progress and imported-game synchronization across devices;
+     variable eventual-sync latency was observed and accepted for version 1.0
+   - Progress, Settings, Acknowledgements, Privacy, Support, and Reset
+     Statistics safety
+   - Light Mode on iPhone and Mac and a successful iPhone VoiceOver practice
+     smoke with multiple moves
 
 The final ignored local evidence is retained under
 `.build/xcode-step28-build2-final-archives-2026-09-17/`. Both archives completed
@@ -110,9 +128,10 @@ Final local-export SHA-256 values:
 - macOS PKG:
   `e6093d60e9d825fefec672cdbf7b2885d13256d3cdd5f1db2af1df16808ede13`
 
-Neither build 2 platform binary has been added to a TestFlight group or public
-App Review submission. That preserves the intended boundary before exact-
-candidate installation and hands-on regression.
+Both build 2 platform binaries are in the internal `Owner Preflight` group and
+were installed and accepted as the final binary candidate. Neither has been
+submitted for public App Review. Product-page materials, accessibility
+declarations, and the in-app-purchase review package remain the next boundary.
 
 ## 5. Product Page And Accessibility Presentation
 

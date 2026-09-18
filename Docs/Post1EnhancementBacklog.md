@@ -281,6 +281,103 @@ should show the current score, prior best for the exact category, and a concise
 history. Keep this mode optional and separate from ordinary untimed practice so
 the existing calm learning experience remains the default.
 
+### 9. Physical Keyboard Input While the App Keypad Is Visible
+
+On iPad with an attached keyboard and on Mac, keep accepting physical-keyboard
+input even when the app's chess keypad is the selected input surface. A learner
+should be able to type an answer such as `Bf3` without first switching to the
+system-keyboard presentation.
+
+Route physical keystrokes through the same answer buffer and validation rules
+as taps on the app keypad. Accept only characters or commands represented by
+the current chess keypad—piece letters, files, ranks, capture, check, mate,
+castling, promotion, delete, clear, and submit as applicable—and ignore other
+typing without creating an attempt or changing focus. Preserve the existing
+touch keypad, accessibility labels, and explicit system-keyboard mode.
+
+This is a convenience enhancement for hardware-keyboard users, not a version
+1.0 defect and not a reason to change the intentionally keypad-only compact
+iPhone presentation.
+
+### 10. User-Requested iCloud Refresh and Sync Status
+
+Consider an explicit `Check iCloud Now` operation for occasions when Progress,
+imported games, or other profile-backed state has not yet appeared on a second
+device. On iPhone and iPad this could use the standard pull-to-refresh gesture;
+Mac could expose a toolbar or menu command with the same meaning.
+
+The interface and documentation must be honest about the two independent legs
+of document synchronization:
+
+1. The device that made the change must upload its newer file to iCloud.
+2. The receiving device must discover and download that newer cloud version.
+
+A receiving device cannot retrieve data that the source device has not yet
+uploaded. Consequently, this action must not claim to force all devices into
+sync or guarantee immediate results.
+
+The preferred initial experiment is a narrow manual refresh rather than a
+storage redesign. It should:
+
+- show a visible `Checking iCloud…` state
+- ask `FileManager` to synchronize the existing ubiquitous profile and
+  imported-game files with `startDownloadingUbiquitousItem(at:)`
+- observe the relevant downloading status and errors
+- perform coordinated reads after the requested downloads settle
+- adopt a retrieved profile only through the existing newer-file and safe-
+  session rules
+- report a truthful result such as `Updated from iCloud`, `Up to date`, or a
+  specific connectivity/download error
+
+Apple documents that `startDownloadingUbiquitousItem(at:)` starts a missing
+download and, when a local copy already exists, synchronizes it with the cloud
+version. This may reduce the receiving-device portion of the delay, but it does
+not force another device to upload or make iCloud propagation deterministic.
+
+A later experiment could use a live `NSMetadataQuery` while relevant screens
+are visible so the UI reacts promptly to iCloud metadata changes. That would
+improve observation rather than accelerate the service and carries more
+lifecycle complexity. Replacing the current private document design with
+record-oriented CloudKit synchronization would be a much larger architectural
+decision and is not justified unless post-launch use reveals a stronger need.
+
+This enhancement is optional post-1.0 polish. The validated version 1 behavior
+remains automatic eventual synchronization, and variable delays of seconds or
+occasionally minutes are acceptable for its expected usage.
+
+### 11. Explicit Cancel for Reset Statistics on iPhone and iPad
+
+Add an explicit `Cancel` action to the Reset Statistics confirmation on iPhone
+and iPad. The current presentation is safe—tapping outside the dialog dismisses
+it without deleting anything—but that implicit escape is less discoverable
+than the explicit Cancel button already shown on Mac.
+
+This is minor post-1.0 polish rather than a version 1.0 defect. The destructive
+reset must continue to require deliberate confirmation, and cancellation must
+never modify saved statistics. The mobile presentation should preserve the
+system destructive styling, add a clearly labeled Cancel action with the
+appropriate accessibility role, and remain dismissible through standard
+platform gestures and attached-keyboard escape behavior.
+
+### 12. App Appearance Preference
+
+Add an Appearance setting with three explicit choices:
+
+- `System` — continue following the device's current Light/Dark appearance
+- `Light` — keep Chess Notation Fluency in Light Mode regardless of the system
+- `Dark` — keep Chess Notation Fluency in Dark Mode regardless of the system
+
+`System` should remain the default so existing behavior and platform
+expectations do not change. Apply an explicit override to the entire app,
+including practice, Settings, sheets, dialogs, and supporting screens, and
+verify that system-provided surfaces remain legible in each mode.
+
+Treat this as a per-device preference rather than part of the synchronized
+Fluency Profile. A learner may reasonably want Dark Mode on a Mac while leaving
+an iPhone or iPad set to System. Persist the selection locally across launches,
+expose clear selected-state and VoiceOver information, and retain the existing
+Light/Dark accessibility and contrast validation when implemented.
+
 ## Suggested Sequence
 
 1. Run a small physical-device speech prototype against Apple's current SDK and

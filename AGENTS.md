@@ -125,8 +125,14 @@ artifact inspection, and local App Store Connect exports passed on September
 17, 2026. On September 18, both signed build 2 archives were uploaded to App
 Store Connect, completed server-side processing, and had their export-
 compliance answers recorded as using none of the listed encryption algorithms.
-Both platform builds now show `Ready to Submit`; they have not been assigned to
-tester groups or submitted for public App Review.
+Both platform builds were added to the internal `Owner Preflight` group and
+installed through TestFlight on iPhone, iPad, and Mac. The user completed the
+exact-candidate regression on September 18, including representative practice,
+Library and purchase delivery, PGN import, iCloud synchronization, supporting
+screens, Light Mode, and VoiceOver, and accepted `1.0 (2)` as the final binary
+candidate. Neither platform has been submitted for public App Review. Product-
+page materials, accessibility declarations, and the in-app-purchase review
+package remain pending.
 
 ## Approved Design Contract
 

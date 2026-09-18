@@ -68,7 +68,7 @@ and release-candidate validation remain separate release checks.
 
 ### Step 28 build 2 candidate transition
 
-Status: Automated build 2 gate complete as of September 17, 2026. The
+Status: Final build 2 candidate accepted as of September 18, 2026. The
 iOS/iPadOS and macOS build 1
 archives were uploaded and processed as a TestFlight distribution rehearsal,
 export compliance was recorded, and the external beta was approved. Hands-on
@@ -84,10 +84,21 @@ The build 2 automated platform matrix, Mac unit suite, unsigned Release builds,
 direct source-bundle inspection, signed archives, and local App Store Connect
 exports are complete. On September 18, both platform archives were uploaded,
 processed successfully, and cleared their export-compliance prompts with
-`None of the algorithms mentioned above`; both builds now show `Ready to
-Submit`. Processed-build testing and final hands-on regression remain. Current
+`None of the algorithms mentioned above`. Both were then added to the internal
+`Owner Preflight` group, installed through TestFlight on iPhone, iPad, and Mac,
+and accepted after the exact-candidate hands-on regression passed. Current
 progress is recorded in
 `Docs/Step28AppStoreCandidateChecklist.md`.
+
+The accepted hands-on evidence covers release identity and presentation;
+representative practice on all three platforms; Library search and scope;
+purchase on iPhone, automatic entitlement delivery on iPad, and Restore
+Purchases on Mac; paid PGN import through mobile paste and the Mac file picker;
+eventual iCloud synchronization; supporting screens and public links; Reset
+Statistics safety; Light Mode on iPhone and Mac; and a multi-move iPhone
+VoiceOver practice smoke. The observed variability in iCloud propagation was
+accepted for version 1.0 and recorded as a possible post-1.0 enhancement rather
+than a release defect.
 
 The first OS 27 gate pass exposed and then focused validation confirmed narrow
 compatibility repairs for the always-available iPhone Library search field,
