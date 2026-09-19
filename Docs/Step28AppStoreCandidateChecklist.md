@@ -141,6 +141,9 @@ owner-approved as of September 19, 2026, in
 `Docs/AppStoreVisualStoryboard.md`. Media capture, accessibility declarations,
 and App Store Connect entry remain.
 
+- Complete — freeze and verify the exact capture candidate, archive hashes,
+  Release presentation, and environment boundary in
+  `Docs/AppStoreCaptureBaseline.md`.
 - Complete — approve the six-screen, three-platform screenshot story and the
   iPhone-led App Preview plan in `Docs/AppStoreVisualStoryboard.md`.
 - Next — create the controlled capture data and raw media specified by the
