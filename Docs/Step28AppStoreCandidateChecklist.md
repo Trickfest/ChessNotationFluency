@@ -135,12 +135,20 @@ declarations, and the in-app-purchase review package remain the next boundary.
 
 ## 5. Product Page And Accessibility Presentation
 
-Status: Pending final preparation and review.
+Status: Product positioning and the complete English (U.S.) copy package were
+approved on September 18, 2026. The visual storyboard and capture plan are
+owner-approved as of September 19, 2026, in
+`Docs/AppStoreVisualStoryboard.md`. Media capture, accessibility declarations,
+and App Store Connect entry remain.
 
-- Capture polished, legible screenshots from the final candidate for each
-  required display family.
-- Finalize the app name, subtitle, promotional text, description, keywords,
-  support URL, privacy-policy URL, and copyright.
+- Complete — approve the six-screen, three-platform screenshot story and the
+  iPhone-led App Preview plan in `Docs/AppStoreVisualStoryboard.md`.
+- Next — create the controlled capture data and raw media specified by the
+  approved storyboard.
+- Complete — finalize the app name, subtitle, promotional text, description,
+  keywords, support URL, privacy-policy URL, copyright, categories, Full Game
+  Library copy, and App Review notes. The approved package is recorded in
+  `Docs/AppStoreProductPageCopy.md`.
 - Complete the App Store accessibility declarations from the validated
   VoiceOver, Dynamic Type, appearance, motion, contrast, keyboard, and pointer
   behavior.
