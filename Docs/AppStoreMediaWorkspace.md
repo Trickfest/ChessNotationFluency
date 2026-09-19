@@ -28,7 +28,9 @@ app-store-media-1.0-build2/
 ├── README.md
 ├── manifests/
 │   ├── asset-manifest.csv
-│   └── capture-environment.md
+│   ├── capture-environment.md
+│   ├── preflight/
+│   └── state-snapshots/{iphone,ipad,macos}/
 ├── raw/
 │   ├── iphone/{screenshots,app-preview}/
 │   ├── ipad/{screenshots,app-preview}/
@@ -47,6 +49,11 @@ app-store-media-1.0-build2/
 The manifest begins with all 18 screenshots and three App Previews in `planned`
 state. It records the expected output dimensions, paid-feature disclosure,
 source environment, raw checksum, and review state for every asset.
+
+The reproducible disposable profile, Release artifacts, simulator identities,
+Mac isolation boundary, and visual preflight are documented in
+`Docs/AppStoreCaptureEnvironment.md`. The ignored `preflight/` images are
+readiness evidence, not raw App Store assets.
 
 ## Stable Asset Names
 

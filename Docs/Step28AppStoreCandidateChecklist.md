@@ -138,8 +138,10 @@ declarations, and the in-app-purchase review package remain the next boundary.
 Status: Product positioning and the complete English (U.S.) copy package were
 approved on September 18, 2026. The visual storyboard and capture plan are
 owner-approved as of September 19, 2026, in
-`Docs/AppStoreVisualStoryboard.md`. Media capture, accessibility declarations,
-and App Store Connect entry remain.
+`Docs/AppStoreVisualStoryboard.md`. The isolated source-identical Release
+capture environment and controlled three-session profile are ready and recorded
+in `Docs/AppStoreCaptureEnvironment.md`. Raw media capture, accessibility
+declarations, and App Store Connect entry remain.
 
 - Complete — freeze and verify the exact capture candidate, archive hashes,
   Release presentation, and environment boundary in
@@ -149,8 +151,13 @@ and App Store Connect entry remain.
   `Docs/AppStoreMediaWorkspace.md`.
 - Complete — approve the six-screen, three-platform screenshot story and the
   iPhone-led App Preview plan in `Docs/AppStoreVisualStoryboard.md`.
-- Next — create the controlled capture data and raw media specified by the
-  approved storyboard.
+- Complete — erase existing simulator contents; create dedicated iOS 27
+  iPhone/iPad devices; build and inspect source-identical Release products;
+  isolate the Mac capture app from production iCloud; and create, preserve, and
+  visually preflight the controlled capture data specified by the storyboard.
+- Next — stage and record the append-only raw screenshots and App Preview
+  footage. Capture the paid Library and Import states only with a genuine
+  StoreKit entitlement; do not fake them in the Release simulator environment.
 - Complete — finalize the app name, subtitle, promotional text, description,
   keywords, support URL, privacy-policy URL, copyright, categories, Full Game
   Library copy, and App Review notes. The approved package is recorded in
