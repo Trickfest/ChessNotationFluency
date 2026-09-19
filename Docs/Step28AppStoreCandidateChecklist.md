@@ -144,6 +144,9 @@ and App Store Connect entry remain.
 - Complete — freeze and verify the exact capture candidate, archive hashes,
   Release presentation, and environment boundary in
   `Docs/AppStoreCaptureBaseline.md`.
+- Complete — establish the ignored raw/working/final media workspace,
+  21-asset manifest, preservation rules, and production-tool inventory in
+  `Docs/AppStoreMediaWorkspace.md`.
 - Complete — approve the six-screen, three-platform screenshot story and the
   iPhone-led App Preview plan in `Docs/AppStoreVisualStoryboard.md`.
 - Next — create the controlled capture data and raw media specified by the
