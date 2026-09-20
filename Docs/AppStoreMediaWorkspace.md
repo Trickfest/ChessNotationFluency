@@ -103,7 +103,10 @@ Pixelmator Pro is the primary screenshot compositor. Final Cut Pro is the
 primary App Preview editor. Compressor is available for an exact delivery
 encode if Final Cut Pro's direct export does not satisfy a target. Motion and
 Logic Pro are optional; the approved visual treatment is restrained and the
-previews are intentionally silent.
+previews contain no audible narration, music, or effects. The final iPhone and
+iPad previews have no audio stream. The final Mac preview includes an enabled
+silent two-channel AAC track at 48 kHz because App Store Connect required an
+enabled audio track for that delivery.
 
 The Mac also provides `sips`, `qlmanage`, `mdls`, `screencapture`, Xcode's
 `simctl`, `avconvert`, and `afinfo` for capture and independent output

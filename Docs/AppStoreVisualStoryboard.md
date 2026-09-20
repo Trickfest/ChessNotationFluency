@@ -1,7 +1,9 @@
 # App Store Visual Storyboard
 
-Status: Owner-approved on September 19, 2026. No screenshots or app-preview
-footage have been captured, edited, or entered into App Store Connect.
+Status: Owner-approved and complete on September 19, 2026. All 18 screenshots
+and three App Previews were captured, finished, inspected, owner-approved, and
+uploaded. App Store Connect accepted one preview and six screenshots for each
+of iPhone, iPad, and Mac.
 
 This document defines the English (U.S.) visual package for version 1.0. It
 turns the approved product positioning and copy in
@@ -351,13 +353,14 @@ For every finished image and video:
 9. Preview the final ordering separately for iPhone, iPad, and Mac before any
    App Review submission.
 
-## Step 5 Handoff
+## Completion Record
 
-The owner approved this storyboard on September 19, 2026. Step 5 should create
-the disposable capture data, record the three raw App Previews, and capture the
-18 raw screenshots. Editing, captioning, export validation, and App Store
-Connect entry remain later separable actions so the owner can review source
-media before publication.
+The owner approved this storyboard on September 19, 2026. The disposable
+capture data, three raw App Previews, and 18 raw screenshots were then produced
+and preserved in the ignored media workspace. Editing, captioning, export
+validation, owner review, and App Store Connect upload are complete. The live
+records now contain one accepted preview and six accepted screenshots for each
+platform presentation.
 
 ## Apple References
 

@@ -1048,7 +1048,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let purchase = app.buttons["purchase-full-game-library"]
         XCTAssertTrue(purchase.waitForExistence(timeout: 5))
         XCTAssertTrue(waitForEnabled(purchase, timeout: 5))
-        XCTAssertTrue(purchase.label.contains("$1.99"))
+        XCTAssertTrue(purchase.label.contains("$4.99"))
         purchase.tap()
         XCTAssertTrue(labeledElement(in: app, containing: "Full library unlocked").waitForExistence(timeout: 5))
         XCTAssertTrue(labeledElement(in: app, containing: "All 5,000 games are available offline.").exists)

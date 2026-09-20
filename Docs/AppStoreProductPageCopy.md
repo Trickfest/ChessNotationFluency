@@ -1,7 +1,8 @@
 # App Store Product Page Copy
 
-Status: Owner-approved on September 18, 2026. Nothing in this document has been
-entered into App Store Connect.
+Status: Owner-approved on September 18, 2026 and saved in App Store Connect on
+September 19, 2026 for both version `1.0` platform records and the Full Game
+Library. The records remain unsubmitted for public App Review.
 
 This package implements the approved product positioning for the English (U.S.)
 version 1.0 product page. It keeps Chess Notation Fluency in Apple's Education

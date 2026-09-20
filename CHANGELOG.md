@@ -6,6 +6,13 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Completed the version `1.0` App Store presentation and review package. The
+  approved English (U.S.) copy, supporting URLs, categories, age rating,
+  privacy response, review notes, one preview and six screenshots per platform,
+  and the current Full Game Library review screenshot are saved in App Store
+  Connect. The non-consumable and macOS version are staged for review; the iOS
+  version is waiting for App Store Connect to finish preview processing. Manual
+  release is retained, and no public App Review submission has occurred.
 - Accepted version `1.0 (2)` as the final binary candidate after adding both
   processed platform builds to the internal `Owner Preflight` group and
   completing the exact TestFlight regression on iPhone, iPad, and Mac. Release

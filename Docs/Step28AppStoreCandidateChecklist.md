@@ -1,7 +1,9 @@
 # Step 28 App Store Candidate Checklist
 
-Status: Final build candidate accepted on September 18, 2026; product-page
-preparation remains.
+Status: Final build candidate accepted on September 18, 2026; product-page and
+review-package preparation completed on September 19, 2026. The iOS version is
+waiting for Apple's App Preview processing before it can join its draft. Public
+App Review submission remains separately gated on owner authorization.
 
 Step 28 turns the release-preparation baseline into the final App Store
 candidate. Step 27 remains a historical checkpoint: its statements that no
@@ -130,18 +132,21 @@ Final local-export SHA-256 values:
 
 Both build 2 platform binaries are in the internal `Owner Preflight` group and
 were installed and accepted as the final binary candidate. Neither has been
-submitted for public App Review. Product-page materials, accessibility
-declarations, and the in-app-purchase review package remain the next boundary.
+submitted for public App Review.
 
 ## 5. Product Page And Accessibility Presentation
 
 Status: Product positioning and the complete English (U.S.) copy package were
-approved on September 18, 2026. The visual storyboard and capture plan are
-owner-approved as of September 19, 2026, in
+approved on September 18, 2026. The visual storyboard and capture plan were
+owner-approved on September 19, 2026, in
 `Docs/AppStoreVisualStoryboard.md`. The isolated source-identical Release
-capture environment and controlled three-session profile are ready and recorded
-in `Docs/AppStoreCaptureEnvironment.md`. Raw media capture, accessibility
-declarations, and App Store Connect entry remain.
+capture environment and controlled three-session profile are recorded in
+`Docs/AppStoreCaptureEnvironment.md`. All 18 screenshots and all three App
+Previews were then captured, finished, inspected, owner-approved, uploaded, and
+accepted by App Store Connect. The approved copy, supporting URLs, categories,
+age rating, review notes, and privacy disclosures are saved in App Store
+Connect. Accessibility declarations are recorded as drafts; App Store Connect
+will not allow them to be published until the first app release.
 
 - Complete — freeze and verify the exact capture candidate, archive hashes,
   Release presentation, and environment boundary in
@@ -155,37 +160,48 @@ declarations, and App Store Connect entry remain.
   iPhone/iPad devices; build and inspect source-identical Release products;
   isolate the Mac capture app from production iCloud; and create, preserve, and
   visually preflight the controlled capture data specified by the storyboard.
-- Next — stage and record the append-only raw screenshots and App Preview
-  footage. Capture the paid Library and Import states only with a genuine
-  StoreKit entitlement; do not fake them in the Release simulator environment.
+- Complete — capture the append-only raw screenshots and App Preview footage;
+  finish and independently inspect the 18 screenshots and three approximately
+  25-second videos; obtain owner approval; and upload one preview plus six
+  screenshots for each of iPhone, iPad, and Mac. The paid Library and Import
+  states use genuine StoreKit entitlements. App Store Connect accepted the
+  iPhone and iPad media directly and accepted the Mac preview after it was
+  re-encoded with the required enabled silent AAC delivery track.
 - Complete — finalize the app name, subtitle, promotional text, description,
   keywords, support URL, privacy-policy URL, copyright, categories, Full Game
   Library copy, and App Review notes. The approved package is recorded in
   `Docs/AppStoreProductPageCopy.md`.
-- Complete the App Store accessibility declarations from the validated
-  VoiceOver, Dynamic Type, appearance, motion, contrast, keyboard, and pointer
-  behavior.
-- Preview each platform's product page before submission.
+- Complete — record the platform-appropriate App Store accessibility
+  declarations from the validated VoiceOver, Dynamic Type, appearance, motion,
+  contrast, keyboard, and pointer behavior. The three declarations remain
+  drafts because App Store Connect permits publication only after the first
+  app release.
+- Complete — inspect the saved iPhone, iPad, and Mac product-page records,
+  including accepted media, approved copy, build 2 selection, manual release,
+  review contact, and review notes.
 
 ## 6. Full Game Library Submission
 
-Status: Configured but not yet submitted for review.
+Status: Ready for Review in an unsubmitted draft.
 
-- Confirm that the live product still shows the approved `$4.99` United States
-  price, all-region availability, English localization, and Family Sharing.
-- Replace the stale review screenshot that still displays the former `$1.99`
-  price.
-- Add the non-consumable to the first app-version submission so Apple can
+- Complete — confirm the approved `$4.99` United States price, all-region
+  availability, English localization, and Family Sharing.
+- Complete — replace the stale `$1.99` review screenshot with the current
+  Full Game Library purchase screen and save the complete review notes.
+- Complete — add the non-consumable to the iOS draft submission so Apple can
   review the app and its initial in-app purchase together.
 
 ## 7. Submission Boundary
 
-Status: Not authorized yet.
+Status: Prepared but not authorized.
 
 Public App Review submission is a separate action. Stop after the build 2
-candidate, metadata, screenshots, in-app purchase, and review notes are ready,
-then obtain explicit user approval before submitting either platform. Use
-manual release so approval does not immediately publish the app.
+candidate, metadata, screenshots, in-app purchase, and review notes are ready.
+The macOS `1.0` record and the iOS Full Game Library are staged in separate
+platform draft submissions; the iOS `1.0` record joins its draft after Apple's
+App Preview processing completes. Obtain explicit user approval before using
+either draft's `Submit for Review` action. Both platform versions use manual
+release so approval does not immediately publish the app.
 
 After the accepted candidate is final, tag the private repository. Keep the
 repository private through the first App Store release.

@@ -66,8 +66,9 @@ entitlement set. Signed Release builds, embedded-entitlement inspection, a
 direct sandboxed Mac file-selection check, and focused imported-game tests pass;
 the production `Full Game Library` non-consumable is now saved in App Store
 Connect under Apple ID `6810321392` with the current `$4.99` United States price,
-all-region availability, English localization, and review information. It
-remains at Prepare for Submission and has not been added for review. Family
+all-region availability, English localization, and review information. The
+product subsequently advanced to Ready for Review in the unsubmitted iOS draft.
+Family
 Sharing was enabled after separate confirmation of the irreversible switch and
 verified after a full App Store Connect reload. A dedicated two-account United
 States Sandbox Test Family is configured with purchase sharing enabled. A
@@ -86,8 +87,13 @@ rehearsal, the external beta was approved, and no public App Review submission
 occurred. The user subsequently smoke-tested the app on iPhone, iPad, and Mac
 with OS 27 and Xcode 27 without an observed issue. After adopting Xcode 27's
 recommended settings, the intended public candidate is now version `1.0 (2)`.
-Its remaining gate and submission checklist are in
-`Docs/Step28AppStoreCandidateChecklist.md`.
+The complete English (U.S.) product-page copy, one preview and six screenshots
+per platform, review notes, privacy record, categories, rating, and Full Game
+Library review package were saved in App Store Connect on September 19.
+Accessibility declarations are recorded as drafts because Apple permits their
+publication only after the first release. Draft review submissions are being
+assembled, but neither platform has been submitted for public App Review. The
+submission checklist is in `Docs/Step28AppStoreCandidateChecklist.md`.
 
 Step 16 renames Home's one-action entry to
 `Start Practice`, remembers the current Practice choices, and

@@ -91,10 +91,11 @@ the exact release name and shared bundle identifier accepted. Production
 purchase configuration is complete: the
 non-consumable is saved under Apple ID `6810321392`, costs `$4.99` in the United
 States, is available in all current and future regions, and has its English
-localization and review information. It remains at Prepare for Submission and
-has not been added for review. After explicit confirmation of the irreversible
-action, Family Sharing was enabled and verified after a full App Store Connect
-reload. A dedicated two-account United States Sandbox Test Family is configured
+localization and review information. It subsequently advanced to Ready for
+Review in the unsubmitted iOS draft. After explicit confirmation of the
+irreversible action, Family Sharing was enabled and verified after a full App
+Store Connect reload. A dedicated two-account United States Sandbox Test Family
+is configured
 with purchase sharing enabled. On September 10, hands-on physical-device
 validation confirmed the organizer purchase on iPhone and Family Sharing
 restore on iPad, including access to all 5,000 games. A physical-iPad
@@ -130,9 +131,13 @@ installed through TestFlight on iPhone, iPad, and Mac. The user completed the
 exact-candidate regression on September 18, including representative practice,
 Library and purchase delivery, PGN import, iCloud synchronization, supporting
 screens, Light Mode, and VoiceOver, and accepted `1.0 (2)` as the final binary
-candidate. Neither platform has been submitted for public App Review. Product-
-page materials, accessibility declarations, and the in-app-purchase review
-package remain pending.
+candidate. The complete English (U.S.) product-page copy, one preview and six
+screenshots per platform, review notes, privacy record, categories, rating, and
+Full Game Library review package were then saved in App Store Connect on
+September 19.
+Accessibility declarations are recorded as drafts because Apple permits
+publication only after the first release. Draft review submissions are being
+assembled, but neither platform has been submitted for public App Review.
 
 ## Approved Design Contract
 
