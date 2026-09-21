@@ -1,6 +1,6 @@
 # Chess Notation Fluency Post-1.0 Enhancement Backlog
 
-Date: September 13, 2026
+Date: September 20, 2026
 
 Status: Proposed. This document records product direction for releases after
 version 1.0; it does not authorize implementation or establish a release order.
@@ -377,6 +377,35 @@ Fluency Profile. A learner may reasonably want Dark Mode on a Mac while leaving
 an iPhone or iPad set to System. Persist the selection locally across launches,
 expose clear selected-state and VoiceOver information, and retain the existing
 Light/Dark accessibility and contrast validation when implemented.
+
+### 13. Board Coordinate Display Preference
+
+Add a Board Coordinates setting with three explicit choices:
+
+- `Hidden` — do not draw rank or file labels
+- `Inside Board` — draw labels inside the edge squares, preserving the version
+  1 appearance and remaining the default
+- `Outside Board` — draw rank labels to the left of the board and file labels
+  below it
+
+Apply the preference consistently to every app-owned chessboard used in live
+practice and supporting product screens. Changing it should update a visible
+board immediately without restarting a session or the app. Treat it as a
+per-device visual preference so, for example, an iPhone can retain inside
+labels while a larger iPad or Mac uses outside labels.
+
+SwiftChessTools now provides the required reusable board behavior through
+`ChessBoardModel.showsCoordinateLabels` and
+`ChessBoardModel.coordinateLabelPlacement`, including the `inside` and
+`outside` placements. Chess Notation Fluency should own only the Settings UI,
+local persistence, and propagation of the selected preference to its board
+models.
+
+Outside labels preserve the board view's existing outer frame by using a label
+gutter and slightly reducing the playable board area. Validate the result on a
+compact iPhone as well as representative iPad and Mac layouts. Hiding visual
+labels must not remove square coordinates from VoiceOver descriptions or other
+accessibility behavior.
 
 ## Suggested Sequence
 
