@@ -50,7 +50,7 @@ struct HomeView: View {
                 #endif
 
                 FluencyPageHeader(
-                    eyebrow: "Welcome back, Mark",
+                    eyebrow: "Welcome!",
                     title: "Practice notation with real games.",
                     detail: ""
                 )

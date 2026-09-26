@@ -6,6 +6,8 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Changed the Home greeting to the name-neutral “Welcome!” so it does not
+  address every person using the app as Mark. This is the 1.0.1 hotfix.
 - Completed the version `1.0` App Store presentation and review package. The
   approved English (U.S.) copy, supporting URLs, categories, age rating,
   privacy response, review notes, one preview and six screenshots per platform,

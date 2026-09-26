@@ -306,7 +306,7 @@ struct PrototypeSettingsView: View {
         .navigationTitle("Settings")
         .accessibilityIdentifier("settings-root")
         .confirmationDialog(
-            "Reset statistics for “\(model.isUsingDesignFixtures ? "Mark’s Fluency Profile" : model.activeProfile.displayName)”?",
+            "Reset statistics for “\(model.isUsingDesignFixtures ? "Fluency Profile" : model.activeProfile.displayName)”?",
             isPresented: $isResetStatisticsConfirmationPresented,
             titleVisibility: .visible
         ) {

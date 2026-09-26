@@ -97,6 +97,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
         app.buttons["onboarding-continue"].tap()
         XCTAssertTrue(element(in: app, identifier: "home-root").waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Welcome!"].exists)
         XCTAssertTrue(app.buttons["quick-practice"].exists)
         assertDesignState("home", in: app)
     }
