@@ -97,7 +97,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
         app.buttons["onboarding-continue"].tap()
         XCTAssertTrue(element(in: app, identifier: "home-root").waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["Welcome!"].exists)
+        XCTAssertTrue(app.staticTexts["WELCOME!"].exists)
         XCTAssertTrue(app.buttons["quick-practice"].exists)
         assertDesignState("home", in: app)
     }
@@ -122,7 +122,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         let version = element(in: app, identifier: "about-version")
         scrollUntilExists(version, in: app)
         XCTAssertTrue(version.exists)
-        XCTAssertTrue(version.label.contains("1.0 (2)"))
+        XCTAssertTrue(version.label.contains("1.1.0 (4)"))
 
         let aboutIdentity = element(in: app, identifier: "about-development-build")
         scrollUntilExists(aboutIdentity, in: app)
