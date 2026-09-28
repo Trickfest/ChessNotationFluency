@@ -13,6 +13,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Fixed
 
+- Consolidated the saved appearance setting and Debug design override into one
+  window-level color-scheme decision, and passed that choice to mobile Settings
+  and other app sheets.
 - Initialized the training board with its saved coordinate placement and
   current exercise position to avoid a visible layout shift when a round opens.
 - Aligned last-move highlights with the board squares when coordinates are

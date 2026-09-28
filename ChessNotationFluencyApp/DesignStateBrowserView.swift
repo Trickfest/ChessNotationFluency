@@ -129,7 +129,6 @@ private struct DesignPreviewEnvironmentModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .preferredColorScheme(model.designColorScheme.preferredColorScheme)
             .transformEnvironment(\.dynamicTypeSize) { value in
                 if let override = model.designTypeSize.dynamicTypeSize {
                     value = override

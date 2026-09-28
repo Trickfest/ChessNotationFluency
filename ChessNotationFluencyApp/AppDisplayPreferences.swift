@@ -42,8 +42,8 @@ enum BoardCoordinateDisplay: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .hidden: "Hidden"
-        case .inside: "Inside Board"
-        case .outside: "Outside Board"
+        case .inside: "Inside"
+        case .outside: "Outside"
         }
     }
 

@@ -7,11 +7,23 @@ import AppKit
 @main
 struct ChessNotationFluencyApp: App {
     @State private var prototype = FluencyPrototypeModel()
+    @AppStorage(AppDisplayPreferenceKeys.appearance) private var appearance: AppAppearance = .system
+
+    private var effectiveColorScheme: ColorScheme? {
+        #if DEBUG
+        if prototype.isUsingDesignFixtures,
+           let designOverride = prototype.designColorScheme.preferredColorScheme {
+            return designOverride
+        }
+        #endif
+        return appearance.colorScheme
+    }
 
     var body: some Scene {
         #if os(macOS)
         Window("Chess Notation Fluency", id: "main") {
-            AppFoundationView(model: prototype)
+            AppFoundationView(model: prototype, preferredColorScheme: effectiveColorScheme)
+                .preferredColorScheme(effectiveColorScheme)
         }
         .defaultSize(width: 1180, height: 780)
         .commands {
@@ -19,7 +31,8 @@ struct ChessNotationFluencyApp: App {
         }
         #else
         WindowGroup {
-            AppFoundationView(model: prototype)
+            AppFoundationView(model: prototype, preferredColorScheme: effectiveColorScheme)
+                .preferredColorScheme(effectiveColorScheme)
         }
         #endif
     }

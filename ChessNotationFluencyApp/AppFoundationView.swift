@@ -2,8 +2,8 @@ import SwiftUI
 
 struct AppFoundationView: View {
     @Bindable var model: FluencyPrototypeModel
+    let preferredColorScheme: ColorScheme?
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage(AppDisplayPreferenceKeys.appearance) private var appearance: AppAppearance = .system
 
     var body: some View {
         Group {
@@ -19,7 +19,7 @@ struct AppFoundationView: View {
             } else {
                 switch model.journey {
                 case .browsing:
-                    BrowsingShellView(model: model)
+                    BrowsingShellView(model: model, preferredColorScheme: preferredColorScheme)
                 case .training:
                     TrainingPrototypeView(model: model)
                 case let .summary(endedEarly):
@@ -29,7 +29,6 @@ struct AppFoundationView: View {
         }
         .tint(FluencyDesign.accent)
         .designPreviewEnvironment(model: model)
-        .preferredColorScheme(appearance.colorScheme)
         .task {
             await model.prepareProfileIfNeeded()
             await model.refreshProfileFromICloudIfAvailable()
@@ -98,10 +97,12 @@ struct AppFoundationView: View {
         #endif
         .sheet(isPresented: $model.isImportPGNPresented) {
             ImportPGNView(model: model)
+                .preferredColorScheme(preferredColorScheme)
         }
         #if DEBUG
         .sheet(isPresented: $model.isDesignBrowserPresented) {
             DesignStateBrowserView(model: model)
+                .preferredColorScheme(preferredColorScheme)
         }
         #endif
     }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct BrowsingShellView: View {
     @Bindable var model: FluencyPrototypeModel
+    let preferredColorScheme: ColorScheme?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
 
@@ -46,6 +47,7 @@ struct BrowsingShellView: View {
                         }
                     }
             }
+            .preferredColorScheme(preferredColorScheme)
         }
         .onChange(of: usesCompactTabs) { _, isCompact in
             if isCompact, model.selectedDestination == .settings {
