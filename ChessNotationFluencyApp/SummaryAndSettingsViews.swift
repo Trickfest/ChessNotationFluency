@@ -165,6 +165,8 @@ struct SessionSummaryView: View {
 struct PrototypeSettingsView: View {
     @Bindable var model: FluencyPrototypeModel
     @Environment(\.colorScheme) private var colorScheme
+    @AppStorage(AppDisplayPreferenceKeys.appearance) private var appearance: AppAppearance = .system
+    @AppStorage(AppDisplayPreferenceKeys.boardCoordinates) private var coordinateDisplay: BoardCoordinateDisplay = .outside
     @State private var isResetStatisticsConfirmationPresented = false
     private let buildIdentity = ApplicationBuildIdentity.current
 
@@ -247,6 +249,28 @@ struct PrototypeSettingsView: View {
             }
 
             Section {
+                Picker("Appearance", selection: $appearance) {
+                    ForEach(AppAppearance.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                }
+                .accessibilityIdentifier("appearance-preference")
+
+                Picker("Board Coordinates", selection: $coordinateDisplay) {
+                    ForEach(BoardCoordinateDisplay.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                }
+                .accessibilityIdentifier("board-coordinates-preference")
+
+                Text("These display choices are saved on this device, not synchronized through iCloud.")
+                    .font(.footnote)
+                    .foregroundStyle(.primary)
+            } header: {
+                settingsSectionHeader("Display")
+            }
+
+            Section {
                 Button(role: .destructive) {
                     isResetStatisticsConfirmationPresented = true
                 } label: {
@@ -259,6 +283,12 @@ struct PrototypeSettingsView: View {
                 .disabled(!model.canResetStatistics)
                 .foregroundStyle(destructiveActionColor)
                 .accessibilityIdentifier("reset-statistics-action")
+                .modifier(
+                    ResetStatisticsConfirmationModifier(
+                        model: model,
+                        isPresented: $isResetStatisticsConfirmationPresented
+                    )
+                )
 
                 Text(model.resetStatisticsAvailabilityDetail)
                     .font(.body)
@@ -296,8 +326,8 @@ struct PrototypeSettingsView: View {
 
             Section {
                 Text(model.isUsingDesignFixtures
-                    ? "No settings or profile changes are saved in this design checkpoint."
-                    : "Practice choices, detailed exercise history, and recent sessions are saved after each completed exercise. There is no profile file to manage manually.")
+                    ? "Practice and profile changes are not saved in this design checkpoint. Display choices are saved on this device."
+                    : "Practice choices, detailed exercise history, and recent sessions are saved after each completed exercise. Display choices are saved on this device. There is no profile file to manage manually.")
                     .font(.footnote)
                     .foregroundStyle(.primary)
             }
@@ -305,20 +335,6 @@ struct PrototypeSettingsView: View {
         .formStyle(.grouped)
         .navigationTitle("Settings")
         .accessibilityIdentifier("settings-root")
-        .confirmationDialog(
-            "Reset statistics for “\(model.isUsingDesignFixtures ? "Fluency Profile" : model.activeProfile.displayName)”?",
-            isPresented: $isResetStatisticsConfirmationPresented,
-            titleVisibility: .visible
-        ) {
-            Button("Reset Statistics", role: .destructive) {
-                Task { await model.resetStatistics() }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(model.isUsingDesignFixtures
-                ? "This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone. This design fixture does not delete data."
-                : "This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone.")
-        }
         .alert(
             "Statistics Couldn’t Be Reset",
             isPresented: Binding(
@@ -351,6 +367,52 @@ struct PrototypeSettingsView: View {
         colorScheme == .dark
             ? Color(red: 1, green: 0.42, blue: 0.38)
             : Color(red: 0.68, green: 0, blue: 0)
+    }
+}
+
+private struct ResetStatisticsConfirmationModifier: ViewModifier {
+    let model: FluencyPrototypeModel
+    @Binding var isPresented: Bool
+
+    private var title: String {
+        "Reset statistics for “\(model.isUsingDesignFixtures ? "Fluency Profile" : model.activeProfile.displayName)”?"
+    }
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        // iPad presents confirmationDialog's Cancel as an implicit popover
+        // dismissal. An alert keeps the destructive action and an explicit,
+        // accessible Cancel visible on both mobile form factors.
+        content.alert(title, isPresented: $isPresented) {
+            actions
+        } message: {
+            message
+        }
+        #else
+        content.confirmationDialog(
+            title,
+            isPresented: $isPresented,
+            titleVisibility: .visible
+        ) {
+            actions
+        } message: {
+            message
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button("Reset Statistics", role: .destructive) {
+            Task { await model.resetStatistics() }
+        }
+        Button("Cancel", role: .cancel) {}
+    }
+
+    private var message: some View {
+        Text(model.isUsingDesignFixtures
+            ? "This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone. This design fixture does not delete data."
+            : "This permanently deletes all practice history and statistics in this profile. Your profile, games, and practice choices are kept. This can’t be undone.")
     }
 }
 

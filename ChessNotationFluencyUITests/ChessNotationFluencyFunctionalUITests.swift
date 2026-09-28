@@ -970,6 +970,12 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(reset.waitForExistence(timeout: 3))
         XCTAssertTrue(reset.isEnabled)
         reset.tap()
+        let cancelReset = app.buttons["Cancel"]
+        XCTAssertTrue(cancelReset.waitForExistence(timeout: 3))
+        cancelReset.tap()
+        XCTAssertTrue(reset.isEnabled, "Cancel must leave saved practice history intact")
+
+        reset.tap()
         let confirmedReset = app.buttons["Reset Statistics"]
         XCTAssertTrue(confirmedReset.waitForExistence(timeout: 3))
         confirmedReset.tap()

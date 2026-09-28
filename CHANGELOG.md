@@ -4,8 +4,26 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- Added device-local Appearance (System, Light, Dark) and Board Coordinates
+  (Hidden, Inside Board, Outside Board) settings. System appearance and
+  outside-board coordinates are the defaults; an explicitly saved coordinate
+  choice is preserved.
+
+### Fixed
+
+- Initialized the training board with its saved coordinate placement and
+  current exercise position to avoid a visible layout shift when a round opens.
+- Aligned last-move highlights with the board squares when coordinates are
+  displayed outside the board.
+- Reset Statistics now presents an explicit Cancel action on iPhone and iPad.
+
 ### Changed
 
+- Prepared version 1.1.0 (build 4) for iPhone, iPad, and Mac, advancing from
+  version 1.0.1 (build 3). This is a local project version change, not an
+  App Store upload or release.
 - Changed the Home greeting to the name-neutral “Welcome!” so it does not
   address every person using the app as Mark. This is the 1.0.1 hotfix.
 - Completed the version `1.0` App Store presentation and review package. The

@@ -2,8 +2,9 @@
 
 Date: September 20, 2026
 
-Status: Proposed. This document records product direction for releases after
-version 1.0; it does not authorize implementation or establish a release order.
+Status: Items 11–13 implemented locally for the next release, pending hands-on
+review. Other items remain proposed; this document does not establish a release
+order.
 
 ## Version 1.0 Boundary
 
@@ -347,6 +348,8 @@ occasionally minutes are acceptable for its expected usage.
 
 ### 11. Explicit Cancel for Reset Statistics on iPhone and iPad
 
+Implementation: Complete; pending hands-on review.
+
 Add an explicit `Cancel` action to the Reset Statistics confirmation on iPhone
 and iPad. The current presentation is safe—tapping outside the dialog dismisses
 it without deleting anything—but that implicit escape is less discoverable
@@ -360,6 +363,8 @@ appropriate accessibility role, and remain dismissible through standard
 platform gestures and attached-keyboard escape behavior.
 
 ### 12. App Appearance Preference
+
+Implementation: Complete; pending hands-on review.
 
 Add an Appearance setting with three explicit choices:
 
@@ -380,13 +385,15 @@ Light/Dark accessibility and contrast validation when implemented.
 
 ### 13. Board Coordinate Display Preference
 
+Implementation: Complete; pending hands-on review.
+
 Add a Board Coordinates setting with three explicit choices:
 
 - `Hidden` — do not draw rank or file labels
 - `Inside Board` — draw labels inside the edge squares, preserving the version
-  1 appearance and remaining the default
+  1 appearance
 - `Outside Board` — draw rank labels to the left of the board and file labels
-  below it
+  below it; this is the default for devices without a saved choice
 
 Apply the preference consistently to every app-owned chessboard used in live
 practice and supporting product screens. Changing it should update a visible

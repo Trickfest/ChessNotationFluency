@@ -9,6 +9,7 @@ import UIKit
 
 struct TrainingPrototypeView: View {
     @Bindable var model: FluencyPrototypeModel
+    @AppStorage(AppDisplayPreferenceKeys.boardCoordinates) private var coordinateDisplay: BoardCoordinateDisplay = .outside
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
@@ -17,16 +18,34 @@ struct TrainingPrototypeView: View {
     @FocusState private var isSANHardwareCaptureFocused: Bool
     @State private var isPagedAnswerPresented = false
 
-    @State private var boardModel = ChessBoardModel(
-        fen: initialFEN,
-        perspective: .white,
-        boardTheme: .blueStudy,
-        pieceSet: .sashiteMerida,
-        interactionMode: .readOnly,
-        showsLegalMoveHighlights: false,
-        moveAnimationDuration: 0,
-        showsLastMoveHighlight: false
-    )
+    @State private var boardModel: ChessBoardModel
+
+    init(model: FluencyPrototypeModel) {
+        self.model = model
+
+        let savedCoordinates = UserDefaults.standard.string(
+            forKey: AppDisplayPreferenceKeys.boardCoordinates
+        )
+        let coordinates = savedCoordinates.flatMap(BoardCoordinateDisplay.init(rawValue:))
+            ?? .outside
+        let initialFixture = model.liveTrainingFixture ?? TrainingDesignFixture.fixture(
+            for: model.trainingState,
+            feedbackContext: model.trainingFeedbackContext,
+            boardAttemptContext: model.trainingBoardAttemptContext
+        )
+        _boardModel = State(initialValue: ChessBoardModel(
+            fen: initialFixture.fen,
+            perspective: initialFixture.perspective == .white ? .white : .black,
+            boardTheme: .blueStudy,
+            pieceSet: .sashiteMerida,
+            coordinateLabelPlacement: coordinates.placement,
+            showsCoordinateLabels: coordinates.showsLabels,
+            interactionMode: .readOnly,
+            showsLegalMoveHighlights: false,
+            moveAnimationDuration: 0,
+            showsLastMoveHighlight: false
+        ))
+    }
 
     private var fixture: TrainingDesignFixture {
         model.liveTrainingFixture ?? TrainingDesignFixture.fixture(
@@ -138,6 +157,7 @@ struct TrainingPrototypeView: View {
         .onChange(of: model.trainingBoardAttemptContext) { _, _ in configureBoard() }
         .onChange(of: model.perspective) { _, _ in configureBoard() }
         .onChange(of: model.liveBoardRevision) { _, _ in configureBoard() }
+        .onChange(of: coordinateDisplay) { _, _ in configureBoard() }
         .onChange(of: model.liveSessionPhase) { previousPhase, newPhase in
             announceCorrectAnswerIfNeeded(from: previousPhase, to: newPhase)
             if newPhase == "orienting"
@@ -461,6 +481,8 @@ struct TrainingPrototypeView: View {
             : model.trainingState == .opponentMoving
         boardModel.showsLegalMoveHighlights = isBoardInput
         boardModel.showsLastMoveHighlight = model.isLiveTrainingSession
+        boardModel.showsCoordinateLabels = coordinateDisplay.showsLabels
+        boardModel.coordinateLabelPlacement = coordinateDisplay.placement
         boardModel.moveAnimationDuration = reduceMotion || previewReduceMotion ? 0 : 0.25
     }
 
