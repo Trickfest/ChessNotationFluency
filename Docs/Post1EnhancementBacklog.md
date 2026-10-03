@@ -2,6 +2,8 @@
 
 Date: September 20, 2026
 
+Last updated: October 3, 2026
+
 Status: Items 11–13 implemented locally for the next release, pending hands-on
 review. Other items remain proposed; this document does not establish a release
 order.
@@ -23,7 +25,22 @@ Post-1.0 work should preserve the product's current character:
 
 ## 1. Voice as a First-Class SAN Answer Method
 
-Priority: High
+Status: Deferred after physical-device prototype review on October 3, 2026.
+
+The user found both Apple on-device recognizers too unreliable on iPhone for
+the intended natural, low-friction chess input and chose to stop after the
+speech-only prototype. Do not implement the spoken-chess parser or practice
+integration without renewed approval and new evidence of improved recognition.
+Chess-specific vocabulary is not assumed to fix missing words or changed
+squares; the app must not guess the intended answer to repair recognition.
+
+The full Debug-only experiment, refined input design, API research, checklist,
+tests, and review outcome are saved on `branch/voice-integration` at commit
+`51b6847`. Preserve that branch both locally and on GitHub; the prototype code
+is not merged into `main`. The proposal below is historical reference, not an
+active implementation plan.
+
+Priority: Deferred.
 
 ### Goal
 
@@ -189,8 +206,9 @@ recorder primitives should remain there. Chess Notation Fluency should own the
 recorder route, draft lifecycle, metadata form, private persistence, iCloud
 synchronization, and integration with its personal Library and Practice flows.
 
-The Voice parser from enhancement 1 should be shared by training and recording.
-The recorder should therefore follow Voice rather than building an independent
+Voice is deferred and is not a prerequisite for the recorder. A future recorder
+can start with board and typed/keypad input. If Voice is later revived, share
+its parser between training and recording rather than building an independent
 speech implementation.
 
 ### Product-placement decision still needed
@@ -416,14 +434,19 @@ accessibility behavior.
 
 ## Suggested Sequence
 
+The first three Voice steps below are suspended as of October 3, 2026 and
+remain only as the original reference plan. Other enhancements do not need to
+wait for Voice; their implementation still requires separate user approval.
+
 1. Run a small physical-device speech prototype against Apple's current SDK and
    compare the available on-device transcribers with chess vocabulary.
 2. Build and unit-test the spoken-intent parser independently from microphone UI.
 3. Implement Voice input with explicit confirmation and cross-platform hands-on
    review.
 4. Add any personal-library metadata/export foundation required by recording.
-5. Implement the casual recorder using the proven parser and existing
-   SwiftChessTools legality, SAN, PGN, board, and move-list capabilities.
+5. Implement the casual recorder using board and typed/keypad input with
+   existing SwiftChessTools legality, SAN, PGN, board, and move-list capabilities;
+   optional Voice support remains deferred.
 6. Prototype timed challenges after establishing fair clock semantics and the
    exact personal-best category key.
 7. Choose among the additional candidates using post-launch feedback rather
