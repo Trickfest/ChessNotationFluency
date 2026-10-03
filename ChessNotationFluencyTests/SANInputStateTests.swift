@@ -80,4 +80,33 @@ final class SANInputStateTests: XCTestCase {
         XCTAssertEqual(state.answer, "Rxe7 ")
         XCTAssertTrue(state.isAppKeypadVisible)
     }
+
+    func testVisibleKeypadAcceptsEveryTokenThroughPhysicalKeyboard() {
+        for token in SANKeypadToken.allCases {
+            XCTAssertTrue(SANKeypadToken.acceptsPhysicalKeyboardText(token.rawValue), token.rawValue)
+        }
+        XCTAssertTrue(SANKeypadToken.acceptsPhysicalKeyboardText("Raxb7+=N#O-O-O"))
+        XCTAssertTrue(SANKeypadToken.acceptsPhysicalKeyboardText(""))
+    }
+
+    func testVisibleKeypadRejectsUnsupportedTypingWithoutNormalizingCase() {
+        for text in ["P", "p", "n", "F", "X", "0", "9", " ", "!", "?", "é", "♞", "\n", "\t"] {
+            XCTAssertFalse(SANKeypadToken.acceptsPhysicalKeyboardText(text), text)
+        }
+        XCTAssertFalse(SANKeypadToken.acceptsPhysicalKeyboardText("Nf3!"))
+    }
+
+    func testVisibleKeypadAllowsDeletionAndSelectionReplacement() {
+        XCTAssertTrue(SANKeypadToken.acceptsPhysicalKeyboardEdit(from: "Nf3", to: "Nf"))
+        XCTAssertTrue(SANKeypadToken.acceptsPhysicalKeyboardEdit(from: "Nf3", to: ""))
+        XCTAssertTrue(SANKeypadToken.acceptsPhysicalKeyboardEdit(from: "Nf3", to: "Bf3"))
+        XCTAssertFalse(SANKeypadToken.acceptsPhysicalKeyboardEdit(from: "Nf3", to: "Nf9"))
+        XCTAssertFalse(SANKeypadToken.acceptsPhysicalKeyboardEdit(from: "Nf3", to: "Nf3!"))
+    }
+
+    func testVisibleKeypadPreservesExistingUnrestrictedTextWhenEditing() {
+        XCTAssertTrue(SANKeypadToken.acceptsPhysicalKeyboardEdit(from: "0-0 ", to: "0-0 +"))
+        XCTAssertTrue(SANKeypadToken.acceptsPhysicalKeyboardEdit(from: "0-0 ", to: "0-0"))
+        XCTAssertFalse(SANKeypadToken.acceptsPhysicalKeyboardEdit(from: "0-0 ", to: "0-0 !"))
+    }
 }

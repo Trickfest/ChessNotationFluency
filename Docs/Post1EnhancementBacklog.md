@@ -302,6 +302,17 @@ the existing calm learning experience remains the default.
 
 ### 9. Physical Keyboard Input While the App Keypad Is Visible
 
+Status: Implemented locally on `main` and approved after physical Mac, iPad, and
+iPhone review October 3, 2026. Not yet released; the next app release is deferred
+while the user finishes testing SwiftChessTools changes. The native answer
+field now remains active with the app keypad shown. Its supported hardware
+alphabet is derived from the existing keypad tokens, including `O`, `-`, and
+`=` for castling and promotion.
+Unsupported insertion is ignored; native deletion, selection, and Return
+submission remain available. Keyboard-only entry stays unrestricted and exact
+grading is unchanged. No new preference, global key listener, or dependency
+change is required.
+
 On iPad with an attached keyboard and on Mac, keep accepting physical-keyboard
 input even when the app's chess keypad is the selected input surface. A learner
 should be able to type an answer such as `Bf3` without first switching to the

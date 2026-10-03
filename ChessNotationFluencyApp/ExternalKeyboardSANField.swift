@@ -1,4 +1,5 @@
 #if os(iOS)
+import ChessNotationFluencyCore
 import SwiftUI
 import UIKit
 
@@ -11,6 +12,7 @@ import UIKit
 struct ExternalKeyboardSANField: UIViewRepresentable {
     @Binding var text: String
     let isEnabled: Bool
+    let restrictsInputToKeypad: Bool
     let onSubmit: @MainActor () -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -91,8 +93,18 @@ struct ExternalKeyboardSANField: UIViewRepresentable {
         }
 
         func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            guard parent.isEnabled else { return false }
             parent.onSubmit()
             return false
+        }
+
+        func textField(
+            _ textField: UITextField,
+            shouldChangeCharactersIn range: NSRange,
+            replacementString string: String
+        ) -> Bool {
+            parent.isEnabled
+                && (!parent.restrictsInputToKeypad || SANKeypadToken.acceptsPhysicalKeyboardText(string))
         }
     }
 }

@@ -128,8 +128,14 @@ and iPad practice uses the app-owned SAN
 keypad with its submit action built into the fixed deck. An attached iPhone or
 iPad keyboard uses the same software-keyboard-suppressed SAN buffer, including
 when it is already attached at launch, while Mac retains its native
-keyboard-first path and a concise `Type SAN` hint. The
-composition is chosen from the actual pane geometry so stacked, side-by-side,
+keyboard-first path and a concise `Type SAN` hint. The native answer field
+stays available when the app keypad is manually shown on
+Mac or on iPad with an attached keyboard. Touch and physical-keyboard entry can
+be mixed in the same answer. While the keypad is visible, unsupported typing
+is ignored and does not submit an attempt; supported characters retain their
+exact case, Delete edits the answer, and Return checks it. Hiding the keypad
+restores unrestricted native text entry and the existing strict grading.
+The composition is chosen from the actual pane geometry so stacked, side-by-side,
 short-wide, and dedicated-answer presentations also cover iPad multitasking,
 resizable windows, and future foldable-sized iPhone panes.
 

@@ -1122,7 +1122,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         assertHardwareResponseRowSpacing(in: app, toggle: showKeypad)
         showKeypad.tap()
         XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
-        XCTAssertFalse(app.textFields["san-answer"].exists)
+        XCTAssertTrue(app.textFields["san-answer"].exists)
         assertFixedStageFrames(initialFrames, in: app)
 
         #if os(macOS)
@@ -1156,6 +1156,58 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(waitForValue("e", on: app.textFields["san-answer"], timeout: 3))
         #endif
         assertFixedStageFrames(initialFrames, in: app)
+    }
+
+    @MainActor
+    func testVisibleKeypadAcceptsHardwareTypingAndRejectsUnsupportedCharacters() {
+        let app = launchFunctionalApp(keyboardArgument: "-functionalKeyboardConnected")
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+        let initialFrames = fixedStageFrames(in: app)
+        app.buttons["show-san-keypad"].tap()
+        XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
+        let answer = app.textFields["san-answer"]
+        XCTAssertTrue(answer.waitForExistence(timeout: 3))
+
+        // Do not tap the field: displaying the keypad must retain keyboard focus.
+        app.typeText("Raxb7+=N#O-O-O")
+        XCTAssertTrue(waitForValue("Raxb7+=N#O-O-O", on: answer, timeout: 3))
+        app.typeText("PZzX09 !?")
+        XCTAssertTrue(waitForValue("Raxb7+=N#O-O-O", on: answer, timeout: 3))
+        assertLivePhase("awaitingSAN", in: app)
+        XCTAssertFalse(element(in: app, identifier: "training-feedback").exists)
+
+        activateControl(app.buttons["san-key-clear"], in: app)
+        XCTAssertTrue(waitForValue("SAN answer", on: answer, timeout: 3)
+            || waitForValue("", on: answer, timeout: 1))
+        tapSAN("e", in: app)
+        app.typeText("3")
+        XCTAssertTrue(waitForValue("e3", on: answer, timeout: 3))
+        app.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertTrue(waitForValue("e", on: answer, timeout: 3))
+        app.typeText("4")
+        XCTAssertTrue(waitForValue("e4", on: answer, timeout: 3))
+        assertFixedStageFrames(initialFrames, in: app)
+
+        app.typeText("\n")
+        assertLivePhase("awaitingSAN", in: app)
+        XCTAssertTrue(element(in: app, identifier: "san-keypad").exists)
+        XCTAssertTrue(waitForValue("SAN answer", on: answer, timeout: 3)
+            || waitForValue("", on: answer, timeout: 1))
+
+        // The next prompt must reacquire input after automatic move playback.
+        app.typeText("Nf3")
+        XCTAssertTrue(waitForValue("Nf3", on: answer, timeout: 3))
+        app.buttons["hide-san-keypad"].tap()
+        XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
+        app.typeText("!")
+        XCTAssertTrue(waitForValue("Nf3!", on: answer, timeout: 3))
+        assertFixedStageFrames(initialFrames, in: app)
+        #if os(iOS)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        #endif
     }
 
     @MainActor

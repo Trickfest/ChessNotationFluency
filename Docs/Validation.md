@@ -44,11 +44,13 @@ The script performs:
 - representative iPad fixed-stage, portrait and landscape actual-pane layout,
   adaptive Practice, move-strip, keypad, recovery-control, and regular-width
   Library navigation/column UI tests
-- live correct-answer automatic advancement plus touch-only app-keypad and
-  injected external-keyboard visibility/shared-buffer policy
+- live correct-answer automatic advancement plus touch-only app-keypad,
+  injected external-keyboard visibility/shared-buffer policy, and simultaneous
+  physical typing with keypad-visible character filtering and Return submission
 - Mac unit tests while building the Mac application
-- when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, stable Library
-  column, and single-window sidebar-to-Settings UI tests
+- when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, simultaneous
+  physical-keyboard/keypad input, stable Library column, and single-window
+  sidebar-to-Settings UI tests
 - universal iOS Simulator and arm64 Mac Release builds
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
 - a Mac runtime-search-path check for the embedded framework
@@ -60,11 +62,72 @@ The script performs:
   the Debug-only design fixture from the compiled Release executables
 
 All generated output stays under ignored `.build/xcode-validation`.
-The Mac test build disables code signing so this source-validation gate does not
-depend on interactive access to a developer certificate. Distribution signing
-and release-candidate validation remain separate release checks.
+The Mac unit-test build disables code signing so that part of the source gate
+does not depend on interactive access to a developer certificate. Optional Mac
+UI automation retains the project's normal signing settings for its app and
+test runner; it may require authorization. Distribution signing and
+release-candidate validation remain separate release checks.
 
 ## Last Recorded Baseline Evidence
+
+### October 3, 2026 — simultaneous physical keyboard and SAN keypad
+
+Status: Backlog item 9 is implemented on `main` and received hands-on approval
+on physical Mac, iPad, and iPhone on October 3, 2026. The user reported no
+problems on any of the three platforms. The feature remains unreleased; the
+user deferred a new app release until after testing SwiftChessTools changes.
+The native answer field remains available when
+the app keypad is shown, both input methods share the same buffer, and
+keypad-visible physical insertion is restricted to the existing keypad's
+case-sensitive alphabet. Delete, native selection/editing, and Return retain
+their usual behavior. Hiding the keypad restores unrestricted keyboard-only
+entry. No shared-package change or global keyboard event monitor was added.
+
+Focused checks against the final app source:
+
+- Mac Debug app/core build and all 11 `SANInputStateTests` passed.
+- iPad Pro 13-inch (M5), iOS Simulator 27: all 11 input-state unit tests and
+  four functional UI checks passed. The UI checks cover simultaneous typing
+  and keypad taps, unsupported character rejection, Delete and Return,
+  next-prompt focus, shared-buffer/keypad visibility and fixed-stage geometry,
+  touch-only keypad input without a software keyboard, and pause/resume during
+  the correct-answer cue.
+- Mac UI automation is **not accepted as passing**. Two unsigned attempts
+  failed before the test runner connected. Retrying with the repository's
+  normal signing settings started the runner, but all three selected UI tests
+  failed at the initial live-session marker after clicking Start Practice,
+  before reaching their keyboard assertions. The captured hierarchy remained
+  on Home; the cause of that navigation failure is not established.
+- `git diff --check` and `bash -n Scripts/validate.sh` passed. The simultaneous
+  input UI regression is included in the representative iPad and optional Mac
+  validation matrix for future gates.
+
+Evidence is retained in the ignored `.build/item9-mac-ui-retry.xcresult`,
+`.build/item9-ipad-final.xcresult`, and `.build/item9-mac-signed-ui.xcresult`
+bundles and matching logs. This was a focused feature check, not a complete
+release gate or another exhaustive catalog audit.
+
+Hands-on checklist supplied for Mac and iPad with Magic Keyboard attached
+(user sign-off received above; retained for future regression review):
+
+1. Build and run the current `main` source from Xcode. Start a Board to SAN,
+   Type, three-round practice session. Show the app keypad using its toggle
+   (or the Mac Practice menu).
+2. Without tapping the answer field first, type SAN. Use uppercase piece
+   letters and lowercase files, such as `Nf3`. Mix physical typing with keypad
+   taps in the same answer; check Delete and the keypad's Clear control.
+3. Try unsupported characters such as `Z`, `P`, `0`, `9`, a space, or `!`.
+   While the keypad is shown, they should not change the answer or count as an
+   attempt. Castling uses capital `O`, not zero.
+4. Submit a correct answer with Return. Continue typing at the next prompt
+   without tapping the field. Replay a move and pause/resume once; partial
+   answers should remain intact and input should resume normally.
+5. Hide and show the keypad with a partial answer present. Preserve the
+   buffer and board geometry. Hidden-keypad entry remains unrestricted; on
+   iPad, the system software keyboard must not cover the board.
+6. Try a short Mixed session, then detach the iPad keyboard and confirm normal
+   touch-only keypad input still works. The previously accepted physical-iPad
+   Full Keyboard Access Tab-order limitation remains outside this change.
 
 ### Step 28 build 2 candidate transition
 

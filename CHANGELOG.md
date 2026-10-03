@@ -6,6 +6,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Added
 
+- Physical-keyboard typing now remains available while the app SAN keypad is
+  visible on Mac and on iPad with an attached keyboard. Both input methods
+  share the native answer field and buffer; keypad-visible typing accepts only
+  its SAN alphabet, with native deletion and Return submission preserved.
 - Added device-local Appearance (System, Light, Dark) and Board Coordinates
   (Hidden, Inside Board, Outside Board) settings. System appearance and
   outside-board coordinates are the defaults; an explicitly saved coordinate

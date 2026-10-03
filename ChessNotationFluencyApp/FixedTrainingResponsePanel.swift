@@ -15,7 +15,6 @@ struct FixedTrainingResponsePanel: View {
     let reservedKind: TrainingResponseDeckKind
     let usesVoiceOver: Bool
     let isSANFieldFocused: FocusState<Bool>.Binding
-    let isSANHardwareCaptureFocused: FocusState<Bool>.Binding
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
@@ -103,6 +102,8 @@ struct FixedTrainingResponsePanel: View {
         }
         .onChange(of: model.liveSessionPhase) { _, _ in synchronizeSANFocus() }
         .onChange(of: model.isKeypadVisible) { _, _ in synchronizeSANFocus() }
+        .onChange(of: model.isReplayingLiveMove) { _, _ in synchronizeSANFocus() }
+        .onChange(of: model.isGameInfoPresented) { _, _ in synchronizeSANFocus() }
         .onChange(of: model.liveInputState.isPhysicalKeyboardConnected) { _, _ in
             synchronizeSANFocus()
         }
@@ -199,7 +200,7 @@ struct FixedTrainingResponsePanel: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(
-                    model.isKeypadVisible ? "Use Physical Keyboard" : "Show Keypad"
+                    model.isKeypadVisible ? "Hide Keypad" : "Show Keypad"
                 )
                 .accessibilityIdentifier(
                     model.isKeypadVisible ? "hide-san-keypad" : "show-san-keypad"
@@ -231,7 +232,9 @@ struct FixedTrainingResponsePanel: View {
         if shouldUseExternalKeyboardField {
             ExternalKeyboardSANField(
                 text: $editableSAN,
-                isEnabled: model.isLiveTypedSANInput && !model.isReplayingLiveMove,
+                isEnabled: model.isLiveTypedSANInput && !model.isReplayingLiveMove
+                    && scenePhase == .active && !model.isGameInfoPresented && !model.isPausePresented,
+                restrictsInputToKeypad: model.isKeypadVisible,
                 onSubmit: submitEditableSAN
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -246,7 +249,7 @@ struct FixedTrainingResponsePanel: View {
         }
         #else
         if shouldUseEditableTextField {
-            TextField("SAN answer", text: $editableSAN)
+            TextField("SAN answer", text: nativeSANBinding)
                 .font(.system(.body, design: .monospaced, weight: .semibold))
                 .textFieldStyle(.roundedBorder)
                 .frame(minHeight: 44)
@@ -254,6 +257,7 @@ struct FixedTrainingResponsePanel: View {
                 .submitLabel(.done)
                 .onSubmit(submitEditableSAN)
                 .autocorrectionDisabled()
+                .onKeyPress(phases: [.down, .repeat], action: filterKeypadKeyboardPress)
                 .accessibilityLabel("SAN answer")
                 .accessibilityValue(SANAccessibility.notation(editableSAN))
                 .accessibilityIdentifier("san-answer")
@@ -278,23 +282,6 @@ struct FixedTrainingResponsePanel: View {
             .accessibilityLabel("SAN answer")
             .accessibilityValue(SANAccessibility.notation(displayedSANAnswer))
             .accessibilityIdentifier("san-answer")
-            .focusable(
-                hardwareCaptureFocusRequest.isEligible,
-                interactions: .edit
-            )
-            .focused(isSANHardwareCaptureFocused)
-            .defaultFocus(
-                isSANHardwareCaptureFocused,
-                hardwareCaptureFocusRequest.isEligible
-            )
-            .onKeyPress(phases: [.down, .repeat], action: handleSANHardwareKeyPress)
-            .task(id: hardwareCaptureFocusRequest) {
-                await acquireInitialHardwareCaptureFocus()
-            }
-            .onTapGesture {
-                guard hardwareCaptureFocusRequest.isEligible else { return }
-                isSANHardwareCaptureFocused.wrappedValue = true
-            }
     }
 
     @ViewBuilder
@@ -549,7 +536,7 @@ struct FixedTrainingResponsePanel: View {
 
     private var shouldUseEditableTextField: Bool {
         #if os(macOS)
-        guard !shouldShowAppKeypad, !model.isReplayingLiveMove else { return false }
+        guard !model.isReplayingLiveMove else { return false }
         if model.isLiveTrainingSession {
             return model.isLiveTypedSANInput
         }
@@ -564,7 +551,6 @@ struct FixedTrainingResponsePanel: View {
     private var shouldUseExternalKeyboardField: Bool {
         model.isLiveTypedSANInput
             && model.liveInputState.isPhysicalKeyboardConnected
-            && !model.isKeypadVisible
             && !model.isReplayingLiveMove
     }
     #endif
@@ -656,18 +642,6 @@ struct FixedTrainingResponsePanel: View {
 
     private var displayedSANAnswer: String {
         model.liveRevealedSAN ?? model.sanEntry
-    }
-
-    private var hardwareCaptureFocusRequest: HardwareCaptureFocusRequest {
-        HardwareCaptureFocusRequest(
-            isEligible: model.isLiveTypedSANInput
-                && model.liveInputState.isPhysicalKeyboardConnected
-                && !model.isReplayingLiveMove
-                && !shouldUseEditableTextField,
-            sessionPhase: model.liveSessionPhase,
-            isKeypadVisible: model.isKeypadVisible,
-            isSceneActive: scenePhase == .active
-        )
     }
 
     private var compactResultPresentation: CompactTrainingResult? {
@@ -772,49 +746,28 @@ struct FixedTrainingResponsePanel: View {
     }
 
     private func showAppKeypad() {
-        isSANFieldFocused.wrappedValue = false
-        isSANHardwareCaptureFocused.wrappedValue = false
         model.showKeypad()
     }
 
     private func hideAppKeypad() {
-        isSANHardwareCaptureFocused.wrappedValue = false
         model.hideKeypad()
     }
 
     private func synchronizeSANFocus() {
-        guard model.isLiveTypedSANInput else {
-            isSANFieldFocused.wrappedValue = false
-            isSANHardwareCaptureFocused.wrappedValue = false
-            return
+        #if os(macOS)
+        isSANFieldFocused.wrappedValue = false
+        guard canFocusNativeSANField else { return }
+        Task { @MainActor in
+            await Task.yield()
+            guard canFocusNativeSANField else { return }
+            isSANFieldFocused.wrappedValue = true
         }
+        #endif
+    }
 
-        if model.isKeypadVisible {
-            isSANFieldFocused.wrappedValue = false
-            isSANHardwareCaptureFocused.wrappedValue = false
-            guard model.liveInputState.isPhysicalKeyboardConnected else { return }
-            Task { @MainActor in
-                await Task.yield()
-                guard model.isLiveTypedSANInput,
-                      model.isKeypadVisible,
-                      model.liveInputState.isPhysicalKeyboardConnected
-                else { return }
-                isSANHardwareCaptureFocused.wrappedValue = true
-            }
-        } else {
-            isSANFieldFocused.wrappedValue = false
-            isSANHardwareCaptureFocused.wrappedValue = false
-            Task { @MainActor in
-                await Task.yield()
-                guard model.isLiveTypedSANInput, !model.isKeypadVisible else { return }
-                #if os(macOS)
-                isSANFieldFocused.wrappedValue = true
-                #else
-                guard model.liveInputState.isPhysicalKeyboardConnected else { return }
-                isSANHardwareCaptureFocused.wrappedValue = true
-                #endif
-            }
-        }
+    private var canFocusNativeSANField: Bool {
+        model.isLiveTypedSANInput && shouldUseEditableTextField
+            && scenePhase == .active && !model.isGameInfoPresented && !model.isPausePresented
     }
 
     private func synchronizeEditableSAN() {
@@ -822,25 +775,16 @@ struct FixedTrainingResponsePanel: View {
         editableSAN = model.sanEntry
     }
 
-    /// Requests focus from the capture target after SwiftUI has inserted it
-    /// into the active hierarchy. This closes the initial-launch race where an
-    /// already attached iPad keyboard was detected before the target existed.
-    @MainActor
-    private func acquireInitialHardwareCaptureFocus() async {
-        let request = hardwareCaptureFocusRequest
-        guard request.isEligible, request.isSceneActive else {
-            isSANHardwareCaptureFocused.wrappedValue = false
-            return
-        }
-
-        isSANFieldFocused.wrappedValue = false
-        isSANHardwareCaptureFocused.wrappedValue = false
-        await Task.yield()
-        guard !Task.isCancelled,
-              hardwareCaptureFocusRequest.isEligible,
-              hardwareCaptureFocusRequest.isSceneActive
-        else { return }
-        isSANHardwareCaptureFocused.wrappedValue = true
+    private var nativeSANBinding: Binding<String> {
+        Binding(
+            get: { editableSAN },
+            set: { value in
+                guard !model.isKeypadVisible
+                        || SANKeypadToken.acceptsPhysicalKeyboardEdit(from: editableSAN, to: value)
+                else { return }
+                editableSAN = value
+            }
+        )
     }
 
     private func submitEditableSAN() {
@@ -848,15 +792,10 @@ struct FixedTrainingResponsePanel: View {
         model.previewSubmit()
     }
 
-    private func handleSANHardwareKeyPress(_ press: KeyPress) -> KeyPress.Result {
-        guard model.isLiveTypedSANInput,
-              model.liveInputState.isPhysicalKeyboardConnected,
-              !model.isReplayingLiveMove
-        else { return .ignored }
-        return processSANHardwareKeyPress(press)
-    }
-
-    private func processSANHardwareKeyPress(_ press: KeyPress) -> KeyPress.Result {
+    /// Native editing still owns selection, deletion, and Return. Consume only
+    /// unsupported ordinary typing while the app keypad is shown.
+    private func filterKeypadKeyboardPress(_ press: KeyPress) -> KeyPress.Result {
+        guard model.isKeypadVisible else { return .ignored }
         if press.modifiers.contains(.command)
             || press.modifiers.contains(.control)
             || press.modifiers.contains(.option) {
@@ -864,13 +803,7 @@ struct FixedTrainingResponsePanel: View {
         }
 
         switch press.key {
-        case .return:
-            model.previewSubmit()
-            return .handled
-        case .delete:
-            model.deleteSANCharacter()
-            return .handled
-        case .escape, .tab:
+        case .return, .delete, .escape, .tab:
             return .ignored
         default:
             break
@@ -881,16 +814,8 @@ struct FixedTrainingResponsePanel: View {
                   $0.value >= 0x20 && $0.value != 0x7F
               })
         else { return .ignored }
-        model.appendPhysicalSANText(press.characters)
-        return .handled
+        return SANKeypadToken.acceptsPhysicalKeyboardText(press.characters) ? .ignored : .handled
     }
-}
-
-private struct HardwareCaptureFocusRequest: Hashable {
-    let isEligible: Bool
-    let sessionPhase: String
-    let isKeypadVisible: Bool
-    let isSceneActive: Bool
 }
 
 private struct FixedMultipleChoiceDeck: View {

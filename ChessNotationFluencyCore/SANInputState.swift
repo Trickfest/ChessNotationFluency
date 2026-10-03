@@ -47,6 +47,24 @@ public enum SANKeypadToken: String, CaseIterable, Equatable, Sendable {
 
     case castleKingSide = "O-O"
     case castleQueenSide = "O-O-O"
+
+    private static let physicalKeyboardCharacters = Set(allCases.flatMap { $0.rawValue })
+
+    /// The visible keypad's alphabet, including characters in its castling and
+    /// promotion shortcuts. Case is preserved; this is not relaxed SAN grading.
+    /// Empty replacement text is allowed so native deletion still works.
+    public static func acceptsPhysicalKeyboardText(_ text: String) -> Bool {
+        text.allSatisfy { physicalKeyboardCharacters.contains($0) }
+    }
+
+    /// Checks only inserted characters, leaving existing text untouched when
+    /// switching from unrestricted keyboard entry to the app keypad.
+    public static func acceptsPhysicalKeyboardEdit(from original: String, to proposed: String) -> Bool {
+        proposed.difference(from: original).insertions.allSatisfy { change in
+            guard case let .insert(_, character, _) = change else { return true }
+            return physicalKeyboardCharacters.contains(character)
+        }
+    }
 }
 
 /// Shared answer buffer and deterministic visibility policy for typed SAN input.

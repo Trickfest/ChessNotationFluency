@@ -15,7 +15,6 @@ struct TrainingPrototypeView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
     @Environment(\.designPreviewReduceMotion) private var previewReduceMotion
     @FocusState private var isSANFieldFocused: Bool
-    @FocusState private var isSANHardwareCaptureFocused: Bool
     @State private var isPagedAnswerPresented = false
 
     @State private var boardModel: ChessBoardModel
@@ -247,8 +246,7 @@ struct TrainingPrototypeView: View {
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
-                isSANFieldFocused: $isSANFieldFocused,
-                isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+                isSANFieldFocused: $isSANFieldFocused
             )
             .frame(width: layout.responseDeckWidth)
         }
@@ -265,8 +263,7 @@ struct TrainingPrototypeView: View {
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
-                isSANFieldFocused: $isSANFieldFocused,
-                isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+                isSANFieldFocused: $isSANFieldFocused
             )
             .frame(width: layout.responseDeckWidth)
         }
@@ -285,8 +282,7 @@ struct TrainingPrototypeView: View {
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
-                isSANFieldFocused: $isSANFieldFocused,
-                isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+                isSANFieldFocused: $isSANFieldFocused
             )
             .frame(width: layout.responseDeckWidth)
         }
@@ -330,8 +326,7 @@ struct TrainingPrototypeView: View {
                         kind: responseContentKind,
                         reservedKind: .boardMove,
                         usesVoiceOver: effectivelyUsesVoiceOver,
-                        isSANFieldFocused: $isSANFieldFocused,
-                        isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+                        isSANFieldFocused: $isSANFieldFocused
                     )
                     .frame(width: layout.responseDeckWidth)
                 }
@@ -425,8 +420,7 @@ struct TrainingPrototypeView: View {
             kind: responseContentKind,
             reservedKind: responseDeckKind,
             usesVoiceOver: effectivelyUsesVoiceOver,
-            isSANFieldFocused: $isSANFieldFocused,
-            isSANHardwareCaptureFocused: $isSANHardwareCaptureFocused
+            isSANFieldFocused: $isSANFieldFocused
         )
         .frame(width: width)
         // Preserve the panel's true five-row keypad height so ViewThatFits

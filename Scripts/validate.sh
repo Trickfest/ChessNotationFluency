@@ -135,6 +135,7 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveRecoveryControlsAdaptAcrossOrientationsAndAccessibilityText \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testInjectedPhysicalKeyboardStateTogglesKeypadWithoutMovingStageAndPreservesBuffer \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testVisibleKeypadAcceptsHardwareTypingAndRejectsUnsupportedCharacters \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMoveStripRedactsCurrentSANAndRevealsOnlyPlayedMoves \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testTouchOnlyTypedPracticeAlwaysUsesAppKeypadWithoutSoftwareKeyboard \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testRegularLibraryOpensWithStableReadableColumns \
@@ -147,6 +148,7 @@ if [[ "${RUN_MAC_UI_TESTS:-0}" == "1" ]]; then
         -derivedDataPath "$VALIDATION_ROOT/macos-ui" \
         -clonedSourcePackagesDirPath "$VALIDATION_ROOT/macos-ui/SourcePackages" \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacWideStageUsesPhysicalKeyboardFirstWithoutOverlap \
+        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testVisibleKeypadAcceptsHardwareTypingAndRejectsUnsupportedCharacters \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testRegularLibraryOpensWithStableReadableColumns \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacSidebarSettingsStaysInMainWindow \
         test
