@@ -2,7 +2,7 @@
 
 Date: September 20, 2026
 
-Last updated: October 3, 2026
+Last updated: October 8, 2026
 
 Status: Items 11–13 implemented locally for the next release, pending hands-on
 review. Other items remain proposed; this document does not establish a release
@@ -10,11 +10,11 @@ order.
 
 ## Version 1.0 Boundary
 
-Version 1.0 remains feature-frozen. Until the first public release, work should
-be limited to release preparation, defects, accessibility corrections, and
-small polish changes. None of the enhancements below blocks version 1.0.
+The version 1.0 scope is the baseline, not a reason to expand a release
+candidate implicitly. New work requires explicit approval, focused tests, and
+applicable owner review. This backlog does not establish live App Store status.
 
-Post-1.0 work should preserve the product's current character:
+Enhancements should preserve the product's current character:
 
 - a serious notation-learning tool rather than an arcade game
 - native iPhone, iPad, and Mac experiences
@@ -442,6 +442,19 @@ gutter and slightly reducing the playable board area. Validate the result on a
 compact iPhone as well as representative iPad and Mac layouts. Hiding visual
 labels must not remove square coordinates from VoiceOver descriptions or other
 accessibility behavior.
+
+## Deferred Publication and Giving Decisions
+
+Keep the application repository private unless the user explicitly chooses
+publication timing and a license. A possible model is paid App Store convenience
+with public source available for self-builds, without artificial restrictions
+designed to frustrate them. Publication requires content/dependency-license,
+private-configuration, privacy, and secret review. It is not implied by an
+App Store release.
+
+Separately decide whether to adopt charitable giving, including Lichess or another chess-oriented nonprofit as a possible recipient,
+calculation basis, percentage, treatment of fees/taxes, payment cadence, and
+reporting language. This is an idea, not a public commitment or release blocker.
 
 ## Suggested Sequence
 

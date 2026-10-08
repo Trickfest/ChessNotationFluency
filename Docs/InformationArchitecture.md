@@ -1,45 +1,20 @@
 # Chess Notation Fluency Information Architecture
 
-Date: August 11, 2026
+This document defines primary surfaces, navigation, and adaptation across
+iPhone, iPad, and Mac. It is the product architecture contract; visual styling
+and the Debug fixture catalog are described in [DesignSystem.md](DesignSystem.md).
 
-Status: Approved August 12, 2026. This is the permanent version 1 information
-architecture. Its complete cross-platform UI implementation was approved at
-Step 7 on August 13, 2026.
+Ordinary launches use live catalog-backed practice, both training directions,
+Mixed mode, remembered configuration, private durable statistics, and personal
+PGN import. Two starter games are free; the one-time Full Game Library purchase
+unlocks the 5,000-game catalog and import. Unfinished sessions are not restored
+after process termination.
 
-This document defines where every primary version 1 surface lives, how the
-surfaces connect, and how the structure adapts to iPhone, iPad, and Mac. It is
-intentionally an architecture specification rather than a visual-design
-specification. Step 5 implements these routes with fixture-driven screens, and
-Step 6 establishes their review-candidate visual system.
-
-Steps 5 and 6 implemented this structure as the design fixture reviewed at Step
-7. Steps 8 through 15 subsequently integrated the bundled catalog, session and
-SAN logic, both training directions, input paths, and in-memory summaries into
-ordinary launches. The explicit design-fixture mode remains available for
-visual regression review. At that checkpoint, persistence, iCloud access, and
-PGN import remained later work. On August 18, 2026, the user approved a Step 16 planning amendment:
-the Home action becomes `Start Practice`, Mixed joins the two focused modes,
-length is expressed in full-move rounds or Full Game, and unfinished sessions
-are not restored after process termination. That contract was implemented,
-approved, and fully validated on August 19, 2026. Step 17's 48-game live
-Library and truthful current-data supporting screens received hands-on review
-and passed the complete cross-platform gate on August 20, 2026. Step 18 added
-the schema-versioned profile model. Step 19 makes that one profile durable in
-hidden app-managed storage, reopens it automatically, uses private iCloud when
-available, falls back privately on-device when iCloud is disabled, saves every
-completed exercise, and activates real history-backed screens. Step 20
-implements same-document iCloud conflict cleanup and Reset Statistics. Its
-narrow policy accepts iCloud's current whole-file representation and discards
-obsolete alternatives without custom ranking or merging. Focused validation and
-sustained hands-on intended use were accepted on August 22, 2026; the user
-waived a repeat complete cross-platform gate and marked Step 20 complete. Step
-21 keeps every feature available with exactly two starter games and unlocks a
-packed anonymized offline library of 5,000 July 2026 games through one
-non-consumable purchase. Focused checks passed, and the user approved the
-hands-on functional review on August 23, 2026. Step 22 completed the approved
-polish pass. Step 23 adds semantically validated personal PGN import, private
-iCloud synchronization with local fallback, and an Imported Library scope;
-hands-on review remains pending.
+The single app-managed profile uses private iCloud storage when available and
+a private local fallback. Saves occur after completed exercises and sessions;
+whole-file iCloud conflict handling does not introduce custom record merging.
+Imported games have separate private storage. Debug design fixtures remain
+available for visual regression, not proof of these live behaviors.
 
 ## Architectural Principles
 
@@ -263,14 +238,14 @@ preset, just like changes made from the top-level Practice destination. The
 selected game itself remains a one-session constraint, so a later Home start
 returns to random eligible catalog selection.
 
-Step 21 replaces the 48-game development catalog entirely with exactly two
+The bundled catalog provides exactly two
 starter games plus an entitled full library of 5,000 recent games.
 The starter catalog retains every practice choice; payment gates breadth only.
 Library will show only entitled content and identify games neutrally by opening
 and stable game number rather than shipping player usernames. Search copy will
 be `Opening or game number`.
 
-Step 23 adds private learner-supplied games to the unlocked Library. The scope
+Personal PGN import adds private learner-supplied games to the unlocked Library. The scope
 control switches among All, Included, and Imported without turning imported
 games into a separate top-level destination. Imported games retain their source
 metadata privately, remain usable through the same Practice This Game and
@@ -432,7 +407,7 @@ hierarchy is:
 
 - **Storage:** automatic private local/iCloud status, saved exercise count, and
   recent-session count
-- **Practice Data:** the confirmed Reset Statistics action activated in Step 20
+- **Practice Data:** the confirmed Reset Statistics action
 - **About:** version, acknowledgements, privacy, and content attribution
 
 Mode, perspective, answer method, phase, and session length are not duplicated
@@ -444,7 +419,7 @@ There is no profile selector, public schema-version display, document browser,
 or move control. The
 app promotes a legitimate local fallback automatically when iCloud becomes
 available. Settings reports that outcome without making the learner manage a
-file. Step 20's destructive reset requires confirmation and a coordinated,
+file. The destructive reset requires confirmation and a coordinated,
 validated current profile. iCloud chooses that current whole-file version; the
 app removes obsolete alternatives without record-level merging.
 
@@ -558,7 +533,7 @@ does not create additional product windows or documents.
 
 ## Requirement Crosswalk
 
-| Step 4 requirement | Permanent architectural decision |
+| Product requirement | Permanent architectural decision |
 | --- | --- |
 | First launch | Automatic hidden profile preparation followed by Welcome |
 | Profile placement | One app-managed profile; private iCloud when available and private local fallback only when iCloud is disabled |
@@ -579,9 +554,9 @@ does not create additional product windows or documents.
 | iPad intent | Adaptive sidebar/list/detail shell that collapses in multitasking |
 | Mac intent | Single resizable split-view window, integrated Settings, menus, shortcuts, focus, and pointer behavior |
 
-## Step 5 Implementation Contract — Implemented
+## Implementation Contract
 
-Step 5 implements this structure with shared route types and fixture data:
+The app implements this structure with shared route types and Debug fixtures:
 
 - `TabView` plus per-tab `NavigationStack` on compact iPhone layouts
 - adaptive `NavigationSplitView` on regular-width iPad and Mac layouts
@@ -597,4 +572,5 @@ profile gate, or relocating Import PGN requires renewed architecture review.
 
 The complete layouts, component styling, fixture states, accessibility review
 presets, and responsive board composition are recorded in
-`DesignSystem.md`. `DesignReview.md` records the completed Step 7 sign-off.
+[DesignSystem.md](DesignSystem.md). See [Validation.md](Validation.md) for
+repeatable physical-device and accessibility review.

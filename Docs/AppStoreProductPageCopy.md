@@ -1,13 +1,9 @@
 # App Store Product Page Copy
 
-Status: Owner-approved on September 18, 2026 and saved in App Store Connect on
-September 19, 2026 for both version `1.0` platform records and the Full Game
-Library. The records remain unsubmitted for public App Review.
-
-This package implements the approved product positioning for the English (U.S.)
-version 1.0 product page. It keeps Chess Notation Fluency in Apple's Education
-category and presents it as a serious skill-learning tool rather than an
-entertainment game.
+This is the approved English (U.S.) product-copy reference for the version 1.0
+presentation, positioning the app as a serious Education-category skill-learning
+tool. Reassess version-specific copy for later releases. Verify live App Store
+Connect records separately; this document does not establish submission status.
 
 ## Shared App Information
 
@@ -174,20 +170,6 @@ clearly state that the Full Game Library is an optional one-time purchase.
 
 Do not display a fixed price in a preview, screenshot caption, description, or
 promotional text.
-
-## Owner Approval
-
-The owner approved this copy package on September 18, 2026, including:
-
-1. Subtitle: `Learn SAN through real games`.
-2. Education as the primary category and Sports as the secondary category.
-3. Copyright: `2026 Mark Harris`.
-4. The description tone and `START FREE. EXPAND ONCE.` heading.
-5. The keyword set.
-6. The Full Game Library description.
-7. The App Review notes and included sample PGN.
-8. Explicit public-description language that one purchase unlocks the library
-   across iPhone, iPad, and Mac and supports Family Sharing.
 
 ## Apple References
 

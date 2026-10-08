@@ -1,13 +1,8 @@
 # App Store Visual Storyboard
 
-Status: Owner-approved and complete on September 19, 2026. All 18 screenshots
-and three App Previews were captured, finished, inspected, owner-approved, and
-uploaded. App Store Connect accepted one preview and six screenshots for each
-of iPhone, iPad, and Mac.
-
 This document defines the English (U.S.) visual package for version 1.0. It
 turns the approved product positioning and copy in
-`Docs/AppStoreProductPageCopy.md` into a reproducible capture and editing plan.
+[AppStoreProductPageCopy.md](AppStoreProductPageCopy.md) into a reproducible capture and editing plan.
 
 ## Creative Direction
 
@@ -29,7 +24,7 @@ a mobile game.
   obscure an active square, SAN prompt, answer field, or primary action.
 - Use English (U.S.) throughout this first package.
 
-## Planned Asset Set
+## Asset Set
 
 Produce one App Preview and six screenshots for each platform presentation:
 
@@ -352,15 +347,6 @@ For every finished image and video:
    seconds, and use an intentional poster frame.
 9. Preview the final ordering separately for iPhone, iPad, and Mac before any
    App Review submission.
-
-## Completion Record
-
-The owner approved this storyboard on September 19, 2026. The disposable
-capture data, three raw App Previews, and 18 raw screenshots were then produced
-and preserved in the ignored media workspace. Editing, captioning, export
-validation, owner review, and App Store Connect upload are complete. The live
-records now contain one accepted preview and six accepted screenshots for each
-platform presentation.
 
 ## Apple References
 

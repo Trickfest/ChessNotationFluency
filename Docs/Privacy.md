@@ -1,17 +1,13 @@
-# Step 27 privacy audit
+# Privacy and Data Handling
 
-Date: September 7, 2026. Website implementation step 3; public copy is step 4.
-The owner approved the audit, and the account-side answer was published on
-September 9, 2026 after the public links and app integration were verified.
-
-Source baseline: ChessNotationFluency `4f7f178`, SwiftChessTools `24c66f6`.
-The audit added the application privacy manifest described below. It did not
-upload a build; the later approved website-integration pass published the
-policy URL and App Store Connect response.
+Reviewed implementation baseline: September 7, 2026, ChessNotationFluency
+`4f7f178` and SwiftChessTools `24c66f6`. Reassess this inventory whenever
+storage, purchases, networking, or third-party dependencies change. This
+document is a data-handling reference, not a live App Store status report.
 
 ## Conclusion and App Store answers
 
-Published answer: **No, we do not collect data from this app.** No tracking, no
+Reviewed App Privacy answer: **No, we do not collect data from this app.** No tracking, no
 tracking domains, and no collected-data categories are declared in the manifest.
 This is an assessment of the reviewed implementation under Apple's App Store
 definition of collection, not a claim that the app stores no personal data.
@@ -104,55 +100,31 @@ needed. ChessUCI and development-only curator tools are outside the shipped
 dependency graph. Binary import inspection supplements the source audit; it
 does not replace Apple's eventual distribution validation.
 
-## Public-policy inputs for the next step
+## Public Policy and Support
 
-- Developer/contact: Mark Harris, `trickfest@gmail.com`.
-- Privacy URL: `https://www.marktharris.com/apps/chess-notation-fluency/privacy/`.
-- Support URL: `https://www.marktharris.com/apps/chess-notation-fluency/support/`.
+- Privacy: https://www.marktharris.com/apps/chess-notation-fluency/privacy/
+- Support: https://www.marktharris.com/apps/chess-notation-fluency/support/
+- Contact: Mark Harris, `trickfest@gmail.com`.
 - Explain private local/iCloud data, imported metadata, Apple's purchases, and
-  the deletion limitations above in plain language.
-- Support emails may contain the sender's address, message, and voluntarily
-  attached files. Describe their use for responding to requests. Do not invent
-  a retention period or imply that emails never reach the developer.
-- The planned Azure static site has no analytics, forms, external scripts, or
-  app-data upload service. Hosting providers may process ordinary request
-  metadata; verify deployed behavior before publishing definitive claims.
-- The existing in-app Privacy text describes the profile but omits imported
-  games, purchases, and support. Expand/link it during step 9 after approved
-  public copy exists; no UI wording was changed during this audit.
+  deletion limitations in plain language.
+- Support emails can include the sender's address, message, and voluntarily
+  attached files. Do not promise a retention period or claim the developer
+  receives no information through support.
+- Website hosting can process ordinary request metadata. Verify deployed site
+  behavior separately before making definitive website privacy claims.
 
-## Validation and remaining boundary
+## Verification
 
-Focused validation passed on September 7, 2026:
+Inspect source and packaged privacy manifests with `plutil -lint`; compare
+each Release bundle's manifest to source and confirm its expected bundle path.
+Inspect application/core imports as supporting evidence, not a substitute for
+dependency review or signed distribution archive privacy reports.
 
-- `plutil -lint` passed for the source and both packaged manifests.
-- Generic iPhone/iPad and arm64 Mac Release builds succeeded with
-  `CODE_SIGNING_ALLOWED=NO`. This checks resource packaging, not signing.
-- Both built manifests match the source byte-for-byte and contain the intended
-  no-tracking/no-collection declarations and the CA92.1 preference reason.
-- The iOS app manifest is at the app root; the Mac manifest is in
-  `Contents/Resources`, as expected for their bundle layouts.
-- Source search and supplemental Release binary import checks identify
-  NSUserDefaults in the app, with no direct listed file-stat, boot-time,
-  active-keyboard, or disk-capacity API imports in the inspected app/core
-  binaries. An empty filtered import result is not a scan failure.
-- Build products are under `.build/xcode-step27-entitlements-ios` and
-  `.build/xcode-step27-entitlements-macos`. These reused intermediate build
-  directories now contain unsigned products; do not treat them as the signed
-  checkpoint artifacts recorded on September 6. Rebuild signed artifacts for
-  subsequent installation/signing checks.
-- Temporary build logs: `/private/tmp/chess-step27-privacy-ios-build.log` and
-  `/private/tmp/chess-step27-privacy-macos-build.log`.
-
-No behavior or UI changes were made, so this checkpoint used focused Release
-build/resource verification rather than a repeat full exercise/UI gate.
-Final signed distribution archive
-privacy reports and Apple validation remain part of the later archive step.
-The owner approved this assessment. App Store Connect now shows the canonical
-Privacy Policy URL and the published product-page statement `Data Not
-Collected`. The iOS/iPadOS and macOS version records both use the canonical
-Support URL. Reassess and update these answers if the app's data practices or
-third-party dependencies change.
+The reviewed source/build audit declared no tracking, no collected-data
+categories, and the CA92.1 UserDefaults reason. Recheck these declarations after
+data-practice or dependency changes, and verify live App Store Connect answers
+before a submission. Unsigned resource checks do not prove signing or Apple
+distribution validation.
 
 ## References
 

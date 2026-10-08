@@ -28,6 +28,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Consolidated current documentation and removed completed planning, milestone
+  sign-off, and superseded App Store candidate records. Validation procedures,
+  privacy guidance, capture instructions, and future ideas remain in owning docs.
+
 - Prepared version 1.1.0 (build 4) for iPhone, iPad, and Mac, advancing from
   version 1.0.1 (build 3). This is a local project version change, not an
   App Store upload or release.

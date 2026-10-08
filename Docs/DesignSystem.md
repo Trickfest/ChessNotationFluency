@@ -1,16 +1,15 @@
 # Chess Notation Fluency Design System
 
-Status: Approved Phase 3 Steps 5 and 6 design baseline as of August 13, 2026.
 This document records the visual language and adaptive behavior that ordinary
 product flows must preserve.
 
-## Prototype Boundary
+## Design Fixture Boundary
 
 Everything in the design-state catalog remains available as an explicit
 fixture-driven surface. Those fixtures deliberately use in-memory sample data
 and deterministic transitions so every important screen and state can be
 inspected independently from the product engine. Ordinary launches now use the
-catalog-backed training path and Step 21's entitled two-game or 5,000-game
+catalog-backed training path and the entitled two-game or 5,000-game
 Library/supporting-screen boundaries.
 
 The fixture catalog does **not** by itself prove:
@@ -110,7 +109,7 @@ starting system, not a ban on context-specific native spacing.
   notation in the UI copy.
 - Board-to-SAN and SAN-to-Board remain distinct in both the preserved fixtures
   and the working catalog-backed training path.
-- The Step 16 review candidate adds Mixed as a third mode without removing either focused mode.
+- Mixed is a third mode alongside both focused modes.
   Mixed alternates the existing Read & Play and Watch & Write presentations in
   the same fixed training geometry; it must not introduce a layout jump when
   the task direction changes.
@@ -120,9 +119,8 @@ starting system, not a ban on context-specific native spacing.
 - Each task screen has one visually dominant bordered-prominent action.
 - A bordered action is secondary; a plain action is tertiary.
 - Destructive or safe-exit choices never compete visually with Resume or Retry.
-- The Step 16 `Start Practice` action replaces the prior `Quick Practice`
-  wording on Home and empty Progress while preserving the same
-  dominant one-action placement. Its adjacent summary exposes the remembered
+- `Start Practice` has dominant one-action placement on Home and empty
+  Progress. Its adjacent summary exposes the remembered
   mode, perspective, answer method, phase when applicable, and round count or
   Full Game.
 - Routine success is deliberately terse: one green checkmark with `Correct`,
@@ -324,7 +322,7 @@ composition instead.
 - The typed-answer fixture establishes the placement of the shared SAN buffer.
   Ordinary touch-only iPhone and iPad practice uses the app keypad; ordinary
   hardware-keyboard practice and Mac expose the focusable entry path.
-- After Step 16, Mac menus expose Start Practice, practice configuration, pause/resume, Game
+- Mac menus expose Start Practice, practice configuration, pause/resume, Game
   Info, Replay Move with Command-R, answer/move reveal, keypad visibility, and
   destination navigation.
 - Plain custom rows must still show understandable pressed, selected, hover, and
@@ -357,7 +355,7 @@ or silently reclassify any of the 35 preserved fixture scenarios below.
 | `practice-unavailable` | Practice Disabled | Disabled practice plus recovery explanation |
 | `progress-empty` | Progress — Empty | First-use explanation and dominant Start Practice |
 | `progress-populated` | Progress — Populated | Metrics and recent sample sessions |
-| `library-populated` | Game Library | Library scopes, representative games, and permanent Import PGN affordance; ordinary mode disables import until the Step 21 full-library entitlement is unlocked |
+| `library-populated` | Game Library | Library scopes, representative games, and permanent Import PGN affordance; ordinary mode disables import until the full-library entitlement is unlocked |
 | `game-info-library` | Game Info — Library | Metadata reached from Library push or list/detail selection |
 | `game-info-contextual` | Game Info — Contextual | Metadata over focused practice without losing the session |
 | `import-pgn` | Import PGN — Ready | Ready for pasted text or a selected PGN file |
@@ -474,5 +472,5 @@ Legacy compatibility shortcuts remain available:
 Debug UI-automation launches expose the current raw identifier through the
 invisible `design-state-id` element. Ordinary Xcode launches and Release builds
 omit all such state markers so VoiceOver encounters only product content. See
-[DesignReview.md](DesignReview.md) for the required review procedure and
-sign-off matrix.
+[Validation.md](Validation.md#physical-device-and-accessibility-review) for
+physical-device and accessibility regression review.
