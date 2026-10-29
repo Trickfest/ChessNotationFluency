@@ -21,11 +21,18 @@ Set `RUN_MAC_UI_TESTS=1` to include the representative Mac fixed-stage UI test
 when the desktop is available for XCTest automation.
 
 `SKIP_PRIMARY_IOS=1` is reserved for resuming a gate after the primary iPhone
-suite and isolated accessibility audit already passed against the same source
+suite and isolated accessibility audits already passed against the same source
 revision. Never use it for a fresh or changed release candidate.
 `SKIP_COMPACT_IOS=1` has the same restriction for a completed compact-iPhone
 phase; a repaired failing case must pass by itself before that checkpoint is
 used.
+
+Retain each attempt's result bundle and identify the focused rerun that resolves
+each failure; never relabel an originally failed bundle as passing. Checkpoint
+reuse requires unchanged product/dependency sources. Document any test-only
+repairs separately. Do not edit `Scripts/validate.sh` while it is running;
+finish or stop the current phase first, syntax-check the updated script, and
+resume only from a verified completed checkpoint.
 
 The script performs:
 
@@ -36,8 +43,9 @@ The script performs:
   Mac adds App Sandbox plus read-only user-selected file access, and Xcode
   routes each platform to the intended entitlement file
 - iPhone unit tests plus the complete design-fixture and functional UI suites
-- the supporting-surface system accessibility audit in a fresh XCTest
-  invocation, avoiding stale auditor state after the long primary UI suite
+- live-training and supporting-surface system accessibility audits, each in a
+  separate fresh, serial XCTest invocation, avoiding stale auditor state after
+  the long primary UI suite
 - compact-iPhone portrait and landscape fixed-stage, adaptive Practice,
   immediately available multiple-choice answers, touch-only keypad, move-strip,
   and recovery-control UI tests
@@ -115,9 +123,42 @@ On October 29, 2026, the owner confirmed gameplay and Library viewing on
 physical iPhone, iPad, and Mac. This completes the ordinary-device manual
 smoke review for the adaptive-layout changes, not physical-Duo acceptance or
 a new exhaustive accessibility/purchase/synchronization certification.
-The local candidate is now version 1.2.0 (build 5). The complete same-revision
-release gate and checks of the signed distribution builds remain required
-before shipping; no new upload or submission is established by these notes.
+The local candidate is version 1.2.0 (build 5). Its source-and-unsigned-bundle
+gate completed on October 29 against product commit `75b341d` and
+SwiftChessTools `7dae023`, using the verified checkpoints below:
+
+- Owner-run exhaustive Mac catalog audit: 1 passed, no failures (about 48 minutes).
+- Primary iPhone: 191 passed, 3 intentional skips, and 2 initial failures.
+  Both failures passed focused reruns: the stale About-version assertion was
+  repaired and the live-training accessibility audit passed in a fresh process.
+  The separate supporting-screen accessibility audit also passed.
+- Compact iPhone: all 12 passed. iPad: all 10 passed. Mac unit tests: all 137
+  passed, excluding only the separately verified exhaustive audit.
+- Universal iOS Simulator (`arm64`/`x86_64`) and arm64 Mac Release builds passed
+  and report 1.2.0 (5). Framework placement/runpaths, icons, generated Debug
+  identities, Release catalog resources, StoreKit-fixture exclusion, and
+  Debug-only fixture exclusion passed.
+
+The first primary attempt also exposed an off-screen simulator Search key;
+the test now sends Return through the field when that key is not hittable.
+The About test reads its expected version/build from the test bundle instead
+of hardcoding the previous release. The live-training audit now runs in a
+separate fresh, serial invocation, like the supporting-screen audit. These
+are test/runner repairs; application, core, project, and dependency sources
+remain unchanged from the audited candidate. The compact checkpoint was
+retained after a runner handoff interruption; the iPad-onward resume completed
+with `ChessNotationFluency validation passed.`
+
+The three primary skips retain their existing reasons: opt-in local StoreKit
+UI simulation, regular-width Library columns on a compact phone (covered on
+iPad), and the platform-independent exhaustive audit (passed separately on Mac).
+Optional Mac UI automation was not run; the owner's physical Mac smoke review
+is recorded above. No new physical-Duo acceptance is claimed.
+
+Detailed bundle paths, outcomes, and resume logs are recorded in ignored
+`.build/cnf-1.2.0-build5-validation-evidence.json`. Signed archive inspection,
+exact TestFlight candidate checks, upload, and submission remain separate;
+none has been performed for this candidate by this gate.
 
 For future fold-layout changes, run `TrainingStageLayoutTests` plus functional
 `testLibrarySearchSurvivesNavigationAndRotation`,

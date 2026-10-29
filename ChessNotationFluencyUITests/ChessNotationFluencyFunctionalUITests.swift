@@ -1814,9 +1814,12 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         app.searchFields.firstMatch.typeText(query)
 
         let searchKey = app.keyboards.buttons["search"].firstMatch
-        if searchKey.waitForExistence(timeout: 1) {
+        if searchKey.waitForExistence(timeout: 1), searchKey.isHittable {
             searchKey.tap()
         } else {
+            // A simulator with its hardware keyboard connected can retain an
+            // off-screen software Search key in the accessibility hierarchy.
+            // Submit through the focused field instead of tapping that stale key.
             app.searchFields.firstMatch.typeText("\n")
         }
     }

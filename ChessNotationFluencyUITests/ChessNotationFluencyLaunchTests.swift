@@ -122,7 +122,14 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         let version = element(in: app, identifier: "about-version")
         scrollUntilExists(version, in: app)
         XCTAssertTrue(version.exists)
-        XCTAssertTrue(version.label.contains("1.1.0 (4)"))
+        let testBundle = Bundle(for: Self.self)
+        let expectedVersion = testBundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        let expectedBuild = testBundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        guard let expectedVersion, let expectedBuild else {
+            XCTFail("The test bundle is missing its version/build identity")
+            return
+        }
+        XCTAssertTrue(version.label.contains("\(expectedVersion) (\(expectedBuild))"))
 
         let aboutIdentity = element(in: app, identifier: "about-development-build")
         scrollUntilExists(aboutIdentity, in: app)

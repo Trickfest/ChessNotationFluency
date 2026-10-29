@@ -86,7 +86,18 @@ if [[ "${SKIP_PRIMARY_IOS:-0}" != "1" ]]; then
         -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
         -derivedDataPath "$VALIDATION_ROOT/iphone" \
         -clonedSourcePackagesDirPath "$VALIDATION_ROOT/iphone/SourcePackages" \
+        -skip-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveTrainingPassesSystemAccessibilityAudit \
         -skip-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testSupportingSurfacesPassSystemAccessibilityAudit \
+        test
+
+    echo "Running live-training system accessibility audit in a fresh XCTest invocation"
+    echo "Isolation avoids stale auditor state after the long primary UI suite"
+    run_xcodebuild \
+        -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
+        -derivedDataPath "$VALIDATION_ROOT/iphone-training-accessibility-audit" \
+        -clonedSourcePackagesDirPath "$VALIDATION_ROOT/iphone-training-accessibility-audit/SourcePackages" \
+        -parallel-testing-enabled NO \
+        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveTrainingPassesSystemAccessibilityAudit \
         test
 
     echo "Running supporting-surface system accessibility audit in a fresh XCTest invocation"
@@ -95,6 +106,7 @@ if [[ "${SKIP_PRIMARY_IOS:-0}" != "1" ]]; then
         -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
         -derivedDataPath "$VALIDATION_ROOT/iphone-accessibility-audit" \
         -clonedSourcePackagesDirPath "$VALIDATION_ROOT/iphone-accessibility-audit/SourcePackages" \
+        -parallel-testing-enabled NO \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testSupportingSurfacesPassSystemAccessibilityAudit \
         test
 else
