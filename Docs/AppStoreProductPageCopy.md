@@ -5,6 +5,12 @@ presentation, positioning the app as a serious Education-category skill-learning
 tool. Reassess version-specific copy for later releases. Verify live App Store
 Connect records separately; this document does not establish submission status.
 
+## Version 1.2.0 — What's New
+
+Approved and saved for both iOS/iPadOS and macOS:
+
+> Added support for iPhone Duo, with layouts that adapt as you fold and unfold. This update also improves keyboard input on iPad and Mac and includes minor fixes.
+
 ## Shared App Information
 
 ### Name

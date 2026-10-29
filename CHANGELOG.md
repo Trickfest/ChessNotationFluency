@@ -37,10 +37,11 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
-- Prepared version 1.2.0 (build 5) for iPhone, iPad, and Mac. The owner
-  confirmed gameplay and Library viewing on all three physical platforms;
-  final release validation and distribution-build checks remain pending.
-  This local version change is not an App Store upload or release.
+- Submitted version 1.2.0 (build 5) for iOS/iPadOS and macOS on October 29,
+  2026 after local validation, signed archive/export inspection, and owner
+  TestFlight practice/Library checks on all three platforms. Both submissions
+  were verified Waiting for Review, with automatic release after approval.
+  Submission does not establish public App Store availability.
 - Consolidated current documentation and removed completed planning, milestone
   sign-off, and superseded App Store candidate records. Validation procedures,
   privacy guidance, capture instructions, and future ideas remain in owning docs.

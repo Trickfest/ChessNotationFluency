@@ -156,9 +156,21 @@ Optional Mac UI automation was not run; the owner's physical Mac smoke review
 is recorded above. No new physical-Duo acceptance is claimed.
 
 Detailed bundle paths, outcomes, and resume logs are recorded in ignored
-`.build/cnf-1.2.0-build5-validation-evidence.json`. Signed archive inspection,
-exact TestFlight candidate checks, upload, and submission remain separate;
-none has been performed for this candidate by this gate.
+`.build/cnf-1.2.0-build5-validation-evidence.json`.
+
+The separately authorized distribution checks subsequently passed: signed
+iOS and universal Mac archives and exports were inspected for identity,
+signatures, Production iCloud entitlements, Mac sandbox/file access,
+architectures, resources, privacy manifests, matching dSYMs, and exclusion of
+Debug/StoreKit fixtures. Both uploads processed and export compliance was
+completed. The owner installed the exact TestFlight 1.2.0 (5) candidate on
+iPhone, iPad, and Mac and confirmed practice and Library behavior on each.
+
+On October 29, 2026, both platform versions were submitted and verified
+`Waiting for Review` in App Store Connect, with automatic release after
+approval. This is a submission checkpoint, not evidence of approval or public
+availability; recheck live state before claiming either. No additional product
+changes were made after candidate validation.
 
 For future fold-layout changes, run `TrainingStageLayoutTests` plus functional
 `testLibrarySearchSurvivesNavigationAndRotation`,

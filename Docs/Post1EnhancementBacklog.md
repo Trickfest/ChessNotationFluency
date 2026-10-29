@@ -2,11 +2,11 @@
 
 Date: September 20, 2026
 
-Last updated: October 8, 2026
+Last updated: October 29, 2026
 
-Status: Items 11–13 implemented locally for the next release, pending hands-on
-review. Other items remain proposed; this document does not establish a release
-order.
+Status: Items 9 and 11–13 are implemented and owner-approved, included in the
+1.2.0 (5) App Review candidate. Other items remain proposed; this document does
+not establish a release order or public availability.
 
 ## Version 1.0 Boundary
 
@@ -303,8 +303,8 @@ the existing calm learning experience remains the default.
 ### 9. Physical Keyboard Input While the App Keypad Is Visible
 
 Status: Implemented locally on `main` and approved after physical Mac, iPad, and
-iPhone review October 3, 2026. Not yet released; the next app release is deferred
-while the user finishes testing SwiftChessTools changes. The native answer
+iPhone review October 3, 2026. Included in the 1.2.0 (5) App Review candidate.
+The native answer
 field now remains active with the app keypad shown. Its supported hardware
 alphabet is derived from the existing keypad tokens, including `O`, `-`, and
 `=` for castling and promotion.
@@ -377,7 +377,7 @@ occasionally minutes are acceptable for its expected usage.
 
 ### 11. Explicit Cancel for Reset Statistics on iPhone and iPad
 
-Implementation: Complete; pending hands-on review.
+Implementation: Complete and owner-approved; included in the 1.2.0 (5) candidate.
 
 Add an explicit `Cancel` action to the Reset Statistics confirmation on iPhone
 and iPad. The current presentation is safe—tapping outside the dialog dismisses
@@ -393,7 +393,9 @@ platform gestures and attached-keyboard escape behavior.
 
 ### 12. App Appearance Preference
 
-Implementation: Complete; pending hands-on review.
+Implementation: Complete and owner-approved; included in the 1.2.0 (5) candidate.
+The intermittent Settings-sheet appearance refresh issue was accepted as
+non-blocking; dismissing the sheet restores the correct appearance.
 
 Add an Appearance setting with three explicit choices:
 
@@ -414,14 +416,14 @@ Light/Dark accessibility and contrast validation when implemented.
 
 ### 13. Board Coordinate Display Preference
 
-Implementation: Complete; pending hands-on review.
+Implementation: Complete and owner-approved; included in the 1.2.0 (5) candidate.
 
 Add a Board Coordinates setting with three explicit choices:
 
 - `Hidden` — do not draw rank or file labels
-- `Inside Board` — draw labels inside the edge squares, preserving the version
+- `Inside` — draw labels inside the edge squares, preserving the version
   1 appearance
-- `Outside Board` — draw rank labels to the left of the board and file labels
+- `Outside` — draw rank labels to the left of the board and file labels
   below it; this is the default for devices without a saved choice
 
 Apply the preference consistently to every app-owned chessboard used in live
