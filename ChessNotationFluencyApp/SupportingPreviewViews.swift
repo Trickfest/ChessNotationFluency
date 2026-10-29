@@ -474,12 +474,9 @@ private struct AdaptiveProgressSessionRow: View {
 struct LibraryPreviewView: View {
     @Bindable var model: FluencyPrototypeModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @State private var isCompactGameInfoPresented = false
     @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
     @State private var practiceCustomizationGame: TrainingCatalogGame?
     @State private var pendingImportedGameDeletion: TrainingCatalogGame?
-    @State private var searchText = ""
-    @State private var libraryScope: LibraryGameScope = .all
 
     private let minimumListDetailWidth: CGFloat = 720
 
@@ -501,13 +498,13 @@ struct LibraryPreviewView: View {
 
     private var filteredCatalogGames: [TrainingCatalogGame] {
         let scoped = catalogGames.filter { game in
-            switch libraryScope {
+            switch model.libraryScope {
             case .all: true
             case .included: !game.isImported
             case .imported: game.isImported
             }
         }
-        guard !searchText.isEmpty else { return scoped }
+        guard !model.librarySearchText.isEmpty else { return scoped }
         return scoped.filter { game in
             [
                 game.displayTitle,
@@ -518,7 +515,7 @@ struct LibraryPreviewView: View {
                 game.white,
                 game.black,
             ]
-                .contains { $0.localizedCaseInsensitiveContains(searchText) }
+                .contains { $0.localizedCaseInsensitiveContains(model.librarySearchText) }
         }
     }
 
@@ -550,21 +547,20 @@ struct LibraryPreviewView: View {
                     model.isUsingDesignFixtures ? AnyView(regularFixtureLibrary) : AnyView(regularCatalogLibrary)
                 }
             }
-            .onAppear {
-                if usesSingleColumnLibrary, model.designScenario == .gameInfoLibrary {
-                    isCompactGameInfoPresented = true
-                } else if !usesSingleColumnLibrary {
-                    regularColumnVisibility = .all
+            .navigationDestination(isPresented: gameInfoPresentation(inSingleColumn: usesSingleColumnLibrary)) {
+                if model.isUsingDesignFixtures {
+                    GameInfoPreviewView(gameID: model.selectedLibraryGameID, showsDismissButton: false)
+                } else {
+                    catalogGameInfo(for: selectedCatalogGame, showsDismissButton: false)
                 }
             }
-            .onChange(of: model.designScenario) { _, scenario in
-                if usesSingleColumnLibrary, scenario == .gameInfoLibrary {
-                    isCompactGameInfoPresented = true
+            .onAppear {
+                if !usesSingleColumnLibrary {
+                    regularColumnVisibility = .all
                 }
             }
             .onChange(of: usesSingleColumnLibrary) { _, usesSingleColumn in
                 if !usesSingleColumn {
-                    isCompactGameInfoPresented = false
                     regularColumnVisibility = .all
                 }
             }
@@ -577,8 +573,9 @@ struct LibraryPreviewView: View {
         .accessibilityIdentifier("library-root")
         .modifier(
             DebouncedLibrarySearchModifier(
-                searchText: $searchText,
-                prompt: "Search games"
+                searchText: $model.librarySearchText,
+                prompt: "Search games",
+                pendingSearchText: $model.librarySearchDraft
             )
         )
         .onChange(of: model.fullGameLibraryStore.entitlement) { _, _ in
@@ -591,7 +588,7 @@ struct LibraryPreviewView: View {
                 practiceCustomizationGame = nil
             }
         }
-        .onChange(of: libraryScope) { _, _ in
+        .onChange(of: model.libraryScope) { _, _ in
             if !filteredCatalogGames.contains(where: {
                 $0.id == model.selectedCatalogLibraryGameID
             }) {
@@ -600,31 +597,29 @@ struct LibraryPreviewView: View {
         }
         .onChange(of: model.pgnImportStatus) { _, status in
             if case let .succeeded(addedCount, _) = status, addedCount > 0 {
-                libraryScope = .imported
+                model.libraryScope = .imported
             }
         }
         .onChange(of: model.importedCatalogGameCount) { previous, current in
             if current <= previous,
-               libraryScope == .imported,
+               model.libraryScope == .imported,
                !filteredCatalogGames.contains(where: {
                    $0.id == model.selectedCatalogLibraryGameID
                }) {
                 model.selectedCatalogLibraryGameID = filteredCatalogGames.first?.id
             }
         }
-        .navigationDestination(isPresented: $isCompactGameInfoPresented) {
-            if model.isUsingDesignFixtures {
-                GameInfoPreviewView(
-                    gameID: model.selectedLibraryGameID,
-                    showsDismissButton: false
-                )
-            } else {
-                catalogGameInfo(
-                    for: selectedCatalogGame,
-                    showsDismissButton: false
-                )
+    }
+
+    private func gameInfoPresentation(inSingleColumn singleColumn: Bool) -> Binding<Bool> {
+        Binding(
+            get: { singleColumn && model.isLibraryGameInfoRequested },
+            set: { presented in
+                // An inline detail replaces the push at wide widths. Its removal
+                // must not be mistaken for the learner explicitly going Back.
+                if singleColumn { model.isLibraryGameInfoRequested = presented }
             }
-        }
+        )
     }
 
     private var libraryPresentation: some View {
@@ -675,7 +670,7 @@ struct LibraryPreviewView: View {
                         ForEach(Array(filteredCatalogGames.enumerated()), id: \.element.id) { index, game in
                             Button {
                                 model.selectedCatalogLibraryGameID = game.id
-                                isCompactGameInfoPresented = true
+                                model.isLibraryGameInfoRequested = true
                             } label: {
                                 CatalogGameRow(game: game, showsChevron: true)
                             }
@@ -720,7 +715,13 @@ struct LibraryPreviewView: View {
     }
 
     private var catalogGameList: some View {
-        List(selection: $model.selectedCatalogLibraryGameID) {
+        List(selection: Binding(
+            get: { model.selectedCatalogLibraryGameID },
+            set: { selection in
+                model.selectedCatalogLibraryGameID = selection
+                if selection != nil { model.isLibraryGameInfoRequested = true }
+            }
+        )) {
             Section {
                 libraryScopePicker
             }
@@ -736,9 +737,9 @@ struct LibraryPreviewView: View {
                         .accessibilityIdentifier("library-game-number-\(game.gameNumber)")
                 }
             } header: {
-                Text("\(libraryScope.title) · \(filteredCatalogGames.count)")
+                Text("\(model.libraryScope.title) · \(filteredCatalogGames.count)")
             } footer: {
-                Text(libraryScope.footer)
+                Text(model.libraryScope.footer)
             }
 
             if !model.fullGameLibraryStore.isUnlocked {
@@ -787,7 +788,7 @@ struct LibraryPreviewView: View {
     }
 
     private var libraryScopePicker: some View {
-        Picker("Games", selection: $libraryScope) {
+        Picker("Games", selection: $model.libraryScope) {
             ForEach(LibraryGameScope.allCases) { scope in
                 Text(scope.title).tag(scope)
             }
@@ -797,7 +798,7 @@ struct LibraryPreviewView: View {
     }
 
     private var catalogScopeDescription: String {
-        switch libraryScope {
+        switch model.libraryScope {
         case .all:
             "\(model.includedCatalogGameCount) included and \(model.importedCatalogGameCount) imported games"
         case .included:
@@ -817,7 +818,7 @@ struct LibraryPreviewView: View {
                         ForEach(Array(GameFixture.samples.enumerated()), id: \.element.id) { index, game in
                             Button {
                                 model.selectedLibraryGameID = game.id
-                                isCompactGameInfoPresented = true
+                                model.isLibraryGameInfoRequested = true
                             } label: {
                                 GameFixtureRow(game: game, showsChevron: true)
                             }
@@ -858,7 +859,13 @@ struct LibraryPreviewView: View {
     }
 
     private var fixtureGameList: some View {
-        List(selection: $model.selectedLibraryGameID) {
+        List(selection: Binding(
+            get: { model.selectedLibraryGameID },
+            set: { selection in
+                model.selectedLibraryGameID = selection
+                if selection != nil { model.isLibraryGameInfoRequested = true }
+            }
+        )) {
             Section { importButton }
 
             Section {
@@ -962,7 +969,7 @@ struct LibraryPreviewView: View {
 private struct DebouncedLibrarySearchModifier: ViewModifier {
     @Binding var searchText: String
     let prompt: String
-    @State private var pendingSearchText = ""
+    @Binding var pendingSearchText: String
 
     private var placement: SearchFieldPlacement {
         #if os(iOS)
@@ -996,7 +1003,7 @@ private struct DebouncedLibrarySearchModifier: ViewModifier {
     }
 }
 
-private enum LibraryGameScope: String, CaseIterable, Identifiable {
+enum LibraryGameScope: String, CaseIterable, Identifiable {
     case all
     case included
     case imported

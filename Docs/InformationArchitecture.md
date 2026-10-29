@@ -233,6 +233,13 @@ at the bottom offers two deliberate routes:
   sheet, with the selected game clearly fixed for that session. Cancel returns
   to Game Info without starting practice.
 
+Search draft, applied search, scope, selected game, and Game Info intent are
+owned above the adaptive shell. Folding, rotating, resizing, and switching
+between compact tabs and a regular sidebar preserve that browsing context.
+Game Info appears inline where both columns fit, or as a push in one column;
+Back explicitly returns to the retained filtered list. These browsing values
+are in-process state, not a new persisted profile format or cross-device sync.
+
 Configuration choices changed in that sheet become the normal remembered Home
 preset, just like changes made from the top-level Practice destination. The
 selected game itself remains a one-session constraint, so a later Home start
@@ -346,6 +353,22 @@ the training view first appears. The visible attached-keyboard hint is simply
 indicator without transient visible status prose. The fixed stage adapts from actual pane
 geometry; only a deliberate answer presentation may scroll when the complete
 board and response deck cannot physically coexist.
+
+The standard SAN keypad remains the first choice. When only height is
+constrained, a four-row variant moves castling/promotion into a labeled Special
+menu. Narrow answer regions use six columns and five rows with the same menu.
+Both retain 44-point keys and the shared SAN buffer; the layout is chosen from
+session-wide requirements, not the transient Mixed direction or feedback.
+Truly constrained and accessibility-sized stages retain the deliberate Answer
+page. That page dismisses automatically when the main stage can again contain
+both surfaces, without submitting or clearing an unfinished answer.
+
+On iOS 27.1 and later, active division reserved regions and their clearance
+margins keep the entire board/move-strip module clear of the fold. Responses
+occupy the other usable region: trailing in a book layout, below in a tabletop
+layout. If that composition cannot fit, the board and separate Answer page
+each stay within a usable region. Inactive folds do not alter the ordinary
+geometry-driven composition. OS 26 support and the Mac layout path remain.
 
 ### Pause and safe early exit
 

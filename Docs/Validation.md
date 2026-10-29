@@ -87,6 +87,67 @@ These focused results and owner approval do not replace a full same-revision
 release gate. Re-run applicable gates after changes; inspect result bundles
 rather than inferring a pass from an app launch or a historical checkpoint.
 
+### Adaptive And Fold-Aware Layout Checks
+
+The October 28, 2026 Duo work has focused simulator/direct-launch evidence,
+not physical-Duo approval or a new release gate. The Mac unit suite passed
+137 tests with the exhaustive distractor audit excluded. Ordinary iPhone
+checks passed partial-answer rotation/submission, fixed correction/replay,
+short-wide recovery, and the large-text dedicated Answer page. Representative
+iPad checks passed partial-answer rotation, keypad correction/session summary,
+and stable Library columns. Library search continuity also passed on iPhone
+and iPad; direct Mac review covered search retention and practice with both
+native typing and the visible SAN keypad.
+On an iOS 26.5 simulator, partial-answer rotation/submission and retained
+Library search also passed; the short landscape Library test scrolls to its
+filtered result rather than assuming it starts in the visible viewport.
+
+Direct Duo simulator review covered closed/open shell transitions, retained
+Library query/scope/detail, partial SAN and board-selection continuity,
+automatic dismissal of an obsolete Answer page, Special-menu shortcuts,
+book/tabletop fold clearance, Game Info, and pause/resume. Fold regions use
+the iOS 27.1 API behind availability checks; OS 26 retains the ordinary path.
+Two final Duo functional tests passed partial-answer rotation/submission and
+compact-keypad shortcuts, correction, and a complete three-move summary.
+Evidence is in ignored `.build/duo-*` logs/result bundles and review images.
+
+On October 29, 2026, the owner confirmed gameplay and Library viewing on
+physical iPhone, iPad, and Mac. This completes the ordinary-device manual
+smoke review for the adaptive-layout changes, not physical-Duo acceptance or
+a new exhaustive accessibility/purchase/synchronization certification.
+The local candidate is now version 1.2.0 (build 5). The complete same-revision
+release gate and checks of the signed distribution builds remain required
+before shipping; no new upload or submission is established by these notes.
+
+For future fold-layout changes, run `TrainingStageLayoutTests` plus functional
+`testLibrarySearchSurvivesNavigationAndRotation`,
+`testPartialSANSurvivesRotationBetweenTrainingCompositions`, and
+`testQuickPracticeKeypadCorrectionAndThreeMoveSummary` on the relevant
+destinations. Run simulator UI tests serially (`-parallel-testing-enabled NO`)
+so orientation and fold state do not compete between test runners.
+
+Review the following in Device Hub's Duo simulator, and on physical hardware
+when available:
+
+1. Search Library, choose a scope/game, then close, open, rotate, and resize
+   the app pane. Query, scope, selection, and Game Info intent should survive;
+   Back should return to the filtered list. Short panes may need list scrolling.
+2. Start Mixed practice and fold/rotate with a partly entered SAN answer or a
+   selected board piece. Preserve the board, answer, current exercise, and
+   attempt counts; geometry changes alone must never submit an answer.
+3. In closed portrait, check the four-row keypad and its Special menu. In a
+   narrow book response region, check the six-column keypad. Exercise castling,
+   promotion, Delete, Clear, and Check without shrinking touch targets.
+4. In book/tabletop poses, keep the whole board and move strip on one side of
+   the crease and answers on the other, including the system clearance margins.
+   Check large text and the deliberate scrolling Answer-page fallback.
+5. Open a dedicated Answer page in a constrained pose, then unfold into a
+   combined stage. The cover should dismiss without losing or submitting SAN.
+   Check replay, Game Info, pause/resume, and an accurate completed summary.
+6. Recheck flat open, Split View, ordinary iPhone/iPad orientations, Mac window
+   resizing/keyboard entry, appearance, and VoiceOver. Simulator pose changes
+   are not a substitute for physical folding/hand-placement/usability review.
+
 ## Direct-Launch And Design-State Checks
 
 After the gate, resolve the available simulator identifiers with:

@@ -103,17 +103,34 @@ struct TrainingPrototypeView: View {
                 let layout = TrainingStageLayout.resolve(
                     in: proxy.size,
                     responseKind: responseDeckKind,
-                    usesAccessibilityText: dynamicTypeSize.isAccessibilitySize
+                    usesAccessibilityText: dynamicTypeSize.isAccessibilitySize,
+                    divisionFrames: activeDivisionFrames(in: proxy)
                 )
-                switch layout.presentation {
-                case .stacked:
-                    stackedLayout(layout: layout)
-                case .sideBySide:
-                    sideBySideLayout(layout: layout)
-                case .compactOverlay:
-                    compactOverlayLayout(layout: layout)
-                case .paged:
-                    pagedLayout(layout: layout)
+                Group {
+                    switch layout.presentation {
+                    case .stacked:
+                        stackedLayout(layout: layout)
+                    case .sideBySide:
+                        sideBySideLayout(layout: layout)
+                    case .compactOverlay:
+                        compactOverlayLayout(layout: layout)
+                    case .divided:
+                        dividedLayout(layout: layout)
+                    case .paged:
+                        if let region = layout.regions?.board {
+                            pagedLayout(layout: layout)
+                                .frame(width: region.width, height: region.height)
+                                .position(x: region.midX, y: region.midY)
+                        } else {
+                            pagedLayout(layout: layout)
+                        }
+                    }
+                }
+                .onChange(of: layout.presentation) { _, presentation in
+                    // A page is only needed while the current pane cannot hold
+                    // both surfaces. Folding, unfolding, and resizing must not
+                    // leave an obsolete Answer cover over a usable main stage.
+                    if presentation != .paged { isPagedAnswerPresented = false }
                 }
             }
             .background {
@@ -146,6 +163,52 @@ struct TrainingPrototypeView: View {
             pagedAnswerSurface
         }
         #endif
+    }
+
+    private func activeDivisionFrames(in proxy: GeometryProxy) -> [CGRect] {
+        #if os(iOS)
+        if #available(iOS 27.1, *) {
+            return proxy.reservedRegions(kind: .division, layoutDirectionBehavior: .fixed).map { region in
+                let frame = region.frame
+                let margin = region.margins
+                return CGRect(
+                    x: frame.minX - margin.leading, y: frame.minY - margin.top,
+                    width: frame.width + margin.leading + margin.trailing,
+                    height: frame.height + margin.top + margin.bottom
+                )
+            }
+        }
+        #endif
+        return []
+    }
+
+    @ViewBuilder
+    private func dividedLayout(layout: TrainingStageLayout) -> some View {
+        if let regions = layout.regions {
+            ZStack(alignment: .topLeading) {
+                trainingBoardRegion(layout: layout, boardSide: layout.boardSide)
+                    .frame(width: regions.board.width, height: regions.board.height)
+                    .position(x: regions.board.midX, y: regions.board.midY)
+
+                FixedTrainingResponsePanel(
+                    model: model, fixture: fixture, kind: responseContentKind,
+                    reservedKind: responseDeckKind, usesVoiceOver: effectivelyUsesVoiceOver,
+                    isSANFieldFocused: $isSANFieldFocused,
+                    keypadLayout: layout.keypadLayout
+                )
+                .frame(width: layout.responseDeckWidth)
+                .frame(width: regions.response.width, height: regions.response.height)
+                .position(x: regions.response.midX, y: regions.response.midY)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                Color.clear
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Divided training stage")
+                    .accessibilityIdentifier("training-divided-stage")
+                    .allowsHitTesting(false)
+            }
+        }
     }
 
     private var observedTrainingScene: some View {
@@ -246,7 +309,8 @@ struct TrainingPrototypeView: View {
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
-                isSANFieldFocused: $isSANFieldFocused
+                isSANFieldFocused: $isSANFieldFocused,
+                keypadLayout: layout.keypadLayout
             )
             .frame(width: layout.responseDeckWidth)
         }
@@ -263,7 +327,8 @@ struct TrainingPrototypeView: View {
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
-                isSANFieldFocused: $isSANFieldFocused
+                isSANFieldFocused: $isSANFieldFocused,
+                keypadLayout: layout.keypadLayout
             )
             .frame(width: layout.responseDeckWidth)
         }
@@ -282,7 +347,8 @@ struct TrainingPrototypeView: View {
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
-                isSANFieldFocused: $isSANFieldFocused
+                isSANFieldFocused: $isSANFieldFocused,
+                keypadLayout: layout.keypadLayout
             )
             .frame(width: layout.responseDeckWidth)
         }
@@ -376,7 +442,14 @@ struct TrainingPrototypeView: View {
     private var pagedAnswerSurface: some View {
         NavigationStack {
             GeometryReader { proxy in
-                let panelWidth = min(520, max(0, proxy.size.width - 8))
+                let regions = TrainingStageRegions.resolve(
+                    in: proxy.size, divisions: activeDivisionFrames(in: proxy)
+                )
+                let region = regions.map {
+                    $0.response.width >= 280 || $0.response.width >= $0.board.width
+                        ? $0.response : $0.board
+                } ?? CGRect(origin: .zero, size: proxy.size)
+                let panelWidth = min(520, max(0, region.width - 8))
                 // Only this deliberate answer page may scroll. With
                 // content-sized bounce behavior it remains stationary when
                 // everything fits, while short landscape panes and large text
@@ -388,7 +461,8 @@ struct TrainingPrototypeView: View {
                 }
                 .accessibilityIdentifier("training-answer-scroll")
                 .scrollBounceBehavior(.basedOnSize)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(width: region.width, height: region.height)
+                .position(x: region.midX, y: region.midY)
             }
             .padding(4)
             .navigationTitle("Answer")
@@ -420,13 +494,12 @@ struct TrainingPrototypeView: View {
             kind: responseContentKind,
             reservedKind: responseDeckKind,
             usesVoiceOver: effectivelyUsesVoiceOver,
-            isSANFieldFocused: $isSANFieldFocused
+            isSANFieldFocused: $isSANFieldFocused,
+            keypadLayout: width < TrainingSANKeypadLayout.standard.minimumWidth ? .narrow : .standard
         )
         .frame(width: width)
-        // Preserve the panel's true five-row keypad height so ViewThatFits
-        // selects the scrollable fallback on a very short landscape phone.
-        // Without this, SwiftUI 7 may compress and clip the first candidate,
-        // leaving visible accessibility controls with no valid hit point.
+        // Reserve the panel's full content height inside the dedicated Answer
+        // scroll view, rather than compressing keys in a short landscape pane.
         .fixedSize(horizontal: false, vertical: true)
     }
 

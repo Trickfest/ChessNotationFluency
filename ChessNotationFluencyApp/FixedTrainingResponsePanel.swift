@@ -15,6 +15,7 @@ struct FixedTrainingResponsePanel: View {
     let reservedKind: TrainingResponseDeckKind
     let usesVoiceOver: Bool
     let isSANFieldFocused: FocusState<Bool>.Binding
+    var keypadLayout: TrainingSANKeypadLayout = .standard
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
@@ -31,11 +32,12 @@ struct FixedTrainingResponsePanel: View {
 
     static func bodyHeight(
         for kind: TrainingResponseDeckKind,
-        isAccessibilitySize: Bool
+        isAccessibilitySize: Bool,
+        keypadLayout: TrainingSANKeypadLayout = .standard
     ) -> CGFloat {
         switch kind {
         case .typedSAN:
-            FixedSANResponseKeypad.standardHeight
+            keypadLayout.height
         case .multipleChoice:
             isAccessibilitySize ? 194 : 94
         case .boardMove:
@@ -45,10 +47,11 @@ struct FixedTrainingResponsePanel: View {
 
     static func requiredHeight(
         for kind: TrainingResponseDeckKind,
-        isAccessibilitySize: Bool
+        isAccessibilitySize: Bool,
+        keypadLayout: TrainingSANKeypadLayout = .standard
     ) -> CGFloat {
         responseBarHeight(isAccessibilitySize: isAccessibilitySize)
-            + bodyHeight(for: kind, isAccessibilitySize: isAccessibilitySize)
+            + bodyHeight(for: kind, isAccessibilitySize: isAccessibilitySize, keypadLayout: keypadLayout)
             + interSectionSpacing
     }
 
@@ -71,7 +74,8 @@ struct FixedTrainingResponsePanel: View {
                     responseDeck
                         .frame(height: Self.bodyHeight(
                             for: reservedKind,
-                            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
+                            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+                            keypadLayout: keypadLayout
                         ))
                 }
             }
@@ -79,7 +83,8 @@ struct FixedTrainingResponsePanel: View {
         .frame(maxWidth: .infinity)
         .frame(height: Self.requiredHeight(
             for: reservedKind,
-            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
+            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+            keypadLayout: keypadLayout
         ))
         .background(.background.secondary)
         .overlay {
@@ -387,7 +392,8 @@ struct FixedTrainingResponsePanel: View {
                 areEditingKeysDisabled: keypadPrimary.disablesEditing,
                 isPrimaryDisabled: keypadPrimary.isDisabled,
                 primaryTint: keypadPrimary.tint,
-                onPrimaryAction: keypadPrimary.action
+                onPrimaryAction: keypadPrimary.action,
+                layout: keypadLayout
             )
         } else {
             Group {

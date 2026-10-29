@@ -162,7 +162,7 @@ starting system, not a ban on context-specific native spacing.
   `Revealed`, including a zero value when none were revealed.
 - Correct, incorrect, wrong legal move, and illegal move remain distinguishable
   through symbols and text without relying on red, green, or orange alone.
-- The SAN keypad uses a stable five-row response deck rather than an adaptive
+- The standard SAN keypad uses a stable five-row response deck rather than an adaptive
   stream of equal-width buttons. Castling shortcuts are wide enough to remain
   legible; promotion, editing, and the integrated Check or Continue action stay
   single-line and at least 44 points high on touch platforms.
@@ -210,6 +210,22 @@ side-by-side stage, a short-wide stage, or a deliberate answer presentation.
 The last option is an intentional accessibility and extreme-geometry behavior,
 not permission to return to an internally scrolling or dynamically shrinking
 main stage.
+
+Before using the separate Answer page at ordinary text sizes, a height-limited
+pane may use four keypad rows, or a narrow pane six columns and five rows.
+These variants retain at least 44-point keys, move castling/promotion to a
+native `Special` menu, and keep Delete, Clear (an explicitly labeled accessible
+icon), and Check available. The familiar keypad remains unchanged wherever it
+fits. The response variant is fixed across Mixed direction and feedback changes;
+only geometry/text changes may select another composition.
+
+On iOS 27.1+, the fixed stage consumes active division reserved regions with
+their system clearance margins. The square board and attached move strip stay
+together in one region, with the response deck in the other. Book/tabletop
+placement follows local rectangle geometry rather than device or orientation
+names. A truly constrained folded pane uses the existing dedicated Answer
+fallback within a usable region. With no active division, this logic is inert.
+Native toolbars, tab bars, sheets, and their safe areas remain system-managed.
 
 At accessibility Dynamic Type sizes, nonessential toolbar prose may collapse
 to a concise combined accessibility value and recovery labels may remain

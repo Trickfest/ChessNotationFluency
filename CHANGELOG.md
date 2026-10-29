@@ -6,6 +6,11 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Added
 
+- Fold-aware training on iPhone Duo: the board and answer controls occupy
+  separate usable regions around an active crease, with native system margins.
+- Geometry-driven compact and six-column SAN keypads retain full-size keys
+  in constrained panes. Castling and promotion remain available through a
+  labeled Special menu when the standard keypad cannot fit.
 - Physical-keyboard typing now remains available while the app SAN keypad is
   visible on Mac and on iPad with an attached keyboard. Both input methods
   share the native answer field and buffer; keypad-visible typing accepts only
@@ -17,6 +22,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Fixed
 
+- Library search (including pending text), scope, selected game, and Game Info
+  intent survive compact/regular navigation-shell changes and resizing.
+- A separate Answer page yields to the combined stage when unfolding or
+  resizing makes room for both board and answers, preserving partial SAN.
 - Consolidated the saved appearance setting and Debug design override into one
   window-level color-scheme decision, and passed that choice to mobile Settings
   and other app sheets.
@@ -28,6 +37,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Prepared version 1.2.0 (build 5) for iPhone, iPad, and Mac. The owner
+  confirmed gameplay and Library viewing on all three physical platforms;
+  final release validation and distribution-build checks remain pending.
+  This local version change is not an App Store upload or release.
 - Consolidated current documentation and removed completed planning, milestone
   sign-off, and superseded App Store candidate records. Validation procedures,
   privacy guidance, capture instructions, and future ideas remain in owning docs.

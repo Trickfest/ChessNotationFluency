@@ -200,6 +200,12 @@ final class FluencyPrototypeModel {
     var selectedChoice: String?
     var selectedLibraryGameID: Int? = 1
     var selectedCatalogLibraryGameID: String?
+    // In-process browsing state belongs above the adaptive tab/sidebar shells.
+    // Resizing must not reset a pending query or the learner's detail route.
+    var librarySearchDraft = ""
+    var librarySearchText = ""
+    var libraryScope: LibraryGameScope = .all
+    var isLibraryGameInfoRequested = false
 
     var progressState: ProgressDesignState = .populated
     var profileLocation: ProfileLocation = .iCloud
@@ -2037,6 +2043,10 @@ final class FluencyPrototypeModel {
         progressState = .populated
         profileLocation = .iCloud
         selectedLibraryGameID = 1
+        librarySearchDraft = ""
+        librarySearchText = ""
+        libraryScope = .all
+        isLibraryGameInfoRequested = scenario == .gameInfoLibrary
         selectedChoice = nil
         trainingFeedbackContext = .endgameChoice
         trainingBoardAttemptContext = .whiteOpening

@@ -1,12 +1,12 @@
+import ChessNotationFluencyCore
 import SwiftUI
 
-/// A stable, five-row response surface for constructing and submitting
+/// A stable response surface for constructing and submitting
 /// canonical SAN without presenting the system software keyboard.
 ///
-/// The keypad deliberately keeps the same key positions at every supported
-/// width. Its eight-unit grid gives castling, editing, and submission controls
-/// the additional horizontal space they need while every row remains 44 points
-/// tall.
+/// Ordinary panes keep the established eight-column/five-row grid. Constrained
+/// panes reflow full-size keys or put special-move shortcuts in a native menu;
+/// the selected layout stays fixed across the exercise's presentation phases.
 struct FixedSANResponseKeypad: View {
     @Bindable var model: FluencyPrototypeModel
     @Environment(\.colorScheme) private var colorScheme
@@ -18,18 +18,17 @@ struct FixedSANResponseKeypad: View {
     var isPrimaryDisabled = false
     var primaryTint: Color = .accentColor
     var onPrimaryAction: (() -> Void)?
-
-    /// The exact height a response deck should reserve for the standard keypad.
-    static let standardHeight: CGFloat = rowHeight * 5 + rowSpacing * 4
+    var layout: TrainingSANKeypadLayout = .standard
 
     var body: some View {
         VStack(spacing: Self.rowSpacing) {
-            ForEach(rows) { row in
+            ForEach(displayedRows) { row in
                 keypadRow(row)
             }
+            if layout != .standard { compactEditingRow }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: Self.standardHeight)
+        .frame(height: layout.height)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("san-keypad")
     }
@@ -37,6 +36,61 @@ struct FixedSANResponseKeypad: View {
     private static let rowHeight: CGFloat = 44
     private static let rowSpacing: CGFloat = 4
     private static let columnSpacing: CGFloat = 1.5
+
+    private var displayedRows: [FixedSANKeypadRow] {
+        switch layout {
+        case .standard: rows
+        case .compact: Array(rows.prefix(3))
+        case .narrow:
+            [
+                tokenRow("pieces", ["K", "Q", "R", "B", "N", "x"]),
+                tokenRow("notation-and-files", ["+", "#", "a", "b", "c", "d"]),
+                tokenRow("files-and-ranks", ["e", "f", "g", "h", "1", "2"]),
+                tokenRow("ranks", ["3", "4", "5", "6", "7", "8"]),
+            ]
+        }
+    }
+
+    private var compactEditingRow: some View {
+        GeometryReader { proxy in
+            let columns: CGFloat = layout == .narrow ? 6 : 8
+            let unit = max(0, proxy.size.width - Self.columnSpacing * (columns - 1)) / columns
+            HStack(spacing: Self.columnSpacing) {
+                Menu {
+                    ForEach(["O-O", "O-O-O", "=Q", "=R", "=B", "=N"], id: \.self) { token in
+                        Button(accessibilityLabel(for: token)) { model.appendSAN(token) }
+                            .accessibilityIdentifier("san-special-\(token)")
+                    }
+                } label: {
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            Image(systemName: "ellipsis")
+                        } else {
+                            Text("Special").font(.subheadline.weight(.medium))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(accessibleSecondaryTint)
+                .disabled(areEditingKeysDisabled)
+                .accessibilityLabel("Castling and promotion shortcuts")
+                .accessibilityIdentifier("san-special-moves")
+                .frame(width: unit * 2 + Self.columnSpacing, height: Self.rowHeight)
+
+                keypadButton(for: .delete(span: 1)).frame(width: unit, height: Self.rowHeight)
+                keypadButton(for: FixedSANKeypadCell(
+                    id: "clear", title: "Clear", systemImage: "xmark.circle",
+                    action: .clear, columnSpan: 1
+                ))
+                .frame(width: unit, height: Self.rowHeight)
+                let submitSpan = columns - 4
+                keypadButton(for: .submit(span: Int(submitSpan)))
+                    .frame(width: unit * submitSpan + Self.columnSpacing * (submitSpan - 1), height: Self.rowHeight)
+            }
+        }
+        .frame(height: Self.rowHeight)
+    }
 
     private var rows: [FixedSANKeypadRow] {
         [
@@ -152,7 +206,10 @@ struct FixedSANResponseKeypad: View {
                 Image(systemName: primarySystemImage)
                     .font(.headline.weight(.semibold))
             } else {
-                Label(primaryTitle, systemImage: primarySystemImage)
+                Label(
+                    layout == .narrow && primaryTitle == "Check Answer" ? "Check" : primaryTitle,
+                    systemImage: primarySystemImage
+                )
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)

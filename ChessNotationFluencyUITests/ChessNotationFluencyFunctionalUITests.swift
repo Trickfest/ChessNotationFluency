@@ -521,6 +521,40 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    func testPartialSANSurvivesRotationBetweenTrainingCompositions() {
+        #if os(iOS)
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        #endif
+        let app = launchFunctionalApp(correctAdvanceDelay: 3)
+        defer { app.terminate() }
+        app.buttons["quick-practice"].tap()
+        assertLivePhase("awaitingSAN", in: app)
+        print("Training viewport: \(element(in: app, identifier: "training-fixed-stage").frame)")
+        print("Training board: \(element(in: app, identifier: "training-board").frame)")
+        let fen = element(in: app, identifier: "live-board-fen").value as? String
+        if app.buttons["open-training-answer"].exists {
+            app.buttons["open-training-answer"].tap()
+        }
+        tapSAN("e", in: app)
+        #if os(iOS)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        #endif
+        if app.buttons["open-training-answer"].waitForExistence(timeout: 1) {
+            app.buttons["open-training-answer"].tap()
+        }
+        XCTAssertTrue(element(in: app, identifier: "san-answer").waitForExistence(timeout: 5))
+        XCTAssertEqual(element(in: app, identifier: "san-answer").value as? String, "e")
+        XCTAssertEqual(element(in: app, identifier: "live-board-fen").value as? String, fen)
+        // The short landscape Answer page uses the same verified coordinate
+        // activation helper as the recovery tests when XCTest's scroll-view
+        // bridge incorrectly reports a visible button as non-hittable.
+        tapSAN("4", in: app)
+        submitSAN(in: app)
+        assertImmediateLivePhase("completedExercise", in: app)
+    }
+
+    @MainActor
     func testCompactTypedStageStaysFixedAcrossCorrectionReplayAndAdvance() {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
@@ -807,6 +841,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
     @MainActor
     func testQuickPracticeKeypadCorrectionAndThreeMoveSummary() {
+        #if os(iOS)
+        XCUIDevice.shared.orientation = .portrait
+        #endif
         let app = launchFunctionalApp(correctAdvanceDelay: 3)
         defer { app.terminate() }
 
@@ -818,6 +855,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "san-keypad").exists)
 
         let sanAnswer = element(in: app, identifier: "san-answer")
+        if app.buttons["san-special-moves"].exists {
+            app.buttons["san-special-moves"].tap()
+        }
         let castleKingside = app.buttons["Castle kingside"]
         XCTAssertTrue(castleKingside.isHittable)
         castleKingside.tap()
@@ -825,6 +865,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let clearNotation = app.buttons["Clear notation answer"]
         XCTAssertTrue(clearNotation.isHittable)
         clearNotation.tap()
+        if app.buttons["san-special-moves"].exists {
+            app.buttons["san-special-moves"].tap()
+        }
         let castleQueenside = app.buttons["Castle queenside"]
         XCTAssertTrue(castleQueenside.isHittable)
         castleQueenside.tap()
@@ -1208,6 +1251,41 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         #if os(iOS)
         XCTAssertFalse(app.keyboards.firstMatch.exists)
         #endif
+    }
+
+    @MainActor
+    func testLibrarySearchSurvivesNavigationAndRotation() {
+        #if os(iOS)
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        #endif
+        let app = launchFunctionalApp(additionalArguments: ["-functionalStarterLibrary"])
+        defer { app.terminate() }
+        tapSidebarDestination("Library", in: app)
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        searchCatalog(for: "Italian", in: app)
+        let firstGame = element(in: app, identifier: "library-game-number-1")
+        let secondGame = element(in: app, identifier: "library-game-number-2")
+        XCTAssertTrue(firstGame.waitForExistence(timeout: 3))
+        XCTAssertTrue(secondGame.waitForNonExistence(timeout: 3))
+
+        #if os(iOS)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        // Short landscape panes keep the introductory Library content above
+        // the list. A filtered result may legitimately be below the viewport.
+        scrollUntilVisible(firstGame, in: app)
+        XCTAssertTrue(firstGame.waitForExistence(timeout: 5))
+        XCTAssertEqual(search.value as? String, "Italian")
+        #endif
+
+        tapSidebarDestination("Home", in: app)
+        XCTAssertTrue(app.buttons["quick-practice"].waitForExistence(timeout: 5))
+        tapSidebarDestination("Library", in: app)
+        scrollUntilVisible(firstGame, in: app)
+        XCTAssertTrue(firstGame.waitForExistence(timeout: 5))
+        XCTAssertFalse(secondGame.exists)
+        XCTAssertEqual(search.value as? String, "Italian")
     }
 
     @MainActor
@@ -1701,6 +1779,15 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
+        let tab = app.tabBars.buttons[title].firstMatch
+        if tab.exists {
+            tab.tap()
+            return
+        }
+        let showSidebar = app.buttons["Show Sidebar"].firstMatch
+        if showSidebar.exists, showSidebar.isHittable {
+            showSidebar.tap()
+        }
         let destinationButton = app.buttons[title].firstMatch
         if destinationButton.waitForExistence(timeout: 1) {
             XCTAssertTrue(destinationButton.isHittable, file: file, line: line)

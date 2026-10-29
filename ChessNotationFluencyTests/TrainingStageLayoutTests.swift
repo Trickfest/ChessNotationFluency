@@ -3,6 +3,117 @@ import XCTest
 @testable import ChessNotationFluencyCore
 
 final class TrainingStageLayoutTests: XCTestCase {
+    func testBookDivisionKeepsBoardAndResponsesInSeparateRegions() throws {
+        let fold = CGRect(x: 480, y: 0, width: 40, height: 700)
+        let layout = TrainingStageLayout.resolve(
+            in: CGSize(width: 1_000, height: 700), responseKind: .typedSAN,
+            usesAccessibilityText: false, divisionFrames: [fold]
+        )
+        XCTAssertEqual(layout.presentation, .divided)
+        let regions = try XCTUnwrap(layout.regions)
+        XCTAssertEqual(regions.board.maxX, fold.minX)
+        XCTAssertEqual(regions.response.minX, fold.maxX)
+        XCTAssertLessThanOrEqual(layout.boardSide + 12, regions.board.width)
+        XCTAssertLessThanOrEqual(layout.boardRegionHeight + 12, regions.board.height)
+        XCTAssertLessThanOrEqual(layout.responseDeckWidth + 12, regions.response.width)
+        XCTAssertFalse(regions.board.intersects(fold))
+        XCTAssertFalse(regions.response.intersects(fold))
+    }
+
+    func testTabletopDivisionKeepsBoardAboveAndAnswersBelowFold() throws {
+        let fold = CGRect(x: 0, y: 330, width: 1_000, height: 40)
+        let layout = TrainingStageLayout.resolve(
+            in: CGSize(width: 1_000, height: 700), responseKind: .typedSAN,
+            usesAccessibilityText: false, divisionFrames: [fold]
+        )
+        XCTAssertEqual(layout.presentation, .divided)
+        let regions = try XCTUnwrap(layout.regions)
+        XCTAssertEqual(regions.board.maxY, fold.minY)
+        XCTAssertEqual(regions.response.minY, fold.maxY)
+        XCTAssertLessThanOrEqual(layout.boardRegionHeight + 12, regions.board.height)
+        XCTAssertLessThanOrEqual(layout.responseDeckHeight + 12, regions.response.height)
+    }
+
+    func testBookResponseRegionUsesSixColumnsWhenSystemBarsReduceItsWidth() {
+        let layout = TrainingStageLayout.resolve(
+            in: CGSize(width: 870, height: 570), responseKind: .typedSAN,
+            usesAccessibilityText: false,
+            divisionFrames: [CGRect(x: 430, y: 0, width: 80, height: 570)]
+        )
+        XCTAssertEqual(layout.presentation, .divided)
+        XCTAssertEqual(layout.keypadLayout, .narrow)
+        XCTAssertGreaterThanOrEqual(layout.responseDeckWidth, 272)
+        XCTAssertEqual(layout.responseBodyHeight, 236)
+    }
+
+    func testConstrainedFoldUsesSafePagedFallbackRatherThanCrossingCrease() throws {
+        let layout = TrainingStageLayout.resolve(
+            in: CGSize(width: 700, height: 600), responseKind: .typedSAN,
+            usesAccessibilityText: true,
+            divisionFrames: [CGRect(x: 330, y: 0, width: 40, height: 600)]
+        )
+        XCTAssertEqual(layout.presentation, .paged)
+        let regions = try XCTUnwrap(layout.regions)
+        XCTAssertEqual(layout.viewportSize, regions.board.size)
+        XCTAssertLessThanOrEqual(layout.boardSide, regions.board.width)
+        XCTAssertEqual(layout.keypadLayout, .standard)
+    }
+
+    func testInactiveOutsideAndInvalidDivisionsLeaveOrdinaryLayoutUnchanged() {
+        for size in [CGSize(width: 390, height: 709), CGSize(width: 1_194, height: 800), CGSize(width: 1_280, height: 760)] {
+            for kind in TrainingResponseDeckKind.allCases {
+                let ordinary = TrainingStageLayout.resolve(in: size, responseKind: kind, usesAccessibilityText: false)
+                for frame in [
+                    CGRect(x: 100, y: 0, width: 0, height: size.height),
+                    CGRect(x: -100, y: 0, width: 20, height: size.height),
+                    CGRect(x: 0, y: 0, width: 2, height: size.height),
+                    CGRect(x: CGFloat.nan, y: 0, width: 20, height: size.height),
+                ] {
+                    XCTAssertEqual(TrainingStageLayout.resolve(
+                        in: size, responseKind: kind, usesAccessibilityText: false, divisionFrames: [frame]
+                    ), ordinary)
+                }
+            }
+        }
+    }
+
+    func testShortPortraitPaneKeepsFullSizeKeypadBesideAUsefulCompactBoard() {
+        let layout = TrainingStageLayout.resolve(
+            in: CGSize(width: 406, height: 620),
+            responseKind: .typedSAN,
+            usesAccessibilityText: false
+        )
+        XCTAssertEqual(layout.presentation, .stacked)
+        XCTAssertEqual(layout.boardSide, 282)
+        XCTAssertGreaterThanOrEqual(layout.responseDeckWidth, 363)
+        XCTAssertEqual(layout.responseBodyHeight, 236)
+        XCTAssertLessThanOrEqual(layout.stackedOccupiedHeight, 620)
+    }
+
+    func testCompactStackStillUsesDedicatedPagesWhenTheBoardWouldBeTooSmall() {
+        for height in [300.0, 500] {
+            let layout = TrainingStageLayout.resolve(
+                in: CGSize(width: 406, height: height),
+                responseKind: .typedSAN,
+                usesAccessibilityText: false
+            )
+            XCTAssertEqual(layout.presentation, .paged)
+        }
+    }
+
+    func testShortPortraitUsesCompactSpecialMovesWithoutShrinkingKeysOrBoard() {
+        let layout = TrainingStageLayout.resolve(
+            in: CGSize(width: 382, height: 562),
+            responseKind: .typedSAN, usesAccessibilityText: false
+        )
+        XCTAssertEqual(layout.presentation, .stacked)
+        XCTAssertEqual(layout.keypadLayout, .compact)
+        XCTAssertEqual(layout.responseBodyHeight, 188)
+        XCTAssertEqual(layout.boardSide, 272)
+        XCTAssertGreaterThanOrEqual(layout.responseDeckWidth, 363)
+        XCTAssertLessThanOrEqual(layout.stackedOccupiedHeight, 562)
+    }
+
     func testTypedSANFitsFixedPortraitStageWithoutScrollingOrBoardShrinkage() {
         let layout = TrainingStageLayout.resolve(
             in: CGSize(width: 390, height: 709),
@@ -157,15 +268,17 @@ final class TrainingStageLayoutTests: XCTestCase {
         XCTAssertEqual(veryShort.boardSide, 230)
     }
 
-    func testShortNarrowPaneUsesPagesInsteadOfCompressingTheKeypad() {
+    func testShortNarrowPaneReflowsKeysRatherThanCompressingTheirTargets() {
         let layout = TrainingStageLayout.resolve(
             in: CGSize(width: 600, height: 320),
             responseKind: .typedSAN,
             usesAccessibilityText: false
         )
 
-        XCTAssertEqual(layout.presentation, .paged)
-        XCTAssertGreaterThanOrEqual(layout.responseDeckWidth, 363)
+        XCTAssertEqual(layout.presentation, .compactOverlay)
+        XCTAssertEqual(layout.keypadLayout, .narrow)
+        XCTAssertGreaterThanOrEqual(layout.responseDeckWidth, 272)
+        XCTAssertEqual(layout.responseBodyHeight, 236)
     }
 
     func testVeryShortWidePaneUsesPagesInsteadOfCompressingTheBoard() {
