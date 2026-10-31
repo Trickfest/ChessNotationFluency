@@ -2,10 +2,10 @@
 
 Date: September 20, 2026
 
-Last updated: October 29, 2026
+Last updated: October 31, 2026
 
 Status: Items 9 and 11–13 are implemented and owner-approved, included in the
-1.2.0 (5) App Review candidate. Other items remain proposed; this document does
+approved 1.2.0 (5) update. Other items remain proposed; this document does
 not establish a release order or public availability.
 
 ## Version 1.0 Boundary
@@ -303,7 +303,7 @@ the existing calm learning experience remains the default.
 ### 9. Physical Keyboard Input While the App Keypad Is Visible
 
 Status: Implemented locally on `main` and approved after physical Mac, iPad, and
-iPhone review October 3, 2026. Included in the 1.2.0 (5) App Review candidate.
+iPhone review October 3, 2026. Included in the approved 1.2.0 (5) update.
 The native answer
 field now remains active with the app keypad shown. Its supported hardware
 alphabet is derived from the existing keypad tokens, including `O`, `-`, and
@@ -377,7 +377,7 @@ occasionally minutes are acceptable for its expected usage.
 
 ### 11. Explicit Cancel for Reset Statistics on iPhone and iPad
 
-Implementation: Complete and owner-approved; included in the 1.2.0 (5) candidate.
+Implementation: Complete and owner-approved; included in the approved 1.2.0 (5) update.
 
 Add an explicit `Cancel` action to the Reset Statistics confirmation on iPhone
 and iPad. The current presentation is safe—tapping outside the dialog dismisses
@@ -393,7 +393,7 @@ platform gestures and attached-keyboard escape behavior.
 
 ### 12. App Appearance Preference
 
-Implementation: Complete and owner-approved; included in the 1.2.0 (5) candidate.
+Implementation: Complete and owner-approved; included in the approved 1.2.0 (5) update.
 The intermittent Settings-sheet appearance refresh issue was accepted as
 non-blocking; dismissing the sheet restores the correct appearance.
 
@@ -416,7 +416,7 @@ Light/Dark accessibility and contrast validation when implemented.
 
 ### 13. Board Coordinate Display Preference
 
-Implementation: Complete and owner-approved; included in the 1.2.0 (5) candidate.
+Implementation: Complete and owner-approved; included in the approved 1.2.0 (5) update.
 
 Add a Board Coordinates setting with three explicit choices:
 

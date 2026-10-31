@@ -168,9 +168,12 @@ iPhone, iPad, and Mac and confirmed practice and Library behavior on each.
 
 On October 29, 2026, both platform versions were submitted and verified
 `Waiting for Review` in App Store Connect, with automatic release after
-approval. This is a submission checkpoint, not evidence of approval or public
-availability; recheck live state before claiming either. No additional product
-changes were made after candidate validation.
+approval. macOS was subsequently verified `Ready for Distribution` in App Store
+Connect; the owner confirmed iOS/iPadOS approval by October 31, 2026. Both
+platform versions are therefore approved, with automatic release enabled.
+Storefront propagation was not separately rechecked. No additional product
+changes were made after candidate validation; subsequent Xcode edits only
+advance the project/scheme last-upgraded markers from 27.0 to 27.1.
 
 For future fold-layout changes, run `TrainingStageLayoutTests` plus functional
 `testLibrarySearchSurvivesNavigationAndRotation`,
