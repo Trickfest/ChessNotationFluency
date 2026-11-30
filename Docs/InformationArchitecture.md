@@ -6,9 +6,9 @@ and the Debug fixture catalog are described in [DesignSystem.md](DesignSystem.md
 
 Ordinary launches use live catalog-backed practice, both training directions,
 Mixed mode, remembered configuration, private durable statistics, and personal
-PGN import. Two starter games are free; the one-time Full Game Library purchase
-unlocks the 5,000-game catalog and import. Unfinished sessions are not restored
-after process termination.
+PGN import. All 5,000 bundled games and personal import are available by default
+without a purchase. Unfinished sessions are not restored after process
+termination.
 
 The single app-managed profile uses private iCloud storage when available and
 a private local fallback. Saves occur after completed exercises and sessions;
@@ -223,7 +223,7 @@ design regression review.
 
 ### Game Library and Game Info
 
-Library contains the searchable entitled offline catalog and permanently owns
+Library contains the searchable offline catalog and permanently owns
 the Import PGN affordance. Selecting a game opens Game Info. A fixed action area
 at the bottom offers two deliberate routes:
 
@@ -245,15 +245,13 @@ preset, just like changes made from the top-level Practice destination. The
 selected game itself remains a one-session constraint, so a later Home start
 returns to random eligible catalog selection.
 
-The bundled catalog provides exactly two
-starter games plus an entitled full library of 5,000 recent games.
-The starter catalog retains every practice choice; payment gates breadth only.
-Library will show only entitled content and identify games neutrally by opening
-and stable game number rather than shipping player usernames. Search copy will
-be `Opening or game number`.
+The bundled catalog provides 5,000 recent games, including the two original
+starter games. Library identifies bundled games neutrally by opening and
+stable game number rather than shipping player usernames. Search copy is
+`Opening or game number`.
 
-Personal PGN import adds private learner-supplied games to the unlocked Library. The scope
-control switches among All, Included, and Imported without turning imported
+Personal PGN import adds private learner-supplied games to the Library. The
+scope control switches among All, Included, and Imported without turning imported
 games into a separate top-level destination. Imported games retain their source
 metadata privately, remain usable through the same Practice This Game and
 Customize routes, and participate in random eligible practice selection.
@@ -281,10 +279,10 @@ number and the explicit `Game Info` command.
 
 `Import PGN…` lives in the Library toolbar on every platform and in the Mac
 File menu. The compact iPhone toolbar may use the system import symbol, but its
-accessibility label and presented title remain `Import PGN`. Every entry point
-is disabled until the Full Game Library entitlement is unlocked.
+accessibility label and presented title remain `Import PGN`. No entry point
+requires a purchase or restore.
 
-For an unlocked library, activating it opens an `Import PGN` sheet with one
+Activating it opens an `Import PGN` sheet with one
 temporary text editor. The learner can paste PGN text or choose a `.pgn` file;
 file selection only places the file's contents in that editor and never saves
 implicitly. The explicit `Import` action processes the editor's current text,
@@ -297,8 +295,7 @@ read failure keeps the current editor text available. The editor has a stable
 height and scrolls internally so its surrounding actions never move below a
 long game. The sheet's dismissal control is an upper-right checkmark on iPhone
 and iPad and a lower-right `Done` button on Mac; it discards only unimported
-staged text. Starter access keeps the control visible but disabled so the paid-
-feature boundary is honest and discoverable.
+staged text.
 
 Imported games are separate from practice history and survive Reset
 Statistics. Each game is an independently coordinated private document in the
@@ -428,6 +425,8 @@ Settings is deliberately sparse. Task-specific choices remain in Practice,
 where they are used and remembered automatically. The version 1 settings
 hierarchy is:
 
+- **Game Library:** included game count and offline availability; directs
+  learners to Import PGN in Library
 - **Storage:** automatic private local/iCloud status, saved exercise count, and
   recent-session count
 - **Practice Data:** the confirmed Reset Statistics action
@@ -516,7 +515,7 @@ app removes obsolete alternatives without record-level merging.
 | Menu | Command | Shortcut | Availability and result |
 | --- | --- | --- | --- |
 | App | Settings… | Command-Comma | Reopens the single main window and selects Settings outside the focused journey |
-| File | Import PGN… | Shift-Command-I | Disabled for starter access; opens validated paste/file import after Full Game Library unlock |
+| File | Import PGN… | Shift-Command-I | Opens validated paste/file import when a profile is available |
 | Practice | Start Practice | Shift-Command-P | Reopens the single main window and starts a fresh session from the remembered configuration when the active profile is usable |
 | Practice | Configure Practice… | None | Reopens the single main window and selects Practice |
 | Practice | Pause Practice / Resume Practice | Escape | Toggles the contextual pause state during Training |
@@ -551,7 +550,7 @@ does not create additional product windows or documents.
 | Pause | Contextual | Sheet | Adaptive modal | Modal | Resume or End Practice |
 | Session Summary | Focused journey | Full screen successor | Focused successor | Focused successor | Done, repeat, or Progress |
 | Game Info | Contextual/detail | Push from Library; otherwise sheet | Detail from Library; otherwise sheet | Detail from Library; otherwise sheet | Standard back/dismiss |
-| Import PGN | Paid contextual utility | Disabled or sheet | Disabled or sheet | Disabled or sheet from toolbar/menu | Unlock Full Game Library, import or cancel |
+| Import PGN | Contextual utility | Sheet | Sheet | Sheet from toolbar/menu | Import or cancel |
 | Settings | Utility | Navigation sheet | Sidebar detail | Sidebar detail | Standard dismiss/back or destination change |
 
 ## Requirement Crosswalk
@@ -569,7 +568,7 @@ does not create additional product windows or documents.
 | Progress with and without history | Two states of one Progress destination |
 | Game Info | Library detail or contextual sheet without interrupting practice |
 | Game library | Peer browsing destination with game list/detail |
-| Permanent PGN Import affordance | Library toolbar plus Mac File menu; paid paste/file import sheet and Imported Library scope |
+| Permanent PGN Import affordance | Library toolbar plus Mac File menu; paste/file import sheet and Imported Library scope |
 | Settings | Compact sheet, iPad detail, Mac main-window detail |
 | Profile and storage status | Read-only status in Settings plus Retry-only unavailable-profile recovery |
 | Native Mac menus and commands | App/File/Practice/Go/View command map above |

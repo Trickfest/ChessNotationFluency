@@ -10,6 +10,7 @@ import UIKit
 struct TrainingPrototypeView: View {
     @Bindable var model: FluencyPrototypeModel
     @AppStorage(AppDisplayPreferenceKeys.boardCoordinates) private var coordinateDisplay: BoardCoordinateDisplay = .outside
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
@@ -255,10 +256,17 @@ struct TrainingPrototypeView: View {
         }
     }
 
+    // Native toolbar symbols sit on a pale surface in Light Mode, where
+    // the standard teal accent does not provide enough contrast.
+    private var trainingToolbarTint: Color {
+        colorScheme == .dark ? FluencyDesign.accent : FluencyDesign.prominentActionTint
+    }
+
     @ToolbarContentBuilder
     private var trainingToolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button("Pause", systemImage: "pause.fill") { model.pause() }
+                .tint(trainingToolbarTint)
                 .accessibilityIdentifier("pause-practice")
         }
 
@@ -293,6 +301,7 @@ struct TrainingPrototypeView: View {
             Button("Game Info", systemImage: "info.circle") {
                 model.isGameInfoPresented = true
             }
+            .tint(trainingToolbarTint)
         }
 
         ToolbarItem(placement: .automatic) {

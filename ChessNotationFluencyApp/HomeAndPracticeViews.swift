@@ -125,7 +125,7 @@ struct HomeView: View {
                     } else {
                         FluencySection("Ready for practice") {
                             Label(
-                                "\(model.availableCatalogGameCount) included games are available offline.",
+                                "\(model.includedCatalogGameCount) included games are available offline.",
                                 systemImage: "books.vertical"
                             )
                             .font(.headline)

@@ -35,15 +35,10 @@ public struct TrainingFeatureOccurrence: Codable, Equatable, Sendable {
     }
 }
 
-/// Catalog breadth available without or with the Full Game Library purchase.
+/// Retained manifest classification; it no longer restricts access.
 public enum TrainingCatalogAccess: String, Codable, Equatable, Sendable {
     case starter
     case full
-}
-
-public enum TrainingCatalogEntitlement: Equatable, Sendable {
-    case starter
-    case fullLibrary
 }
 
 private enum TrainingPGNSource: Equatable, Sendable {
@@ -272,21 +267,6 @@ public struct TrainingCatalog: Equatable, Sendable {
 
     public var starterGames: [TrainingCatalogGame] {
         games.filter(\.isStarter)
-    }
-
-    public func available(with entitlement: TrainingCatalogEntitlement) -> TrainingCatalog {
-        let availableGames = switch entitlement {
-        case .starter:
-            starterGames
-        case .fullLibrary:
-            games
-        }
-        return TrainingCatalog(
-            schemaVersion: schemaVersion,
-            sourceArchiveURL: sourceArchiveURL,
-            minimumRating: minimumRating,
-            games: availableGames
-        )
     }
 
     /// Loads the production catalog from the app-owned framework bundle.

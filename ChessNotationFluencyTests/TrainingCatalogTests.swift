@@ -36,15 +36,14 @@ final class TrainingCatalogTests: XCTestCase {
 
     func testBundledCatalogProvesCompleteNotationCoverage() throws {
         let catalog = try TrainingCatalog.bundled()
-        let starterCatalog = catalog.available(with: .starter)
-        let actual = starterCatalog.games.reduce(into: Set<SANFeature>()) {
+        let actual = catalog.games.reduce(into: Set<SANFeature>()) {
             $0.formUnion($1.featureTags)
         }
 
         XCTAssertEqual(actual, Set(SANFeature.allCases))
         for expectedFeature in SANFeature.allCases {
             let source = try XCTUnwrap(
-                starterCatalog.games.first { $0.featureTags.contains(expectedFeature) }
+                catalog.games.first { $0.featureTags.contains(expectedFeature) }
             )
             let occurrence = try XCTUnwrap(
                 source.featureOccurrences.first { $0.features.contains(expectedFeature) }
@@ -56,7 +55,7 @@ final class TrainingCatalogTests: XCTestCase {
     }
 
     func testEveryPhasePerspectiveAndLengthHasAValidSelection() throws {
-        let catalog = try TrainingCatalog.bundled().available(with: .starter)
+        let catalog = try TrainingCatalog.bundled()
         let selector = TrainingCatalogSelector()
 
         for phase in [TrainingPhase.opening, .middlegame, .endgame] {
@@ -86,7 +85,7 @@ final class TrainingCatalogTests: XCTestCase {
     }
 
     func testEveryShortSessionCombinationHasAtLeastTwoDistinctGames() throws {
-        let catalog = try TrainingCatalog.bundled().available(with: .starter)
+        let catalog = try TrainingCatalog.bundled()
         let selector = TrainingCatalogSelector()
 
         for phase in [TrainingPhase.opening, .middlegame, .endgame] {
@@ -186,18 +185,6 @@ final class TrainingCatalogTests: XCTestCase {
                 }
             }
         }
-    }
-
-    func testEntitlementFiltersCatalogBreadthWithoutChangingStarterEntries() throws {
-        let catalog = try TrainingCatalog.bundled()
-        let starter = catalog.available(with: .starter)
-        let unlocked = catalog.available(with: .fullLibrary)
-
-        XCTAssertEqual(starter.games.count, 2)
-        XCTAssertEqual(starter.games, catalog.starterGames)
-        XCTAssertEqual(unlocked.games, catalog.games)
-        XCTAssertEqual(starter.schemaVersion, unlocked.schemaVersion)
-        XCTAssertEqual(starter.sourceArchiveURL, unlocked.sourceArchiveURL)
     }
 
     func testAnyPhaseSelectsAConcreteCheckpoint() throws {

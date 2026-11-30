@@ -36,13 +36,14 @@ resume only from a verified completed checkpoint.
 
 The script performs:
 
-- a preflight check that the local StoreKit fixture remains valid with the
-  approved `$4.99` non-consumable while the shared Xcode scheme leaves it
-  inactive so ordinary device launches use Apple's Sandbox
+- a preflight check that the shared scheme and project do not reference a
+  StoreKit test configuration
 - source checks that iPhone/iPad retain the private iCloud entitlement set,
   Mac adds App Sandbox plus read-only user-selected file access, and Xcode
   routes each platform to the intended entitlement file
 - iPhone unit tests plus the complete design-fixture and functional UI suites
+- ordinary-mode coverage for access to the full catalog and PGN import on a
+  fresh local profile, and the included-game count without purchase controls
 - live-training and supporting-surface system accessibility audits, each in a
   separate fresh, serial XCTest invocation, avoiding stale auditor state after
   the long primary UI suite
@@ -78,6 +79,82 @@ release-candidate validation remain separate release checks.
 
 ## Current Validation Notes
 
+### Free Library (1.3.0 build 6)
+
+On November 29, 2026, focused checks passed on the iPhone 18 Pro simulator
+(22 unit and three UI tests) and the iPad Pro 13-inch (M5) simulator (two UI
+tests). They verified the default catalog count, access to Game 5000,
+successful PGN import retained across relaunch, and no purchase or restore
+controls. The Mac unit run passed all 136 selected tests, explicitly excluding
+the exhaustive catalog audit.
+
+Unsigned iOS Simulator and Mac Release builds passed. Both report 1.3.0 (6),
+contain the unchanged catalog and PGN pack, and neither links StoreKit directly
+nor contains a StoreKit fixture. Evidence is under ignored
+`.build/cnf-1.3.0-focused-*.xcresult`, `.build/cnf-free-mac-focused.xcresult`,
+and `.build/cnf-free-release-*.log`. These are focused checks only.
+
+The owner-run macOS exhaustive catalog audit passed on November 29, 2026
+(one test, no failures or skips, 47 minutes). The result bundle
+`.build/cnf-1.3.0-catalog-audit.xcresult` was independently inspected for
+`testEveryBundledMoveProducesThreeOrFourUniqueChoices`. Its built catalog
+manifest and PGN pack match the current sources byte for byte, and the build
+used the unchanged local SwiftChessTools checkout at `7dae023`. This enables
+the one-test skip for the remaining local gate.
+
+The primary iPhone 18 Pro suite passed 192 tests with two intentional skips
+(the Mac-only exhaustive audit and the regular-width Library test, which is
+covered on iPad). All 12 compact iPhone 17e tests, 12 iPad Pro 13-inch (M5)
+tests, and 136 Mac unit tests passed. The Mac suite did not rerun the
+separately verified exhaustive audit. Both unsigned Release builds and the
+framework, runpath, icon, catalog-resource, and Debug/StoreKit exclusion
+checks passed. The isolated supporting-screen accessibility audit passed.
+
+The full gate is not recorded as green. The isolated live-training accessibility
+audit reported `Contrast failed for SwiftUI.AccessibilityNode` without
+identifying a control on iOS 27.0, both initially and on retry. A same-simulator
+run from the released 1.2.0 source (`9d7497e`) reproduced that failure.
+A supplemental iPhone Duo audit on iOS 27.1 warned of possible
+Dynamic Type clipping without naming the affected element; the 1.2.0 source
+reproduced that warning as well. Neither audit finding is unique to the
+free-library conversion, and neither is recorded as passing. Logs and results
+are under ignored `.build/cnf-1.3.0-*.log`, `.build/cnf-1.3.0-*.xcresult`, and
+`.build/cnf-1.2.0-*audit*.*`.
+
+The focused follow-up reproduced visible clipping on the closed Duo's Answer
+page at Accessibility 3 and 5 and on the open Duo at Accessibility 5: the
+SAN readout and keypad glyphs were cut off, as was the move strip in the open
+pose. With the fixed controls' text size bounded, the corresponding labels
+rendered completely in all three checks, and an entered `e4` survived folding.
+Light-mode screenshot samples measured approximately 6.9:1 for Pause and
+Game Info (formerly 1.9:1) and 8.1:1 for the SAN placeholder (formerly 2.7:1).
+Before/after captures and focused logs are under ignored `.build/cnf-a11y-local/`.
+The iPhone move-strip redaction test, Duo partial-answer rotation test, and
+all 22 Mac layout unit tests passed; the final Mac Debug build also passed.
+
+Keep the automated results separate from the visual pass: the Duo audit still
+emitted its unidentified text-clipping warning, and the iPhone follow-up
+reported hit-area findings instead of the original contrast result. No audit
+checks were disabled to get a pass. The owner accepted these remaining audit
+findings as non-blocking for 1.3.0 after reviewing the focused changes and
+results; this is a release exception, not a passing automated gate.
+
+The November 29 in-place upgrade check passed on two isolated iPhone 18 Pro
+simulators: a normally locked 1.2.0 (5) install and a 1.2.0 (5) install with
+only the legacy Debug purchase decision overridden to seed a PGN. Both
+used normal on-device profile storage. Installing the 1.3.0 (6) Release
+candidate over them preserved each profile ID, three completed exercises,
+one session, the remembered practice configuration, Dark appearance, and
+Inside board coordinates. The imported game record matched byte for byte
+and opened in the updated app. Both upgraded installs showed 5,000 games,
+enabled import without purchase controls, and started practice from
+Game 5000 using the bundled PGN pack. The before/install/after snapshots
+and four passing Xcode results are under ignored `.build/cnf-in-place-upgrade/`.
+No real purchase or iCloud account was used. Physical-device airplane-mode,
+iCloud, and signed distribution checks remain separate.
+
+### Simultaneous Hardware Keyboard and Keypad
+
 The simultaneous physical-keyboard/SAN-keypad feature received hands-on approval
 on Mac, iPad, and iPhone on October 3, 2026. Focused checks passed the Mac
 Debug app/core build and all 11 input-state tests, plus 11 input-state tests and
@@ -95,7 +172,7 @@ These focused results and owner approval do not replace a full same-revision
 release gate. Re-run applicable gates after changes; inspect result bundles
 rather than inferring a pass from an app launch or a historical checkpoint.
 
-### Adaptive And Fold-Aware Layout Checks
+### Adaptive And Fold-Aware Layout Checks (1.2.0)
 
 The October 28, 2026 Duo work has focused simulator/direct-launch evidence,
 not physical-Duo approval or a new release gate. The Mac unit suite passed
@@ -123,7 +200,7 @@ On October 29, 2026, the owner confirmed gameplay and Library viewing on
 physical iPhone, iPad, and Mac. This completes the ordinary-device manual
 smoke review for the adaptive-layout changes, not physical-Duo acceptance or
 a new exhaustive accessibility/purchase/synchronization certification.
-The local candidate is version 1.2.0 (build 5). Its source-and-unsigned-bundle
+That candidate was version 1.2.0 (build 5). Its source-and-unsigned-bundle
 gate completed on October 29 against product commit `75b341d` and
 SwiftChessTools `7dae023`, using the verified checkpoints below:
 
@@ -149,7 +226,7 @@ remain unchanged from the audited candidate. The compact checkpoint was
 retained after a runner handoff interruption; the iPad-onward resume completed
 with `ChessNotationFluency validation passed.`
 
-The three primary skips retain their existing reasons: opt-in local StoreKit
+The 1.2.0 primary skips had three reasons: opt-in local StoreKit
 UI simulation, regular-width Library columns on a compact phone (covered on
 iPad), and the platform-independent exhaustive audit (passed separately on Mac).
 Optional Mac UI automation was not run; the owner's physical Mac smoke review
@@ -171,9 +248,10 @@ On October 29, 2026, both platform versions were submitted and verified
 approval. macOS was subsequently verified `Ready for Distribution` in App Store
 Connect; the owner confirmed iOS/iPadOS approval by October 31, 2026. Both
 platform versions are therefore approved, with automatic release enabled.
-Storefront propagation was not separately rechecked. No additional product
-changes were made after candidate validation; subsequent Xcode edits only
-advance the project/scheme last-upgraded markers from 27.0 to 27.1.
+Storefront propagation was not separately rechecked as part of this gate.
+There were no subsequent product edits for that candidate; the following Xcode
+metadata-only edits advanced the project/scheme last-upgraded markers from 27.0
+to 27.1.
 
 For future fold-layout changes, run `TrainingStageLayoutTests` plus functional
 `testLibrarySearchSurvivesNavigationAndRotation`,
@@ -255,8 +333,10 @@ keyboard when available.
    characters. Hide/show the keypad with a partial answer and preserve the
    buffer and board geometry. Detach the iPad keyboard to check touch-only input.
 3. Exercise remembered configuration, Library selection, personal PGN import
-   and deletion, purchase/restore, and Progress. Use genuine StoreKit
-   entitlements for purchase review; never interpret fixture unlocks as proof.
+   and deletion, and Progress. On an isolated fresh profile, confirm the
+   Included scope contains 5,000 games and Import PGN is available. Search and
+   practice with a game outside the original two starter games. Check that
+   Library and Settings no longer offer purchase or restore actions.
 4. Quit/relaunch and test same-account sequential iCloud synchronization and
    offline practice followed by reconnection. Protect the user's profile;
    destructive resets, sign-out, and account changes need separate approval.
@@ -380,13 +460,52 @@ These checks belong to a separately authorized release, not ordinary docs work.
    read-only user-selected PGN access. Inspect archive signing, not just project
    settings or unsigned simulator artifacts.
 4. Install the intended candidate and review practice, persistence, imported
-   games, purchases/restore, Family Sharing, and privacy/support links. Protect
-   real profiles; account changes and destructive exercises need approval.
+   games, and privacy/support links. Use isolated data to check upgrades from
+   both previously locked and previously purchased installations. Confirm
+   history, imports, and preferences are retained and both can use the entire
+   catalog without StoreKit. Test offline with iCloud disabled or with usable
+   downloaded data; do not treat an unresolvable cloud profile as a purchase
+   problem. Protect real profiles; account changes and destructive exercises
+   need approval.
 5. With explicit upload authorization, verify App Store Connect processing and
    test the exact accepted TestFlight builds on iPhone, iPad, and Mac.
-6. Reconcile version-specific copy/media, App Privacy answers, entitlement
-   disclosures, and review notes with the candidate. Submission, account changes,
-   and public release remain separate authorization boundaries.
+6. Reconcile version-specific copy/media, App Privacy answers, and review notes
+   with the candidate. Submission, account changes, and public release remain
+   separate authorization boundaries.
+
+### Free-Library Rollout
+
+The 1.3.0 (build 6) local candidate includes the full catalog and PGN import.
+Removing StoreKit from the app does not remove the legacy Full Game Library
+product from sale. Keep the existing app record and bundle IDs; this is a
+normal update, not a new listing or a private-data migration.
+Build the 1.3.0 distribution candidate against the validated SwiftChessTools
+revision `7dae023`, preserving the sibling-package layout in an isolated
+source snapshot if the working SwiftChessTools checkout has unrelated edits.
+
+1. The iOS/iPadOS and Mac 1.3.0 drafts were created on November 29, 2026.
+   Creating a draft enabled editing of the shared age questionnaire; both
+   Shared Location and Dating and Relationships were answered No and read
+   back after saving. The calculated rating remained 4+ and the app-version
+   reminder cleared. Recheck the questionnaire before submission. The
+   [published deadline](https://developer.apple.com/news/?id=yxkh08us) was
+   January 12, 2027. Refresh any paid-feature imagery after owner validation,
+   using [the product copy reference](AppStoreProductPageCopy.md); the draft
+   text is already saved. No build was uploaded or submitted.
+2. Coordinate the legacy purchase retirement with Apple before setting any
+   removal date. [Apple's removal guidance](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/)
+   calls for advance announcement and stopping in-app promotion at least 31
+   days before removal, ending promotions, and notifying Apple. Even though
+   the legacy purchase is non-consumable, ask Apple if sufficient notice cannot
+   be provided rather than assuming an exception.
+3. Verify the free update is obtainable on iPhone/iPad and Mac before turning
+   off the legacy product. Older builds still use their original purchase flow;
+   retiring it first can leave an older installation with a locked catalog and
+   no working purchase path. Only after verification, the appropriate notice
+   period, and explicit authorization, remove the legacy product from sale
+   without deleting the product record. Verify the product status and the free
+   update on both platforms. Publish the updated website copy in step with
+   public availability rather than promising free access early.
 
 ## Repository And Remote Integrity
 

@@ -14,22 +14,13 @@ SHARED_SCHEME="$PROJECT/xcshareddata/xcschemes/$SCHEME.xcscheme"
 IOS_ENTITLEMENTS="$REPO_ROOT/ChessNotationFluencyApp/ChessNotationFluency.entitlements"
 MACOS_ENTITLEMENTS="$REPO_ROOT/ChessNotationFluencyApp/ChessNotationFluency.macOS.entitlements"
 
-verify_storekit_configuration_boundary() {
-    local identifier
-    local configuration="$REPO_ROOT/ChessNotationFluencyApp/FullGameLibrary.storekit"
-
-    identifier="$(xmllint --xpath \
-        'string(/Scheme/LaunchAction/StoreKitConfigurationFileReference/@identifier)' \
-        "$SHARED_SCHEME")"
-    test -z "$identifier"
-
-    # Ordinary shared-scheme runs use Apple's Sandbox. Keep the local fixture
-    # valid and available for explicit StoreKit testing without activating it
-    # for every Xcode launch.
-    test -f "$configuration"
-    jq -e \
-        '.products[] | select(.productID == "com.trickfest.ChessNotationFluency.fullGameLibrary") | (.type == "NonConsumable" and .displayPrice == "4.99")' \
-        "$configuration" >/dev/null
+verify_storekit_configuration_removed() {
+    local reference_count
+    reference_count="$(xmllint --xpath 'count(//StoreKitConfigurationFileReference)' "$SHARED_SCHEME")"
+    if [[ "$reference_count" != "0" ]] || grep -Fiq '.storekit' "$PROJECT/project.pbxproj"; then
+        echo "The free app must not reference a StoreKit test configuration" >&2
+        exit 1
+    fi
 }
 
 verify_platform_entitlement_sources() {
@@ -73,8 +64,8 @@ run_release_xcodebuild() {
         "$@"
 }
 
-echo "Verifying the StoreKit fixture and shared-scheme Sandbox boundary"
-verify_storekit_configuration_boundary
+echo "Verifying the absence of StoreKit configuration references"
+verify_storekit_configuration_removed
 
 echo "Verifying platform-specific entitlement sources"
 verify_platform_entitlement_sources
@@ -151,6 +142,8 @@ run_xcodebuild \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMoveStripRedactsCurrentSANAndRevealsOnlyPlayedMoves \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testTouchOnlyTypedPracticeAlwaysUsesAppKeypadWithoutSoftwareKeyboard \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testRegularLibraryOpensWithStableReadableColumns \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testFreshProfileImportsAndRetainsPGNWithoutPurchase \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testSettingsShowsIncludedGamesWithoutPurchaseControls \
     test
 
 if [[ "${RUN_MAC_UI_TESTS:-0}" == "1" ]]; then
@@ -163,6 +156,7 @@ if [[ "${RUN_MAC_UI_TESTS:-0}" == "1" ]]; then
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testVisibleKeypadAcceptsHardwareTypingAndRejectsUnsupportedCharacters \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testRegularLibraryOpensWithStableReadableColumns \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacSidebarSettingsStaysInMainWindow \
+        -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testSettingsShowsIncludedGamesWithoutPurchaseControls \
         test
 else
     echo "Skipping optional macOS UI automation (set RUN_MAC_UI_TESTS=1 to enable)"
@@ -240,6 +234,19 @@ verify_development_build_identity "$IPHONE_APP/DevelopmentBuildIdentity.plist"
 verify_development_build_identity "$IPAD_APP/DevelopmentBuildIdentity.plist"
 verify_development_build_identity "$MAC_APP/Contents/Resources/DevelopmentBuildIdentity.plist"
 
+verify_no_storekit_in_release() {
+    local app="$1"
+    local executable="$2"
+    local linked_libraries
+
+    test -z "$(find "$app" -name '*.storekit' -print -quit)"
+    linked_libraries="$(otool -L "$executable")"
+    if grep -Fq '/StoreKit.framework/' <<< "$linked_libraries"; then
+        echo "The free app links StoreKit: $executable" >&2
+        exit 1
+    fi
+}
+
 echo "Verifying the Mac embedded-framework runpath"
 otool -l "$MAC_APP/Contents/MacOS/ChessNotationFluency.debug.dylib" \
     | grep -Fq "path @executable_path/../Frameworks"
@@ -251,8 +258,8 @@ test -f "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework/catalog.
 test -f "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework/games.pgnpack"
 test -f "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework/Resources/catalog.json"
 test -f "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework/Resources/games.pgnpack"
-test -z "$(find "$RELEASE_IOS_APP" -name '*.storekit' -print -quit)"
-test -z "$(find "$RELEASE_MAC_APP" -name '*.storekit' -print -quit)"
+verify_no_storekit_in_release "$RELEASE_IOS_APP" "$RELEASE_IOS_APP/ChessNotationFluency"
+verify_no_storekit_in_release "$RELEASE_MAC_APP" "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency"
 otool -l "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
     | grep -Fq "path @executable_path/../Frameworks"
 if strings "$RELEASE_IOS_APP/ChessNotationFluency" \

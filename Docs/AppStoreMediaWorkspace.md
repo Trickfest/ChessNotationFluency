@@ -2,6 +2,11 @@
 
 Status: Established on September 19, 2026 for version `1.0 (2)`.
 
+The original manifest and assets are historical. For the 1.3.0 free update,
+use a separate ignored workspace for candidate captures and upload evidence.
+Remove paid disclosures and old purchase controls from replacement assets;
+preserve the original raw files and checksums.
+
 This document defines the local production workspace for the screenshot and
 App Preview package approved in `Docs/AppStoreVisualStoryboard.md`. It keeps
 large generated media out of Git while preserving a reproducible inventory and

@@ -4,6 +4,13 @@ This document defines the English (U.S.) visual package for version 1.0. It
 turns the approved product positioning and copy in
 [AppStoreProductPageCopy.md](AppStoreProductPageCopy.md) into a reproducible capture and editing plan.
 
+For the 1.3.0 free update, keep the shot order and visual treatment but use
+the accepted candidate for any new capture. The paid disclosures and StoreKit
+setup below apply only to the original version 1.0 package. Replace any
+Library and PGN Import assets showing obsolete purchase copy or controls; both
+features are included by default. Audit every reused preview and screenshot
+for accuracy across all platforms before uploading the refreshed package.
+
 ## Creative Direction
 
 The product page should look like a serious, focused learning tool rather than

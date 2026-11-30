@@ -58,6 +58,9 @@ struct TrainingMoveStrip: View {
                             )
                     }
                 }
+                // The scoresheet occupies a fixed, single-line slot below
+                // the board. Keep SAN and move numbers within that height.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, Self.groupHorizontalPadding)
                 .frame(minHeight: 34)
             }

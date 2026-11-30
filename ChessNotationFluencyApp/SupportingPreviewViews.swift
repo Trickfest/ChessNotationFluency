@@ -493,7 +493,7 @@ struct LibraryPreviewView: View {
     }
 
     private var catalogGames: [TrainingCatalogGame] {
-        model.entitledTrainingCatalog?.games ?? []
+        model.combinedTrainingCatalog?.games ?? []
     }
 
     private var filteredCatalogGames: [TrainingCatalogGame] {
@@ -578,11 +578,6 @@ struct LibraryPreviewView: View {
                 pendingSearchText: $model.librarySearchDraft
             )
         )
-        .onChange(of: model.fullGameLibraryStore.entitlement) { _, _ in
-            if !catalogGames.contains(where: { $0.id == model.selectedCatalogLibraryGameID }) {
-                model.selectedCatalogLibraryGameID = catalogGames.first?.id
-            }
-        }
         .onChange(of: model.journey) { _, journey in
             if journey != .browsing {
                 practiceCustomizationGame = nil
@@ -686,7 +681,6 @@ struct LibraryPreviewView: View {
                 }
 
                 catalogNote
-                fullLibraryCallout
             }
             .frame(maxWidth: FluencyDesign.contentWidth)
             .padding(FluencyDesign.pagePadding)
@@ -742,11 +736,6 @@ struct LibraryPreviewView: View {
                 Text(model.libraryScope.footer)
             }
 
-            if !model.fullGameLibraryStore.isUnlocked {
-                Section("More games") {
-                    fullLibraryCallout
-                }
-            }
         }
         .navigationTitle("Game Library")
         .accessibilityIdentifier("library-game-list")
@@ -908,9 +897,8 @@ struct LibraryPreviewView: View {
             Label("Import PGN…", systemImage: "square.and.arrow.down")
         }
         .fluencyProminentButtonStyle()
-        .disabled(!model.isPGNImportUnlocked)
-        .help(model.pgnImportAvailabilityDescription)
-        .accessibilityHint(model.pgnImportAvailabilityDescription)
+        .help("Add a personal game from PGN text or a file.")
+        .accessibilityHint("Add a personal game from PGN text or a file.")
         .accessibilityIdentifier("import-pgn-action")
     }
 
@@ -931,39 +919,6 @@ struct LibraryPreviewView: View {
         .accessibilityIdentifier("library-catalog-count")
     }
 
-    @ViewBuilder
-    private var fullLibraryCallout: some View {
-        if !model.fullGameLibraryStore.isUnlocked {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Want more variety?")
-                    .font(.headline)
-                Text("Unlock the complete offline Full Game Library. Every practice feature already works with the two starter games.")
-                    .font(.subheadline)
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if model.fullGameLibraryStore.canRetryAvailability {
-                    Button("Try Again") {
-                        Task { await model.fullGameLibraryStore.retryAvailability() }
-                    }
-                    .fluencyProminentButtonStyle()
-                    .accessibilityIdentifier("library-retry-full-game-library")
-                } else {
-                    Button {
-                        Task { await model.fullGameLibraryStore.purchase() }
-                    } label: {
-                        if let price = model.fullGameLibraryStore.displayPrice {
-                            Text("Unlock Full Game Library · \(price)")
-                        } else {
-                            Text("Unlock Full Game Library")
-                        }
-                    }
-                    .fluencyProminentButtonStyle()
-                    .disabled(!model.fullGameLibraryStore.canPurchase)
-                    .accessibilityIdentifier("library-purchase-full-game-library")
-                }
-            }
-        }
-    }
 }
 
 private struct DebouncedLibrarySearchModifier: ViewModifier {

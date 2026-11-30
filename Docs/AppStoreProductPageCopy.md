@@ -1,9 +1,16 @@
 # App Store Product Page Copy
 
-This is the approved English (U.S.) product-copy reference for the version 1.0
-presentation, positioning the app as a serious Education-category skill-learning
-tool. Reassess version-specific copy for later releases. Verify live App Store
-Connect records separately; this document does not establish submission status.
+This English (U.S.) product-copy reference retains the established
+Education-category positioning. On November 29, 2026 the 1.3.0 description,
+release notes, and App Review notes below were saved to the iOS/iPadOS and
+macOS version drafts. Neither draft was submitted. Verify live App Store
+Connect records separately before distribution.
+
+## Version 1.3.0 — What's New
+
+Saved in both version drafts:
+
+> The full 5,000-game library and PGN import are now included free for everyone. No in-app purchase required.
 
 ## Version 1.2.0 — What's New
 
@@ -97,18 +104,15 @@ Limit: 4,000 characters. Plain text only.
 >
 > Track first-try accuracy, attempts, response time, revealed answers, notation features, mistake patterns, and recent sessions.
 >
-> START FREE. EXPAND ONCE.
+> ALL 5,000 GAMES INCLUDED
 >
-> Every practice mode works with two included starter games. An optional one-time Full Game Library purchase unlocks 5,000 curated games for offline practice and lets you import your own PGN games. One purchase unlocks the library on iPhone, iPad, and Mac and supports Family Sharing. There are no subscriptions or ads.
+> Practice offline with 5,000 curated games, or import your own PGN games. Everything is included for free, with no in-app purchases, subscriptions, or ads.
 >
 > PRIVATE AND AVAILABLE
 >
-> Practice history and imported games stay in app-managed storage and synchronize through your private iCloud storage when available. Downloaded content works offline. Chess Notation Fluency has no developer account system and collects no personal data.
+> Practice history and imported games stay in app-managed storage and synchronize through your private iCloud storage when available. Chess Notation Fluency has no developer account system and collects no personal data.
 >
 > Available on iPhone, iPad, and Mac.
-
-The description deliberately says `one-time purchase` rather than embedding a
-United States price that may differ by storefront or change later.
 
 ### Keywords
 
@@ -120,39 +124,13 @@ The keywords do not repeat `Chess Notation Fluency`, `SAN`, or the developer
 name because those terms are already indexed through the app name and subtitle.
 They do not name competing apps or companies.
 
-### What's New
-
-Omit for version 1.0. Apple does not expose this field for an app's first
-version.
-
-## Full Game Library Copy
-
-### Display Name
-
-`Full Game Library`
-
-Limit: 30 characters. This is the existing customer-facing and reference name.
-
-### Description
-
-Limit: 45 characters. Proposed value: 34 characters.
-
-`Unlock 5,000 games and PGN import.`
-
-Do not include a fixed price. App Store and StoreKit supply the localized
-purchase price.
-
 ## App Review Notes
 
 The following notes are not customer-visible:
 
-> Chess Notation Fluency is a notation-practice app. It does not require a developer account or sign-in.
+> Chess Notation Fluency is a notation-practice app and does not require an account or sign-in. In 1.3.0, the full bundled catalog of 5,000 games and PGN import are available on first launch without an in-app purchase.
 >
-> All practice directions and answer methods work with the two included starter games. The Full Game Library is a non-consumable in-app purchase that unlocks the complete offline catalog of 5,000 games and Import PGN on iPhone, iPad, and Mac.
->
-> To review the purchase, open Settings and choose Unlock Full Game Library, or open Library and use the unlock action. After a successful Sandbox purchase, Settings reports that the Full Game Library is available, Library contains 5,000 bundled games, and Import PGN is enabled. Restore Purchases remains available in Settings.
->
-> To review PGN import after unlocking, open Library and choose Import PGN. On iPhone and iPad, paste PGN text. On Mac, paste text or choose a `.pgn` file. The importer validates the complete game before saving it.
+> Open Library to browse, search, and practice with the included games. Choose Import PGN to paste PGN text or select a .pgn file. The importer validates the game before saving it.
 >
 > Optional sample PGN:
 >
@@ -161,7 +139,7 @@ The following notes are not customer-visible:
 >
 > 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0
 >
-> Practice history and imported games use the user's private iCloud document storage when available and private local storage otherwise. The app has no advertising, analytics, developer backend, or developer account system.
+> Practice history and imported games use the user’s private iCloud storage when available and private local storage otherwise. The app has no advertising, analytics, developer backend, or developer account system.
 
 App Review contact details remain in App Store Connect and should not be copied
 into source control. No review username or password is required because the app
@@ -169,13 +147,21 @@ has no login.
 
 ## Preview And Screenshot Disclosure
 
-The primary preview will demonstrate Mixed practice using one of the two
-starter games. Therefore the depicted practice experience is available without
-purchase. Any screenshot that shows the 5,000-game catalog or Import PGN must
-clearly state that the Full Game Library is an optional one-time purchase.
+The existing practice footage can be reused if it still matches the candidate
+and contains no obsolete purchase copy. Replace or recapture the Library
+and PGN Import screenshots wherever they show a paid disclosure, paywall, or
+purchase control. Check all platform and device-size variants before upload.
+The original paid-release assets and capture record remain historical.
 
-Do not display a fixed price in a preview, screenshot caption, description, or
-promotional text.
+## Website Copy Handoff
+
+When both free versions are available, update the marketing and support pages
+to say the complete offline library and PGN import are included without a
+purchase. Remove pricing, unlock, restore, and Family Sharing instructions
+from the current-version copy. Where useful, tell users on earlier versions to
+update to 1.3.0 for free access. Align the Privacy Policy with the unchanged
+private iCloud/local storage behavior and the absence of purchase handling in
+1.3.0. Recheck all three deployed pages after the authorized site update.
 
 ## Apple References
 

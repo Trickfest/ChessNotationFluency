@@ -165,14 +165,20 @@ struct FixedSANResponseKeypad: View {
 
     @ViewBuilder
     private func keypadButton(for cell: FixedSANKeypadCell) -> some View {
+        // These are keyboard glyphs in 44-point rows. Beyond the largest
+        // standard size, the native button's scalable padding and glyph can
+        // exceed the cell together. Bound both here, without changing the
+        // surrounding text size, hit targets, or accessibility labels.
         if cell.action == .submit {
             baseButton(for: cell)
                 .fluencyProminentButtonStyle()
                 .tint(primaryTint)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         } else {
             baseButton(for: cell)
                 .buttonStyle(.bordered)
                 .tint(accessibleSecondaryTint)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
 

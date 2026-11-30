@@ -194,6 +194,7 @@ struct FixedTrainingResponsePanel: View {
                             : "keyboard"
                     )
                     .font(.body.weight(.semibold))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(accessibleSecondaryTint)
                     .frame(width: 44, height: 44)
                     .background(accessibleSecondaryTint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
@@ -275,8 +276,12 @@ struct FixedTrainingResponsePanel: View {
     private var staticSANAnswer: some View {
         Text(displayedSANAnswer.isEmpty ? "SAN answer" : displayedSANAnswer)
             .font(.system(.body, design: .monospaced, weight: .semibold))
-            .foregroundStyle(displayedSANAnswer.isEmpty ? .secondary : .primary)
+            .foregroundStyle(staticSANAnswerStyle)
             .lineLimit(1)
+            // This single-line readout also shares the fixed-height recovery
+            // row with two controls. Keep complete SAN visible at large sizes.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .minimumScaleFactor(0.75)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .padding(.horizontal, 10)
             .background(.background, in: RoundedRectangle(cornerRadius: 8))
@@ -287,6 +292,13 @@ struct FixedTrainingResponsePanel: View {
             .accessibilityLabel("SAN answer")
             .accessibilityValue(SANAccessibility.notation(displayedSANAnswer))
             .accessibilityIdentifier("san-answer")
+    }
+
+    private var staticSANAnswerStyle: AnyShapeStyle {
+        guard displayedSANAnswer.isEmpty else { return AnyShapeStyle(.primary) }
+        return colorScheme == .dark
+            ? AnyShapeStyle(.secondary)
+            : AnyShapeStyle(FluencyDesign.secondaryActionTint)
     }
 
     @ViewBuilder
@@ -356,6 +368,7 @@ struct FixedTrainingResponsePanel: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.caption.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(accessibleSecondaryTint)
                 .frame(width: 44, height: 44)
                 .background(accessibleSecondaryTint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))

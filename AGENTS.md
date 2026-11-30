@@ -12,7 +12,7 @@ is more specific.
 This repository is private and must remain private unless the user explicitly
 authorizes a visibility change. It contains the universal iPhone, iPad, and Mac
 app, app-owned training core, curated catalog, private profile/import storage,
-StoreKit entitlement integration, and automated validation.
+and automated validation.
 
 The local source version is not evidence of App Store availability. Check live
 App Store Connect state before claiming submission, review, or release status.
@@ -26,14 +26,15 @@ platform adaptation, and visual language described in the owning design docs.
 Ordinary launches use real catalog-backed practice; design fixtures are Debug
 review tools, not functional or persistence evidence.
 
-Two starter games are free. StoreKit 2 governs the one-time Full Game Library
-unlock and personal PGN import. Imported games remain separate from practice
-statistics. The app uses private iCloud storage when available and a private
-local fallback; do not add accounts or a public backend.
+The full 5,000-game offline catalog and personal PGN import are included by
+default on iPhone, iPad, and Mac. Do not reintroduce payment, restore, or
+transaction checks. Imported games remain separate from practice statistics.
+The app uses private iCloud storage when available and a private local
+fallback; do not add accounts or a public backend.
 
-The universal purchase includes iPhone, iPad, and Mac. Family Sharing copy must
-follow StoreKit's `isFamilyShareable` result. Changing Apple's irreversible
-Family Sharing setting requires explicit user authorization.
+The legacy non-consumable App Store product is a separate distribution concern.
+Follow the rollout gates in `Docs/Validation.md` before retiring it; local
+removal of the purchase flow does not remove the product from sale.
 
 Material changes to approved layout or interaction require renewed user review.
 The physical-iPad Full Keyboard Access Tab-order limitation is accepted; retain

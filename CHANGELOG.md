@@ -22,6 +22,9 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Fixed
 
+- Improved light-mode contrast for Pause, Game Info, and the empty SAN answer
+  prompt. Keep keypad symbols, the answer readout, and move-strip notation
+  readable at larger accessibility text sizes without shrinking touch targets.
 - Library search (including pending text), scope, selected game, and Game Info
   intent survive compact/regular navigation-shell changes and resizing.
 - A separate Answer page yields to the combined stage when unfolding or
@@ -37,6 +40,10 @@ All notable changes to Chess Notation Fluency will be documented in this file.
 
 ### Changed
 
+- Make the full 5,000-game offline catalog and personal PGN import available
+  by default on iPhone, iPad, and Mac. Remove the paywall, purchase/restore UI,
+  and StoreKit access checks without changing the catalog or migrating existing
+  practice history, imported games, or preferences.
 - Submitted version 1.2.0 (build 5) for iOS/iPadOS and macOS on October 29,
   2026 after local validation, signed archive/export inspection, and owner
   TestFlight practice/Library checks on all three platforms. Both versions are

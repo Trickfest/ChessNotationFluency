@@ -129,8 +129,6 @@ struct BrowsingShellView: View {
                                 Button("Import PGN", systemImage: "square.and.arrow.down") {
                                     model.presentImportPGN()
                                 }
-                                .disabled(!model.isPGNImportUnlocked)
-                                .help(model.pgnImportAvailabilityDescription)
                             }
                         }
                     }
@@ -177,8 +175,6 @@ private extension View {
                     Button("Import PGN", systemImage: "square.and.arrow.down") {
                         model.presentImportPGN()
                     }
-                    .disabled(!model.isPGNImportUnlocked)
-                    .help(model.pgnImportAvailabilityDescription)
                 }
             }
 

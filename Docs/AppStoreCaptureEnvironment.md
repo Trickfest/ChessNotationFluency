@@ -23,15 +23,15 @@ revision, version/build, bundle identifiers, toolchain, and executable checksums
 in the ignored media manifest described in
 [AppStoreMediaWorkspace.md](AppStoreMediaWorkspace.md).
 
-Verify normal customer UI, shipping catalog resources, and absence of StoreKit
-test configurations, `DevelopmentBuildIdentity.plist`, fixture labels,
-XCTest UI, and the Debug design browser. A simulator capture product does not
-replace validation of the signed distribution candidate.
+Verify normal customer UI, shipping catalog resources, and absence of
+purchase UI, StoreKit test configurations, `DevelopmentBuildIdentity.plist`,
+fixture labels, XCTest UI, and the Debug design browser. A simulator capture
+product does not replace validation of the signed distribution candidate.
 
 ## Controlled Practice Profile
 
 Generate synthetic history through production `ChessNotationFluencyCore`,
-the real starter catalog, and the real training state machine—not real user
+the real bundled catalog, and the real training state machine—not real user
 history or fabricated UI values. The storyboard baseline uses:
 
 1. One perfect three-round Mixed session.
@@ -57,16 +57,14 @@ data. Never install synthetic profiles in the ordinary application container or
 the owner's iCloud location. Capture-app identity changes are local tooling,
 not changes to the shipping app.
 
-## StoreKit and Capture Readiness
+## Full Catalog and Capture Readiness
 
-Starter-game practice, configuration, Progress, and the Mixed preview use
-controlled data. Full Game Library screenshots require a genuine StoreKit
-entitlement and a visible 5,000-game library. PGN Import uses that same genuinely
-entitled environment and the storyboard's neutral sample.
-
-Do not add entitlement flags, Debug bypasses, or fake purchases to make marketing
-media. Use an accepted TestFlight candidate or another genuinely StoreKit-enabled
-environment for purchase-dependent screens.
+Practice, configuration, Progress, and the Mixed preview use controlled data.
+For 1.3.0, confirm normal Library entry shows 5,000 included games and opens
+Import PGN without purchase, restore, or a test entitlement. Use the
+storyboard's neutral sample and remove obsolete paid disclosures from all
+replacement assets. Do not reuse a legacy purchase-enabled build for new
+candidate captures.
 
 ## Restoration and Preservation
 

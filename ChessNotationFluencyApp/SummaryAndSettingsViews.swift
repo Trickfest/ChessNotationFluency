@@ -173,56 +173,15 @@ struct PrototypeSettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent(
-                    "Access",
-                    value: model.fullGameLibraryStore.statusDescription
-                )
-
-                if model.fullGameLibraryStore.isUnlocked {
-                    Label(
-                        "All \(model.trainingCatalog?.games.count ?? 0) games are available offline.",
-                        systemImage: "checkmark.seal.fill"
-                    )
-                    .foregroundStyle(.tint)
-                } else {
-                    Text("The two starter games keep every practice option functional. Unlock the complete offline catalog for much greater variety.")
-                        .font(.footnote)
-                        .foregroundStyle(.primary)
-
-                    if model.fullGameLibraryStore.canRetryAvailability {
-                        Button {
-                            Task { await model.fullGameLibraryStore.retryAvailability() }
-                        } label: {
-                            Text("Try Again")
-                        }
-                        .fluencySecondaryButtonStyle()
-                        .accessibilityIdentifier("retry-full-game-library")
-                    } else {
-                        Button {
-                            Task { await model.fullGameLibraryStore.purchase() }
-                        } label: {
-                            if let price = model.fullGameLibraryStore.displayPrice {
-                                Text("Unlock Full Game Library · \(price)")
-                            } else {
-                                Text("Unlock Full Game Library")
-                            }
-                        }
-                        .fluencyProminentButtonStyle()
-                        .disabled(!model.fullGameLibraryStore.canPurchase)
-                        .accessibilityIdentifier("purchase-full-game-library")
-                    }
+                if let catalog = model.trainingCatalog {
+                    LabeledContent("Included games", value: catalog.games.count.formatted())
+                        .accessibilityIdentifier("settings-included-game-count")
                 }
-
-                Button {
-                    Task { await model.fullGameLibraryStore.restorePurchases() }
-                } label: {
-                    Text("Restore Purchases")
-                }
-                .fluencySecondaryButtonStyle()
-                .disabled(model.fullGameLibraryStore.isWorking)
-                .accessibilityIdentifier("restore-full-game-library")
+                Text("The included catalog is available offline. Add your own games with Import PGN in the Library.")
+                    .font(.footnote)
+                    .foregroundStyle(.primary)
             } header: {
-                settingsSectionHeader("Full Game Library")
+                settingsSectionHeader("Game Library")
             }
 
             Section {
@@ -454,7 +413,7 @@ private struct PrivacySettingsView: View {
     var body: some View {
         List {
             Section {
-                Text("Practice choices, exercise history, and imported games stay in app-managed local storage or your private iCloud storage. Purchases are processed by Apple. Chess Notation Fluency has no advertising, analytics, or developer account system.")
+                Text("Practice choices, exercise history, and imported games stay in app-managed local storage or your private iCloud storage. Chess Notation Fluency has no advertising, analytics, or developer account system.")
                     .fixedSize(horizontal: false, vertical: true)
 
                 Link("View Privacy Policy", destination: AppWebsite.privacyPolicyURL)

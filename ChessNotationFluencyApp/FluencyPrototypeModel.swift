@@ -236,7 +236,6 @@ final class FluencyPrototypeModel {
     private(set) var resetStatisticsFailureMessage: String?
     private(set) var importedGameRecords = [ImportedGameRecord]()
     private(set) var pgnImportStatus: PGNImportStatus = .idle
-    let fullGameLibraryStore = FullGameLibraryStore()
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
@@ -271,16 +270,6 @@ final class FluencyPrototypeModel {
     var designReduceMotion = false
 
     var hasProfile: Bool { profileGateState == nil }
-
-    var isPGNImportUnlocked: Bool {
-        isUsingDesignFixtures || fullGameLibraryStore.isUnlocked
-    }
-
-    var pgnImportAvailabilityDescription: String {
-        isPGNImportUnlocked
-            ? "Import PGN is included with the Full Game Library."
-            : "Unlock the Full Game Library to use Import PGN."
-    }
 
     var profileStorageDescription: String {
         if isProfileWaitingForICloud {
@@ -364,12 +353,10 @@ final class FluencyPrototypeModel {
         liveSelection?.game
     }
 
-    var entitledTrainingCatalog: TrainingCatalog? {
-        guard let bundled = trainingCatalog?.available(with: fullGameLibraryStore.entitlement) else {
-            return nil
-        }
-        guard isPGNImportUnlocked, !importedGameRecords.isEmpty else { return bundled }
-        let firstImportedNumber = (trainingCatalog?.games.count ?? 0) + 1
+    var combinedTrainingCatalog: TrainingCatalog? {
+        guard let bundled = trainingCatalog else { return nil }
+        guard !importedGameRecords.isEmpty else { return bundled }
+        let firstImportedNumber = bundled.games.count + 1
         let imported = importedGameRecords.enumerated().map { offset, record in
             record.catalogGame(gameNumber: firstImportedNumber + offset)
         }
@@ -382,15 +369,11 @@ final class FluencyPrototypeModel {
     }
 
     var includedCatalogGameCount: Int {
-        trainingCatalog?.available(with: fullGameLibraryStore.entitlement).games.count ?? 0
+        trainingCatalog?.games.count ?? 0
     }
 
     var importedCatalogGameCount: Int {
-        isPGNImportUnlocked ? importedGameRecords.count : 0
-    }
-
-    var availableCatalogGameCount: Int {
-        entitledTrainingCatalog?.games.count ?? 0
+        importedGameRecords.count
     }
 
     var completedLiveResults: [TrainingExerciseResult] {
@@ -749,13 +732,11 @@ final class FluencyPrototypeModel {
     }
 
     func presentImportPGN() {
-        guard isPGNImportUnlocked else { return }
         pgnImportStatus = .idle
         isImportPGNPresented = true
     }
 
     func importPGN(text: String) async {
-        guard isPGNImportUnlocked else { return }
         guard let importedGameStore else {
             pgnImportStatus = .failed("Personal game storage is still preparing. Please try again.")
             return
@@ -781,7 +762,6 @@ final class FluencyPrototypeModel {
     }
 
     func loadPGNText(from url: URL) async -> String? {
-        guard isPGNImportUnlocked else { return nil }
         let didAccess = url.startAccessingSecurityScopedResource()
         defer {
             if didAccess { url.stopAccessingSecurityScopedResource() }
@@ -815,7 +795,7 @@ final class FluencyPrototypeModel {
             }.value
             importedGameRecords = importedGameStore.records
             if selectedCatalogLibraryGameID == game.id {
-                selectedCatalogLibraryGameID = entitledTrainingCatalog?.games.first?.id
+                selectedCatalogLibraryGameID = combinedTrainingCatalog?.games.first?.id
             }
         } catch {
             liveSessionError = "The imported game could not be deleted. \(error.localizedDescription)"
@@ -1204,10 +1184,9 @@ final class FluencyPrototypeModel {
         do {
             let catalog = try TrainingCatalog.bundled()
             trainingCatalog = catalog
-            let availableCatalog = catalog.available(with: fullGameLibraryStore.entitlement)
             if selectedCatalogLibraryGameID == nil
-                || !availableCatalog.games.contains(where: { $0.id == selectedCatalogLibraryGameID }) {
-                selectedCatalogLibraryGameID = availableCatalog.games.first?.id
+                || !catalog.games.contains(where: { $0.id == selectedCatalogLibraryGameID }) {
+                selectedCatalogLibraryGameID = catalog.games.first?.id
             }
             isPracticeUnavailable = false
 
@@ -1452,7 +1431,7 @@ final class FluencyPrototypeModel {
     ) {
         cancelAutomaticCorrectAdvance()
         liveSessionGeneration &+= 1
-        guard let trainingCatalog = entitledTrainingCatalog else {
+        guard let trainingCatalog = combinedTrainingCatalog else {
             isPracticeUnavailable = true
             liveSessionError = "The included game catalog is unavailable."
             selectedDestination = .practice

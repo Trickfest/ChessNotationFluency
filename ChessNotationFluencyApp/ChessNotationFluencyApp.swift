@@ -69,8 +69,7 @@ private struct ChessNotationFluencyCommands: Commands {
                 model.presentImportPGN()
             }
             .keyboardShortcut("i", modifiers: [.command, .shift])
-            .disabled(!model.isPGNImportUnlocked)
-
+            .disabled(!model.hasProfile)
         }
 
         CommandMenu("Practice") {

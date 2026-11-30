@@ -9,8 +9,8 @@ Everything in the design-state catalog remains available as an explicit
 fixture-driven surface. Those fixtures deliberately use in-memory sample data
 and deterministic transitions so every important screen and state can be
 inspected independently from the product engine. Ordinary launches now use the
-catalog-backed training path and the entitled two-game or 5,000-game
-Library/supporting-screen boundaries.
+catalog-backed training path, the 5,000-game Library, and the personal PGN
+import flow without purchase gates.
 
 The fixture catalog does **not** by itself prove:
 
@@ -20,11 +20,10 @@ The fixture catalog does **not** by itself prove:
 - progress calculations, statistics, or session persistence
 - profile creation, document opening, iCloud access, file coordination, or sync
 - physical-device behavior of external-keyboard connection and key handling
-- purchases, content unlocking, or App Store behavior
+- App Store distribution or installed release behavior
 
-All of these ordinary product paths except final App Store behavior are now
-implemented outside the fixture catalog; fixture transitions
-remain visual evidence only. The keyboard monitor and pure visibility policy
+The ordinary product paths are implemented outside the fixture catalog;
+fixture transitions remain visual evidence only. The keyboard monitor and pure visibility policy
 are implemented, but real iPhone/iPad attach/detach, typing, deletion, and
 Return behavior still require physical hardware. Debug builds use the
 paintbrush badge and explicit fixture disclosures to distinguish design states
@@ -166,6 +165,11 @@ starting system, not a ban on context-specific native spacing.
   stream of equal-width buttons. Castling shortcuts are wide enough to remain
   legible; promotion, editing, and the integrated Check or Continue action stay
   single-line and at least 44 points high on touch platforms.
+- The fixed keypad scales its visible glyphs through the largest standard text
+  size. The single-line SAN readout and move strip scale farther, within their
+  allotted height. These limits apply only to the fixed controls: surrounding
+  text still follows the system size, and the controls keep their full
+  accessibility labels and hit areas.
 - The response deck has square outer corners, matching the board's geometry and
   avoiding edge-control clipping. In a stacked composition it shares the
   board's exact width whenever the complete stage fits. A height-constrained
@@ -371,7 +375,7 @@ or silently reclassify any of the 35 preserved fixture scenarios below.
 | `practice-unavailable` | Practice Disabled | Disabled practice plus recovery explanation |
 | `progress-empty` | Progress — Empty | First-use explanation and dominant Start Practice |
 | `progress-populated` | Progress — Populated | Metrics and recent sample sessions |
-| `library-populated` | Game Library | Library scopes, representative games, and permanent Import PGN affordance; ordinary mode disables import until the full-library entitlement is unlocked |
+| `library-populated` | Game Library | Library scopes, representative games, and permanent Import PGN affordance |
 | `game-info-library` | Game Info — Library | Metadata reached from Library push or list/detail selection |
 | `game-info-contextual` | Game Info — Contextual | Metadata over focused practice without losing the session |
 | `import-pgn` | Import PGN — Ready | Ready for pasted text or a selected PGN file |

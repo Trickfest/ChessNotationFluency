@@ -1,9 +1,10 @@
 # Privacy and Data Handling
 
-Reviewed implementation baseline: September 7, 2026, ChessNotationFluency
-`4f7f178` and SwiftChessTools `24c66f6`. Reassess this inventory whenever
-storage, purchases, networking, or third-party dependencies change. This
-document is a data-handling reference, not a live App Store status report.
+The original audit (September 7, 2026) reviewed ChessNotationFluency
+`4f7f178` and SwiftChessTools `24c66f6`. This inventory reflects the local
+1.3.0 removal of StoreKit purchase handling; profile and imported-game storage
+are unchanged. Reassess whenever data practices, networking, or dependencies
+change. This is a data-handling reference, not a live App Store status report.
 
 ## Conclusion and App Store answers
 
@@ -14,15 +15,16 @@ definition of collection, not a claim that the app stores no personal data.
 
 Practice and imported-game data stay in app-managed local storage or the user's
 private iCloud document storage. There is no developer backend, public/shared
-CloudKit database, custom purchase server, analytics SDK, advertising SDK,
+CloudKit database, analytics SDK, advertising SDK,
 telemetry endpoint, or developer-controlled upload path in the reviewed code.
-Apple's iCloud and StoreKit services handle synchronization and purchases.
+Apple's iCloud service handles synchronization. The free candidate does not
+request products or read purchase transactions.
 
 Apple defines collection in terms of transmission that permits developer or
 third-party-partner access beyond servicing a request. Its guidance excludes
 on-device processing and says developers are not responsible for disclosing
 Apple's own collection. These rules support the proposed answer for the
-reviewed private storage and on-device entitlement handling.
+reviewed private storage and on-device practice processing.
 
 Do not add Gameplay Content, User ID, Purchase History, or Product Interaction
 merely because the app stores or reads those values locally. Reassess the label
@@ -40,7 +42,6 @@ report or information voluntarily supplied by a user.
 | Recent sessions and profile metadata | Session timestamps/counts, random profile/session identifiers, schema and history generation; same private profile | `ChessNotationFluencyCore/FluencyProfile.swift` |
 | Imported PGN | Normalized PGN including preserved source tags, player names/ratings, event/site/date, moves, and derived training metadata; one private JSON document per game | `ChessNotationFluencyCore/ImportedGameLibrary.swift`; `ImportedGameDocumentStore.swift` |
 | Import draft and chosen file | User-entered/pasted text or explicitly chosen file, read through security-scoped access; selection fills editor, explicit Import persists | `ChessNotationFluencyApp/FluencyPrototypeModel.swift` (`loadPGNText`, import); `SupportingPreviewViews.swift` |
-| Purchase entitlement | StoreKit product and verified transactions used on device to grant or revoke access; Apple processes payment; no app-owned transaction upload or card collection | `ChessNotationFluencyApp/FullGameLibraryStore.swift` |
 | Bundled catalog and artwork | Shipped local resources; source URLs are metadata, not automatically fetched | `ChessNotationFluencyCore/TrainingCatalog.swift`; `SwiftChessTools/Package.swift` |
 | External acknowledgements links | User-initiated browser links to Lichess and Creative Commons; those sites receive normal browser requests | `ChessNotationFluencyApp/SummaryAndSettingsViews.swift` |
 
@@ -62,7 +63,7 @@ UUIDs are internal document identifiers, not device fingerprints.
   and downloaded copies. Disabling iCloud does not automatically erase them.
 - Reset Statistics clears the active profile's exercise history and recent
   sessions while keeping its identity and practice configuration. Imported
-  games and the Apple purchase entitlement are retained.
+  games are retained.
 - Imported-game deletion removes the selected private game document; it does
   not rewrite previous exercise history or the original user-selected PGN file.
 - Synchronization is eventual. An offline device or retained local copy may
@@ -105,8 +106,10 @@ does not replace Apple's eventual distribution validation.
 - Privacy: https://www.marktharris.com/apps/chess-notation-fluency/privacy/
 - Support: https://www.marktharris.com/apps/chess-notation-fluency/support/
 - Contact: Mark Harris, `trickfest@gmail.com`.
-- Explain private local/iCloud data, imported metadata, Apple's purchases, and
-  deletion limitations in plain language.
+- Explain private local/iCloud data, imported metadata, and deletion limitations
+  in plain language. The legacy purchase used Apple's payment service and did
+  not give the app payment details. Align the public policy with the free
+  candidate when it becomes available.
 - Support emails can include the sender's address, message, and voluntarily
   attached files. Do not promise a retention period or claim the developer
   receives no information through support.

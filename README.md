@@ -11,8 +11,8 @@ sessions rather than coordinate flash cards or heavy gamification.
   practice, phase selection, short rounds, and Full Game sessions.
 - Canonical SAN grading, plausible multiple-choice answers, a native SAN
   keypad, and physical-keyboard input sharing one answer buffer.
-- Two free starter games and a one-time Full Game Library unlock for the
-  anonymized 5,000-game catalog and personal PGN import.
+- All 5,000 anonymized bundled games and personal PGN import included, with no
+  purchases, subscriptions, ads, or app account required.
 - Private durable exercise/session history, record-derived Progress statistics,
   automatic iCloud placement when available, and a device-local fallback.
 - Adaptive iPhone, iPad, and Mac layouts, native Mac menus, accessibility
@@ -52,8 +52,8 @@ under an active exercise or react to its own local saves. Automatic system
 uploads remain unchanged, offline copies remain usable, and unfinished sessions
 are not restored.
 Current-version iCloud conflict cleanup and Reset Statistics are supported.
-Personal PGN import uses the same Full Game Library entitlement. Imported games
-remain separate from statistics, use the private iCloud/local storage policy, and appear in Library's Imported scope.
+Imported games remain separate from statistics, use the private iCloud/local
+storage policy, and appear in Library's Imported scope.
 
 ## Information Architecture
 
