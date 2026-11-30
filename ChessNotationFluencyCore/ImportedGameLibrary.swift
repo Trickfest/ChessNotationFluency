@@ -54,6 +54,9 @@ public struct ImportedGameRecord: Codable, Equatable, Identifiable, Sendable {
     public let featureTags: Set<SANFeature>
     public let featureOccurrences: [TrainingFeatureOccurrence]
     public let checkpoints: [TrainingCheckpoint]
+    // Absent in existing documents. Only the document store advances this
+    // when an explicit import has observed a deletion of the same game.
+    private(set) var reimportGeneration: UInt64?
 
     public init(
         schemaVersion: Int = currentSchemaVersion,
@@ -93,6 +96,13 @@ public struct ImportedGameRecord: Codable, Equatable, Identifiable, Sendable {
         self.featureTags = featureTags
         self.featureOccurrences = featureOccurrences
         self.checkpoints = checkpoints
+        self.reimportGeneration = nil
+    }
+
+    func withReimportGeneration(_ generation: UInt64) -> Self {
+        var record = self
+        record.reimportGeneration = generation == 0 ? nil : generation
+        return record
     }
 
     public func validate() throws {

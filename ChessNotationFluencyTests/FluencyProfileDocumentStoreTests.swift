@@ -168,6 +168,87 @@ final class FluencyProfileDocumentStoreTests: XCTestCase {
         XCTAssertEqual(store.profile.historyModifiedAt, original.historyModifiedAt)
     }
 
+    func testPreferenceUpdatePreservesExerciseAddedByAnotherStoreAtTheSameTimestamp() throws {
+        let directories = try makeDirectories()
+        let id = "80100000-0000-0000-0000-000000000000"
+        let date = Date(timeIntervalSince1970: 100)
+        let completed = try profileWithHistory(id: id, historyTime: 100, generation: 0)
+        let exercise = try XCTUnwrap(completed.exerciseRecords.first)
+        var original = try profile(id: id, historyTime: 100)
+        original.updateRememberedPracticeConfiguration(original.rememberedPracticeConfiguration, at: date)
+        let first = try FluencyProfileDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .disabled, createProfile: { original }
+        )
+        let second = try FluencyProfileDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .disabled, createProfile: { original }
+        )
+        try second.update(expectedHistoryGeneration: 0) { try $0.recordExercise(exercise, at: date) }
+        XCTAssertEqual(first.profile.modifiedAt, second.profile.modifiedAt)
+        XCTAssertEqual(first.profile.historyModifiedAt, second.profile.historyModifiedAt)
+
+        var stale = first.profile
+        stale.updateRememberedPracticeConfiguration(completed.rememberedPracticeConfiguration, at: date)
+        XCTAssertThrowsError(try first.save(stale)) {
+            XCTAssertEqual($0 as? FluencyProfileDocumentStoreError, .currentProfileChanged)
+        }
+        let updated = try first.update {
+            $0.updateRememberedPracticeConfiguration(completed.rememberedPracticeConfiguration, at: date)
+        }
+
+        XCTAssertEqual(updated.exerciseRecords, [exercise])
+        XCTAssertEqual(updated.rememberedPracticeConfiguration, completed.rememberedPracticeConfiguration)
+        XCTAssertEqual(first.profile, updated)
+        XCTAssertEqual(try second.reload(), updated)
+    }
+
+    func testOldSessionAndWholeProfileCannotOverwriteAnotherStoresReset() throws {
+        let directories = try makeDirectories()
+        let id = "80200000-0000-0000-0000-000000000000"
+        let original = try profileWithHistory(id: id, historyTime: 100, generation: 4)
+        let first = try FluencyProfileDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .disabled, createProfile: { original }
+        )
+        let second = try FluencyProfileDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .disabled, createProfile: { original }
+        )
+        XCTAssertEqual(
+            try second.resetStatistics(expectedProfileIdentifier: original.identifier, isPracticeSessionActive: false),
+            .reset(newHistoryGeneration: 5)
+        )
+
+        let preferences = try profile(id: id, historyTime: 100).rememberedPracticeConfiguration
+        var stale = first.profile
+        stale.updateRememberedPracticeConfiguration(preferences)
+        XCTAssertThrowsError(try first.save(stale)) {
+            XCTAssertEqual($0 as? FluencyProfileDocumentStoreError, .currentProfileChanged)
+        }
+        XCTAssertThrowsError(try first.update(expectedHistoryGeneration: 4) { _ in
+            XCTFail("A mutation from the pre-reset practice session must not run")
+        }) {
+            XCTAssertEqual($0 as? FluencyProfileDocumentStoreError, .historyGenerationChanged)
+        }
+        XCTAssertEqual(first.profile, second.profile, "The latest valid snapshot is available after the rejection")
+        XCTAssertEqual(try decode(second.profileURL), second.profile)
+
+        let updated = try first.update { $0.updateRememberedPracticeConfiguration(preferences) }
+        XCTAssertEqual(updated.historyGeneration, 5)
+        XCTAssertTrue(updated.exerciseRecords.isEmpty)
+        XCTAssertEqual(updated.rememberedPracticeConfiguration, preferences)
+    }
+
+    func testSaveDoesNotRecreateAnUnexpectedlyMissingProfile() throws {
+        let directories = try makeDirectories()
+        let original = try profile(id: "80300000-0000-0000-0000-000000000000", historyTime: 100)
+        let store = try FluencyProfileDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .disabled, createProfile: { original }
+        )
+        try FileManager.default.removeItem(at: store.profileURL)
+
+        XCTAssertThrowsError(try store.save(original))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.profileURL.path))
+        XCTAssertEqual(store.profile, original)
+    }
+
     func testReloadAdoptsAnExternallyReplacedCurrentICloudProfile() throws {
         let directories = try makeDirectories()
         let original = try profile(id: "80500000-0000-0000-0000-000000000000", historyTime: 92)
@@ -387,6 +468,85 @@ final class FluencyProfileDocumentStoreTests: XCTestCase {
         XCTAssertEqual(conflicts.obsoleteVersionCount, 1)
     }
 
+    func testUpdateDoesNotOverwriteAReplacementDeliveredDuringConflictCleanup() throws {
+        let directories = try makeDirectories()
+        let id = "A6000000-0000-0000-0000-000000000000"
+        let original = try profile(id: id, historyTime: 100)
+        let delivered = try profileWithHistory(id: id, historyTime: 105, generation: 0)
+        try write(original, to: cloudProfileURL(in: directories))
+        let conflicts = FakeConflictVersionResolver(obsoleteVersionCount: 0) { url, call in
+            if call == 2 { try self.write(delivered, to: url) }
+        }
+        let store = try FluencyProfileDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .available(directory: directories.cloud),
+            conflictVersionResolver: conflicts, createProfile: { original }
+        )
+
+        XCTAssertThrowsError(try store.update { _ in
+            XCTFail("Do not run the mutation against a cloud snapshot that has not passed cleanup")
+        }) {
+            XCTAssertEqual($0 as? FluencyProfileDocumentStoreError, .currentProfileChanged)
+        }
+        XCTAssertEqual(store.profile, original)
+        XCTAssertEqual(try decode(store.profileURL), delivered)
+        XCTAssertEqual(try store.update { _ in }, delivered, "Retry must pick up the fresh snapshot")
+    }
+
+    func testResetDoesNotDiscardAReplacementDeliveredDuringConflictCleanup() throws {
+        let directories = try makeDirectories()
+        let id = "A7000000-0000-0000-0000-000000000000"
+        let original = try profileWithHistory(id: id, historyTime: 100, generation: 3)
+        var delivered = original
+        delivered.updateRememberedPracticeConfiguration(try profile(id: id, historyTime: 100).rememberedPracticeConfiguration)
+        try write(original, to: cloudProfileURL(in: directories))
+        let conflicts = FakeConflictVersionResolver(obsoleteVersionCount: 0) { url, call in
+            if call == 2 { try self.write(delivered, to: url) }
+        }
+        let store = try FluencyProfileDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .available(directory: directories.cloud),
+            conflictVersionResolver: conflicts, createProfile: { original }
+        )
+
+        XCTAssertThrowsError(try store.resetStatistics(
+            expectedProfileIdentifier: original.identifier, isPracticeSessionActive: false
+        )) {
+            XCTAssertEqual($0 as? FluencyProfileDocumentStoreError, .currentProfileChanged)
+        }
+        XCTAssertEqual(store.profile, original)
+        XCTAssertEqual(try decode(store.profileURL), delivered)
+        XCTAssertEqual(try store.resetStatistics(
+            expectedProfileIdentifier: original.identifier, isPracticeSessionActive: false
+        ), .reset(newHistoryGeneration: 4))
+        XCTAssertEqual(store.profile.rememberedPracticeConfiguration, delivered.rememberedPracticeConfiguration)
+    }
+
+    func testSameProfilePromotionPrefersNewerResetToMoreRecentTimestamp() throws {
+        let directories = try makeDirectories()
+        let id = "A8000000-0000-0000-0000-000000000000"
+        let old = try profileWithHistory(id: id, historyTime: 130, generation: 2)
+        var reset = try profileWithHistory(id: id, historyTime: 100, generation: 2)
+        _ = try reset.resetStatistics(
+            expectedProfileIdentifier: reset.identifier, isPracticeSessionActive: false,
+            readiness: .verified(maximumHistoryGeneration: 2), at: Date(timeIntervalSince1970: 110)
+        )
+        try write(old, to: localProfileURL(in: directories))
+        try write(reset, to: cloudProfileURL(in: directories))
+
+        let store = try FluencyProfileDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .available(directory: directories.cloud),
+            conflictVersionResolver: FakeConflictVersionResolver(obsoleteVersionCount: 0),
+            createProfile: { old }
+        )
+        XCTAssertEqual(store.profile, reset)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: localProfileURL(in: directories).path))
+
+        try write(old, to: store.profileURL)
+        XCTAssertThrowsError(try store.reload()) {
+            XCTAssertEqual($0 as? FluencyProfileDocumentStoreError, .historyGenerationChanged)
+        }
+        XCTAssertEqual(store.profile, reset, "Never publish a known previous reset generation")
+    }
+
     private func profile(id: String, historyTime: TimeInterval) throws -> FluencyProfile {
         try FluencyProfile(
             identifier: try XCTUnwrap(UUID(uuidString: id)),
@@ -496,12 +656,14 @@ private final class FakeConflictVersionResolver:
 {
     var obsoleteVersionCount: Int
     private let failureCall: Int?
+    private let onResolve: ((URL, Int) throws -> Void)?
     private(set) var resolvedURLs: [URL] = []
     private(set) var expectedCurrentProfiles: [FluencyProfile] = []
 
-    init(obsoleteVersionCount: Int, failureCall: Int? = nil) {
+    init(obsoleteVersionCount: Int, failureCall: Int? = nil, onResolve: ((URL, Int) throws -> Void)? = nil) {
         self.obsoleteVersionCount = obsoleteVersionCount
         self.failureCall = failureCall
+        self.onResolve = onResolve
     }
 
     func resolveNoncurrentVersions(
@@ -513,6 +675,7 @@ private final class FakeConflictVersionResolver:
         if resolvedURLs.count == failureCall {
             throw FluencyProfileDocumentStoreError.conflictCleanupFailed("Synthetic failure")
         }
+        try onResolve?(profileURL, resolvedURLs.count)
         let resolved = obsoleteVersionCount
         obsoleteVersionCount = 0
         return resolved

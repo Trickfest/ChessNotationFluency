@@ -236,7 +236,11 @@ public struct TrainingSessionEngine: Sendable {
         !results.isEmpty || !attemptsForCurrentExercise.isEmpty
     }
     public var completedRoundCount: Int {
-        input.roundEndIndices.filter { $0 < appliedRecordCount }.count
+        // Watch & Write applies the source move before the learner answers.
+        // A round needs both its source moves and all of its exercise results.
+        let firstUnresolvedPlyIndex = input.exerciseIndices.dropFirst(results.count).first
+        let completedPrefix = min(appliedRecordCount, firstUnresolvedPlyIndex ?? appliedRecordCount)
+        return input.roundEndIndices.prefix(while: { $0 < completedPrefix }).count
     }
 
     /// The move the UI should currently animate, or `nil` while awaiting input.
@@ -461,10 +465,21 @@ public struct TrainingSessionEngine: Sendable {
     /// Safely terminates from any nonterminal state and preserves completed results.
     public mutating func finishEarly() {
         guard phase != .completed else { return }
-        let reason: TrainingCompletionReason = appliedRecordCount > input.sessionEndIndex
-            ? .requestedExercisesCompleted
-            : .stoppedEarly
-        complete(reason: reason)
+        guard results.count == requestedExerciseCount else {
+            complete(reason: .stoppedEarly)
+            return
+        }
+
+        // The learner has done everything asked. Finish any automatic reply
+        // without making them wait for it when they end from the feedback state.
+        do {
+            while appliedRecordCount <= input.sessionEndIndex {
+                try applySourceRecord(at: appliedRecordCount)
+            }
+            complete(reason: .requestedExercisesCompleted)
+        } catch {
+            complete(reason: .stoppedEarly)
+        }
     }
 
     private mutating func finishCurrentExercise(

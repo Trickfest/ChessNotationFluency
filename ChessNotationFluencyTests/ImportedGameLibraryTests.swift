@@ -240,6 +240,180 @@ final class ImportedGameLibraryTests: XCTestCase {
         XCTAssertEqual(reopened.records, [record])
     }
 
+    func testCloudDeletionSuppressesAnOfflineDuplicateEvenWithAFutureClock() throws {
+        let directories = try makeDirectories()
+        let record = try makeRecord()
+        let lateClockCopy = try makeRecord(importedAt: .distantFuture)
+        let cloudOwnerLocal = directories.root.appendingPathComponent("Cloud Owner")
+        let cloud = try ImportedGameDocumentStore.open(
+            localDirectory: cloudOwnerLocal,
+            cloudAvailability: .available(directory: directories.cloud)
+        )
+        try cloud.save([record])
+
+        let offline = try ImportedGameDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .disabled
+        )
+        try offline.save([lateClockCopy])
+        try cloud.delete(identifier: record.id)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: recordURL(record, in: directories.cloud).path))
+
+        let promoted = try ImportedGameDocumentStore.open(
+            localDirectory: directories.local,
+            cloudAvailability: .available(directory: directories.cloud)
+        )
+        XCTAssertTrue(promoted.records.isEmpty)
+        XCTAssertEqual(promoted.deletionMarkers.map(\.identifier), [record.id])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: recordURL(record, in: directories.local).path))
+        let downloadedMarker = try JSONSerialization.jsonObject(
+            with: Data(contentsOf: markerURL(record, in: directories.local))
+        )
+        let fields = try XCTUnwrap(downloadedMarker as? [String: Any])
+        XCTAssertEqual(Set(fields.keys), ["identifier", "deletedThroughGeneration"])
+    }
+
+    func testOfflineDeletionRemovesStaleCloudGameAndLeavesOtherGamesAlone() throws {
+        let directories = try makeDirectories()
+        let record = try makeRecord()
+        let unrelated = try makeRecord(
+            pgn: CoreTestSupport.openingPGN.replacingOccurrences(of: "Core Test", with: "Other Club")
+        )
+        let cloud = try ImportedGameDocumentStore.open(
+            localDirectory: directories.cloud, cloudAvailability: .disabled
+        )
+        try cloud.save([record, unrelated])
+        let offline = try ImportedGameDocumentStore.open(
+            localDirectory: directories.local,
+            cloudAvailability: .temporarilyUnavailable,
+            continuityRecords: [record, unrelated]
+        )
+        try offline.delete(identifier: record.id)
+
+        let promoted = try ImportedGameDocumentStore.open(
+            localDirectory: directories.local,
+            cloudAvailability: .available(directory: directories.cloud)
+        )
+        XCTAssertEqual(promoted.records, [unrelated])
+        XCTAssertEqual(promoted.deletionMarkers.map(\.identifier), [record.id])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: markerURL(record, in: directories.cloud).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: recordURL(record, in: directories.cloud).path))
+    }
+
+    func testCloudDeletionSurvivesRestartAndContinuityInLocalFallback() throws {
+        let directories = try makeDirectories()
+        let record = try makeRecord()
+        let cloud = try ImportedGameDocumentStore.open(
+            localDirectory: directories.local,
+            cloudAvailability: .available(directory: directories.cloud)
+        )
+        try cloud.save([record])
+        try cloud.delete(identifier: record.id)
+
+        let restartedFallback = try ImportedGameDocumentStore.open(
+            localDirectory: directories.local,
+            cloudAvailability: .temporarilyUnavailable,
+            continuityRecords: [record]
+        )
+        XCTAssertTrue(restartedFallback.records.isEmpty)
+        XCTAssertEqual(restartedFallback.deletionMarkers, cloud.deletionMarkers)
+
+        let freshFallbackDirectory = directories.root.appendingPathComponent("Other Local")
+        let fallback = try ImportedGameDocumentStore.open(
+            localDirectory: freshFallbackDirectory,
+            cloudAvailability: .disabled,
+            continuityRecords: [record],
+            continuityDeletions: cloud.continuitySnapshot().deletions
+        )
+        XCTAssertTrue(fallback.records.isEmpty)
+        XCTAssertEqual(fallback.deletionMarkers, cloud.deletionMarkers)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: markerURL(record, in: freshFallbackDirectory).path))
+    }
+
+    func testReimportAdvancesPastObservedDeletionAndASecondDeletionWinsTies() throws {
+        let directories = try makeDirectories()
+        let record = try makeRecord(importedAt: .distantFuture)
+        let earlierClock = try makeRecord(importedAt: .distantPast)
+        let store = try ImportedGameDocumentStore.open(
+            localDirectory: directories.local, cloudAvailability: .disabled
+        )
+        try store.save([record])
+        XCTAssertNil(store.records.first?.reimportGeneration)
+        try store.delete(identifier: record.id)
+        let reimported = try XCTUnwrap(try store.save([earlierClock]).added.first)
+        XCTAssertEqual(reimported.importedAt, earlierClock.importedAt)
+        XCTAssertEqual(reimported.reimportGeneration, 1)
+        XCTAssertEqual(try store.reload(), [reimported])
+        XCTAssertEqual(try store.save([record]).duplicateCount, 1)
+
+        try store.delete(identifier: record.id)
+        XCTAssertEqual(store.deletionMarkers.first?.deletedThroughGeneration, 1)
+        // Simulate a late, generation-matching iCloud file delivery.
+        try JSONEncoder().encode(reimported).write(to: recordURL(reimported, in: directories.local))
+        XCTAssertTrue(try store.reload().isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: recordURL(reimported, in: directories.local).path))
+        let secondReimport = try XCTUnwrap(try store.save([earlierClock]).added.first)
+        XCTAssertEqual(secondReimport.reimportGeneration, 2)
+    }
+
+    func testFailedMarkerMirroringDoesNotRemoveTheGameFile() throws {
+        let directories = try makeDirectories()
+        let record = try makeRecord()
+        let fileManager = DenyingMarkerWritesFileManager(
+            blockedDirectory: markerURL(record, in: directories.local).deletingLastPathComponent()
+        )
+        let cloud = try ImportedGameDocumentStore.open(
+            localDirectory: directories.local,
+            cloudAvailability: .available(directory: directories.cloud),
+            fileManager: fileManager
+        )
+        try cloud.save([record])
+        let savedURL = recordURL(record, in: directories.cloud)
+        let savedBytes = try Data(contentsOf: savedURL)
+
+        XCTAssertThrowsError(try cloud.delete(identifier: record.id))
+        XCTAssertEqual(try Data(contentsOf: savedURL), savedBytes)
+        XCTAssertEqual(cloud.records, [record])
+    }
+
+    private func makeRecord(
+        pgn: String = CoreTestSupport.openingPGN,
+        importedAt: Date = Date(timeIntervalSince1970: 123)
+    ) throws -> ImportedGameRecord {
+        try XCTUnwrap(ImportedGameImporter().prepare(pgnText: pgn, importedAt: importedAt).games.first)
+    }
+
+    private func recordURL(_ record: ImportedGameRecord, in directory: URL) -> URL {
+        directory.appendingPathComponent(ImportedGameDocumentStore.directoryName)
+            .appendingPathComponent("\(record.id).json")
+    }
+
+    private func markerURL(_ record: ImportedGameRecord, in directory: URL) -> URL {
+        directory.appendingPathComponent(ImportedGameDocumentStore.deletionDirectoryName)
+            .appendingPathComponent("\(record.id).json")
+    }
+
+    private final class DenyingMarkerWritesFileManager: FileManager, @unchecked Sendable {
+        let blockedDirectory: URL
+
+        init(blockedDirectory: URL) {
+            self.blockedDirectory = blockedDirectory
+            super.init()
+        }
+
+        override func createDirectory(
+            at url: URL,
+            withIntermediateDirectories createIntermediates: Bool,
+            attributes: [FileAttributeKey: Any]?
+        ) throws {
+            if url.standardizedFileURL.path == blockedDirectory.standardizedFileURL.path {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+            try super.createDirectory(
+                at: url, withIntermediateDirectories: createIntermediates, attributes: attributes
+            )
+        }
+    }
+
     private func makeDirectories() throws -> (root: URL, local: URL, cloud: URL) {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("ImportedGameLibraryTests-\(UUID().uuidString)", isDirectory: true)

@@ -360,6 +360,99 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    func testDeletingAnImportedGameKeepsOtherGameAfterRelaunch() {
+        XCUIDevice.shared.orientation = .portrait
+        let profileArguments = ["-functionalProfileIdentity", "LocalImportDeletion"]
+        let app = launchFunctionalApp(additionalArguments: profileArguments)
+        defer { app.terminate() }
+
+        tapSidebarDestination("Library", in: app)
+        let importButton = app.buttons["import-pgn-action"]
+        XCTAssertTrue(importButton.waitForExistence(timeout: 3))
+        scrollUntilHittable(importButton, in: app)
+        importButton.tap()
+
+        let editor = app.textViews["import-pgn-text"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 3))
+        editor.tap()
+        editor.typeText("""
+        [White "Removal Fixture"]
+        [Black "First Opponent"]
+        [Result "*"]
+
+        1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 *
+
+        [White "Retention Fixture"]
+        [Black "Second Opponent"]
+        [Result "*"]
+
+        1. d4 d5 2. c4 e6 3. Nc3 Nf6 *
+        """)
+        let submit = app.buttons["import-pgn-submit"]
+        scrollUntilHittable(submit, in: app)
+        XCTAssertTrue(submit.isEnabled)
+        submit.tap()
+        XCTAssertTrue(labeledElement(in: app, containing: "2 games imported.").waitForExistence(timeout: 5))
+        app.buttons["import-pgn-close"].tap()
+
+        let removedGame = importedGameRow(named: "Removal Fixture", in: app)
+        let retainedGame = importedGameRow(named: "Retention Fixture", in: app)
+        func returnToLibraryListIfNeeded() {
+            let gameInfo = app.navigationBars["Game Info"]
+            if gameInfo.exists {
+                let libraryBack = gameInfo.buttons.firstMatch
+                XCTAssertTrue(libraryBack.waitForExistence(timeout: 3))
+                libraryBack.tap()
+            }
+        }
+        XCTAssertTrue(removedGame.waitForExistence(timeout: 3))
+        XCTAssertTrue(retainedGame.waitForExistence(timeout: 3))
+        removedGame.tap()
+
+        let deleteGame = app.buttons["delete-imported-game"]
+        XCTAssertTrue(deleteGame.waitForExistence(timeout: 3))
+        scrollUntilHittable(deleteGame, in: app)
+        let confirmation = app.alerts["Delete Imported Game?"]
+        deleteGame.tap()
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 3))
+        confirmation.buttons["Cancel"].tap()
+        XCTAssertTrue(deleteGame.waitForExistence(timeout: 3))
+        returnToLibraryListIfNeeded()
+        XCTAssertTrue(removedGame.waitForExistence(timeout: 3))
+        removedGame.tap()
+
+        XCTAssertTrue(deleteGame.waitForExistence(timeout: 3))
+        scrollUntilHittable(deleteGame, in: app)
+        deleteGame.tap()
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 3))
+        confirmation.buttons["Delete Game"].tap()
+
+        // In compact navigation, return from Game Info before evaluating the list.
+        returnToLibraryListIfNeeded()
+        XCTAssertTrue(retainedGame.waitForExistence(timeout: 5))
+        XCTAssertTrue(removedGame.waitForNonExistence(timeout: 5))
+        app.terminate()
+
+        let relaunched = launchFunctionalApp(
+            additionalArguments: profileArguments + ["-functionalPreserveProfile"]
+        )
+        defer { relaunched.terminate() }
+        tapSidebarDestination("Library", in: relaunched)
+        searchCatalog(for: "Imported game", in: relaunched)
+        XCTAssertTrue(importedGameRow(named: "Retention Fixture", in: relaunched).waitForExistence(timeout: 5))
+        XCTAssertFalse(importedGameRow(named: "Removal Fixture", in: relaunched).exists)
+    }
+
+    @MainActor
+    private func importedGameRow(named player: String, in app: XCUIApplication) -> XCUIElement {
+        // Imported game numbers can shift after deletion. Match the player's
+        // name so the assertion checks the game, not its former list position.
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "library-game-number-", player))
+            .firstMatch
+    }
+
+    @MainActor
     func testGameInfoStartsTheSelectedGameWithRememberedSettings() {
         let app = launchFunctionalApp()
         defer { app.terminate() }
@@ -735,6 +828,48 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    func testEndingMixedPracticeMidwayThroughFinalRoundShowsPartialProgress() {
+        #if os(iOS)
+        XCUIDevice.shared.orientation = .portrait
+        #endif
+        let app = launchFunctionalApp(modeArgument: "mixed")
+        defer { app.terminate() }
+
+        app.buttons["quick-practice"].tap()
+        // Mixed practice plans two exercises per round. Reveal five exercises
+        // so round three is underway but not complete when practice ends.
+        for index in 0..<5 {
+            assertLivePhase(index.isMultiple(of: 2) ? "awaitingBoardMove" : "awaitingSAN", in: app)
+            let reveal = app.buttons["show-answer"]
+            XCTAssertTrue(reveal.waitForExistence(timeout: 3))
+            reveal.tap()
+            assertLivePhase("completedExercise", in: app)
+            continueToNextExercise(in: app)
+        }
+
+        assertLivePhase("awaitingSAN", in: app)
+        app.buttons["pause-practice"].tap()
+        let endPractice = app.buttons["end-practice"]
+        XCTAssertTrue(endPractice.waitForExistence(timeout: 3))
+        endPractice.tap()
+
+        let title = app.staticTexts["summary-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "Practice ended")
+        let progress = app.staticTexts["summary-progress"]
+        XCTAssertTrue(progress.exists)
+        XCTAssertEqual(progress.label, "2 of 3 rounds completed · 5 of 6 exercises completed")
+        let metrics = element(in: app, identifier: "session-summary-metrics")
+        XCTAssertTrue(
+            waitForValue(
+                "2 rounds, 5 exercises, 0 first try, 0 attempts, 5 revealed",
+                on: metrics,
+                timeout: 3
+            )
+        )
+    }
+
+    @MainActor
     func testReplayCapturePreservesPartialAnswerAndShownResultsStayHonest() {
         let app = launchFunctionalApp(
             checkpointID: "middlegame-white",
@@ -916,7 +1051,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         assertImmediateLivePhase("completedExercise", in: app)
         XCTAssertFalse(app.buttons["training-primary-action"].exists)
 
-        XCTAssertTrue(app.staticTexts["summary-title"].waitForExistence(timeout: 5))
+        let title = app.staticTexts["summary-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "3 rounds complete")
         XCTAssertTrue(app.buttons["summary-done"].exists)
         let metrics = element(in: app, identifier: "session-summary-metrics")
         XCTAssertTrue(metrics.exists)

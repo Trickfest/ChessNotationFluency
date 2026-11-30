@@ -13,6 +13,14 @@ struct SessionSummaryView: View {
         model.isUsingDesignFixtures ? (endedEarly ? 2 : 3) : model.completedRoundCount
     }
 
+    private var earlyExitProgress: String {
+        let requestedRounds = model.isUsingDesignFixtures ? 3 : model.requestedRoundCount
+        let requestedExercises = model.isUsingDesignFixtures ? 3 : model.requestedExerciseCount
+        let rounds = requestedRounds == 1 ? "round" : "rounds"
+        let exercises = requestedExercises == 1 ? "exercise" : "exercises"
+        return "\(completedRounds) of \(requestedRounds) \(rounds) completed · \(completedMoveCount) of \(requestedExercises) \(exercises) completed"
+    }
+
     private var firstTryCount: Int {
         model.isUsingDesignFixtures
             ? (endedEarly ? 1 : 2)
@@ -73,9 +81,11 @@ struct SessionSummaryView: View {
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityFocused($isSummaryTitleFocused)
                             .accessibilityIdentifier("summary-title")
-                        Text(endedEarly ? "A short session still counts." : "A focused minute, well spent.")
+                        Text(endedEarly ? earlyExitProgress : "A focused minute, well spent.")
                             .font(.title3)
                             .foregroundStyle(.primary)
+                            .multilineTextAlignment(.center)
+                            .accessibilityIdentifier("summary-progress")
                     }
 
                     FluencySection("This session") {

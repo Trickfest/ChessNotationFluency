@@ -19,8 +19,14 @@ xcuserdata/
 *.dSYM
 *.dSYM.zip
 *.mobileprovision
+*.provisionprofile
+*.xcarchive/
+*.p8
+*.p12
 
 # Local configuration
 .env
 .env.*
 !.env.example
+*.local.xcconfig
+/.local/

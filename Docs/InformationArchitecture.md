@@ -115,16 +115,20 @@ A downloaded iCloud representation remains active during normal offline use or
 temporary availability uncertainty. If iCloud later becomes definitively
 disabled or signed out, the app carries the validated active/downloaded profile
 into private Application Support storage and reconciles it with any preexisting
-local profile using the app-recorded history timestamp and deterministic UUID
-tie breaker. When iCloud becomes available again, the winning local history is
-validated and promoted automatically.
+local profile. A newer reset wins for copies of the same profile; otherwise
+the app uses the history timestamp and deterministic UUID tie breaker. When
+iCloud becomes available again, the winning local history is validated and
+promoted automatically.
 
 On launch and each transition back to the active scene, the app asks iCloud for
 the latest remote representation before performing a coordinated profile
 reload only when the learner is in the browsing shell. An active practice
 session and its summary retain their in-memory profile state; returning to them
 does not introduce a remote profile underneath an unfinished or just-completed
-session. The app does not continuously observe the document because local
+session. Saving applies the intended change to the latest available file. If
+a save encounters a reset that supersedes the current session, the app ends
+practice with a clear explanation and offers to start a new session. The app
+does not continuously observe the document because local
 exercise saves would otherwise be mistaken for incoming changes. Explicit
 fetch failures are nonfatal: the downloaded representation stays active and the
 system continues its automatic synchronization. Version 1 does not expose
@@ -255,6 +259,8 @@ scope control switches among All, Included, and Imported without turning importe
 games into a separate top-level destination. Imported games retain their source
 metadata privately, remain usable through the same Practice This Game and
 Customize routes, and participate in random eligible practice selection.
+Deleting an imported game also remembers the deletion so a stale copy cannot
+restore it when iCloud reconnects. Deliberately importing it again is allowed.
 
 Game Info contains stable game number, result, event/date when present, ratings,
 opening, time control, and coverage features.
@@ -405,9 +411,13 @@ Session Summary succeeds Training in the same focused journey. It is concise
 whether the configured session completed or ended early. It reports completed
 full-move rounds and completed exercises separately when Mixed makes those
 counts differ, and it remains truthful when the session ends midway through a
-round. Its stable metric card always reports Rounds, Exercises, First try,
-Attempts, and Revealed; zero values remain visible so sessions are directly
-comparable.
+round. An early summary says `Practice ended` and shows each count against its
+planned total. A displayed but unanswered move is not a completed exercise.
+Revealing resolves the exercise without correctness credit. Ending after the
+last exercise is resolved still completes the session, even if the last
+feedback or automatic reply is still pending. The metric card always reports
+Rounds, Exercises, First try, Attempts, and Revealed; zero values remain visible
+so sessions are directly comparable.
 
 Permanent actions:
 

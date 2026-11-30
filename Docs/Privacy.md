@@ -1,10 +1,7 @@
 # Privacy and Data Handling
 
-The original audit (September 7, 2026) reviewed ChessNotationFluency
-`4f7f178` and SwiftChessTools `24c66f6`. This inventory reflects the local
-1.3.0 removal of StoreKit purchase handling; profile and imported-game storage
-are unchanged. Reassess whenever data practices, networking, or dependencies
-change. This is a data-handling reference, not a live App Store status report.
+This inventory describes data handled by the app source, not live App Store
+status. Reassess it whenever data practices, networking, or dependencies change.
 
 ## Conclusion and App Store answers
 
@@ -17,8 +14,8 @@ Practice and imported-game data stay in app-managed local storage or the user's
 private iCloud document storage. There is no developer backend, public/shared
 CloudKit database, analytics SDK, advertising SDK,
 telemetry endpoint, or developer-controlled upload path in the reviewed code.
-Apple's iCloud service handles synchronization. The free candidate does not
-request products or read purchase transactions.
+Apple's iCloud service handles synchronization. The source has no StoreKit
+purchase path.
 
 Apple defines collection in terms of transmission that permits developer or
 third-party-partner access beyond servicing a request. Its guidance excludes
@@ -46,9 +43,10 @@ report or information voluntarily supplied by a user.
 | External acknowledgements links | User-initiated browser links to Lichess and Creative Commons; those sites receive normal browser requests | `ChessNotationFluencyApp/SummaryAndSettingsViews.swift` |
 
 The normalized personal PGN can retain more identifying source tags than the
-Game Info screen displays. Anonymization of the bundled catalog does not apply
-to imported personal games. Content-derived imported-game hashes and profile
-UUIDs are internal document identifiers, not device fingerprints.
+Game Info screen displays. The bundled catalog omits player handles for
+family-friendly display; personal imports do not use that filter. Content-derived
+imported-game hashes and profile UUIDs are internal document identifiers, not
+device fingerprints.
 
 ## Storage, synchronization, and deletion
 
@@ -63,19 +61,25 @@ UUIDs are internal document identifiers, not device fingerprints.
   and downloaded copies. Disabling iCloud does not automatically erase them.
 - Reset Statistics clears the active profile's exercise history and recent
   sessions while keeping its identity and practice configuration. Imported
-  games are retained.
+  games are retained. A practice save changes the latest validated local
+  representation; after a reset is visible, pre-reset sessions cannot add old
+  results back to it.
 - Imported-game deletion removes the selected private game document; it does
   not rewrite previous exercise history or the original user-selected PGN file.
-- Synchronization is eventual. An offline device or retained local copy may
-  later restore older data under the accepted conflict policy. Do not promise
-  instant deletion from all devices, Apple backups, or retained file versions.
+  A private deletion marker retains only the content-derived identifier and
+  information needed to order the deletion, not the PGN or its tags. A newer
+  explicit import can make the game available again.
+- Synchronization is eventual. A disconnected device may still display older
+  data until iCloud delivers a reset or deletion. Older app versions do not
+  recognize the deletion markers. Do not promise instant deletion from all
+  devices, Apple backups, or retained file versions.
 - Uninstalling the app is not a guarantee of deleting iCloud data. The policy
   should explain app controls and Apple storage controls without implying that
   the developer can remotely erase the user's private iCloud storage.
 
 ## Required-reason API review
 
-One missing declaration was identified and corrected:
+The app declares the following use:
 
 | Category | Reason | Usage and owning bundle |
 | --- | --- | --- |
@@ -108,8 +112,8 @@ does not replace Apple's eventual distribution validation.
 - Contact: Mark Harris, `trickfest@gmail.com`.
 - Explain private local/iCloud data, imported metadata, and deletion limitations
   in plain language. The legacy purchase used Apple's payment service and did
-  not give the app payment details. Align the public policy with the free
-  candidate when it becomes available.
+  not give the app payment details. Check the public policy against the
+  version actually distributed.
 - Support emails can include the sender's address, message, and voluntarily
   attached files. Do not promise a retention period or claim the developer
   receives no information through support.

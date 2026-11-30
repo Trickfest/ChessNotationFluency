@@ -17,3 +17,8 @@ depth planes.
 `LayerReference-v2.png`, `ConceptReference.png`, `Preview.svg`, and the three
 SVG planes record earlier explorations and remain available for future
 iteration. They are not build resources.
+
+Mark Harris owns the bundled icon artwork. See
+[App Branding](../../THIRD_PARTY.md#app-branding) for the source redistribution
+permission and the distinction between the software license and branding an
+independently distributed build.

@@ -524,10 +524,34 @@ struct LibraryPreviewView: View {
             ?? filteredCatalogGames.first
     }
 
+    private enum DeletionAlert {
+        case confirmation(TrainingCatalogGame)
+        case failure(String)
+
+        var title: String {
+            switch self {
+            case .confirmation: "Delete Imported Game?"
+            case .failure: "Couldn’t Delete Game"
+            }
+        }
+    }
+
+    private var deletionAlert: DeletionAlert? {
+        if let pendingImportedGameDeletion { return .confirmation(pendingImportedGameDeletion) }
+        return model.importedGameDeletionFailureMessage.map(DeletionAlert.failure)
+    }
+
     private var deletionAlertPresented: Binding<Bool> {
         Binding(
-            get: { pendingImportedGameDeletion != nil },
-            set: { if !$0 { pendingImportedGameDeletion = nil } }
+            get: { deletionAlert != nil },
+            set: { presented in
+                guard !presented else { return }
+                if pendingImportedGameDeletion != nil {
+                    pendingImportedGameDeletion = nil
+                } else {
+                    model.importedGameDeletionFailureMessage = nil
+                }
+            }
         )
     }
 
@@ -639,18 +663,6 @@ struct LibraryPreviewView: View {
             .presentationDetents([.large])
             #endif
         }
-        .alert(
-            "Delete Imported Game?",
-            isPresented: deletionAlertPresented,
-            presenting: pendingImportedGameDeletion
-        ) { game in
-            Button("Delete Game", role: .destructive) {
-                Task { await model.deleteImportedGame(game) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { game in
-            Text("\(game.white) – \(game.black) will be removed from this device and your private iCloud library.")
-        }
     }
 
     private var compactCatalogLibrary: some View {
@@ -748,31 +760,56 @@ struct LibraryPreviewView: View {
         )
     }
 
-    @ViewBuilder
     private func catalogGameInfo(
         for game: TrainingCatalogGame?,
         showsDismissButton: Bool
     ) -> some View {
-        if let game {
-            GameInfoPreviewView(
-                showsDismissButton: showsDismissButton,
-                catalogGame: game,
-                practiceConfigurationSummary: model.rememberedPracticeSummary,
-                onStartPractice: {
-                    model.startRememberedPractice(with: game)
-                },
-                onCustomizePractice: {
-                    practiceCustomizationGame = game
-                },
-                onDeleteImportedGame: game.isImported ? {
-                    pendingImportedGameDeletion = game
-                } : nil
-            )
-        } else {
-            GameInfoPreviewView(
-                showsDismissButton: showsDismissButton,
-                catalogGame: nil
-            )
+        Group {
+            if let game {
+                GameInfoPreviewView(
+                    showsDismissButton: showsDismissButton,
+                    catalogGame: game,
+                    practiceConfigurationSummary: model.rememberedPracticeSummary,
+                    onStartPractice: {
+                        model.startRememberedPractice(with: game)
+                    },
+                    onCustomizePractice: {
+                        practiceCustomizationGame = game
+                    },
+                    onDeleteImportedGame: game.isImported ? {
+                        pendingImportedGameDeletion = game
+                    } : nil
+                )
+            } else {
+                GameInfoPreviewView(
+                    showsDismissButton: showsDismissButton,
+                    catalogGame: nil
+                )
+            }
+        }
+        // On a compact iPhone, Game Info is pushed on top of the library list.
+        // Present alerts from the visible detail, not the covered list.
+        .alert(
+            deletionAlert?.title ?? "",
+            isPresented: deletionAlertPresented,
+            presenting: deletionAlert
+        ) { alert in
+            switch alert {
+            case let .confirmation(game):
+                Button("Delete Game", role: .destructive) {
+                    Task { await model.deleteImportedGame(game) }
+                }
+                Button("Cancel", role: .cancel) {}
+            case .failure:
+                Button("OK", role: .cancel) {}
+            }
+        } message: { alert in
+            switch alert {
+            case let .confirmation(game):
+                Text("\(game.white) – \(game.black)\n\n\(model.importedGameDeletionDetail)")
+            case let .failure(message):
+                Text(message)
+            }
         }
     }
 

@@ -373,6 +373,89 @@ final class TrainingSessionEngineTests: XCTestCase {
         XCTAssertEqual(engine.completedRoundCount, 1)
     }
 
+    func testUnresolvedFinalWatchAndWriteDoesNotCompleteMixedSession() throws {
+        let input = try TrainingSessionInput(
+            game: CoreTestSupport.trainingGame(),
+            configuration: CoreTestSupport.configuration(mode: .mixed)
+        )
+        var engine = TrainingSessionEngine(input: input)
+        try advanceToFinalExercise(&engine)
+        XCTAssertEqual(engine.phase, .awaitingSAN)
+        XCTAssertEqual(engine.currentExercise?.record.canonicalSAN, "Nf6")
+        XCTAssertEqual(engine.completedRoundCount, 2)
+
+        // Neither an unanswered move nor a wrong attempt should finish it.
+        var incorrect = engine
+        XCTAssertFalse(try incorrect.submitSAN("Nh6").isCorrect)
+
+        for var stopped in [engine, incorrect] {
+            try stopped.pause()
+            stopped.finishEarly()
+            let completion = try XCTUnwrap(stopped.completion)
+            XCTAssertEqual(completion.reason, .stoppedEarly)
+            XCTAssertEqual(completion.completedRoundCount, 2)
+            XCTAssertEqual(completion.requestedRoundCount, 3)
+            XCTAssertEqual(completion.completedExerciseCount, 5)
+            XCTAssertEqual(completion.requestedExerciseCount, 6)
+        }
+
+        XCTAssertTrue(try engine.submitSAN("Nf6").isCorrect)
+        XCTAssertEqual(engine.phase, .completedExercise)
+        try engine.pause()
+        engine.finishEarly()
+
+        XCTAssertEqual(engine.completion?.reason, .requestedExercisesCompleted)
+        XCTAssertEqual(engine.completion?.completedRoundCount, 3)
+        XCTAssertEqual(engine.completion?.completedExerciseCount, 6)
+    }
+
+    func testEndingAfterFinalFocusedAnswerFinishesPendingAutomaticReply() throws {
+        var engine = try makeEngine(direction: .boardToSAN, perspective: .white)
+        try advanceToFinalExercise(&engine)
+        XCTAssertTrue(try engine.submitSAN("Bc4").isCorrect)
+        XCTAssertEqual(engine.phase, .completedExercise)
+        XCTAssertEqual(engine.completedRoundCount, 2)
+
+        var naturalCompletion = engine
+        try completeBoardToSANSession(&naturalCompletion)
+
+        try engine.pause()
+        engine.finishEarly()
+        XCTAssertEqual(engine.completion, naturalCompletion.completion)
+        XCTAssertEqual(engine.position, naturalCompletion.position)
+        XCTAssertEqual(engine.completion?.reason, .requestedExercisesCompleted)
+        XCTAssertEqual(engine.completion?.completedRoundCount, 3)
+    }
+
+    func testFullGameFinalRevealCompletesPartialRoundWithoutCorrectnessCredit() throws {
+        let game = try TrainingGame(
+            identifier: "white-only-final-round",
+            pgnGame: PGNSerializer().game(from: "1. e4 e5 2. Nf3 *")
+        )
+        let input = try TrainingSessionInput(
+            game: game,
+            configuration: CoreTestSupport.configuration(mode: .mixed, perspective: .black, length: .fullGame)
+        )
+        var engine = TrainingSessionEngine(input: input)
+        try advanceToFinalExercise(&engine)
+        XCTAssertEqual(engine.phase, .awaitingSAN)
+        XCTAssertEqual(engine.completedRoundCount, 1)
+
+        var unanswered = engine
+        unanswered.finishEarly()
+        XCTAssertEqual(unanswered.completion?.reason, .stoppedEarly)
+        XCTAssertEqual(unanswered.completion?.completedRoundCount, 1)
+        XCTAssertEqual(unanswered.completion?.completedExerciseCount, 2)
+
+        XCTAssertEqual(try engine.revealAnswer(), "Nf3")
+        engine.finishEarly()
+        XCTAssertEqual(engine.completion?.reason, .requestedExercisesCompleted)
+        XCTAssertEqual(engine.completion?.completedRoundCount, 2)
+        XCTAssertEqual(engine.completion?.completedExerciseCount, 3)
+        XCTAssertEqual(engine.completion?.results.last?.resolution, .answerRevealed)
+        XCTAssertEqual(engine.completion?.results.last?.firstAttemptWasCorrect, false)
+    }
+
     func testInvalidActionsAreRejectedWithoutMutation() throws {
         var engine = try makeEngine(direction: .boardToSAN, perspective: .white)
         let initial = engine.position
@@ -401,6 +484,26 @@ final class TrainingSessionEngineTests: XCTestCase {
             )
         )
         return TrainingSessionEngine(input: input)
+    }
+
+    private func advanceToFinalExercise(_ engine: inout TrainingSessionEngine) throws {
+        while true {
+            switch engine.phase {
+            case .presentingLearnerMove, .completedExercise, .replayingOpponent, .orienting:
+                try engine.advancePresentation()
+            case .awaitingSAN, .awaitingBoardMove:
+                if engine.results.count + 1 == engine.requestedExerciseCount { return }
+                let exercise = try XCTUnwrap(engine.currentExercise)
+                if engine.phase == .awaitingSAN {
+                    XCTAssertTrue(try engine.submitSAN(exercise.record.canonicalSAN).isCorrect)
+                } else {
+                    XCTAssertEqual(try engine.submitBoardMove(exercise.record.move), .correct)
+                }
+            default:
+                XCTFail("Unexpected phase \(engine.phase)")
+                return
+            }
+        }
     }
 
     private func completeBoardToSANSession(_ engine: inout TrainingSessionEngine) throws {

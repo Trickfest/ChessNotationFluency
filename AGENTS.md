@@ -1,18 +1,15 @@
 # Chess Notation Fluency Guidance
 
-This file applies to the independent repository at
-`/Users/markharris/src/chess-workspace/ChessNotationFluency`. Also read the
-parent workspace `AGENTS.md`, this repo's `README.md`, and
-`Docs/InformationArchitecture.md`, `Docs/DesignSystem.md`, and
-`Docs/Validation.md`. This child guidance overrides workspace guidance when it
-is more specific.
+This file applies to the Chess Notation Fluency repository. Read `README.md`,
+`CONTRIBUTING.md`, and the relevant sections of `Docs/InformationArchitecture.md`,
+`Docs/DesignSystem.md`, and `Docs/Validation.md`. In a multi-repo workspace,
+also follow any applicable parent guidance; this file is more specific.
 
 ## Repository Status And Visibility
 
-This repository is private and must remain private unless the user explicitly
-authorizes a visibility change. It contains the universal iPhone, iPad, and Mac
-app, app-owned training core, curated catalog, private profile/import storage,
-and automated validation.
+Do not change repository visibility without explicit owner authorization. Do
+not put personal profiles, user imports, signing material, or private release
+records in Git. Sample data for tests, issues, or documentation should be synthetic.
 
 The local source version is not evidence of App Store availability. Check live
 App Store Connect state before claiming submission, review, or release status.
@@ -58,7 +55,9 @@ normal hardware-keyboard SAN entry and native Mac keyboard navigation.
 
 ## Validation
 
-Normally run `Scripts/validate.sh` after UI, test, or project-configuration changes. It
+Start with the [simulator quick start](README.md#quick-start) and use focused
+checks for isolated changes. Normally run `Scripts/validate.sh` after UI, test,
+or project-configuration changes. It
 executes the full iPhone unit/UI suite, compact-iPhone and representative iPad
 UI/layout checks, Mac unit tests/build, and runtime framework-layout checks.
 Follow `Docs/Validation.md` for direct-launch review commands. Local validation

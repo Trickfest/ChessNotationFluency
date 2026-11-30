@@ -8,6 +8,10 @@
 - Packed PGN bytes: 18118158
 - Player usernames in shipped records: omitted
 
+The bundled catalog uses generic `White` and `Black` labels to keep the
+in-app display family-friendly. The original Lichess game links are preserved
+in the catalog and PGNs for provenance; the data is not anonymized.
+
 ## Starter Games
 
 - Game 1: Italian Game: Giuoco Pianissimo — https://lichess.org/ZUQJeTIk — capture, castling, check, disambiguation, promotion, quiet

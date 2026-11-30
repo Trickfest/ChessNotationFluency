@@ -39,6 +39,9 @@ struct AppFoundationView: View {
                 await model.refreshProfileFromICloudIfAvailable()
             }
         }
+        .onChange(of: model.journey) { _, _ in
+            model.resumePendingProfileEnvironmentRefresh()
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSUbiquityIdentityDidChange)) { _ in
             Task { @MainActor in
                 await model.prepareProfileIfNeeded(forceRefresh: true)
@@ -95,6 +98,12 @@ struct AppFoundationView: View {
             }
         }
         #endif
+        .alert("Practice statistics were reset", isPresented: $model.isPracticeResetNoticePresented) {
+            Button("Start New Practice") { model.startRememberedPractice() }
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Statistics were reset on another device. This session won’t be added to your new history.")
+        }
         .sheet(isPresented: $model.isImportPGNPresented) {
             ImportPGNView(model: model)
                 .preferredColorScheme(preferredColorScheme)

@@ -52,6 +52,11 @@ enum PGNImportStatus: Equatable {
     case failed(String)
 }
 
+private struct ActivePracticeProfileSession {
+    let context: FluencyProfileSessionContext
+    let historyGeneration: UInt64
+}
+
 enum PracticeDirection: String, CaseIterable, Identifiable {
     case mixed = "Mixed"
     case boardToSAN = "Board to SAN"
@@ -234,6 +239,8 @@ final class FluencyPrototypeModel {
     private(set) var completedPracticeSession: CompletedPracticeSession?
     private(set) var isResettingStatistics = false
     private(set) var resetStatisticsFailureMessage: String?
+    var isPracticeResetNoticePresented = false
+    var importedGameDeletionFailureMessage: String?
     private(set) var importedGameRecords = [ImportedGameRecord]()
     private(set) var pgnImportStatus: PGNImportStatus = .idle
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
@@ -247,6 +254,8 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var importedGameStore: ImportedGameDocumentStore?
     @ObservationIgnored private var isFunctionalTest = false
     @ObservationIgnored private var isPreparingProfile = false
+    @ObservationIgnored private var isMutatingImportedGames = false
+    @ObservationIgnored private var needsProfileEnvironmentRefresh = false
     @ObservationIgnored private var isRefreshingProfileFromICloud = false
     @ObservationIgnored private var functionalGameID: String?
     @ObservationIgnored private var functionalGameNumber: Int?
@@ -259,7 +268,7 @@ final class FluencyPrototypeModel {
     @ObservationIgnored private var forcedVoiceOverEnabled: Bool?
     @ObservationIgnored private var liveSessionGeneration: UInt64 = 0
     @ObservationIgnored private var currentSessionSeed: UInt64 = 0x434E_4601
-    @ObservationIgnored private var activeProfileSessionContext: FluencyProfileSessionContext?
+    @ObservationIgnored private var activePracticeProfileSession: ActivePracticeProfileSession?
     @ObservationIgnored private var activeExerciseTiming: LiveExerciseTiming?
 
     var designScenario: DesignScenario = .home
@@ -284,6 +293,9 @@ final class FluencyPrototypeModel {
 
     var profileStorageDetail: String {
         if isProfileWaitingForICloud {
+            if profileStoragePlacement == .iCloud {
+                return "Your downloaded profile remains available while the app waits for iCloud."
+            }
             return "This existing local profile remains available. It will move to the app’s private iCloud storage automatically when iCloud is ready."
         }
         return switch profileStoragePlacement {
@@ -376,6 +388,13 @@ final class FluencyPrototypeModel {
         importedGameRecords.count
     }
 
+    var importedGameDeletionDetail: String {
+        if importedGameStore?.placement == .iCloud {
+            return "The game will be removed from your private library. Other devices update when iCloud syncs."
+        }
+        return "The game will be removed from this device. If it’s also in your private iCloud library, the deletion will sync when iCloud is available."
+    }
+
     var completedLiveResults: [TrainingExerciseResult] {
         completedPracticeSession?.completion.results
             ?? liveEngine?.completion?.results
@@ -388,6 +407,14 @@ final class FluencyPrototypeModel {
             ?? liveEngine?.completion?.completedRoundCount
             ?? liveEngine?.completedRoundCount
             ?? 0
+    }
+
+    var requestedRoundCount: Int {
+        completedPracticeSession?.completion.requestedRoundCount ?? liveEngine?.requestedRoundCount ?? 0
+    }
+
+    var requestedExerciseCount: Int {
+        completedPracticeSession?.completion.requestedExerciseCount ?? liveEngine?.requestedExerciseCount ?? 0
     }
 
     var completedSessionWasFullGame: Bool {
@@ -686,7 +713,7 @@ final class FluencyPrototypeModel {
         liveChoiceSet = nil
         liveAnimatedMove = nil
         liveMoveAccessibilityAnnouncement = nil
-        activeProfileSessionContext = nil
+        activePracticeProfileSession = nil
         activeExerciseTiming = nil
         completedPracticeSession = nil
         journey = .browsing
@@ -712,7 +739,7 @@ final class FluencyPrototypeModel {
         liveChoiceSet = nil
         liveAnimatedMove = nil
         liveMoveAccessibilityAnnouncement = nil
-        activeProfileSessionContext = nil
+        activePracticeProfileSession = nil
         activeExerciseTiming = nil
         journey = .browsing
         selectedDestination = .home
@@ -737,11 +764,13 @@ final class FluencyPrototypeModel {
     }
 
     func importPGN(text: String) async {
-        guard let importedGameStore else {
-            pgnImportStatus = .failed("Personal game storage is still preparing. Please try again.")
+        guard let importedGameStore, !isPreparingProfile, !isMutatingImportedGames else {
+            pgnImportStatus = .failed("Personal game storage is busy. Please try again in a moment.")
             return
         }
 
+        isMutatingImportedGames = true
+        defer { finishImportedGameMutation() }
         pgnImportStatus = .importing
         do {
             let outcome = try await Task.detached {
@@ -788,7 +817,13 @@ final class FluencyPrototypeModel {
     }
 
     func deleteImportedGame(_ game: TrainingCatalogGame) async {
-        guard game.isImported, let importedGameStore else { return }
+        guard game.isImported else { return }
+        guard let importedGameStore, !isPreparingProfile, !isMutatingImportedGames else {
+            importedGameDeletionFailureMessage = "Personal game storage is busy. Please try again in a moment."
+            return
+        }
+        isMutatingImportedGames = true
+        defer { finishImportedGameMutation() }
         do {
             try await Task.detached {
                 try importedGameStore.delete(identifier: game.id)
@@ -798,7 +833,27 @@ final class FluencyPrototypeModel {
                 selectedCatalogLibraryGameID = combinedTrainingCatalog?.games.first?.id
             }
         } catch {
-            liveSessionError = "The imported game could not be deleted. \(error.localizedDescription)"
+            importedGameRecords = importedGameStore.records
+            importedGameDeletionFailureMessage = "The deletion could not finish. \(error.localizedDescription)"
+        }
+    }
+
+    private func finishImportedGameMutation() {
+        isMutatingImportedGames = false
+        resumePendingProfileEnvironmentRefresh()
+    }
+
+    func resumePendingProfileEnvironmentRefresh() {
+        guard needsProfileEnvironmentRefresh,
+              journey == .browsing,
+              !isPreparingProfile,
+              !isResettingStatistics,
+              !isMutatingImportedGames
+        else { return }
+        needsProfileEnvironmentRefresh = false
+        Task { @MainActor [weak self] in
+            await self?.prepareProfileIfNeeded(forceRefresh: true)
+            await self?.refreshProfileFromICloudIfAvailable()
         }
     }
 
@@ -1213,17 +1268,27 @@ final class FluencyPrototypeModel {
     }
 
     func prepareProfileIfNeeded(forceRefresh: Bool = false) async {
-        guard !isUsingDesignFixtures,
+        guard !isUsingDesignFixtures, forceRefresh || profileStore == nil else { return }
+        // An identity change can arrive during a session or a library write.
+        // Defer it until the receiving store can take an up-to-date snapshot.
+        guard journey == .browsing,
               !isPreparingProfile,
-              journey == .browsing,
-              forceRefresh || profileStore == nil
-        else { return }
+              !isResettingStatistics,
+              !isMutatingImportedGames
+        else {
+            if forceRefresh { needsProfileEnvironmentRefresh = true }
+            return
+        }
 
+        needsProfileEnvironmentRefresh = false
         isPreparingProfile = true
         if profileStore == nil {
             profileGateState = .resolving
         }
-        defer { isPreparingProfile = false }
+        defer {
+            isPreparingProfile = false
+            resumePendingProfileEnvironmentRefresh()
+        }
 
         do {
             let environment = try await FluencyProfileRuntimeEnvironment.resolve(
@@ -1267,13 +1332,14 @@ final class FluencyPrototypeModel {
             liveSessionError = nil
             profileGateState = store.wasCreated && !isFunctionalTest ? .welcome : nil
 
-            let continuityImportedGames = importedGameRecords
+            let libraryContinuity = importedGameStore?.continuitySnapshot()
             do {
                 let importedStore = try await Task.detached {
                     try ImportedGameDocumentStore.open(
                         localDirectory: environment.localDirectory,
                         cloudAvailability: environment.cloudAvailability,
-                        continuityRecords: continuityImportedGames
+                        continuityRecords: libraryContinuity?.records ?? [],
+                        continuityDeletions: libraryContinuity?.deletions ?? []
                     )
                 }.value
                 importedGameStore = importedStore
@@ -1298,6 +1364,11 @@ final class FluencyPrototypeModel {
     /// later safe activation. Network or provider failures do not invalidate
     /// the downloaded copy; normal iCloud synchronization remains active.
     func refreshProfileFromICloudIfAvailable() async {
+        if profileStore?.placement == .local, isProfileWaitingForICloud, journey == .browsing,
+           !isPreparingProfile, !isResettingStatistics, !isMutatingImportedGames {
+            await prepareProfileIfNeeded(forceRefresh: true)
+            return
+        }
         guard !isUsingDesignFixtures,
               journey == .browsing,
               let profileStore,
@@ -1329,7 +1400,7 @@ final class FluencyPrototypeModel {
     }
 
     private func reloadImportedGames() {
-        guard let importedGameStore else { return }
+        guard let importedGameStore, !isMutatingImportedGames else { return }
         do {
             importedGameRecords = try importedGameStore.reload()
         } catch {
@@ -1355,6 +1426,10 @@ final class FluencyPrototypeModel {
             if profileGateState == .unavailable {
                 profileGateState = nil
             }
+        } catch FluencyProfileDocumentStoreError.historyGenerationChanged {
+            // iCloud has surfaced a copy from before a reset we already observed.
+            // Keep the last verified profile instead of showing the older history.
+            isProfileWaitingForICloud = true
         } catch {
             liveSessionError = "The Fluency Profile could not refresh from iCloud. \(error)"
             if journey == .browsing {
@@ -1373,12 +1448,16 @@ final class FluencyPrototypeModel {
         guard !isUsingDesignFixtures,
               let profileStore,
               journey == .browsing,
+              !isPreparingProfile,
               !isResettingStatistics
         else { return }
 
         isResettingStatistics = true
         resetStatisticsFailureMessage = nil
-        defer { isResettingStatistics = false }
+        defer {
+            isResettingStatistics = false
+            resumePendingProfileEnvironmentRefresh()
+        }
 
         let expectedIdentifier = activeProfile.identifier
         do {
@@ -1415,20 +1494,48 @@ final class FluencyPrototypeModel {
     }
 
     private func updatePersistedProfile(
+        expectedHistoryGeneration: UInt64? = nil,
         _ mutation: (inout FluencyProfile) throws -> Void
     ) throws {
-        var candidate = activeProfile
-        try mutation(&candidate)
-        if let profileStore {
-            try profileStore.save(candidate)
+        guard let profileStore else {
+            throw FluencyProfileDocumentStoreError.cloudTemporarilyUnavailable
         }
-        activeProfile = candidate
+        do {
+            activeProfile = try profileStore.update(expectedHistoryGeneration: expectedHistoryGeneration, mutation)
+        } catch FluencyProfileDocumentStoreError.currentProfileChanged {
+            // The store rejected the write before applying the mutation.
+            // Retry the intended change, never the stale whole-file snapshot.
+            activeProfile = try profileStore.update(expectedHistoryGeneration: expectedHistoryGeneration, mutation)
+        }
+    }
+
+    private func handleHistoryGenerationChange(during session: ActivePracticeProfileSession) {
+        guard let updated = profileStore?.profile,
+              updated.historyGeneration > session.historyGeneration
+        else {
+            liveSessionError = "The latest practice history isn’t available yet. Try again after iCloud syncs."
+            return
+        }
+
+        // Do not let an old in-flight exercise be retried into the new history.
+        finishSummary()
+        liveSelection = nil
+        completedPracticeSession = nil
+        isPausePresented = false
+        isGameInfoPresented = false
+        activeProfile = updated
+        rememberedPracticeState.configuration = updated.rememberedPracticeConfiguration
+        practiceStore.save(rememberedPracticeState)
+        applyDraftConfiguration(rememberedPracticeState.configuration)
+        liveSessionError = nil
+        isPracticeResetNoticePresented = true
     }
 
     private func startLivePractice(
         configuration requestedConfiguration: TrainingSessionConfiguration,
         requiredGameID: String? = nil
     ) {
+        guard !isResettingStatistics, !isPreparingProfile else { return }
         cancelAutomaticCorrectAdvance()
         liveSessionGeneration &+= 1
         guard let trainingCatalog = combinedTrainingCatalog else {
@@ -1448,6 +1555,7 @@ final class FluencyPrototypeModel {
         liveBoardFENOverride = nil
         liveMoveAccessibilityAnnouncement = nil
 
+        var foundEligibleGame = false
         do {
             currentSessionSeed = functionalGameID == nil
                 && functionalGameNumber == nil
@@ -1460,15 +1568,22 @@ final class FluencyPrototypeModel {
                 requiredGameID: requiredGameID
             )
             let input = try selection.sessionInput(configuration: requestedConfiguration)
+            foundEligibleGame = true
+            let startedAt = Date()
+            try updatePersistedProfile { profile in
+                profile.updateRememberedPracticeConfiguration(requestedConfiguration, at: startedAt)
+            }
             liveSelection = selection
             liveEngine = TrainingSessionEngine(input: input)
-            let startedAt = Date()
-            activeProfileSessionContext = FluencyProfileSessionContext(
-                gameIdentifier: selection.game.id,
-                checkpointIdentifier: selection.checkpoint.id,
-                selectedPhase: selection.checkpoint.phase,
-                configuration: requestedConfiguration,
-                startedAt: startedAt
+            activePracticeProfileSession = ActivePracticeProfileSession(
+                context: FluencyProfileSessionContext(
+                    gameIdentifier: selection.game.id,
+                    checkpointIdentifier: selection.checkpoint.id,
+                    selectedPhase: selection.checkpoint.phase,
+                    configuration: requestedConfiguration,
+                    startedAt: startedAt
+                ),
+                historyGeneration: activeProfile.historyGeneration
             )
             activeExerciseTiming = nil
             completedPracticeSession = nil
@@ -1481,12 +1596,6 @@ final class FluencyPrototypeModel {
                 configuration: requestedConfiguration,
                 lastSelectedGameID: selection.game.id
             )
-            try updatePersistedProfile { profile in
-                profile.updateRememberedPracticeConfiguration(
-                    requestedConfiguration,
-                    at: startedAt
-                )
-            }
             practiceStore.save(rememberedPracticeState)
             applyDraftConfiguration(requestedConfiguration)
 
@@ -1501,14 +1610,16 @@ final class FluencyPrototypeModel {
         } catch {
             liveEngine = nil
             liveSelection = nil
-            activeProfileSessionContext = nil
+            activePracticeProfileSession = nil
             activeExerciseTiming = nil
             journey = .browsing
             selectedDestination = .practice
             // The catalog is still healthy; this particular configuration has no
             // eligible game. Keep the form usable so the learner can adjust it.
             isPracticeUnavailable = false
-            liveSessionError = "No included game supports that practice setup. \(error)"
+            liveSessionError = foundEligibleGame
+                ? "The Fluency Profile could not start practice. \(error)"
+                : "No included game supports that practice setup. \(error)"
         }
     }
 
@@ -1877,6 +1988,8 @@ final class FluencyPrototypeModel {
         guard !isUsingDesignFixtures,
               profileStore != nil,
               journey == .browsing,
+              !isResettingStatistics,
+              !isPreparingProfile,
               configuration != rememberedPracticeState.configuration
         else { return }
 
@@ -1895,10 +2008,11 @@ final class FluencyPrototypeModel {
 
     @discardableResult
     private func recordLatestCompletedExerciseIfNeeded() -> Bool {
-        guard let context = activeProfileSessionContext,
+        guard let session = activePracticeProfileSession,
               let result = liveEngine?.results.last
         else { return false }
 
+        let context = session.context
         let identifier = FluencyExerciseRecord.identifier(
             sessionID: context.id,
             exerciseID: result.exercise.id
@@ -1925,11 +2039,15 @@ final class FluencyPrototypeModel {
             responseTimeSeconds: timing.elapsed(at: completedAt)
         )
         do {
-            try updatePersistedProfile { profile in
+            try updatePersistedProfile(expectedHistoryGeneration: session.historyGeneration) { profile in
+                guard !profile.exerciseRecords.contains(where: { $0.id == identifier }) else { return }
                 try profile.recordExercise(record, at: completedAt)
             }
             activeExerciseTiming = nil
             return true
+        } catch FluencyProfileDocumentStoreError.historyGenerationChanged {
+            handleHistoryGenerationChange(during: session)
+            return false
         } catch {
             liveSessionError = "The Fluency Profile could not save this exercise. You can retry without leaving the current screen. \(error)"
             return false
@@ -1940,7 +2058,7 @@ final class FluencyPrototypeModel {
         guard let engine = liveEngine,
               let completion = engine.completion,
               let gameID = liveSelection?.game.id,
-              let profileSessionContext = activeProfileSessionContext
+              let session = activePracticeProfileSession
         else {
             journey = .summary(endedEarly: endedEarly)
             return
@@ -1951,18 +2069,20 @@ final class FluencyPrototypeModel {
         }
         let completedAt = Date()
         do {
-            if !activeProfile.recentSessions.contains(where: { $0.id == profileSessionContext.id }) {
-                try updatePersistedProfile { profile in
-                    try profile.recordSession(
-                        FluencySessionRecord(
-                            context: profileSessionContext,
-                            completion: completion,
-                            completedAt: completedAt
-                        ),
-                        at: completedAt
-                    )
-                }
+            try updatePersistedProfile(expectedHistoryGeneration: session.historyGeneration) { profile in
+                guard !profile.recentSessions.contains(where: { $0.id == session.context.id }) else { return }
+                try profile.recordSession(
+                    FluencySessionRecord(
+                        context: session.context,
+                        completion: completion,
+                        completedAt: completedAt
+                    ),
+                    at: completedAt
+                )
             }
+        } catch FluencyProfileDocumentStoreError.historyGenerationChanged {
+            handleHistoryGenerationChange(during: session)
+            return
         } catch {
             liveSessionError = "The Fluency Profile could not save this session. \(error)"
             return
@@ -2002,7 +2122,7 @@ final class FluencyPrototypeModel {
         liveEngine = nil
         completedPracticeSession = nil
         liveSelection = nil
-        activeProfileSessionContext = nil
+        activePracticeProfileSession = nil
         activeExerciseTiming = nil
         liveChoiceSet = nil
         liveAnimatedMove = nil
