@@ -491,7 +491,7 @@ source snapshot if the working SwiftChessTools checkout has unrelated edits.
    [published deadline](https://developer.apple.com/news/?id=yxkh08us) was
    January 12, 2027. Refresh any paid-feature imagery after owner validation,
    using [the product copy reference](AppStoreProductPageCopy.md); the draft
-   text is already saved. No build was uploaded or submitted.
+   text is already saved.
 2. Coordinate the legacy purchase retirement with Apple before setting any
    removal date. [Apple's removal guidance](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/)
    calls for advance announcement and stopping in-app promotion at least 31
@@ -506,6 +506,27 @@ source snapshot if the working SwiftChessTools checkout has unrelated edits.
    without deleting the product record. Verify the product status and the free
    update on both platforms. Publish the updated website copy in step with
    public availability rather than promising free access early.
+
+### 1.3.0 Internal TestFlight Candidate
+
+On November 29, 2026, signed iOS/iPadOS and universal macOS archives and
+App Store distribution exports passed inspection for 1.3.0 (6) from app
+commit `a554c5d` and SwiftChessTools `7dae023`. Both exports use the
+production iCloud container, contain byte-for-byte the audited catalog and
+PGN pack, and contain neither StoreKit linkage nor Debug fixtures. Mac
+entitlements retain App Sandbox and read-only access to user-selected PGNs.
+All 43 focused catalog, SAN, and layout checks passed on the same frozen
+source. The unchanged exhaustive catalog audit was not rerun.
+
+App Store Connect processed both iOS/iPadOS and native macOS builds 6. Both
+builds' export-compliance answers were saved, and both were verified as
+Testing in Owner Preflight (one internal tester). The initial Mac upload
+failed at receipt with expired credentials; the same inspected archive
+uploaded successfully on one retry, without rebuilding or changing the
+build number. No build was submitted for App Review or added to an external
+group. The legacy purchase and public release settings were left unchanged.
+
+Local evidence is under ignored `.build/cnf-1.3.0-build6-archives/`.
 
 ## Repository And Remote Integrity
 
