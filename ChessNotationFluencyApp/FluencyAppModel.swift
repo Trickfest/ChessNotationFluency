@@ -253,7 +253,7 @@ final class FluencyAppModel {
     @ObservationIgnored private var profileStore: FluencyProfileDocumentStore?
     @ObservationIgnored private var importedGameStore: ImportedGameDocumentStore?
     @ObservationIgnored private var isFunctionalTest = false
-    @ObservationIgnored private var isPreparingProfile = false
+    private var isPreparingProfile = false
     @ObservationIgnored private var isMutatingImportedGames = false
     @ObservationIgnored private var needsProfileEnvironmentRefresh = false
     @ObservationIgnored private var isRefreshingProfileFromICloud = false
@@ -310,6 +310,10 @@ final class FluencyAppModel {
 
     var isLiveTrainingSession: Bool {
         !isUsingDesignFixtures && liveEngine != nil
+    }
+
+    var isPracticeStartBlockedByStorage: Bool {
+        isPreparingProfile || isResettingStatistics
     }
 
     var canResetStatistics: Bool {
@@ -1337,6 +1341,17 @@ final class FluencyAppModel {
 
             let libraryContinuity = importedGameStore?.continuitySnapshot()
             do {
+                #if DEBUG
+                // Exercise the window where Home is visible before the library is ready.
+                if isFunctionalTest,
+                   let delay = Self.argumentValue(
+                       after: "-functionalImportedLibraryOpenDelay",
+                       in: ProcessInfo.processInfo.arguments
+                   ).flatMap(Double.init),
+                   (0...10).contains(delay) {
+                    try await Task.sleep(for: .seconds(delay))
+                }
+                #endif
                 let importedStore = try await Task.detached {
                     try ImportedGameDocumentStore.open(
                         localDirectory: environment.localDirectory,
@@ -1538,7 +1553,7 @@ final class FluencyAppModel {
         configuration requestedConfiguration: TrainingSessionConfiguration,
         requiredGameID: String? = nil
     ) {
-        guard !isResettingStatistics, !isPreparingProfile else { return }
+        guard !isPracticeStartBlockedByStorage else { return }
         cancelAutomaticCorrectAdvance()
         liveSessionGeneration &+= 1
         guard let trainingCatalog = combinedTrainingCatalog else {

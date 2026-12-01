@@ -7,6 +7,8 @@ App Store availability.
 
 ### Fixed
 
+- Home shows Preparing Practice until startup storage is ready, so the first
+  enabled tap starts the session.
 - Saving practice no longer overwrites newer progress already available on the
   device or restores history from before a synchronized statistics reset.
 - Deleted imported games stay deleted when local and iCloud storage reconnect.

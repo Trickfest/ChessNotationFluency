@@ -182,9 +182,9 @@ struct PrimaryActionLabel: View {
 }
 
 extension View {
-    func fluencyProminentButtonStyle() -> some View {
+    func fluencyProminentButtonStyle(tint: Color = FluencyDesign.prominentActionTint) -> some View {
         buttonStyle(.borderedProminent)
-            .tint(FluencyDesign.prominentActionTint)
+            .tint(tint)
             .controlSize(.large)
             .frame(minHeight: 44)
     }

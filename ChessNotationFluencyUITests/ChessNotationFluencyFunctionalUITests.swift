@@ -972,6 +972,29 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    func testColdStartShowsPracticePreparingUntilStorageIsReady() {
+        let app = launchFunctionalApp(
+            additionalArguments: ["-functionalImportedLibraryOpenDelay", "6"]
+        )
+        defer { app.terminate() }
+
+        let startPractice = app.buttons["quick-practice"]
+        XCTAssertTrue(startPractice.waitForExistence(timeout: 3))
+        XCTAssertEqual(startPractice.label, "Preparing Practice…")
+        XCTAssertFalse(startPractice.isEnabled, "Practice should not look ready while storage is opening")
+
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true AND label == %@", "Start Practice"),
+            object: startPractice
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed)
+
+        startPractice.tap()
+        assertLivePhase("awaitingSAN", in: app)
+        assertLiveTrainingFoundation(in: app)
+    }
+
+    @MainActor
     func testQuickPracticeKeypadCorrectionAndThreeMoveSummary() {
         #if os(iOS)
         XCUIDevice.shared.orientation = .portrait

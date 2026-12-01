@@ -183,7 +183,9 @@ Permanent placement:
 - Settings access in the compact-platform toolbar
 
 Start Practice starts a fresh Training session immediately when remembered settings and the
-active profile are valid. Profile recovery, not a configuration sheet, handles
+active profile and its storage are ready. While storage finishes preparing, Home
+labels the disabled action `Preparing Practice…` and enables it when ready.
+Profile recovery, not a configuration sheet, handles
 invalid prerequisites. Each valid choice made in Practice immediately updates
 and persists the remembered Home setup; Start Practice starts that setup but is
 not a Save button. `Practice Again` reuses the same setup and chooses a

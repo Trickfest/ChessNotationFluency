@@ -5,6 +5,15 @@ struct HomeView: View {
     @Bindable var model: FluencyAppModel
     private let buildIdentity = ApplicationBuildIdentity.current
 
+    private var startPracticeTint: Color {
+        #if os(macOS)
+        if model.isPracticeStartBlockedByStorage {
+            return .gray
+        }
+        #endif
+        return FluencyDesign.prominentActionTint
+    }
+
     private var liveRhythmMetrics: [FluencyMetricValue] {
         let statistics = model.activeProfile.statistics
         let firstTry = statistics.completedExerciseCount > 0
@@ -59,13 +68,14 @@ struct HomeView: View {
                     model.startRememberedPractice()
                 } label: {
                     PrimaryActionLabel(
-                        "Start Practice",
+                        model.isPracticeStartBlockedByStorage ? "Preparing Practice…" : "Start Practice",
                         subtitle: model.rememberedPracticeSummary,
                         symbol: "play.fill"
                     )
                 }
-                .fluencyProminentButtonStyle()
+                .fluencyProminentButtonStyle(tint: startPracticeTint)
                 .controlSize(.large)
+                .disabled(model.isPracticeStartBlockedByStorage)
                 .accessibilityIdentifier("quick-practice")
 
                 Button {
