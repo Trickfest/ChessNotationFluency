@@ -15,7 +15,12 @@ App Store availability.
   planned totals. Watching the final move does not count as an answer, and an
   accepted final answer still completes the session if you exit during feedback.
 
-## 1.3.0 (release candidate)
+## 1.3.0
+
+Released on the App Store for iPhone, iPad, and Mac. In post-release checks
+reported December 1, 2026, the owner confirmed that practice worked, progress
+synced across all three devices through iCloud, and all 5,000 games were
+available without a paywall on each device.
 
 ### Changed
 
