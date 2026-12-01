@@ -35,7 +35,7 @@ struct BrowsingShellView: View {
         }
         .sheet(isPresented: $model.isMobileSettingsPresented) {
             NavigationStack {
-                PrototypeSettingsView(model: model)
+                FluencySettingsView(model: model)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Done") {
@@ -80,14 +80,14 @@ struct BrowsingShellView: View {
             .tag(FluencyDestination.practice)
 
             NavigationStack {
-                ProgressPreviewView(model: model)
+                PracticeProgressView(model: model)
                     .compactRootToolbar(model: model)
             }
             .tabItem { Label("Progress", systemImage: FluencyDestination.progress.symbol) }
             .tag(FluencyDestination.progress)
 
             NavigationStack {
-                LibraryPreviewView(model: model)
+                GameLibraryView(model: model)
                     .compactRootToolbar(model: model, showsImport: true)
             }
             .tabItem { Label("Library", systemImage: FluencyDestination.library.symbol) }
@@ -145,11 +145,11 @@ struct BrowsingShellView: View {
         case .practice:
             PracticeConfigurationView(model: model)
         case .progress:
-            ProgressPreviewView(model: model)
+            PracticeProgressView(model: model)
         case .library:
-            LibraryPreviewView(model: model)
+            GameLibraryView(model: model)
         case .settings:
-            PrototypeSettingsView(model: model)
+            FluencySettingsView(model: model)
         }
     }
 }

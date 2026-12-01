@@ -152,7 +152,7 @@ struct TrainingPrototypeView: View {
                 .interactiveDismissDisabled()
         }
         .sheet(isPresented: $model.isGameInfoPresented) {
-            GameInfoPreviewView(catalogGame: model.activeCatalogGame)
+            GameInfoView(catalogGame: model.activeCatalogGame)
         }
         #if os(iOS)
         .fullScreenCover(isPresented: $isPagedAnswerPresented) {
