@@ -8,7 +8,7 @@ import SwiftUI
 /// panes reflow full-size keys or put special-move shortcuts in a native menu;
 /// the selected layout stays fixed across the exercise's presentation phases.
 struct FixedSANResponseKeypad: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 

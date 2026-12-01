@@ -7,7 +7,7 @@ import SwiftUI
 /// replay, opponent presentation, and completion replace content inside the
 /// reserved slots instead of inserting rows that would resize the board.
 struct FixedTrainingResponsePanel: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     let presentation: TrainingPresentation
     /// Content currently shown. Mixed practice changes this per exercise.
     let kind: TrainingResponseDeckKind
@@ -838,7 +838,7 @@ struct FixedTrainingResponsePanel: View {
 }
 
 private struct FixedMultipleChoiceDeck: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     let choices: [String]
     let isDisabled: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

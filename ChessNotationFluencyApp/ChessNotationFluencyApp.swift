@@ -6,13 +6,13 @@ import AppKit
 
 @main
 struct ChessNotationFluencyApp: App {
-    @State private var prototype = FluencyPrototypeModel()
+    @State private var appModel = FluencyAppModel()
     @AppStorage(AppDisplayPreferenceKeys.appearance) private var appearance: AppAppearance = .system
 
     private var effectiveColorScheme: ColorScheme? {
         #if DEBUG
-        if prototype.isUsingDesignFixtures,
-           let designOverride = prototype.designColorScheme.preferredColorScheme {
+        if appModel.isUsingDesignFixtures,
+           let designOverride = appModel.designColorScheme.preferredColorScheme {
             return designOverride
         }
         #endif
@@ -22,16 +22,16 @@ struct ChessNotationFluencyApp: App {
     var body: some Scene {
         #if os(macOS)
         Window("Chess Notation Fluency", id: "main") {
-            AppFoundationView(model: prototype, preferredColorScheme: effectiveColorScheme)
+            AppFoundationView(model: appModel, preferredColorScheme: effectiveColorScheme)
                 .preferredColorScheme(effectiveColorScheme)
         }
         .defaultSize(width: 1180, height: 780)
         .commands {
-            ChessNotationFluencyCommands(model: prototype)
+            ChessNotationFluencyCommands(model: appModel)
         }
         #else
         WindowGroup {
-            AppFoundationView(model: prototype, preferredColorScheme: effectiveColorScheme)
+            AppFoundationView(model: appModel, preferredColorScheme: effectiveColorScheme)
                 .preferredColorScheme(effectiveColorScheme)
         }
         #endif
@@ -40,7 +40,7 @@ struct ChessNotationFluencyApp: App {
 
 #if os(macOS)
 private struct ChessNotationFluencyCommands: Commands {
-    let model: FluencyPrototypeModel
+    let model: FluencyAppModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {

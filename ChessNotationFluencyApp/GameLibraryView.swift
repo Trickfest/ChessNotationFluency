@@ -2,7 +2,7 @@ import ChessNotationFluencyCore
 import SwiftUI
 
 struct GameLibraryView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
     @State private var practiceCustomizationGame: TrainingCatalogGame?

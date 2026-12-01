@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AppFoundationView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     let preferredColorScheme: ColorScheme?
     @Environment(\.scenePhase) private var scenePhase
 
@@ -10,7 +10,7 @@ struct AppFoundationView: View {
             if let profileGateState = model.profileGateState {
                 switch profileGateState {
                 case .welcome:
-                    PrototypeOnboardingView(model: model)
+                    ProfileOnboardingView(model: model)
                 case .resolving:
                     ProfileResolvingView(model: model)
                 case .unavailable:

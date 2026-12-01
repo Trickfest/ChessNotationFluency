@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct PrototypeOnboardingView: View {
-    @Bindable var model: FluencyPrototypeModel
+struct ProfileOnboardingView: View {
+    @Bindable var model: FluencyAppModel
 
     var body: some View {
         NavigationStack {

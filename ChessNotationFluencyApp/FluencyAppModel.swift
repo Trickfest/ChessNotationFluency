@@ -33,7 +33,7 @@ enum FluencyDestination: String, CaseIterable, Identifiable {
     }
 }
 
-enum PrototypeJourney: Equatable {
+enum PracticeJourney: Equatable {
     case browsing
     case training
     case summary(endedEarly: Bool)
@@ -167,10 +167,10 @@ private struct LiveExerciseTiming {
 
 @MainActor
 @Observable
-final class FluencyPrototypeModel {
+final class FluencyAppModel {
     var profileGateState: ProfileGateState?
     var selectedDestination: FluencyDestination = .home
-    var journey: PrototypeJourney = .browsing
+    var journey: PracticeJourney = .browsing
     var isPausePresented = false
     var isGameInfoPresented = false
     var isImportPGNPresented = false
@@ -586,7 +586,10 @@ final class FluencyPrototypeModel {
             return
         }
         startLivePractice(
-            configuration: normalizedConfiguration(for: game, preferred: coreConfiguration),
+            configuration: PracticeSelectionPolicy.normalizedConfiguration(
+                for: game,
+                preferred: coreConfiguration
+            ),
             requiredGameID: game.id
         )
     }
@@ -606,7 +609,7 @@ final class FluencyPrototypeModel {
             startFixturePractice()
         } else {
             startLivePractice(
-                configuration: normalizedConfiguration(
+                configuration: PracticeSelectionPolicy.normalizedConfiguration(
                     for: game,
                     preferred: rememberedPracticeState.configuration
                 ),
@@ -1246,7 +1249,7 @@ final class FluencyPrototypeModel {
             isPracticeUnavailable = false
 
             if let forcedCheckpointID = functionalCheckpointID,
-               let game = functionalGame(in: catalog),
+               let game = functionalGameReference?.resolve(in: catalog),
                let checkpoint = game.checkpoints.first(where: { $0.id == forcedCheckpointID }) {
                 perspective = checkpoint.perspective == .white ? .white : .black
                 phase = practicePhase(checkpoint.phase)
@@ -1562,10 +1565,13 @@ final class FluencyPrototypeModel {
                 && functionalCheckpointID == nil
                 ? UInt64.random(in: UInt64.min...UInt64.max)
                 : 0x434E_4601
-            let selection = try selectedCatalogEntry(
+            let selection = try PracticeSelectionPolicy.select(
                 from: trainingCatalog,
                 configuration: requestedConfiguration,
-                requiredGameID: requiredGameID
+                requiredGameID: requiredGameID,
+                preferredCheckpoint: functionalCheckpointPreference,
+                excludingImmediateRepeat: rememberedPracticeState.lastSelectedGameID,
+                seed: currentSessionSeed
             )
             let input = try selection.sessionInput(configuration: requestedConfiguration)
             foundEligibleGame = true
@@ -1623,104 +1629,20 @@ final class FluencyPrototypeModel {
         }
     }
 
-    private func normalizedConfiguration(
-        for game: TrainingCatalogGame,
-        preferred: TrainingSessionConfiguration
-    ) -> TrainingSessionConfiguration {
-        let perspectives = [preferred.perspective] + TrainingPerspective.allCases.filter {
-            $0 != preferred.perspective
-        }
-        var candidates = [TrainingSessionConfiguration]()
-        func append(_ configuration: TrainingSessionConfiguration) {
-            if !candidates.contains(configuration) { candidates.append(configuration) }
-        }
-
-        for perspective in perspectives {
-            append(TrainingSessionConfiguration(
-                mode: preferred.mode,
-                perspective: perspective,
-                answerMethod: preferred.answerMethod,
-                phase: preferred.phase,
-                length: preferred.length
-            ))
-            append(TrainingSessionConfiguration(
-                mode: preferred.mode,
-                perspective: perspective,
-                answerMethod: preferred.answerMethod,
-                phase: .any,
-                length: preferred.length
-            ))
-            append(TrainingSessionConfiguration(
-                mode: preferred.mode,
-                perspective: perspective,
-                answerMethod: preferred.answerMethod,
-                phase: .any,
-                length: .rounds(.three)
-            ))
-            append(TrainingSessionConfiguration(
-                mode: preferred.mode,
-                perspective: perspective,
-                answerMethod: preferred.answerMethod,
-                phase: .any,
-                length: .fullGame
-            ))
-        }
-
-        let scoped = TrainingCatalog(schemaVersion: 1, games: [game])
-        let selector = TrainingCatalogSelector()
-        return candidates.first {
-            !selector.eligibleSelections(in: scoped, configuration: $0).isEmpty
-        } ?? preferred
-    }
-
-    private func selectedCatalogEntry(
-        from catalog: TrainingCatalog,
-        configuration: TrainingSessionConfiguration,
-        requiredGameID: String?
-    ) throws -> TrainingCatalogSelection {
-        if let requiredGameID {
-            guard let requiredGame = catalog.games.first(where: { $0.id == requiredGameID }) else {
-                throw TrainingCatalogError.noEligibleCheckpoint
-            }
-            let scopedCatalog = TrainingCatalog(
-                schemaVersion: catalog.schemaVersion,
-                sourceArchiveURL: catalog.sourceArchiveURL,
-                minimumRating: catalog.minimumRating,
-                games: [requiredGame]
-            )
-            return try TrainingCatalogSelector().select(
-                from: scopedCatalog,
-                configuration: configuration,
-                seed: currentSessionSeed
-            )
-        }
-
-        if let checkpointID = functionalCheckpointID,
-           let game = functionalGame(in: catalog),
-           let checkpoint = game.checkpoints.first(where: {
-               $0.id == checkpointID
-                    && $0.perspective == configuration.perspective
-                    && (configuration.length.isFullGame
-                        || $0.supportedMoveCounts.contains(configuration.moveCount))
-                    && (configuration.phase == .any || $0.phase == configuration.phase)
-           }) {
-            return TrainingCatalogSelection(game: game, checkpoint: checkpoint)
-        }
-
-        return try TrainingCatalogSelector().select(
-            from: catalog,
-            configuration: configuration,
-            excludingImmediateRepeat: rememberedPracticeState.lastSelectedGameID,
-            seed: currentSessionSeed
+    private var functionalCheckpointPreference: PracticeSelectionPolicy.PreferredCheckpoint? {
+        guard let functionalGameReference, let functionalCheckpointID else { return nil }
+        return PracticeSelectionPolicy.PreferredCheckpoint(
+            game: functionalGameReference,
+            checkpointID: functionalCheckpointID
         )
     }
 
-    private func functionalGame(in catalog: TrainingCatalog) -> TrainingCatalogGame? {
+    private var functionalGameReference: PracticeSelectionPolicy.GameReference? {
         if let functionalGameID {
-            return catalog.games.first(where: { $0.id == functionalGameID })
+            return .id(functionalGameID)
         }
         if let functionalGameNumber {
-            return catalog.games.first(where: { $0.gameNumber == functionalGameNumber })
+            return .number(functionalGameNumber)
         }
         return nil
     }

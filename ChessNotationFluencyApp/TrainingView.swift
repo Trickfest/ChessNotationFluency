@@ -8,7 +8,7 @@ import UIKit
 #endif
 
 struct TrainingView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     @AppStorage(AppDisplayPreferenceKeys.boardCoordinates) private var coordinateDisplay: BoardCoordinateDisplay = .outside
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -20,7 +20,7 @@ struct TrainingView: View {
 
     @State private var boardModel: ChessBoardModel
 
-    init(model: FluencyPrototypeModel) {
+    init(model: FluencyAppModel) {
         self.model = model
 
         let savedCoordinates = UserDefaults.standard.string(
@@ -656,7 +656,7 @@ private struct TrainingBoardAccessibilityModifier: ViewModifier {
 }
 
 private struct PausePracticeView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
 
     var body: some View {
         ScrollView {

@@ -2,7 +2,7 @@ import ChessNotationFluencyCore
 import SwiftUI
 
 struct HomeView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     private let buildIdentity = ApplicationBuildIdentity.current
 
     private var liveRhythmMetrics: [FluencyMetricValue] {
@@ -149,12 +149,12 @@ struct HomeView: View {
 }
 
 struct PracticeConfigurationView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     let fixedCatalogGame: TrainingCatalogGame?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(
-        model: FluencyPrototypeModel,
+        model: FluencyAppModel,
         fixedCatalogGame: TrainingCatalogGame? = nil
     ) {
         self.model = model

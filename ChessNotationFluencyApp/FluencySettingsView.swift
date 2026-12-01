@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct FluencySettingsView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage(AppDisplayPreferenceKeys.appearance) private var appearance: AppAppearance = .system
     @AppStorage(AppDisplayPreferenceKeys.boardCoordinates) private var coordinateDisplay: BoardCoordinateDisplay = .outside
@@ -168,7 +168,7 @@ struct FluencySettingsView: View {
 }
 
 private struct ResetStatisticsConfirmationModifier: ViewModifier {
-    let model: FluencyPrototypeModel
+    let model: FluencyAppModel
     @Binding var isPresented: Bool
 
     private var title: String {

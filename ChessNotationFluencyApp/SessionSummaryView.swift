@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SessionSummaryView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     let endedEarly: Bool
     @AccessibilityFocusState private var isSummaryTitleFocused: Bool
 

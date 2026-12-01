@@ -1,7 +1,7 @@
 import ChessCore
 import ChessNotationFluencyCore
 
-extension FluencyPrototypeModel {
+extension FluencyAppModel {
     var liveTrainingPresentation: TrainingPresentation? {
         guard let engine = liveEngine else { return nil }
 

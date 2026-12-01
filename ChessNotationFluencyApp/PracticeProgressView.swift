@@ -2,7 +2,7 @@ import ChessNotationFluencyCore
 import SwiftUI
 
 struct PracticeProgressView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let fixtureMetrics = [

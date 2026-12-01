@@ -2,7 +2,7 @@ import SwiftUI
 
 #if DEBUG
 struct DesignStateBrowserView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
 
@@ -125,7 +125,7 @@ struct DesignStateBrowserView: View {
 #endif
 
 private struct DesignPreviewEnvironmentModifier: ViewModifier {
-    let model: FluencyPrototypeModel
+    let model: FluencyAppModel
 
     func body(content: Content) -> some View {
         content
@@ -170,7 +170,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    func designPreviewEnvironment(model: FluencyPrototypeModel) -> some View {
+    func designPreviewEnvironment(model: FluencyAppModel) -> some View {
         modifier(DesignPreviewEnvironmentModifier(model: model))
     }
 }

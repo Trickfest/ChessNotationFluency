@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ProfileResolvingView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
 
     var body: some View {
         NavigationStack {
@@ -58,7 +58,7 @@ struct ProfileResolvingView: View {
 }
 
 struct ProfileUnavailableView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
 
     var body: some View {
         NavigationStack {

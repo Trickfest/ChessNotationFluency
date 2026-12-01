@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct BrowsingShellView: View {
-    @Bindable var model: FluencyPrototypeModel
+    @Bindable var model: FluencyAppModel
     let preferredColorScheme: ColorScheme?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
@@ -164,7 +164,7 @@ private extension View {
         #endif
     }
 
-    func compactRootToolbar(model: FluencyPrototypeModel, showsImport: Bool = false) -> some View {
+    func compactRootToolbar(model: FluencyAppModel, showsImport: Bool = false) -> some View {
         toolbar {
             ToolbarItem(placement: .navigation) {
                 FixtureBadge(action: model.showDesignBrowser)
