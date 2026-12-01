@@ -21,7 +21,7 @@ struct AppFoundationView: View {
                 case .browsing:
                     BrowsingShellView(model: model, preferredColorScheme: preferredColorScheme)
                 case .training:
-                    TrainingPrototypeView(model: model)
+                    TrainingView(model: model)
                 case let .summary(endedEarly):
                     SessionSummaryView(model: model, endedEarly: endedEarly)
                 }

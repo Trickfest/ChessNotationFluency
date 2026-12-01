@@ -2,7 +2,7 @@ import ChessCore
 import ChessNotationFluencyCore
 
 extension FluencyPrototypeModel {
-    var liveTrainingFixture: TrainingDesignFixture? {
+    var liveTrainingPresentation: TrainingPresentation? {
         guard let engine = liveEngine else { return nil }
 
         let livePerspective: PracticePerspective = engine.configuration.perspective == .white
@@ -16,8 +16,7 @@ extension FluencyPrototypeModel {
         let currentDirection = currentExercise?.direction ?? engine.currentDirection ?? .boardToSAN
         let feedbackPresentation = liveFeedbackPresentation(engine.feedback)
 
-        return TrainingDesignFixture(
-            state: fixtureState(for: engine),
+        return TrainingPresentation(
             fen: liveBoardFENOverride ?? FENSerializer().fen(from: engine.position),
             navigationTitle: currentDirection == .boardToSAN
                 ? "Watch & Write"
@@ -99,32 +98,6 @@ extension FluencyPrototypeModel {
                 "Your move is playing",
                 "Watch the source-game move, then write its canonical SAN."
             )
-        }
-    }
-
-    private func fixtureState(for engine: TrainingSessionEngine) -> TrainingDesignState {
-        switch engine.phase {
-        case .orienting: .orientation
-        case .presentingLearnerMove, .replayingOpponent: .opponentMoving
-        case .awaitingSAN:
-            engine.currentExercise?.answerMethod == .multipleChoice
-                ? .choiceWhiteEndgame
-                : .keypadWhiteMiddlegame
-        case .awaitingBoardMove:
-            engine.configuration.perspective == .white
-                ? .sanBoardWhiteOpening
-                : .sanBoardBlackEndgame
-        case .showingCorrection:
-            switch engine.feedback {
-            case .sanCorrection:
-                engine.currentExercise?.answerMethod == .multipleChoice ? .incorrect : .correction
-            case .wrongBoardMove: .wrongMove
-            case .illegalBoardMove: .illegalMove
-            case .correct, .answerRevealed, .none: .correction
-            }
-        case .completedExercise: .correct
-        case .paused: .opponentMoving
-        case .completed: .exerciseComplete
         }
     }
 

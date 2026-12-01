@@ -7,7 +7,7 @@ import SwiftUI
 import UIKit
 #endif
 
-struct TrainingPrototypeView: View {
+struct TrainingView: View {
     @Bindable var model: FluencyPrototypeModel
     @AppStorage(AppDisplayPreferenceKeys.boardCoordinates) private var coordinateDisplay: BoardCoordinateDisplay = .outside
     @Environment(\.colorScheme) private var colorScheme
@@ -28,14 +28,14 @@ struct TrainingPrototypeView: View {
         )
         let coordinates = savedCoordinates.flatMap(BoardCoordinateDisplay.init(rawValue:))
             ?? .outside
-        let initialFixture = model.liveTrainingFixture ?? TrainingDesignFixture.fixture(
+        let initialPresentation = model.liveTrainingPresentation ?? TrainingDesignFixtures.presentation(
             for: model.trainingState,
             feedbackContext: model.trainingFeedbackContext,
             boardAttemptContext: model.trainingBoardAttemptContext
         )
         _boardModel = State(initialValue: ChessBoardModel(
-            fen: initialFixture.fen,
-            perspective: initialFixture.perspective == .white ? .white : .black,
+            fen: initialPresentation.fen,
+            perspective: initialPresentation.perspective == .white ? .white : .black,
             boardTheme: .blueStudy,
             pieceSet: .sashiteMerida,
             coordinateLabelPlacement: coordinates.placement,
@@ -47,8 +47,8 @@ struct TrainingPrototypeView: View {
         ))
     }
 
-    private var fixture: TrainingDesignFixture {
-        model.liveTrainingFixture ?? TrainingDesignFixture.fixture(
+    private var presentation: TrainingPresentation {
+        model.liveTrainingPresentation ?? TrainingDesignFixtures.presentation(
             for: model.trainingState,
             feedbackContext: model.trainingFeedbackContext,
             boardAttemptContext: model.trainingBoardAttemptContext
@@ -141,7 +141,7 @@ struct TrainingPrototypeView: View {
                     .accessibilityIdentifier("training-fixed-stage")
                     .allowsHitTesting(false)
             }
-            .navigationTitle(fixture.navigationTitle)
+            .navigationTitle(presentation.navigationTitle)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -192,7 +192,7 @@ struct TrainingPrototypeView: View {
                     .position(x: regions.board.midX, y: regions.board.midY)
 
                 FixedTrainingResponsePanel(
-                    model: model, fixture: fixture, kind: responseContentKind,
+                    model: model, presentation: presentation, kind: responseContentKind,
                     reservedKind: responseDeckKind, usesVoiceOver: effectivelyUsesVoiceOver,
                     isSANFieldFocused: $isSANFieldFocused,
                     keypadLayout: layout.keypadLayout
@@ -272,9 +272,9 @@ struct TrainingPrototypeView: View {
 
         ToolbarItem(placement: .principal) {
             let title = model.liveProgressTitle
-                ?? "Move \(fixture.exerciseNumber) of \(fixture.exerciseCount)"
+                ?? "Move \(presentation.exerciseNumber) of \(presentation.exerciseCount)"
             let subtitle = model.liveProgressSubtitle
-                ?? "\(fixture.phase.rawValue) · \(fixture.perspective.rawValue)"
+                ?? "\(presentation.phase.rawValue) · \(presentation.perspective.rawValue)"
 
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
@@ -314,7 +314,7 @@ struct TrainingPrototypeView: View {
             trainingBoardRegion(layout: layout, boardSide: layout.boardSide)
             FixedTrainingResponsePanel(
                 model: model,
-                fixture: fixture,
+                presentation: presentation,
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
@@ -332,7 +332,7 @@ struct TrainingPrototypeView: View {
             trainingBoardRegion(layout: layout, boardSide: layout.boardSide)
             FixedTrainingResponsePanel(
                 model: model,
-                fixture: fixture,
+                presentation: presentation,
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
@@ -352,7 +352,7 @@ struct TrainingPrototypeView: View {
             trainingBoardRegion(layout: layout, boardSide: layout.boardSide)
             FixedTrainingResponsePanel(
                 model: model,
-                fixture: fixture,
+                presentation: presentation,
                 kind: responseContentKind,
                 reservedKind: responseDeckKind,
                 usesVoiceOver: effectivelyUsesVoiceOver,
@@ -397,7 +397,7 @@ struct TrainingPrototypeView: View {
                     trainingBoardRegion(layout: layout, boardSide: boardSide)
                     FixedTrainingResponsePanel(
                         model: model,
-                        fixture: fixture,
+                        presentation: presentation,
                         kind: responseContentKind,
                         reservedKind: .boardMove,
                         usesVoiceOver: effectivelyUsesVoiceOver,
@@ -499,7 +499,7 @@ struct TrainingPrototypeView: View {
     private func pagedResponsePanel(width: CGFloat) -> some View {
         FixedTrainingResponsePanel(
             model: model,
-            fixture: fixture,
+            presentation: presentation,
             kind: responseContentKind,
             reservedKind: responseDeckKind,
             usesVoiceOver: effectivelyUsesVoiceOver,
@@ -521,7 +521,7 @@ struct TrainingPrototypeView: View {
     ) -> some View {
         VStack(spacing: layout.boardStripSpacing) {
             trainingBoard(side: boardSide)
-            TrainingMoveStrip(rows: fixture.scoresheetRows)
+            TrainingMoveStrip(rows: presentation.scoresheetRows)
                 .frame(width: boardSide, height: layout.moveStripHeight)
         }
         .frame(width: boardSide)
@@ -536,21 +536,21 @@ struct TrainingPrototypeView: View {
             .modifier(
                 TrainingBoardAccessibilityModifier(
                     isBoardInput: isBoardInput,
-                    summary: fixture.boardAccessibilityLabel
+                    summary: presentation.boardAccessibilityLabel
                 )
             )
     }
 
     private func configureBoard() {
-        let currentFixture = fixture
+        let currentPresentation = presentation
         let animatedMove = model.isLiveTrainingSession
             ? model.consumeLiveAnimatedMove()
             : nil
         _ = boardModel.setFEN(
-            currentFixture.fen,
+            currentPresentation.fen,
             animatedMove: animatedMove
         )
-        boardModel.perspective = currentFixture.perspective == .white ? .white : .black
+        boardModel.perspective = currentPresentation.perspective == .white ? .white : .black
         boardModel.interactionMode = isBoardInput ? .reportsIllegalAttempts : .readOnly
         boardModel.isWaiting = model.isLiveTrainingSession
             ? model.isLiveAutomaticPresentation

@@ -8,7 +8,7 @@ import SwiftUI
 /// reserved slots instead of inserting rows that would resize the board.
 struct FixedTrainingResponsePanel: View {
     @Bindable var model: FluencyPrototypeModel
-    let fixture: TrainingDesignFixture
+    let presentation: TrainingPresentation
     /// Content currently shown. Mixed practice changes this per exercise.
     let kind: TrainingResponseDeckKind
     /// Largest deck reserved for the full session so the stage never jumps.
@@ -224,7 +224,7 @@ struct FixedTrainingResponsePanel: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(
                     SANAccessibility.text(
-                        markingSANIn: fixture.promptAccessibilityLabel
+                        markingSANIn: presentation.promptAccessibilityLabel
                     )
                 )
                 .accessibilityIdentifier("training-prompt")
@@ -472,7 +472,7 @@ struct FixedTrainingResponsePanel: View {
         } else {
             FixedMultipleChoiceDeck(
                 model: model,
-                choices: fixture.choices,
+                choices: presentation.choices,
                 isDisabled: !isChoiceInputEnabled
             )
         }
@@ -593,7 +593,7 @@ struct FixedTrainingResponsePanel: View {
         if model.isLiveTrainingSession {
             return model.liveEngine?.currentExercise?.id
         }
-        return "fixture:\(model.trainingState):\(fixture.exerciseNumber):\(fixture.activeSAN ?? fixture.prompt)"
+        return "fixture:\(model.trainingState):\(presentation.exerciseNumber):\(presentation.activeSAN ?? presentation.prompt)"
     }
 
     private var isResolvedExercise: Bool {
@@ -620,15 +620,15 @@ struct FixedTrainingResponsePanel: View {
            model.isLiveAutomaticPresentation {
             return automaticStatusTitle
         }
-        return fixture.activeSAN ?? fixture.prompt
+        return presentation.activeSAN ?? presentation.prompt
     }
 
     private var boardPromptAccessibilityLabel: Text {
-        guard let san = fixture.activeSAN,
+        guard let san = presentation.activeSAN,
               model.isLiveBoardInputEnabled || isFixtureBoardInput
         else {
             return SANAccessibility.text(
-                markingSANIn: fixture.promptAccessibilityLabel
+                markingSANIn: presentation.promptAccessibilityLabel
             )
         }
         return SANAccessibility.phrase(prefix: "Play the notation ", san: san)
@@ -643,7 +643,7 @@ struct FixedTrainingResponsePanel: View {
     }
 
     private var automaticStatusTitle: String {
-        model.isLiveTrainingSession ? model.liveAutomaticStatus.title : fixture.directionLabel
+        model.isLiveTrainingSession ? model.liveAutomaticStatus.title : presentation.directionLabel
     }
 
     private var isAutomaticPresentation: Bool {
@@ -653,7 +653,7 @@ struct FixedTrainingResponsePanel: View {
     }
 
     private var answerBorderColor: Color {
-        if fixture.feedbackKind == .correction || fixture.feedbackKind == .incorrect {
+        if presentation.feedbackKind == .correction || presentation.feedbackKind == .incorrect {
             return .orange
         }
         return Color.secondary.opacity(0.45)
@@ -664,8 +664,8 @@ struct FixedTrainingResponsePanel: View {
     }
 
     private var compactResultPresentation: CompactTrainingResult? {
-        if !model.isLiveTrainingSession, fixture.feedbackKind == .complete {
-            let title = fixture.feedbackTitle ?? "Practice complete"
+        if !model.isLiveTrainingSession, presentation.feedbackKind == .complete {
+            let title = presentation.feedbackTitle ?? "Practice complete"
             return CompactTrainingResult(
                 title: title,
                 symbol: "checkmark.seal.fill",
@@ -697,10 +697,10 @@ struct FixedTrainingResponsePanel: View {
             )
         }
 
-        guard let title = fixture.feedbackTitle else { return nil }
-        let detail = fixture.feedbackMessage.map { " — \($0)" } ?? ""
-        let isError = fixture.feedbackKind == .illegalMove
-        let isSuccess = fixture.feedbackKind == .success || fixture.feedbackKind == .complete
+        guard let title = presentation.feedbackTitle else { return nil }
+        let detail = presentation.feedbackMessage.map { " — \($0)" } ?? ""
+        let isError = presentation.feedbackKind == .illegalMove
+        let isSuccess = presentation.feedbackKind == .success || presentation.feedbackKind == .complete
         return CompactTrainingResult(
             title: title + detail,
             symbol: isError
@@ -714,7 +714,7 @@ struct FixedTrainingResponsePanel: View {
     }
 
     private var compactResultAccessibilityIdentifier: String {
-        !model.isLiveTrainingSession && fixture.feedbackKind == .complete
+        !model.isLiveTrainingSession && presentation.feedbackKind == .complete
             ? "training-status"
             : "training-feedback"
     }
