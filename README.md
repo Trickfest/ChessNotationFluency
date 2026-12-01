@@ -68,10 +68,13 @@ checks, and the full local gate (`Scripts/validate.sh`).
 
 ## Project Structure
 
-- `ChessNotationFluency`: universal SwiftUI app target.
+- `ChessNotationFluencyApp`: universal SwiftUI app. Screen files are named for
+  their feature; `FluencyAppModel.swift` coordinates navigation and practice.
 - `ChessNotationFluencyCore`: UI-independent app-owned framework linked to
   `ChessCore`. It owns the validated catalog, session engine, canonical SAN
   grading, SAN-feature analysis, distractor generation, and input policy.
+  Catalog resources, selection, and validation each have their own file, as
+  do profile records and practice statistics.
 - `ChessNotationFluencyTests`: unit-test target for the app-owned core.
 - `ChessNotationFluencyUITests`: application launch/UI-test target.
 - `ChessNotationFluencyApp/AppIcon.icon`: shared Icon Composer document using

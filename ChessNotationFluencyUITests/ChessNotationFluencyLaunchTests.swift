@@ -1184,13 +1184,6 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     }
 
     @MainActor
-    private func waitForValue(_ value: String, on element: XCUIElement, timeout: TimeInterval = 3) -> Bool {
-        let predicate = NSPredicate(format: "value == %@", value)
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
-        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
-    }
-
-    @MainActor
     private func scrollUntilHittable(
         _ element: XCUIElement,
         in app: XCUIApplication,
@@ -1220,13 +1213,6 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             app.swipeUp()
             attempts += 1
         }
-    }
-
-    @MainActor
-    private func element(in app: XCUIApplication, identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)
-            .matching(identifier: identifier)
-            .firstMatch
     }
 
     @MainActor

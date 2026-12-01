@@ -2525,17 +2525,6 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
-    private func waitForValue(
-        _ value: String,
-        on element: XCUIElement,
-        timeout: TimeInterval
-    ) -> Bool {
-        let predicate = NSPredicate(format: "value == %@", value)
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
-        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
-    }
-
-    @MainActor
     private func waitForDifferentValue(
         from value: String,
         on element: XCUIElement,
@@ -2572,13 +2561,6 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         )
     }
     #endif
-
-    @MainActor
-    private func element(in app: XCUIApplication, identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)
-            .matching(identifier: identifier)
-            .firstMatch
-    }
 
     @MainActor
     private func labeledElement(in app: XCUIApplication, containing text: String) -> XCUIElement {
