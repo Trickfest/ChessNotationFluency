@@ -85,6 +85,24 @@ final class PlayAndRecordProductTests: XCTestCase {
     }
 
     #if os(iOS)
+    func testBlackReceivesOpeningAndCanRequestStockfishScore() {
+        let app = launch()
+        defer { app.terminate() }
+        tap(app.segmentedControls.buttons["Black"].firstMatch)
+        tap(app.buttons["game-score-mode"].firstMatch)
+        tap(app.buttons["On Demand"].firstMatch)
+        tap(app.buttons["game-start"])
+        let turn = app.staticTexts["game-turn"]
+        XCTAssertTrue(turn.wait(for: \.label, toEqual: "Black to move", timeout: 30))
+        let score = app.staticTexts["game-score"]
+        XCTAssertFalse(score.exists)
+        tap(app.buttons["game-evaluate"])
+        XCTAssertTrue(score.waitForExistence(timeout: 30))
+        XCTAssertFalse(score.label.isEmpty)
+        XCTAssertEqual(turn.label, "Black to move")
+        capture("Stockfish on request", app)
+    }
+
     func testCorrectionAndExplicitLibraryCopy() {
         let app = launch()
         defer { app.terminate() }
