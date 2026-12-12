@@ -4,10 +4,11 @@ Start with the [contributor quick start](../README.md#quick-start) for an
 unsigned simulator build and focused tests. Run the full gate below for product
 changes that need broader verification and for release candidates.
 
-Build **ChessNotationFluency** to review the real app. The separate
+Open [ChessNotationFluency.xcworkspace](../ChessNotationFluency.xcworkspace)
+and build **ChessNotationFluency** to review the real app. The separate
 [Play & Record host](PlayAndRecord.md#local-validation) exercises shared
 code with synthetic games, not the product navigation, Library or iCloud.
-Use both projects' pinned dependencies; do not check in either model.
+Both schemes use the workspace's pinned dependencies; do not check in either model.
 
 ## Required Local Gate
 
@@ -98,10 +99,18 @@ The script performs:
 All generated output stays under ignored `.build/xcode-validation`.
 Use `bash Scripts/verify-products.sh` to inspect those built products again.
 It does not compile the app, run tests, or certify stale build products.
-SwiftPM may warn about MaiaEmbedded's remote SwiftChessTools dependency
-sharing an identity with our local package. Verify the resolved checkout
-is the reviewed sibling and the app and core load the same ChessCore framework.
-Revisit resolution before upgrading to a toolchain that treats this as an error.
+
+If SwiftPM reports a conflicting `swiftchesstools` identity, close the
+standalone project and open the workspace. Check resolution with:
+
+```sh
+xcodebuild -resolvePackageDependencies -workspace ChessNotationFluency.xcworkspace \
+  -scheme ChessNotationFluency -onlyUsePackageVersionsFromResolvedFile
+```
+
+Expect one SwiftChessTools at `../SwiftChessTools` and the pinned remote
+MaiaEmbedded. The workspace's local package overrides Maia's GitHub dependency.
+The bundle checks confirm the app and core load the same ChessCore framework.
 
 The Mac unit-test build disables code signing so that part of the source gate
 does not depend on interactive access to a developer certificate. Optional Mac
@@ -276,7 +285,7 @@ work or returns later to inspect the result. From the repository root, run:
 
 ```sh
 xcodebuild \
-  -project ChessNotationFluency.xcodeproj \
+  -workspace ChessNotationFluency.xcworkspace \
   -scheme ChessNotationFluency \
   -configuration Debug \
   -destination 'platform=macOS,arch=arm64' \

@@ -58,6 +58,10 @@ normal hardware-keyboard SAN entry and native Mac keyboard navigation.
 
 ## Validation
 
+Use `ChessNotationFluency.xcworkspace` for both the `ChessNotationFluency`
+and `PlayAndRecord` schemes. Opening a standalone project bypasses the
+workspace's local SwiftChessTools override for MaiaEmbedded.
+
 Start with the [simulator quick start](README.md#quick-start) and use focused
 checks for isolated changes. Normally run `Scripts/validate.sh` after UI, test,
 or project-configuration changes. It

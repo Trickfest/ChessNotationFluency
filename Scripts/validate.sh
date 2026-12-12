@@ -4,6 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+WORKSPACE="$REPO_ROOT/ChessNotationFluency.xcworkspace"
 PROJECT="$REPO_ROOT/ChessNotationFluency.xcodeproj"
 SCHEME="ChessNotationFluency"
 IPHONE_NAME="${IOS_SIMULATOR_NAME:-iPhone 18 Pro}"
@@ -52,7 +53,7 @@ verify_platform_entitlement_sources() {
 
 run_xcodebuild() {
     xcodebuild \
-        -project "$PROJECT" \
+        -workspace "$WORKSPACE" \
         -scheme "$SCHEME" \
         -configuration Debug \
         "$@"
@@ -60,7 +61,7 @@ run_xcodebuild() {
 
 run_release_xcodebuild() {
     xcodebuild \
-        -project "$PROJECT" \
+        -workspace "$WORKSPACE" \
         -scheme "$SCHEME" \
         -configuration Release \
         "$@"
@@ -74,7 +75,7 @@ verify_platform_entitlement_sources
 
 echo "Testing the shared scoresheet, storage, speech and offline engine adapters"
 # Use a separate test host and one process at a time: SFEngine owns native streams.
-xcodebuild -project "$REPO_ROOT/PlayAndRecord.xcodeproj" -scheme PlayAndRecord \
+xcodebuild -workspace "$WORKSPACE" -scheme PlayAndRecord \
     -configuration Debug -destination "platform=macOS,arch=arm64" \
     -derivedDataPath "$VALIDATION_ROOT/scoresheet" -parallel-testing-enabled NO \
     -only-testing:PlayAndRecordTests CODE_SIGN_IDENTITY=- test

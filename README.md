@@ -23,8 +23,9 @@ family-friendly. Original Lichess game links remain in the source catalog.
 
 ## Play & Record
 
-Open **ChessNotationFluency.xcodeproj** and choose **Play & Record** on
-Home. Play against Maia-3 with a physical board (or visualize the position).
+Open [ChessNotationFluency.xcworkspace](ChessNotationFluency.xcworkspace),
+run the **ChessNotationFluency** scheme and choose **Play & Record** on Home.
+Play against Maia-3 with a physical board (or visualize the position).
 Enter your SAN and play the reply on your board. Optional speech reads it
 aloud. Verify the position when needed; optional Stockfish evaluation reports
 a score, never a suggested move. Or record both players’ moves with SAN or
@@ -37,7 +38,7 @@ its own bundle ID and no access to your training profile.
 
 ## Quick Start
 
-Target iOS/iPadOS 26+ or macOS 26+ on Apple silicon. Use Xcode 27.1.
+Target iOS/iPadOS 26+ or macOS 26+ on Apple silicon. Use Xcode 27.2.
 Clone into a new directory with the following repositories side by side.
 The private CNF repository requires access. Provision the two models **at
 build time**; both ship in the app and are usable offline from first launch.
@@ -52,7 +53,10 @@ git clone --branch v2.2.0 --single-branch https://github.com/Trickfest/MaiaEmbed
 cd ChessNotationFluency
 ```
 
-SwiftChessTools and StockfishEmbedded are local packages. The MaiaEmbedded
+Open the **workspace**, not either standalone `.xcodeproj`. The workspace
+includes `../SwiftChessTools` so the app, the isolated **PlayAndRecord**
+test host and Maia use one local copy of the chess rules.
+StockfishEmbedded is also a local package. The MaiaEmbedded
 checkout supplies model bytes, **not** a second code dependency. Xcode
 resolves MaiaEmbedded 2.2.0 and the ONNX Runtime binary via SwiftPM. See
 [exact inputs](Docs/EngineLicensing.md#exact-inputs-for-the-local-20-build).
@@ -63,7 +67,7 @@ Simulator, then run `xcrun simctl list devices booted` to find its UDID. Set
 
 ```sh
 cnf_simulator_id='<booted iPhone simulator UDID>'
-xcodebuild -project ChessNotationFluency.xcodeproj -scheme ChessNotationFluency \
+xcodebuild -workspace ChessNotationFluency.xcworkspace -scheme ChessNotationFluency \
   -configuration Debug -destination "platform=iOS Simulator,id=$cnf_simulator_id" \
   -derivedDataPath .build/quick-start CODE_SIGNING_ALLOWED=NO build
 xcrun simctl install "$cnf_simulator_id" \
@@ -79,7 +83,7 @@ iCloud; the app and entitlements must refer to the same container.
 For a focused practice-input check on the same simulator:
 
 ```sh
-xcodebuild -project ChessNotationFluency.xcodeproj -scheme ChessNotationFluency \
+xcodebuild -workspace ChessNotationFluency.xcworkspace -scheme ChessNotationFluency \
   -configuration Debug -destination "platform=iOS Simulator,id=$cnf_simulator_id" \
   -derivedDataPath .build/quick-start CODE_SIGNING_ALLOWED=NO \
   -only-testing:ChessNotationFluencyTests/SANInputStateTests test

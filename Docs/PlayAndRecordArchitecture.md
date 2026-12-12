@@ -28,9 +28,9 @@ publication or distribution.
 
 The private `branch/cnf-2.0` starts from the reviewed CNF baseline
 (`a643310fe89ecb19f0366d38c7d63c5ed2ad9558` plus the
-reviewed documentation). Keep `main` available for engine-free maintenance.
-Bring intervening 1.x fixes forward deliberately. Keep the 1.x quick start,
-targets, product version and license intact on the maintenance line.
+reviewed documentation). **2.0 is the next planned release.** Reserve
+engine-free 1.x maintenance for urgent fixes that cannot wait for 2.0.
+Bring any such fixes forward deliberately.
 
 These are the inputs for both 2.0 projects, not 1.x.
 
@@ -42,10 +42,10 @@ These are the inputs for both 2.0 projects, not 1.x.
 
 Maia's [manifest](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Package.swift)
 allows SwiftChessTools from 1.4.0 within 1.x. Use the one local 1.5.0 package
-for all clients. [SwiftChessDemo v1.13.0](https://github.com/Trickfest/SwiftChessDemo/tree/v1.13.0)
-already resolves that arrangement: its Xcode workspace state contains one
-filesystem SwiftChessTools identity and a remote Maia pin. Do not bring in
-the Demo, Arasan or a second copy of ChessCore.
+for all clients. [ChessNotationFluency.xcworkspace](../ChessNotationFluency.xcworkspace)
+includes the sibling as a top-level package so both the product and isolated
+host override Maia's remote SwiftChessTools dependency. Open the workspace
+rather than either project alone.
 
 At the first build, inspect a fresh Xcode resolution and link map for the
 app, core framework and tests. Check the remote pin in `Package.resolved`
@@ -65,7 +65,7 @@ where eligible; verify [last-compatible version settings](https://developer.appl
 before release rather than promising a fresh Intel download.
 
 - Keep native SwiftUI on iOS/iPadOS 26+ and macOS 26+. Use arm64 devices,
-  simulators and Mac builds. Target Xcode 27.1 / Swift 6 for development.
+  simulators and Mac builds. Target Xcode 27.2 / Swift 6 for development.
 - The inspected ONNX Runtime 1.24.2 XCFramework has a macOS arm64 slice only.
   Stockfish's [manifest](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.0/Package.swift)
   enables ARM NEON. Hiding a button at runtime cannot fix an Intel link.

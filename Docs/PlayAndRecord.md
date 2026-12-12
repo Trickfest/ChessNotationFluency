@@ -1,6 +1,6 @@
 # Play & Record · isolated test host
 
-**For product review, open [ChessNotationFluency.xcodeproj](../ChessNotationFluency.xcodeproj),
+**For product review, open [ChessNotationFluency.xcworkspace](../ChessNotationFluency.xcworkspace),
 choose the ChessNotationFluency scheme, then Home → Play & Record.** See the
 [product checklist](Validation.md#play--record-product-review) below the main
 validation instructions. The rest of this guide is for the *separate*
@@ -12,7 +12,7 @@ as text before replacing it if you want to keep a copy.
 
 ## Run it
 
-1. Open **[PlayAndRecord.xcodeproj](../PlayAndRecord.xcodeproj)** in Xcode.
+1. Open **[ChessNotationFluency.xcworkspace](../ChessNotationFluency.xcworkspace)** in Xcode.
    Select **PlayAndRecord**, then My Mac (Apple silicon), an iPhone or an
    iPad. The minimum OS is 26. Use the Debug configuration for the first
    run. A physical device needs development signing, Developer Mode and
@@ -105,16 +105,16 @@ compare Off with Live before changing the model or gameplay.
 
 ## Local validation
 
-Use Xcode 27.1 and a local checkout with both files provisioned. From the
+Use Xcode 27.2 and a local checkout with both files provisioned. From the
 CNF repository, for example:
 
 ```sh
-xcodebuild -project PlayAndRecord.xcodeproj -scheme PlayAndRecord \
+xcodebuild -workspace ChessNotationFluency.xcworkspace -scheme PlayAndRecord \
   -destination 'platform=macOS,arch=arm64' -configuration Debug \
   -derivedDataPath .build/play-record -parallel-testing-enabled NO \
   -only-testing:PlayAndRecordTests CODE_SIGN_IDENTITY=- test
 
-xcodebuild -project PlayAndRecord.xcodeproj -scheme PlayAndRecord \
+xcodebuild -workspace ChessNotationFluency.xcworkspace -scheme PlayAndRecord \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -configuration Debug \
   -derivedDataPath .build/play-record -parallel-testing-enabled NO test
 ```

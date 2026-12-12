@@ -15,8 +15,8 @@ After committing new changes, rerun the script and use the new output.
 Resolve all warnings before comparing a candidate with a built app.
 
 - The three sibling checkouts must be clean at the specified revisions.
-  Both committed Xcode lockfiles must match the Maia dependency. The
-  staged ONNX and NNUE files are checked by SHA-256; their containing
+  The workspace and both standalone projects must pin the same Maia revision.
+  The staged ONNX and NNUE files are checked by SHA-256; their containing
   directories mirror the sibling layout expected by Xcode.
 - If already available in `../MaiaEmbedded/.build`, the script also
   stages the pinned CSSLab sources, selected Mobile Maia conversion files
@@ -45,9 +45,9 @@ the SHA-256 check. This is the Apple release artifact, **not** the NuGet file.
 
 The helper verifies a fresh copy of the inventory, applies the [local path
 overrides](../Scripts/local-build.patch) to that copy only, and extracts
-the verified runtime there. The app uses the copied MaiaEmbedded package;
-MaiaEmbedded uses the same copied SwiftChessTools as CNF and the extracted
-XCFramework. The original staging directory and working projects remain
+the verified runtime there. Both projects in the workspace use the copied
+MaiaEmbedded package, which uses the same copied SwiftChessTools as CNF
+and the extracted XCFramework. The original staging directory and working projects remain
 unchanged. It builds the production app twice with fresh DerivedData (arm64
 Mac and generic iOS device, Release without signing), then runs the
 [bundle checks](../Scripts/verify-play-bundle.sh) against each product.

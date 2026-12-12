@@ -129,8 +129,8 @@ upload and release all need separate owner approval.
 2. **Assemble a separate offline source kit.** Start with the
    [private staging rehearsal](SourceInputs.md); inspect its inventory and
    fill the gaps. It is not a distributable kit. Archive the application,
-   Xcode projects and lockfile, scripts, catalog, editable artwork and
-   exact dependency source trees (including non-system runtime sources,
+   Xcode workspace, projects and lockfiles, scripts, catalog, editable artwork
+   and exact dependency source trees (including non-system runtime sources,
    interface files, submodules, generator and packaging inputs). Include
    the editable checkpoint, model source, converter and requirements, the
    actual ONNX and NNUE files, instructions to reproduce the export and

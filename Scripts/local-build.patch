@@ -12,6 +12,11 @@
 +			isa = XCLocalSwiftPackageReference;
 +			relativePath = ../MaiaEmbedded;
 +		};
+--- a/ChessNotationFluency/PlayAndRecord.xcodeproj/project.pbxproj
++++ b/ChessNotationFluency/PlayAndRecord.xcodeproj/project.pbxproj
+@@ -128 +128 @@
+-		CA2000000000000000000012 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/Trickfest/MaiaEmbedded.git"; requirement = {kind = exactVersion; version = 2.2.0; }; };
++		CA2000000000000000000012 = {isa = XCLocalSwiftPackageReference; relativePath = ../MaiaEmbedded; };
 --- a/MaiaEmbedded/Package.swift
 +++ b/MaiaEmbedded/Package.swift
 @@ -21 +21 @@

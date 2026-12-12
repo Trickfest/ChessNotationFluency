@@ -22,15 +22,15 @@ cd "$work/input"
 find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 shasum -a 256 | cmp - SHA256SUMS
 patch -f -p1 < "$root/Scripts/local-build.patch"
 unzip -q "$work/runtime.zip" -d MaiaEmbedded
-project=ChessNotationFluency/ChessNotationFluency.xcodeproj
-if grep -E 'XCRemoteSwiftPackageReference|url:' "$project/project.pbxproj" */Package.swift; then
+workspace=ChessNotationFluency/ChessNotationFluency.xcworkspace
+if grep -E 'XCRemoteSwiftPackageReference|url:' ChessNotationFluency/*.xcodeproj/project.pbxproj */Package.swift; then
     fail "Unexpected package URL in staged build inputs."
 fi
 
 build_app() {
     local platform="$1" destination="$2" configuration="$3"
     local derived="$work/$platform"
-    xcodebuild -project "$project" -scheme ChessNotationFluency -configuration Release \
+    xcodebuild -workspace "$workspace" -scheme ChessNotationFluency -configuration Release \
         -destination "$destination" -derivedDataPath "$derived" \
         -clonedSourcePackagesDirPath "$derived/SourcePackages" \
         -skipPackageUpdates -disablePackageRepositoryCache -quiet CODE_SIGNING_ALLOWED=NO build

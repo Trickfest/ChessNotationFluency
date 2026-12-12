@@ -39,11 +39,13 @@ fi
 archive . ChessNotationFluency "$(git rev-parse HEAD)"
 cnf="$stage/ChessNotationFluency"
 maia=631b167d5a2d18922346ca2b468ed6f3b41b62a4
-for project in ChessNotationFluency PlayAndRecord; do
-    pin="$cnf/$project.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+for workspace in ChessNotationFluency.xcworkspace \
+                 ChessNotationFluency.xcodeproj/project.xcworkspace \
+                 PlayAndRecord.xcodeproj/project.xcworkspace; do
+    pin="$cnf/$workspace/xcshareddata/swiftpm/Package.resolved"
     [[ "$(plutil -extract pins.0.identity raw "$pin")" == maiaembedded &&
        "$(plutil -extract pins.0.state.version raw "$pin")" == 2.2.0 &&
-       "$(plutil -extract pins.0.state.revision raw "$pin")" == "$maia" ]] || fail "Check $project Maia pin."
+       "$(plutil -extract pins.0.state.revision raw "$pin")" == "$maia" ]] || fail "Check $workspace Maia pin."
 done
 sibling SwiftChessTools 782a52d28e833cfb3471352cafc5c9d3841fd6ec
 sibling StockfishEmbedded 0b47e66e87a01565501f0ec1f8d4dcd36b3d3ff6
