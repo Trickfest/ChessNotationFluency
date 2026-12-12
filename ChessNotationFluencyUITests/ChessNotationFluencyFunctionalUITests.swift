@@ -539,7 +539,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertFalse(labeledElement(in: app, containing: "Profile format").exists)
 
         let acknowledgements = app.buttons["Acknowledgements"]
-        scrollUntilHittable(acknowledgements, in: app)
+        scrollToSettingsRow(acknowledgements, in: app)
         XCTAssertTrue(acknowledgements.waitForExistence(timeout: 3))
         XCTAssertTrue(acknowledgements.isHittable)
         acknowledgements.tap()
@@ -553,7 +553,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         #if os(iOS)
         // Follow local navigation only; never open an external source link.
         let notices = app.buttons["open-license-notices"].firstMatch
-        scrollUntilHittable(notices, in: app)
+        scrollToSettingsRow(notices, in: app, form: "acknowledgements-root")
         XCTAssertTrue(notices.isHittable)
         notices.tap()
         let agpl = app.buttons["license-AGPL-3.0"].firstMatch
@@ -581,12 +581,12 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
 
         let support = element(in: app, identifier: "support-link")
-        scrollUntilHittable(support, in: app)
+        scrollToSettingsRow(support, in: app)
         XCTAssertTrue(support.waitForExistence(timeout: 3))
         XCTAssertTrue(support.isHittable)
 
         let privacy = app.buttons["Privacy"]
-        scrollUntilHittable(privacy, in: app)
+        scrollToSettingsRow(privacy, in: app)
         XCTAssertTrue(privacy.waitForExistence(timeout: 3))
         XCTAssertTrue(privacy.isHittable)
         privacy.tap()
@@ -2522,6 +2522,21 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let sanitizedValue = currentGroup.value as? String ?? ""
         XCTAssertTrue(sanitizedValue.contains("answer hidden"), file: file, line: line)
         XCTAssertFalse(sanitizedValue.contains(hiddenSAN), file: file, line: line)
+    }
+
+    @MainActor
+    private func scrollToSettingsRow(_ row: XCUIElement, in app: XCUIApplication, form: String = "settings-root") {
+        #if os(iOS)
+        // These rows are below the initial viewport. A downward swipe at
+        // the top can dismiss the sheet and leave XCTest scrolling Home.
+        let surface = element(in: app, identifier: form)
+        for _ in 0..<6 {
+            if row.exists && row.isHittable { return }
+            surface.swipeUp()
+        }
+        #else
+        scrollUntilHittable(row, in: app)
+        #endif
     }
 
     @MainActor
