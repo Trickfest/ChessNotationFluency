@@ -39,10 +39,12 @@ verify_platform_entitlement_sources() {
     done
 
     test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.app-sandbox' "$MACOS_ENTITLEMENTS")" = "true"
-    test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-only' "$MACOS_ENTITLEMENTS")" = "true"
+    test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-write' "$MACOS_ENTITLEMENTS")" = "true"
+    ! /usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-only' "$MACOS_ENTITLEMENTS" >/dev/null 2>&1
 
     ! /usr/libexec/PlistBuddy -c 'Print :com.apple.security.app-sandbox' "$IOS_ENTITLEMENTS" >/dev/null 2>&1
     ! /usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-only' "$IOS_ENTITLEMENTS" >/dev/null 2>&1
+    ! /usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-write' "$IOS_ENTITLEMENTS" >/dev/null 2>&1
 
     test "$(grep -Fc 'CODE_SIGN_ENTITLEMENTS = ChessNotationFluencyApp/ChessNotationFluency.entitlements;' "$project_file")" -eq 2
     test "$(grep -Fc '"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = ChessNotationFluencyApp/ChessNotationFluency.macOS.entitlements;' "$project_file")" -eq 2
@@ -69,6 +71,13 @@ verify_storekit_configuration_removed
 
 echo "Verifying platform-specific entitlement sources"
 verify_platform_entitlement_sources
+
+echo "Testing the shared scoresheet, storage, speech and offline engine adapters"
+# Use a separate test host and one process at a time: SFEngine owns native streams.
+xcodebuild -project "$REPO_ROOT/PlayAndRecord.xcodeproj" -scheme PlayAndRecord \
+    -configuration Debug -destination "platform=macOS,arch=arm64" \
+    -derivedDataPath "$VALIDATION_ROOT/scoresheet" -parallel-testing-enabled NO \
+    -only-testing:PlayAndRecordTests CODE_SIGN_IDENTITY=- test
 
 if [[ "${SKIP_PRIMARY_IOS:-0}" != "1" ]]; then
     echo "Running iPhone unit and UI tests on $IPHONE_NAME"
@@ -110,6 +119,7 @@ if [[ "${SKIP_COMPACT_IOS:-0}" != "1" ]]; then
     -destination "platform=iOS Simulator,name=$COMPACT_IPHONE_NAME,OS=latest" \
     -derivedDataPath "$VALIDATION_ROOT/compact-iphone" \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/compact-iphone/SourcePackages" \
+    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testBundledMaiaReplyReviewAndTakeBack \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth \
@@ -127,11 +137,17 @@ else
     echo "Skipping compact iPhone tests only for a same-revision checkpoint resume"
 fi
 
+if [[ "${STOP_AFTER_COMPACT_IOS:-0}" == "1" ]]; then
+    echo "Stopped at the iPhone checkpoint. Full validation has NOT passed yet."
+    exit 0
+fi
+
 echo "Running representative iPad UI and layout tests on $IPAD_NAME"
 run_xcodebuild \
     -destination "platform=iOS Simulator,name=$IPAD_NAME,OS=latest" \
     -derivedDataPath "$VALIDATION_ROOT/ipad" \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/ipad/SourcePackages" \
+    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPrimaryTrainingPresentations \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
@@ -151,6 +167,7 @@ if [[ "${RUN_MAC_UI_TESTS:-0}" == "1" ]]; then
     run_xcodebuild \
         -destination "platform=macOS,arch=arm64" \
         -derivedDataPath "$VALIDATION_ROOT/macos-ui" \
+        -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests \
         -clonedSourcePackagesDirPath "$VALIDATION_ROOT/macos-ui/SourcePackages" \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testMacWideStageUsesPhysicalKeyboardFirstWithoutOverlap \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testVisibleKeypadAcceptsHardwareTypingAndRejectsUnsupportedCharacters \
@@ -180,12 +197,12 @@ run_xcodebuild \
     CODE_SIGNING_ALLOWED=NO \
     test
 
-echo "Building the universal iOS Release application"
+echo "Building the arm64 iOS Simulator Release application"
 run_release_xcodebuild \
     -destination "generic/platform=iOS Simulator" \
     -derivedDataPath "$VALIDATION_ROOT/release-ios" \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/release-ios/SourcePackages" \
-    CODE_SIGNING_ALLOWED=NO \
+    ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
     build
 
 echo "Building the arm64 macOS Release application"
@@ -196,81 +213,6 @@ run_release_xcodebuild \
     CODE_SIGNING_ALLOWED=NO \
     build
 
-IPHONE_APP="$VALIDATION_ROOT/iphone/Build/Products/Debug-iphonesimulator/ChessNotationFluency.app"
-IPAD_APP="$VALIDATION_ROOT/ipad/Build/Products/Debug-iphonesimulator/ChessNotationFluency.app"
-MAC_APP="$VALIDATION_ROOT/macos/Build/Products/Debug/ChessNotationFluency.app"
-RELEASE_IOS_APP="$VALIDATION_ROOT/release-ios/Build/Products/Release-iphonesimulator/ChessNotationFluency.app"
-RELEASE_MAC_APP="$VALIDATION_ROOT/release-macos/Build/Products/Release/ChessNotationFluency.app"
-
-echo "Verifying embedded app-owned frameworks"
-test -d "$IPHONE_APP/Frameworks/ChessNotationFluencyCore.framework"
-test -d "$IPAD_APP/Frameworks/ChessNotationFluencyCore.framework"
-test -d "$MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework"
-
-echo "Verifying the shared Icon Composer app icon"
-test -f "$IPHONE_APP/AppIcon60x60@2x.png"
-test -f "$IPAD_APP/AppIcon76x76@2x~ipad.png"
-test -f "$MAC_APP/Contents/Resources/AppIcon.icns"
-test -f "$MAC_APP/Contents/Resources/Assets.car"
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$IPHONE_APP/Info.plist")" = "AppIcon"
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconName' "$IPAD_APP/Info.plist")" = "AppIcon"
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$MAC_APP/Contents/Info.plist")" = "AppIcon"
-
-verify_development_build_identity() {
-    local identity_file="$1"
-    local generated_at
-    local token
-
-    test -f "$identity_file"
-    generated_at="$(/usr/libexec/PlistBuddy -c 'Print :generatedAt' "$identity_file")"
-    token="$(/usr/libexec/PlistBuddy -c 'Print :token' "$identity_file")"
-
-    [[ "$generated_at" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
-    [[ "$token" =~ ^[[:xdigit:]]{8}$ ]]
-}
-
-echo "Verifying generated development build identities"
-verify_development_build_identity "$IPHONE_APP/DevelopmentBuildIdentity.plist"
-verify_development_build_identity "$IPAD_APP/DevelopmentBuildIdentity.plist"
-verify_development_build_identity "$MAC_APP/Contents/Resources/DevelopmentBuildIdentity.plist"
-
-verify_no_storekit_in_release() {
-    local app="$1"
-    local executable="$2"
-    local linked_libraries
-
-    test -z "$(find "$app" -name '*.storekit' -print -quit)"
-    linked_libraries="$(otool -L "$executable")"
-    if grep -Fq '/StoreKit.framework/' <<< "$linked_libraries"; then
-        echo "The free app links StoreKit: $executable" >&2
-        exit 1
-    fi
-}
-
-echo "Verifying the Mac embedded-framework runpath"
-otool -l "$MAC_APP/Contents/MacOS/ChessNotationFluency.debug.dylib" \
-    | grep -Fq "path @executable_path/../Frameworks"
-
-echo "Verifying Release resources and Debug-only fixture exclusion"
-test -d "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework"
-test -d "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework"
-test -f "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework/catalog.json"
-test -f "$RELEASE_IOS_APP/Frameworks/ChessNotationFluencyCore.framework/games.pgnpack"
-test -f "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework/Resources/catalog.json"
-test -f "$RELEASE_MAC_APP/Contents/Frameworks/ChessNotationFluencyCore.framework/Resources/games.pgnpack"
-verify_no_storekit_in_release "$RELEASE_IOS_APP" "$RELEASE_IOS_APP/ChessNotationFluency"
-verify_no_storekit_in_release "$RELEASE_MAC_APP" "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency"
-otool -l "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
-    | grep -Fq "path @executable_path/../Frameworks"
-if strings "$RELEASE_IOS_APP/ChessNotationFluency" \
-    | grep -E "Design fixture using sample data|paintbrush.pointed" >/dev/null; then
-    echo "Debug-only design fixture content leaked into the iOS Release executable" >&2
-    exit 1
-fi
-if strings "$RELEASE_MAC_APP/Contents/MacOS/ChessNotationFluency" \
-    | grep -E "Design fixture using sample data|paintbrush.pointed" >/dev/null; then
-    echo "Debug-only design fixture content leaked into the Mac Release executable" >&2
-    exit 1
-fi
+bash "$SCRIPT_DIR/verify-products.sh"
 
 echo "ChessNotationFluency validation passed."

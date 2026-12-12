@@ -4,9 +4,10 @@ Start with the [contributor quick start](../README.md#quick-start) for an
 unsigned simulator build and focused tests. Run the full gate below for product
 changes that need broader verification and for release candidates.
 
-The standalone [Play & Record prototype](PlayAndRecord.md#local-validation)
-has its own project, test host, simulator checks and hardware measurements.
-These are not substitutes for the 1.x product gate or release sign-off.
+Build **ChessNotationFluency** to review the real app. The separate
+[Play & Record host](PlayAndRecord.md#local-validation) exercises shared
+code with synthetic games, not the product navigation, Library or iCloud.
+Use both projects' pinned dependencies; do not check in either model.
 
 ## Required Local Gate
 
@@ -28,6 +29,12 @@ Scripts/validate.sh
 Set `RUN_MAC_UI_TESTS=1` to include the representative Mac fixed-stage UI test
 when the desktop is available for XCTest automation.
 
+`STOP_AFTER_COMPACT_IOS=1` explicitly ends a partial run at the iPhone
+checkpoint. A successful checkpoint is **not** a complete validation pass.
+Use it to overlap an explicitly authorized standalone catalog audit with
+iPhone tests; inspect both results before resuming. The final bundle checks
+require the original derived products to still be present.
+
 `SKIP_PRIMARY_IOS=1` is reserved for resuming a gate after the primary iPhone
 suite and isolated accessibility audits already passed against the same source
 revision. Never use it for a fresh or changed release candidate.
@@ -47,8 +54,10 @@ The script performs:
 - a preflight check that the shared scheme and project do not reference a
   StoreKit test configuration
 - source checks that iPhone/iPad retain the private iCloud entitlement set,
-  Mac adds App Sandbox plus read-only user-selected file access, and Xcode
+  Mac adds App Sandbox plus read/write user-selected file access, and Xcode
   routes each platform to the intended entitlement file
+- serial shared game tests in the isolated Mac host, including storage,
+  reply, evaluation and lifecycle behavior with both bundled models
 - iPhone unit tests plus the complete design-fixture and functional UI suites
 - ordinary-mode coverage for access to the full catalog and PGN import on a
   fresh local profile, and the included-game count without purchase controls
@@ -68,7 +77,15 @@ The script performs:
 - when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, simultaneous
   physical-keyboard/keypad input, stable Library column, and single-window
   sidebar-to-Settings UI tests
-- universal iOS Simulator and arm64 Mac Release builds
+- integrated Play & Record UI tests (real Maia, position review, takeback,
+  recording, recovery, correction and duplicate-safe Library copy) on iPhone
+  and iPad, a compact Maia check and optional Mac tests
+- arm64 iOS Simulator and arm64 Mac Release builds
+- [bundle checks](../Scripts/verify-play-bundle.sh) for both engine model
+  digests, nine offline license documents, privacy declarations, native
+  runtime and one shared ChessCore framework identity. Stockfish requires ARM NEON;
+  request `ARCHS=arm64` for a generic simulator Release build, not Intel.
+  Use `generic/platform=iOS` separately for a device Release check
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
 - a Mac runtime-search-path check for the embedded framework
 - generated Icon Composer resources and bundle declarations for iPhone, iPad,
@@ -79,6 +96,13 @@ The script performs:
   the Debug-only design fixture from the compiled Release executables
 
 All generated output stays under ignored `.build/xcode-validation`.
+Use `bash Scripts/verify-products.sh` to inspect those built products again.
+It does not compile the app, run tests, or certify stale build products.
+SwiftPM may warn about MaiaEmbedded's remote SwiftChessTools dependency
+sharing an identity with our local package. Verify the resolved checkout
+is the reviewed sibling and the app and core load the same ChessCore framework.
+Revisit resolution before upgrading to a toolchain that treats this as an error.
+
 The Mac unit-test build disables code signing so that part of the source gate
 does not depend on interactive access to a developer certificate. Optional Mac
 UI automation retains the project's normal signing settings for its app and
@@ -95,6 +119,13 @@ the affected surfaces directly, especially large text in folded and unfolded
 layouts. Visual review is useful evidence, but does not make a failed automated
 audit pass. Record accepted exceptions separately from test results and do
 not disable checks to obtain a pass.
+
+On the 11-inch iPad Pro (M5) simulator, the additional Home system audit
+has flagged contrast on the **Progress** and **Settings** sidebar rows.
+The captured light appearance showed dark text and icons on a pale
+background. Compare those rows on hardware in light and dark appearances
+and with Increase Contrast. Keep the audit enabled; a screenshot alone
+doesn't establish the cause or rule out a problem during transitions.
 
 ## Adaptive And Fold-Aware Layout Checks
 
@@ -197,6 +228,34 @@ Record the candidate revision, destination and runtime, specific failing check,
 and result of any focused rerun. Keep manual acceptance separate from
 automated results.
 
+## Play & Record product review
+
+Use **ChessNotationFluency**, not the isolated host, on the 2.0 branch.
+Use disposable games; one local slot is shared by both modes. No separate
+download or engine service should be necessary. Do not send hardware logs
+or personal games to a public issue.
+
+1. **iPhone / first offline launch:** Play White on a real board. Enter
+   `e4`, play Maia's reply, try Speak, Repeat, Verify Position and Take Back.
+   Check that SAN stays editable after illegal input. Background the app
+   during a reply; resume once. Force-quit after a saved reply and check that
+   it doesn't change. Check for heat, memory pressure and load time.
+2. **iPad / keyboard:** Play Black. Check the opening reply, type and submit
+   a move, toggle the keypad, rotate and resize. Change strength, try On Demand
+   and Live, then Off. A positive score favors White; no suggested move.
+   Correct an earlier move. End the game and try the opposite color.
+3. **Mac / export:** Record both sides. Alternate notation and board entry.
+   Check Undo/Redo and replacement confirmation. Try `f3 e5 g4 Qh4` in
+   Relaxed (Strict needs `Qh4#`). Export, inspect the PGN for `0-1`, and
+   reopen it. Cancel the Save panel once. Check Save to Library twice and
+   verify exactly one copy. Avoid copying private games into a test account.
+4. **Cross-check:** On each platform, review the result, resume and
+   replacement flows, layout and keyboard access. Check VoiceOver for one
+   spoken reply, offline Settings → Acknowledgements → Licenses & Source,
+   and a short ordinary practice session. Scoresheet play must not change
+   Progress. Only a confirmed Library copy can sync; continue with the
+   [two-device check](#two-device-icloud-check) before release.
+
 ## Exhaustive Catalog Audit Policy
 
 The bundled-catalog distractor audit loads all 5,000 games and generates answer
@@ -254,7 +313,7 @@ or the Debug launch contract:
 -designReduceMotion
 ```
 
-See `DesignSystem.md` for the exact 35-state catalog. These compatibility
+See `DesignSystem.md` for the exact 39-state catalog. These compatibility
 arguments also remain available:
 
 - `-prototypeOnboarding`
@@ -296,7 +355,7 @@ in the system's Default, Dark, Clear, and Tinted appearances.
 
 These checks belong to a separately authorized release, not ordinary docs work.
 
-For a future **engine-linked 2.0 build**, complete the
+For an **engine-linked 2.0 build**, complete the
 [source, notices and channel checks](EngineLicensing.md#before-distributing-an-engine-linked-build)
 before uploading to TestFlight or the App Store. These checks do not apply to
 engine-free 1.x builds.
@@ -307,7 +366,7 @@ engine-free 1.x builds.
    shipped resources, icons, framework layout, runtime paths, privacy manifests,
    and Debug/StoreKit-fixture exclusion.
 3. Confirm iOS/iPadOS private iCloud entitlements and Mac App Sandbox plus
-   read-only user-selected PGN access. Inspect archive signing, not just project
+   read/write user-selected PGN access. Inspect archive signing, not just project
    settings or unsigned simulator artifacts.
 4. Install the intended candidate and review practice, persistence, imported
    games, and privacy/support links. Use isolated data to check upgrades from
