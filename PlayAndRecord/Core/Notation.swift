@@ -1,7 +1,7 @@
 import ChessCore
 import Foundation
 
-enum EntryStyle: String, CaseIterable, Codable, Sendable {
+nonisolated enum EntryStyle: String, CaseIterable, Codable, Sendable {
     case relaxed = "Relaxed"
     case strict = "Strict"
 
@@ -9,25 +9,41 @@ enum EntryStyle: String, CaseIterable, Codable, Sendable {
     /// not allowed here, e.g. zeroes in castling or an incorrect check marker.
     func resolve(_ token: String, in game: Game) throws -> Move {
         let serializer = SANSerializer()
-        let matches = game.legalMoves.filter { move in
+        let enteredMove = token.dropLast(token.last == "+" || token.last == "#" ? 1 : 0)
+        var matches: [Move] = []
+        var suffixIssue: String?
+        for move in game.legalMoves {
+            // Formatting SAN may itself regenerate the legal set for piece
+            // disambiguation. Only castles omit their destination square.
+            if token.first == "O" {
+                guard game.position.board[move.from]?.kind == .king else { continue }
+            } else if !token.contains(move.to.coordinate) { continue }
             let canonical = serializer.san(for: move, in: game)
-            if token == canonical { return true }
-            guard self == .relaxed, canonical.last == "+" || canonical.last == "#" else { return false }
-            return token == canonical.dropLast()
+            let hasSuffix = canonical.last == "+" || canonical.last == "#"
+            if token == canonical || (self == .relaxed && hasSuffix && token == canonical.dropLast()) {
+                matches.append(move)
+                continue
+            }
+            if enteredMove == canonical.dropLast(hasSuffix ? 1 : 0) {
+                switch canonical.last {
+                case "+": suffixIssue = "That move gives check. End it with +."
+                case "#": suffixIssue = "That move is checkmate. End it with #."
+                default: suffixIssue = "That move doesn't give check. Remove the suffix."
+                }
+            }
         }
         guard matches.count == 1, let move = matches.first else {
-            let suffix = self == .strict ? " Include check (+) or mate (#)." : ""
-            throw PlayError("No unique legal move. Check case, origin, captures and promotion.\(suffix)")
+            throw PlayError(suffixIssue ?? "No unique legal move. Check case, origin, captures and promotion.")
         }
         return move
     }
 }
 
-extension PieceColor {
+nonisolated extension PieceColor {
     var displayName: String { self == .white ? "White" : "Black" }
 }
 
-extension ChessMoveRecord {
+nonisolated extension ChessMoveRecord {
     func spoken(in before: Position) -> String {
         let suffix = san.last == "#" ? ", checkmate" : san.last == "+" ? ", check" : ""
         if san.hasPrefix("O-O") {

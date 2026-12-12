@@ -2,12 +2,12 @@ import ChessCore
 import Foundation
 import MaiaEmbedded
 
-protocol Opponent: Sendable {
+nonisolated protocol Opponent: Sendable {
     func reply(to moves: [Move], rating: Int) async throws -> Move
     func unload() async
 }
 
-struct PlayError: LocalizedError, Sendable {
+nonisolated struct PlayError: LocalizedError, Sendable {
     let message: String
     init(_ message: String) { self.message = message }
     var errorDescription: String? { message }
@@ -15,7 +15,7 @@ struct PlayError: LocalizedError, Sendable {
 
 /// The model is part of the signed app, never fetched or replaced at runtime.
 /// MaiaSession serializes native work and verifies size, SHA-256 and tensor names.
-struct MaiaOpponent: Opponent {
+nonisolated struct MaiaOpponent: Opponent {
     static let filename = "maia3-79m.onnx"
     private let session: MaiaSession
 

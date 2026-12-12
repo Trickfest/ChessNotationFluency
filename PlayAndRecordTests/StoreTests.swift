@@ -56,4 +56,38 @@ final class StoreTests: XCTestCase {
         _ = try await store.recover(useBackup: false)
         guard case .empty = try await store.read() else { return XCTFail() }
     }
+
+    func testMissingLiveFileCannotSilentlyRetirePreviousGeneration() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GameStore(directory: dir)
+        let initial = try GameSheet(mode: .record)
+        let played = try initial.applying(.san("e4"))
+        let latest = try played.applying(.san("e5"))
+        try await store.write(initial, replacing: nil)
+        try await store.write(played, replacing: initial.revision)
+        try await store.write(latest, replacing: played.revision)
+        try FileManager.default.removeItem(at: dir.appending(path: "game.json"))
+
+        guard case .damaged(let backup) = try await store.read() else { return XCTFail() }
+        XCTAssertEqual(backup?.revision, played.revision)
+        do {
+            try await store.write(GameSheet(mode: .black), replacing: nil)
+            XCTFail("A new game replaced a recoverable one")
+        } catch is GameStore.Conflict {}
+        let recovered = try await store.recover(useBackup: true)
+        XCTAssertEqual(recovered?.line.moves, played.line.moves)
+        guard case .saved(let saved) = try await store.read() else { return XCTFail() }
+        XCTAssertEqual(saved.revision, played.revision)
+
+        // Explicitly setting aside the last surviving file must preserve
+        // its original bytes just as it would for a damaged live file.
+        try FileManager.default.removeItem(at: dir.appending(path: "game.json"))
+        let original = try Data(contentsOf: dir.appending(path: "previous.json"))
+        _ = try await store.recover(useBackup: false)
+        guard case .empty = try await store.read() else { return XCTFail() }
+        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+        let retained = try XCTUnwrap(files.first { $0.lastPathComponent.hasPrefix("damaged-") })
+        XCTAssertEqual(try Data(contentsOf: retained), original)
+    }
 }

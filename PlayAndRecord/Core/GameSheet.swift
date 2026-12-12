@@ -1,7 +1,7 @@
 import ChessCore
 import Foundation
 
-enum GameMode: String, Codable, Sendable {
+nonisolated enum GameMode: String, Codable, Sendable {
     case white, black, record
 
     var human: PieceColor? {
@@ -17,13 +17,13 @@ enum GameMode: String, Codable, Sendable {
     }
 }
 
-enum ScoreMode: String, CaseIterable, Codable, Sendable {
+nonisolated enum ScoreMode: String, CaseIterable, Codable, Sendable {
     case off = "Off"
     case onRequest = "On Demand"
     case live = "Live"
 }
 
-struct GameSettings: Codable, Equatable, Sendable {
+nonisolated struct GameSettings: Codable, Equatable, Sendable {
     var style: EntryStyle = .relaxed
     var rating = 1600
     var speech = false
@@ -38,7 +38,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     }
 }
 
-enum DeclaredResult: String, Codable, Sendable {
+nonisolated enum DeclaredResult: String, Codable, Sendable {
     case resignation, whiteWins, blackWins, agreement, repetition, fifty
 
     var claim: GameDrawClaim? {
@@ -50,14 +50,14 @@ enum DeclaredResult: String, Codable, Sendable {
     }
 }
 
-struct GameRevision: Equatable, Codable, Sendable {
+nonisolated struct GameRevision: Equatable, Codable, Sendable {
     let id: UUID
     var number: Int
 }
 
 /// A value-type candidate. A caller can discard a failed write without
 /// rolling back a mutable chess game or synthesizing an inverse operation.
-struct GameSheet: Sendable {
+nonisolated struct GameSheet: Sendable {
     enum Command: Sendable {
         case san(String), board(Move), opponent(Move)
         case takeBack, undo, redo
@@ -171,7 +171,7 @@ struct GameSheet: Sendable {
             settings = try new.checked(for: mode)
         case .san(let text):
             guard playerTurn, !finished else { throw unavailable }
-            try append(settings.style.resolve(text, in: line.game(atPly: ply)))
+            try append(san: text)
         case .board(let move):
             guard mode == .record, !finished else { throw unavailable }
             try append(move)
@@ -193,7 +193,7 @@ struct GameSheet: Sendable {
             guard target >= 0, target < ply else { throw unavailable }
             try truncate(after: target)
             guard playerTurn, !finished else { throw unavailable }
-            try append(settings.style.resolve(text, in: line.game(atPly: ply)))
+            try append(san: text)
         case .result(let ending):
             guard !finished else { throw unavailable }
             try declare(ending, in: line.game(atPly: ply))
@@ -203,6 +203,12 @@ struct GameSheet: Sendable {
             declared = nil
         case .pause, .resume: break
         }
+    }
+
+    private mutating func append(san: String) throws {
+        // Parsing only needs the current board, counters and castling/EP rights.
+        // Use the full timeline for status so repetition history remains intact.
+        try append(settings.style.resolve(san, in: Game(position: position)))
     }
 
     private mutating func append(_ move: Move) throws {

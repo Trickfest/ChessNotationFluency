@@ -49,6 +49,23 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(try GameSheet(restoring: promoted.snapshot).line.moves, promoted.line.moves)
     }
 
+    func testStrictMateExplainsMissingSuffixAndRelaxedOnlyOmitsIt() throws {
+        let line = try record("e4 e5 Bc4 Nc6 Qh5 Nf6")
+        let strict = try line.applying(.settings(.init(style: .strict)))
+        XCTAssertThrowsError(try strict.applying(.san("Qxf7"))) { error in
+            XCTAssertTrue(error.localizedDescription.contains("#"))
+        }
+        for token in ["Qf7", "Qxf7+", "Qxf7##"] {
+            XCTAssertThrowsError(try line.applying(.san(token)))
+        }
+        for token in ["Qxf7#", "Qxf7"] {
+            let finished = try line.applying(.san(token))
+            XCTAssertEqual(finished.result, .whiteWins)
+            XCTAssertEqual(finished.line.moveRecords.last?.san, "Qxf7#")
+        }
+        XCTAssertEqual(try strict.applying(.san("Qxf7#")).result, .whiteWins)
+    }
+
     func testBothColorsAndCorrection() throws {
         let black = try GameSheet(mode: .black)
         XCTAssertTrue(black.needsReply)

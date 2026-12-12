@@ -5,12 +5,12 @@ import Foundation
 import SFEngine
 import Synchronization
 
-protocol PositionEvaluator: Sendable {
+nonisolated protocol PositionEvaluator: Sendable {
     func evaluate(_ moves: [Move], turn: PieceColor) async throws -> UCIWhiteScore
     func unload() async
 }
 
-extension UCIWhiteScore {
+nonisolated extension UCIWhiteScore {
     static func exactScore(_ info: UCIInfoLine, turn: PieceColor) -> Self? {
         guard (info.multipv ?? 1) == 1, info.scoreBound == .exact else { return nil }
         return info.whiteRelativeScore(sideToMove: turn)
@@ -29,7 +29,7 @@ extension UCIWhiteScore {
 
 /// One owner per process. Only the dedicated serial queue touches the wrapper,
 /// including shutdown, which can block. Callbacks arrive on SFEngine's own queue.
-final class StockfishEvaluator: PositionEvaluator, @unchecked Sendable {
+nonisolated final class StockfishEvaluator: PositionEvaluator, @unchecked Sendable {
     static let shared = StockfishEvaluator()
     static let filename = "nn-6abd563d6cfa.nnue"
     private let queue = DispatchQueue(label: "PlayAndRecord.Stockfish", qos: .utility)
@@ -92,7 +92,7 @@ final class StockfishEvaluator: PositionEvaluator, @unchecked Sendable {
     }
 }
 
-private final class SearchSession {
+private nonisolated final class SearchSession {
     private let wrapper: SFEngine
     private let lines = Lines()
 

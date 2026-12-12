@@ -35,8 +35,20 @@ private final class Speaker: ReplySpeaking {
 private actor TestWriter: GameWriting {
     var failPly: Int?
     func fail(at ply: Int) { failPly = ply }
+    private var holdPly: Int?
+    private var held: CheckedContinuation<Void, Never>?
+    var isHeld: Bool { held != nil }
+    func hold(at ply: Int) { holdPly = ply }
+    func release() {
+        held?.resume()
+        held = nil
+    }
 
-    func write(_ candidate: GameSheet?, replacing revision: GameRevision?) throws {
+    func write(_ candidate: GameSheet?, replacing revision: GameRevision?) async throws {
+        if let holdPly, candidate?.ply == holdPly {
+            self.holdPly = nil
+            await withCheckedContinuation { held = $0 }
+        }
         if let failPly, candidate?.ply == failPly {
             self.failPly = nil
             throw PlayError("Injected write failure")
@@ -185,5 +197,111 @@ final class ControllerTests: XCTestCase {
         app.confirmChange(true)
         try await until { !app.playing }
         XCTAssertNil(app.sheet)
+    }
+
+    func testDiscardAfterConflictReopensDiskWithoutStartingMaia() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GameStore(directory: dir)
+        let app = PlayController(store: store, makeOpponent: { XCTFail(); return DelayedEngine() })
+        await app.load()
+        app.start(.record, settings: .init())
+        try await until { app.acceptsInput }
+
+        let updated = try GameSheet(mode: .black)
+        try await store.write(updated, replacing: app.sheet?.revision)
+        app.input.appendPhysicalKeyboardText("e4")
+        app.submit(.san("e4"))
+        try await until { app.failedSave }
+        await app.load()
+        app.clearEntryError()
+        XCTAssertNotNil(app.error)
+        XCTAssertEqual(app.sheet?.mode, .record)
+        XCTAssertEqual(app.input.answer, "e4")
+        app.discard()
+        try await until { !app.busy }
+        XCTAssertFalse(app.playing)
+        XCTAssertEqual(app.sheet?.revision, updated.revision)
+        XCTAssertFalse(app.thinking)
+        XCTAssertEqual(app.input.answer, "")
+    }
+
+    func testRelaunchDoesNotPlayUntilResumeOrResampleASavedMove() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GameStore(directory: dir)
+        let initial = try GameSheet(mode: .white, settings: .init(speech: true))
+        try await store.write(initial, replacing: nil)
+        try await store.write(initial.applying(.san("e4")), replacing: initial.revision)
+        let engine = DelayedEngine()
+        let speaker = Speaker()
+        let app = PlayController(store: store, makeOpponent: { engine }, makeSpeaker: { speaker })
+        await app.load()
+        XCTAssertFalse(app.thinking)
+        app.resume()
+        try await until { await engine.waiting == 1 }
+        app.submit(.opponent(try Move(string: "c7c5")))
+        XCTAssertFalse(app.saving)
+        try await engine.deliver("e7e5")
+        try await until { app.acceptsInput }
+        XCTAssertEqual(speaker.phrases, ["Pawn to E5"])
+        let restored = PlayController(store: store,
+                                      makeOpponent: { XCTFail(); return engine },
+                                      makeSpeaker: { XCTFail(); return speaker })
+        await restored.load()
+        restored.resume()
+        XCTAssertTrue(restored.acceptsInput)
+        XCTAssertFalse(restored.thinking)
+        XCTAssertEqual(restored.sheet?.line.moveRecords.map(\.san), ["e4", "e5"])
+    }
+
+    func testBackgroundDuringReplySaveDoesNotReplayOldSpeech() async throws {
+        let engine = DelayedEngine()
+        let speaker = Speaker()
+        let writer = TestWriter()
+        let app = await controller(engine, writer: writer, speaker: speaker)
+        await writer.hold(at: 1)
+        app.start(.black, settings: .init(speech: true))
+        try await until { await engine.waiting == 1 }
+        try await engine.deliver("d2d4")
+        try await until { await writer.isHeld }
+        app.sceneActive(false)
+        app.sceneActive(true)
+        await writer.release()
+        try await until { app.acceptsInput }
+        XCTAssertEqual(app.sheet?.latestReply?.san, "d4")
+        XCTAssertTrue(speaker.phrases.isEmpty)
+        XCTAssertFalse(app.thinking)
+        app.repeatReply()
+        XCTAssertEqual(speaker.phrases, ["Pawn to D4"])
+    }
+
+    func testCorrectingResultRequiresConfirmationAndInvalidSANRemainsEditable() async throws {
+        let app = await controller(DelayedEngine())
+        app.start(.record, settings: .init())
+        try await until { app.acceptsInput }
+        app.input.appendPhysicalKeyboardText("e4+")
+        app.submit(.san(app.input.answer))
+        XCTAssertTrue(app.error?.contains("check") == true)
+        XCTAssertEqual(app.sheet?.ply, 0)
+        XCTAssertEqual(app.input.answer, "e4+")
+        app.input.backspace()
+        app.clearEntryError()
+        XCTAssertNil(app.error)
+        app.submit(.san(app.input.answer))
+        try await until { app.acceptsInput }
+        app.submit(.result(.agreement))
+        app.confirmChange(true)
+        try await until { app.sheet?.finished == true }
+        app.submit(.undo)
+        XCTAssertTrue(app.replacing)
+        app.confirmChange(false)
+        XCTAssertEqual(app.sheet?.result, .draw)
+        app.review(0)
+        app.submit(.replace(after: 0, san: "d4"))
+        XCTAssertEqual(app.confirmation, "Replace the next move and the result with d4?")
+        app.confirmChange(true)
+        try await until { app.acceptsInput }
+        XCTAssertEqual(app.sheet?.line.moveRecords.last?.san, "d4")
     }
 }

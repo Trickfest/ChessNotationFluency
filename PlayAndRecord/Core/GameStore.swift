@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-protocol GameWriting: Sendable {
+nonisolated protocol GameWriting: Sendable {
     func write(_ candidate: GameSheet?, replacing revision: GameRevision?) async throws
 }
 
@@ -29,6 +29,12 @@ actor GameStore: GameWriting {
         case newer
     }
 
+    struct Conflict: LocalizedError {
+        var errorDescription: String? {
+            "The local game changed. Discard this change to reopen the saved game."
+        }
+    }
+
     private enum VersionError: Error { case newer }
     private let directory: URL
     private var live: URL { directory.appending(path: "game.json") }
@@ -50,19 +56,26 @@ actor GameStore: GameWriting {
         return try decoder.decode(GameSheet.Snapshot.self, from: envelope.payload)
     }
 
-    private func current() throws -> Data? {
-        do { return try Data(contentsOf: live) }
+    private func contents(of file: URL) throws -> Data? {
+        do { return try Data(contentsOf: file) }
         catch let error as CocoaError where error.code == .fileReadNoSuchFile { return nil }
     }
 
     func read() throws -> Read {
-        guard let data = try current() else { return .empty }
-        do { return .saved(try GameSheet(restoring: unpack(data))) }
-        catch VersionError.newer { return .newer }
-        catch {
-            let prior = try? GameSheet(restoring: unpack(Data(contentsOf: backup)))
-            return .damaged(previous: prior)
+        let data = try contents(of: live)
+        if let data {
+            do { return .saved(try GameSheet(restoring: unpack(data))) }
+            catch VersionError.newer { return .newer }
+            catch { /* Try the last complete generation below. */ }
         }
+        // Abandon and replacement always retire the backup first. A lone
+        // backup means the live file was lost, not that the slot is free.
+        guard let bytes = try contents(of: backup) else {
+            return data == nil ? .empty : .damaged(previous: nil)
+        }
+        do { return .damaged(previous: try GameSheet(restoring: unpack(bytes))) }
+        catch VersionError.newer { return .newer }
+        catch { return .damaged(previous: nil) }
     }
 
     /// Recovery is explicit, never an automatic fallback. Preserve damaged
@@ -71,22 +84,28 @@ actor GameStore: GameWriting {
         guard case .damaged(let prior) = try read(), !useBackup || prior != nil else {
             throw PlayError("No compatible recovery file is available.")
         }
-        try files.copyItem(at: live, to: directory.appending(path: "damaged-\(UUID()).json"))
-        if useBackup {
-            try Data(contentsOf: backup).write(to: live, options: .atomic)
+        let hasLiveFile = try contents(of: live) != nil
+        if hasLiveFile || !useBackup {
+            let original = hasLiveFile ? live : backup
+            try files.copyItem(at: original, to: directory.appending(path: "damaged-\(UUID()).json"))
+        }
+        if useBackup, let prior {
+            // Commit exactly the generation that passed legal replay.
+            try JSONEncoder().encode(Envelope(prior)).write(to: live, options: .atomic)
             return prior
         }
         try retireBackup()
-        try files.removeItem(at: live)
+        if hasLiveFile { try files.removeItem(at: live) }
         return nil
     }
 
     func write(_ candidate: GameSheet?, replacing revision: GameRevision?) throws {
         try files.createDirectory(at: directory, withIntermediateDirectories: true)
-        let old = try current()
-        let saved = try old.map(unpack)
-        guard saved?.revision == revision else {
-            throw PlayError("The saved game changed. Reload it before saving.")
+        let old = try contents(of: live)
+        if let old {
+            guard let saved = try? unpack(old), saved.revision == revision else { throw Conflict() }
+        } else {
+            guard revision == nil, try contents(of: backup) == nil else { throw Conflict() }
         }
         if let candidate {
             let sameGame = revision?.id == candidate.revision.id

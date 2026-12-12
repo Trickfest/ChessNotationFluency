@@ -1,5 +1,8 @@
 import ChessCore
 import ChessUCI
+#if CNF_PRODUCT
+import ChessNotationFluencyCore
+#endif
 import Foundation
 import Observation
 
@@ -33,15 +36,18 @@ final class PlayController {
     private var opponent: (any Opponent)?
     private var evaluator: (any PositionEvaluator)?
     private var speaker: (any ReplySpeaking)?
+    private var announceAfterSave = false
     private var replyTask: Task<Void, Never>?
     private var scoreTask: Task<Void, Never>?
     private var cleanup: Task<Void, Never>?
     private var saveTask: Task<Void, Never>?
     private var request: Request?
     private var scoreRequest: Request?
-    private var failed: Change?
+    private var failed: (change: Change, conflict: Bool)?
     private var replacement: Change?
     private var active = true
+    private var opening = false
+    private var isPreview = false
 
     private(set) var sheet: GameSheet?
     private(set) var loadState = LoadState.loading
@@ -51,7 +57,9 @@ final class PlayController {
     private(set) var scoreError: String?
     private(set) var opponentError: String?
     private(set) var error: String?
+    #if !CNF_PRODUCT
     private(set) var metrics = LabMetrics()
+    #endif
     var input = SANInputState()
 
     var saving: Bool { saveTask != nil }
@@ -74,9 +82,27 @@ final class PlayController {
         self.makeSpeaker = makeSpeaker
     }
 
+    #if DEBUG && CNF_PRODUCT
+    /// Visual fixtures use the same presentation state as real games, but
+    /// cannot open a slot, change it or start engine and audio services.
+    convenience init(preview: GameSheet?, store: GameStore) {
+        self.init(store: store)
+        isPreview = true
+        sheet = preview
+        playing = preview != nil
+        loadState = .ready
+    }
+    #endif
+
     func load() async {
-        guard !playing, !saving else { return }
+        // A reappearing route must not supersede a recovery or replace the
+        // base revision of a change awaiting confirmation or a save retry.
+        guard !isPreview, !opening, !playing, !saving, !failedSave, !replacing else { return }
+        opening = true
+        defer { opening = false }
         loadState = .loading
+        sheet = nil
+        error = nil
         do {
             switch try await store.read() {
             case .empty: sheet = nil
@@ -93,9 +119,11 @@ final class PlayController {
     }
 
     func recover(useBackup: Bool) {
-        guard case .damaged = loadState else { return }
+        guard !opening, case .damaged = loadState else { return }
+        opening = true
         loadState = .loading
         Task {
+            defer { opening = false }
             do {
                 sheet = try await store.recover(useBackup: useBackup)
                 loadState = .ready
@@ -127,7 +155,7 @@ final class PlayController {
     }
 
     func leave() {
-        guard !busy, let sheet else { return }
+        guard !isPreview, !busy, let sheet else { return }
         if sheet.finished {
             invalidate(release: true)
             reviewPly = nil
@@ -139,9 +167,14 @@ final class PlayController {
         }
     }
 
+    func clearEntryError() {
+        if !failedSave { error = nil }
+    }
+
     func submit(_ command: GameSheet.Command) {
-        guard !busy, let sheet else { return }
+        guard !isPreview, !busy, let sheet else { return }
         switch command {
+        case .opponent: return // Only the checked engine request can supply this move.
         case .resume: guard !playing else { return }
         case .pause: guard playing else { return }
         case .replace(let ply, _): guard reviewPly == ply, active else { return }
@@ -152,6 +185,7 @@ final class PlayController {
             var confirm = false
             switch command {
             case .replace, .result, .reopen: confirm = true
+            case .undo, .takeBack: confirm = sheet.finished
             case .san, .board: confirm = !sheet.forward.isEmpty && next.line.moves.last != sheet.forward.first
             default: break
             }
@@ -165,10 +199,13 @@ final class PlayController {
         switch replacement.command {
         case nil: return "Replace the saved game? Its moves will no longer be available."
         case .replace(let target, _):
-            let count = (sheet?.ply ?? target) - target
-            let move = candidate.line.moveRecords.last?.san ?? ""
-            return "Replace the next \(count) half-move(s) and the result with \(move)?"
+            guard let sheet, let move = candidate.line.moveRecords.last?.san else { return nil }
+            let count = sheet.ply - target
+            let span = count == 1 ? "move" : "\(count) moves"
+            let result = sheet.finished ? " and the result" : ""
+            return "Replace the next \(span)\(result) with \(move)?"
         case .result: return "Finish this game? \(candidate.resultLabel)"
+        case .undo, .takeBack: return "Take back the move and remove the result?"
         case .reopen: return "Remove the recorded result and continue?"
         default: return "This move replaces the remaining redo line. Continue?"
         }
@@ -181,6 +218,7 @@ final class PlayController {
     }
 
     private func propose(_ change: Change, confirm: Bool) {
+        guard !isPreview else { return }
         error = nil
         if confirm {
             invalidate(release: false)
@@ -193,13 +231,24 @@ final class PlayController {
     func retrySave() {
         guard let failed, !saving else { return }
         self.failed = nil
-        save(failed)
+        save(failed.change)
     }
 
     func discard() {
-        guard failed != nil else { return }
-        failed = nil
+        guard let failed else { return }
+        self.failed = nil
         error = nil
+        if failed.conflict {
+            // The in-memory line is no longer a valid base for subsequent
+            // moves. Return to setup and reopen it without running engines.
+            invalidate(release: true)
+            reviewPly = nil
+            input.clear()
+            playing = false
+            loadState = .loading
+            Task { await load() }
+            return
+        }
         resumeWork()
     }
 
@@ -209,18 +258,25 @@ final class PlayController {
             invalidate(release: change.sheet?.revision.id != sheet?.revision.id
                        || !change.show || change.sheet?.finished == true)
         }
+        if case .opponent = change.command {
+            announceAfterSave = active && change.sheet?.settings.speech == true
+        }
         let expected = sheet?.revision
         saveTask = Task {
+            #if !CNF_PRODUCT
             let start = ContinuousClock.now
+            #endif
             do {
                 try await writer.write(change.sheet, replacing: expected)
+                #if !CNF_PRODUCT
                 metrics.saved(since: start)
+                #endif
                 saveTask = nil
                 publish(change)
             } catch {
                 saveTask = nil
                 invalidate(release: false)
-                failed = change
+                failed = (change, error is GameStore.Conflict)
                 self.error = "Not saved. \(error.localizedDescription)"
             }
         }
@@ -244,14 +300,15 @@ final class PlayController {
             input.clear()
             reviewPly = nil
         }
-        if case .opponent = change.command, sheet?.settings.speech == true, active {
+        if announceAfterSave {
+            announceAfterSave = false
             repeatReply()
         }
         resumeWork()
     }
 
     func review(_ ply: Int?) {
-        guard !busy, playing, let sheet else { return }
+        guard !isPreview, !busy, playing, let sheet else { return }
         if let ply, !(0...sheet.ply).contains(ply) { return }
         invalidate(release: false)
         reviewPly = ply
@@ -276,11 +333,16 @@ final class PlayController {
         request = nil
         replyTask?.cancel()
         replyTask = nil
+        // A background/foreground transition can finish before an in-flight
+        // write returns. Keep the saved reply without resuming its speech.
+        announceAfterSave = false
         speaker?.stop()
         opponentError = nil
         clearScore(release: release)
         if release {
+            #if !CNF_PRODUCT
             metrics.exited()
+            #endif
             speaker = nil
             if let opponent {
                 self.opponent = nil
@@ -322,7 +384,7 @@ final class PlayController {
     }
 
     func requestReply() {
-        guard live, !thinking, let sheet, sheet.needsReply else { return }
+        guard !isPreview, live, !thinking, let sheet, sheet.needsReply else { return }
         opponentError = nil
         let token = Request(revision: sheet.revision, ply: sheet.ply)
         request = token
@@ -333,11 +395,15 @@ final class PlayController {
             let player = opponent ?? makeOpponent()
             opponent = player
             do {
+                #if !CNF_PRODUCT
                 let start = ContinuousClock.now
+                #endif
                 let move = try await player.reply(to: sheet.line.moves, rating: sheet.settings.rating)
                 while let saveTask { await saveTask.value }
                 guard current(request, for: token.id), let now = self.sheet, now.needsReply else { return }
+                #if !CNF_PRODUCT
                 metrics.reply(since: start)
+                #endif
                 let candidate = try now.applying(.opponent(move))
                 request = nil
                 replyTask = nil
@@ -353,7 +419,7 @@ final class PlayController {
     }
 
     func evaluate() {
-        guard live, !evaluating, let sheet, !sheet.finished,
+        guard !isPreview, live, !evaluating, let sheet, !sheet.finished,
               sheet.mode != .record, sheet.settings.score != .off else { return }
         let token = Request(revision: sheet.revision, ply: sheet.ply)
         scoreRequest = token
@@ -370,11 +436,15 @@ final class PlayController {
             let service = evaluator ?? makeEvaluator()
             evaluator = service
             do {
+                #if !CNF_PRODUCT
                 let start = ContinuousClock.now
+                #endif
                 let result = try await service.evaluate(sheet.line.moves, turn: sheet.turn)
                 while let saveTask { await saveTask.value }
                 guard current(scoreRequest, for: token.id) else { return }
+                #if !CNF_PRODUCT
                 metrics.score(since: start)
+                #endif
                 score = result.label
             } catch {
                 while let saveTask { await saveTask.value }
@@ -387,7 +457,7 @@ final class PlayController {
     }
 
     func repeatReply() {
-        guard live, let sheet, let reply = sheet.latestReply,
+        guard !isPreview, live, let sheet, let reply = sheet.latestReply,
               let before = try? sheet.line.position(atPly: reply.ply - 1) else { return }
         let output = speaker ?? makeSpeaker()
         speaker = output
