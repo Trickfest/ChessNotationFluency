@@ -550,6 +550,18 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(labeledElement(in: app, containing: "Support Lichess").exists)
         XCTAssertFalse(labeledElement(in: app, containing: "Player names are omitted").exists)
 
+        #if os(iOS)
+        // Follow local navigation only; never open an external source link.
+        let notices = app.buttons["open-license-notices"].firstMatch
+        scrollUntilHittable(notices, in: app)
+        XCTAssertTrue(notices.isHittable)
+        notices.tap()
+        let agpl = app.buttons["license-AGPL-3.0"].firstMatch
+        XCTAssertTrue(agpl.waitForExistence(timeout: 5))
+        agpl.tap()
+        XCTAssertTrue(labeledElement(in: app, containing: "19 November 2007").waitForExistence(timeout: 5))
+        #endif
+
         #if os(macOS)
         XCTAssertEqual(app.windows.count, 1)
         #endif
@@ -1472,6 +1484,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     #if os(macOS)
     @MainActor
     func testMacSidebarSettingsStaysInMainWindow() {
+        continueAfterFailure = false
         let app = launchFunctionalApp()
         defer { app.terminate() }
 
@@ -1496,7 +1509,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         scrollUntilHittable(acknowledgements, in: app)
         XCTAssertTrue(acknowledgements.waitForExistence(timeout: 3))
         XCTAssertTrue(acknowledgements.isHittable)
-        acknowledgements.tap()
+        acknowledgements.click()
         XCTAssertTrue(element(in: app, identifier: "acknowledgements-root").waitForExistence(timeout: 3))
         XCTAssertEqual(app.windows.count, 1)
     }
@@ -1875,6 +1888,15 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         if showSidebar.exists, showSidebar.isHittable {
             showSidebar.tap()
         }
+        #if os(macOS)
+        // The Mac sidebar is an outline. Click the selectable cell, not
+        // its static text or an identically named control in the detail pane.
+        let cell = app.outlines["regular-sidebar"].cells
+            .containing(.staticText, identifier: title).firstMatch
+        XCTAssertTrue(cell.waitForExistence(timeout: 3), file: file, line: line)
+        XCTAssertTrue(cell.isHittable, file: file, line: line)
+        cell.click()
+        #else
         let destinationButton = app.buttons[title].firstMatch
         if destinationButton.waitForExistence(timeout: 1) {
             XCTAssertTrue(destinationButton.isHittable, file: file, line: line)
@@ -1886,6 +1908,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(destinationText.waitForExistence(timeout: 3), file: file, line: line)
         XCTAssertTrue(destinationText.isHittable, file: file, line: line)
         destinationText.tap()
+        #endif
     }
 
     @MainActor

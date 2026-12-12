@@ -37,6 +37,10 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         "training-paused",
         "summary-complete",
         "summary-ended-early",
+        "game-setup",
+        "game-maia",
+        "game-recorder",
+        "game-result",
     ]
 
     #if os(iOS)
@@ -56,8 +60,8 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     #endif
 
     @MainActor
-    func testDesignStateBrowserListsAllThirtyFiveFixtures() {
-        XCTAssertEqual(designStates.count, 35)
+    func testDesignStateBrowserListsAllFixtures() {
+        XCTAssertEqual(designStates.count, 39)
 
         let app = launchDesignState("home")
         defer { app.terminate() }
@@ -70,7 +74,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Design States"].waitForExistence(timeout: 3))
 
-        XCTAssertTrue(app.staticTexts["4 of 35"].exists)
+        XCTAssertTrue(app.staticTexts["4 of \(designStates.count)"].exists)
         let searchField = app.searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 3))
         searchField.tap()

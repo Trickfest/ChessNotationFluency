@@ -1,0 +1,47 @@
+#!/bin/bash
+# Inspect the actual built product. The source checkout alone doesn't prove
+# the offline networks and notices made it into every application bundle.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+app="${1:?usage: bash Scripts/verify-play-bundle.sh path/to/ChessNotationFluency.app}"
+if [[ -d "$app/Contents/MacOS" ]]; then
+    resources="$app/Contents/Resources"
+    frameworks="$app/Contents/Frameworks"
+    binary="$app/Contents/MacOS/ChessNotationFluency"
+else
+    resources="$app"
+    frameworks="$app/Frameworks"
+    binary="$app/ChessNotationFluency"
+fi
+if [[ -f "$binary.debug.dylib" ]]; then
+    binary="$binary.debug.dylib"
+fi
+
+verify_model() {
+    local file="$resources/$1" digest
+    digest="$(shasum -a 256 "$file" | awk '{print $1}')"
+    if [[ "$digest" != "$2" ]]; then
+        echo "Missing or unexpected offline model: $file" >&2
+        exit 1
+    fi
+}
+
+verify_model maia3-79m.onnx 3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010
+verify_model nn-6abd563d6cfa.nnue 6abd563d6cfaffd0d648c21bfd0417a90984907ea824c45cf21da6d211a708df
+for name in AGPL-3.0 GPL-3.0 MIT CC0 ONNXBindings-MIT ONNXRuntime-MIT ONNXRuntime-Notices Stockfish-Authors SwiftChessTools; do
+    cmp "$root/ChessNotationFluencyApp/Notices/CNF-$name.txt" "$resources/CNF-$name.txt"
+done
+plutil -lint "$resources/PrivacyInfo.xcprivacy"
+test -f "$frameworks/onnxruntime.framework/onnxruntime"
+
+# The rules module must have one type identity in both the app and core.
+chess_core() {
+    otool -L "$1" | awk '$1 ~ /^@rpath\/ChessCore.*\.framework\// { print $1 }'
+}
+core="$(chess_core "$binary")"
+if [[ -z "$core" || "$core" == *$'\n'* || "$core" != "$(chess_core "$frameworks/ChessNotationFluencyCore.framework/ChessNotationFluencyCore")" ]]; then
+    echo "App and training framework must share one ChessCore dependency: $app" >&2
+    exit 1
+fi
+test -f "$frameworks/${core#@rpath/}"
+echo "Verified Play & Record resources and shared frameworks: $app"
