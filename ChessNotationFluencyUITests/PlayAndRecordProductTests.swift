@@ -4,13 +4,13 @@ import XCTest
 /// profile and local scoresheet directories unique to each test.
 @MainActor
 final class PlayAndRecordProductTests: XCTestCase {
-    private func launch() -> XCUIApplication {
+    private func launch(additionalArguments: [String] = []) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = [
             "-functionalUITest", "-functionalProfileIdentity", UUID().uuidString,
             "-functionalPreserveProfile", "-designReduceMotion", "-ApplePersistenceIgnoreState", "YES"
-        ]
+        ] + additionalArguments
         enter(app)
         return app
     }
@@ -24,6 +24,13 @@ final class PlayAndRecordProductTests: XCTestCase {
         if !app.windows["main"].waitForExistence(timeout: 3) {
             app.activate()
             app.typeKey("1", modifierFlags: .command)
+        }
+        #else
+        // On a narrow iPad, the sidebar can open over Home rather than beside it.
+        let hideSidebar = app.buttons["Hide Sidebar"].firstMatch
+        if hideSidebar.exists, open.exists, hideSidebar.frame.maxX > open.frame.minX {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            XCTAssertTrue(hideSidebar.waitForNonExistence(timeout: 4))
         }
         #endif
         tap(open)
@@ -45,8 +52,8 @@ final class PlayAndRecordProductTests: XCTestCase {
         tap(app.buttons["game-submit"])
     }
 
-    private func capture(_ name: String, _ app: XCUIApplication) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+    private func capture(_ name: String, _ source: XCUIScreenshotProviding) {
+        let attachment = XCTAttachment(screenshot: source.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
@@ -85,6 +92,127 @@ final class PlayAndRecordProductTests: XCTestCase {
     }
 
     #if os(iOS)
+    private func checkMoveControls(_ app: XCUIApplication, _ state: String) {
+        let window = app.windows.firstMatch
+        let bounds = window.frame
+        // After a rotation, app.screenshot() can crop landscape to the old portrait bounds.
+        if bounds.width > bounds.height && bounds.origin == .zero && app.state == .runningForeground {
+            capture(state, XCUIScreen.main)
+        } else {
+            capture(state, window)
+        }
+        // A tap can scroll an offscreen button into view, masking a layout regression.
+        let submit = app.buttons["game-submit"]
+        let button = submit.frame
+        // Transformed frames can report 43.99999999999989 for a 44-point button.
+        XCTAssertGreaterThanOrEqual(button.height, 44 - 0.001, "\(state): \(button) in \(bounds)")
+        XCTAssertTrue(bounds.contains(button), "\(state): \(button) outside \(bounds)")
+        XCTAssertTrue(submit.isHittable)
+        let narrowPortrait = bounds.width < 600 && bounds.width < bounds.height
+        XCTAssertTrue(app.navigationBars[narrowPortrait ? "Play Maia" : "Play Against Maia"].exists)
+    }
+
+    func testPortraitMaiaTitleAndMoveControlsStayVisible() {
+        let original = XCUIDevice.shared.orientation
+        XCUIDevice.shared.orientation = .portrait
+        defer {
+            if original.isLandscape || original.isPortrait { XCUIDevice.shared.orientation = original }
+        }
+        // Enlarged type puts Verify Position and Take Back on separate rows.
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let app = launch(additionalArguments: isPad ? ["-designDynamicType", "xxxLarge"] : [])
+        defer { app.terminate() }
+        tap(app.segmentedControls.buttons["White"].firstMatch)
+        tap(app.buttons["game-start"])
+        tap(app.buttons["san-key-token-e"])
+        tap(app.buttons["san-key-token-4"])
+        checkMoveControls(app, "Ready to play")
+        tap(app.buttons["game-submit"])
+        XCTAssertTrue(app.staticTexts["game-reply"].waitForExistence(timeout: 30))
+        checkMoveControls(app, "Maia reply")
+        tap(app.buttons["game-options"])
+        tap(app.buttons["game-score-mode"].firstMatch)
+        tap(app.buttons["Live"].firstMatch)
+        tap(app.buttons["Done"].firstMatch)
+        XCTAssertTrue(app.staticTexts["game-score"].waitForExistence(timeout: 30))
+        checkMoveControls(app, "Live evaluation")
+    }
+
+    func testMaiaDraftAndControlsAcrossRotation() {
+        let original = XCUIDevice.shared.orientation
+        XCUIDevice.shared.orientation = .portrait
+        let app = launch()
+        defer {
+            app.terminate()
+            if original.isLandscape || original.isPortrait { XCUIDevice.shared.orientation = original }
+        }
+        tap(app.segmentedControls.buttons["White"].firstMatch)
+        tap(app.buttons["game-start"])
+        tap(app.buttons["san-key-token-N"])
+        let toggle = app.buttons["game-keypad-toggle"]
+        if toggle.exists {
+            tap(toggle)
+            XCTAssertFalse(app.buttons["san-key-token-N"].exists)
+            checkMoveControls(app, "Physical keyboard")
+            tap(toggle)
+        }
+        // The interface orientation changes before the window finishes resizing.
+        // With a system side rail, turning the device may leave the active
+        // display fixed. Still require the controls and the draft to survive.
+        let window = app.windows.firstMatch
+        let hasSideRail = app.buttons["game-pause"].frame.maxY < app.buttons["game-options"].frame.minY
+        let initial = window.frame.size
+        let rotated = CGSize(width: initial.height, height: initial.width)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        if window.wait(for: \.frame.size, toEqual: rotated, timeout: 6) {
+            checkMoveControls(app, "Rotated")
+        } else {
+            XCTAssertTrue(hasSideRail, "Expected the window to rotate from \(initial)")
+            XCTAssertEqual(window.frame.size, initial)
+            XCTAssertTrue(XCUIDevice.shared.orientation.isLandscape)
+            checkMoveControls(app, "Fixed display after device turn")
+        }
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(window.wait(for: \.frame.size, toEqual: initial, timeout: 6))
+        checkMoveControls(app, "Original layout")
+        submit("f3", in: app)
+        XCTAssertTrue(app.staticTexts["game-reply"].waitForExistence(timeout: 30))
+        tap(app.buttons["game-verify"])
+        tap(app.buttons["game-review-previous"])
+        XCTAssertTrue(app.descendants(matching: .any)["game-review-turn"].firstMatch.label.contains("Nf3"))
+    }
+
+    func testAccessibilityScoresheetCanReachBothEnds() {
+        let original = XCUIDevice.shared.orientation
+        XCUIDevice.shared.orientation = .portrait
+        let app = launch(additionalArguments: ["-designDynamicType", "accessibility3"])
+        defer {
+            app.terminate()
+            if original.isLandscape || original.isPortrait { XCUIDevice.shared.orientation = original }
+        }
+        tap(app.buttons["game-score-mode"].firstMatch)
+        tap(app.buttons["Live"].firstMatch)
+        tap(app.buttons["game-start"])
+        XCTAssertTrue(app.staticTexts["game-score"].waitForExistence(timeout: 30))
+        let moves = app.descendants(matching: .any)["game-moves"].firstMatch
+        // On very short screens keyboard focus can scroll to the entry field.
+        // Check both ends using real drags, without letting XCTest tap to scroll.
+        let window = app.windows.firstMatch
+        let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
+        if moves.frame.minY < app.navigationBars.firstMatch.frame.maxY {
+            let bottom = window.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.87))
+            middle.press(forDuration: 0.12, thenDragTo: bottom)
+        }
+        capture("Accessibility headings", window)
+        XCTAssertGreaterThanOrEqual(moves.frame.minY, app.navigationBars.firstMatch.frame.maxY)
+        let submit = app.buttons["game-submit"]
+        if !window.frame.contains(submit.frame) {
+            let top = window.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.15))
+            middle.press(forDuration: 0.12, thenDragTo: top)
+        }
+        checkMoveControls(app, "Accessibility size")
+    }
+
     func testBlackReceivesOpeningAndCanRequestStockfishScore() {
         let app = launch()
         defer { app.terminate() }
@@ -143,8 +271,10 @@ final class PlayAndRecordProductTests: XCTestCase {
         let search = app.searchFields.firstMatch
         tap(search)
         search.typeText("Imported game")
-        XCTAssertTrue(app.buttons["library-game-number-5001"].waitForExistence(timeout: 6))
-        XCTAssertFalse(app.buttons["library-game-number-5002"].exists)
+        // A selected split-view row on iPad can be static text rather than a button.
+        let rows = app.descendants(matching: .any)
+        XCTAssertTrue(rows["library-game-number-5001"].firstMatch.waitForExistence(timeout: 6))
+        XCTAssertFalse(rows["library-game-number-5002"].firstMatch.exists)
     }
     #endif
 

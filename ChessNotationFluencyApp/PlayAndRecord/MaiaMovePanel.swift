@@ -3,9 +3,10 @@ import SwiftUI
 struct MaiaMovePanel: View {
     let model: PlayController
     let game: GameSheet
+    let spacing: CGFloat
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: spacing) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Maia · \(game.settings.rating.formatted(.number.grouping(.never)))")
@@ -66,7 +67,8 @@ struct MaiaMovePanel: View {
                 }
             }
         }
-        .padding(14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, spacing + 2)
         .background(FluencyDesign.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: FluencyDesign.compactRadius))
     }
 }

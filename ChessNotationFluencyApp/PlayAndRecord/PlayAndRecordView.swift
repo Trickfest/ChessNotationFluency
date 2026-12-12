@@ -8,6 +8,10 @@ struct PlayAndRecordView: View {
     let onSaveToLibrary: (String) async throws -> String
     @State private var confirmSetAside = false
     @Environment(\.colorScheme) private var colorScheme
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -56,7 +60,11 @@ struct PlayAndRecordView: View {
         guard model.playing, let game = model.sheet else { return "Play & Record" }
         if model.reviewPly != nil { return "Verify Position" }
         if game.finished { return "Game Result" }
-        return game.mode == .record ? "Record a Game" : "Play Against Maia"
+        if game.mode == .record { return "Record a Game" }
+        #if os(iOS)
+        if horizontalSizeClass == .compact && verticalSizeClass != .compact { return "Play Maia" }
+        #endif
+        return "Play Against Maia"
     }
 
     @ViewBuilder private var setup: some View {

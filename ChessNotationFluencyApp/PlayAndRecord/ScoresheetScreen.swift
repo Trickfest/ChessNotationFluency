@@ -92,59 +92,50 @@ struct ScoresheetScreen: View {
         if layout.columns {
             HStack(spacing: layout.gap) {
                 VStack(spacing: 10) {
-                    moves(height: listHeight(layout))
+                    moves(height: columnListHeight(layout))
                     actions
-                    if layout.short { context }
+                    if layout.short { context() }
                 }
                 .frame(width: layout.movesWidth)
 
                 VStack(spacing: 12) {
-                    if !layout.short { context }
+                    if !layout.short { context() }
                     response(layout)
                 }
                 .frame(width: layout.entryWidth)
             }
         } else {
-            VStack(spacing: 12) {
-                moves(height: listHeight(layout))
-                actions
-                if !game.finished { Spacer(minLength: 0) }
-                context
-                response(layout)
+            // In short panes, tighten the gaps around the compact keypad and
+            // Live score rather than shrinking the controls or the move row.
+            let spacing: CGFloat = layout.keypad == .compact ? 4 : 12
+            ScoresheetStack(viewportHeight: layout.height, spacing: spacing) {
+                moves()
+                VStack(spacing: spacing) {
+                    actions
+                    context(spacing: spacing)
+                    response(layout)
+                }
             }
             .frame(width: layout.entryWidth)
         }
     }
 
-    /// Leave space for controls *before* a reply or score arrives. Scrolling
-    /// remains available in a short pane or with accessibility text sizes.
-    private func listHeight(_ layout: ScoresheetLayout) -> CGFloat {
+    /// In short two-column panes the move list shares its column with
+    /// the reply or score. Reserve that space before it arrives.
+    private func columnListHeight(_ layout: ScoresheetLayout) -> CGFloat {
         let contextHeight: CGFloat
         if recording {
             contextHeight = game.finished ? 0 : 60
         } else {
             contextHeight = game.finished || game.settings.score == .off ? 86 : 146
         }
-        if layout.columns {
-            // In tall desktop windows keep both columns visually balanced.
-            let extra = layout.short ? contextHeight + 42 : 0
-            return min(660, max(100, layout.height - 56 - extra))
-        }
-
-        let entryHeight: CGFloat
-        if game.finished {
-            entryHeight = 235
-        } else if recording && showBoard {
-            entryHeight = layout.boardSide
-        } else {
-            entryHeight = layout.keypad.height + 52
-        }
-        return max(115, layout.height - entryHeight - 126 - contextHeight)
+        let extra = layout.short ? contextHeight + 42 : 0
+        return min(660, max(100, layout.height - 56 - extra))
     }
 
-    @ViewBuilder private var context: some View {
+    @ViewBuilder private func context(spacing: CGFloat = 12) -> some View {
         if !recording {
-            MaiaMovePanel(model: model, game: game)
+            MaiaMovePanel(model: model, game: game, spacing: spacing)
         }
         if !game.finished {
             HStack(spacing: 8) {
@@ -205,7 +196,7 @@ struct ScoresheetScreen: View {
         }
     }
 
-    private func moves(height: CGFloat) -> some View {
+    private func moves(height: CGFloat? = nil) -> some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
                 Color.clear.frame(width: 32, height: 1)
@@ -235,7 +226,7 @@ struct ScoresheetScreen: View {
         // the keypad; the selected move in Review uses the full type size.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(12)
-        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
+        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height ?? .infinity)
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: FluencyDesign.compactRadius))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("game-moves")
@@ -334,6 +325,30 @@ struct ScoresheetScreen: View {
         #if os(macOS)
         .frame(minWidth: 420, minHeight: recording ? 215 : 400)
         #endif
+    }
+}
+
+/// Give the controls their natural height first. The list fills the remaining
+/// space, but keeps room for its headings and a move. Report any overflow to
+/// the outer scroll view so even the largest text sizes remain reachable.
+private struct ScoresheetStack: Layout {
+    let viewportHeight: CGFloat
+    let spacing: CGFloat
+    private let minimumListHeight: CGFloat = 115
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let controls = subviews[1].sizeThatFits(.init(width: proposal.width, height: nil))
+        return CGSize(width: proposal.width ?? controls.width,
+                      height: max(viewportHeight, minimumListHeight + spacing + controls.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let controls = subviews[1]
+        let controlsProposal = ProposedViewSize(width: bounds.width, height: nil)
+        let listHeight = bounds.height - spacing - controls.sizeThatFits(controlsProposal).height
+        subviews[0].place(at: bounds.origin,
+                          proposal: .init(width: bounds.width, height: max(minimumListHeight, listHeight)))
+        controls.place(at: CGPoint(x: bounds.midX, y: bounds.maxY), anchor: .bottom, proposal: controlsProposal)
     }
 }
 

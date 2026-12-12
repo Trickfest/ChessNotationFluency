@@ -17,6 +17,9 @@ App Store availability.
 
 ### Fixed
 
+- Play & Record keeps Play Move visible on portrait iPads with larger text
+  and on the iPhone Duo outer display with Live evaluation. Narrow portrait
+  title bars now show “Play Maia” without truncation.
 - Home shows Preparing Practice until startup storage is ready, so the first
   enabled tap starts the session.
 - Saving practice no longer overwrites newer progress already available on the
