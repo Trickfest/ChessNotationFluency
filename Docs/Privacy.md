@@ -40,7 +40,10 @@ report or information voluntarily supplied by a user.
 | Imported PGN | Normalized PGN including preserved source tags, player names/ratings, event/site/date, moves, and derived training metadata; one private JSON document per game | `ChessNotationFluencyCore/ImportedGameLibrary.swift`; `ImportedGameDocumentStore.swift` |
 | Import draft and chosen file | User-entered/pasted text or explicitly chosen file, read through security-scoped access; selection fills editor, explicit Import persists | `ChessNotationFluencyApp/FluencyAppModel.swift` (`loadPGNText`, import); `ChessNotationFluencyApp/ImportPGNView.swift` |
 | Bundled catalog and artwork | Shipped local resources; source URLs are metadata, not automatically fetched | `ChessNotationFluencyCore/TrainingCatalogResources.swift`; `SwiftChessTools/Package.swift` |
-| External acknowledgements links | User-initiated browser links to Lichess and Creative Commons; those sites receive normal browser requests | `ChessNotationFluencyApp/FluencySettingsView.swift` |
+| Current scoresheet | One device-local game (including moves, result and settings) plus same-game rollback data in Application Support/PlayAndRecord. Storage is not tied to the iCloud profile. Explicit recovery can preserve damaged bytes. | `PlayAndRecord/Core/GameStore.swift` |
+| Engine evaluation and speech | On-device moves and optional score; optional system speech output. No voice recognition, microphone, model downloader or game service. | `PlayAndRecord/Engines` |
+| Game export and Library copy | User chooses a PGN destination. Only a confirmed Library copy enters the imported collection. Reset Statistics does not remove either. | `ChessNotationFluencyApp/PlayAndRecord/GameResultActions.swift` |
+| External acknowledgements links | User-initiated browser links to credited projects; those sites receive normal browser requests | `ChessNotationFluencyApp/FluencySettingsView.swift` |
 
 The normalized personal PGN can retain more identifying source tags than the
 Game Info screen displays. The bundled catalog omits player handles for
@@ -84,26 +87,46 @@ The app declares the following use:
 | Category | Reason | Usage and owning bundle |
 | --- | --- | --- |
 | `NSPrivacyAccessedAPICategoryUserDefaults` | `CA92.1` | `RememberedPracticeStore` reads/writes its own preferences using `UserDefaults.standard`; declared in the main app's `PrivacyInfo.xcprivacy` |
+| `NSPrivacyAccessedAPICategoryFileTimestamp` | `C617.1` | Metadata of the bundled Maia model inside the app container. The iOS/iPadOS executable statically links ONNX Runtime, including file existence and length checks (`stat`, `fstat`). |
 
 The app's synchronized Xcode source folder includes the manifest in the main
 application resource bundle. The same declaration ships on iPhone/iPad and Mac.
 
-No direct use of the other listed categories was found in shipping sources:
-file timestamps, system boot time, disk capacity, or active keyboard enumeration.
-Specifically, `TrainingCatalog` reads `URLResourceValues.fileSize` via
+**2.0 distribution check:** Review [Apple's reporting rules](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)
+and [approved categories and reasons](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)
+against the archive. Check static dependencies and SDK manifests separately;
+an app declaration does not replace a required SDK declaration. The inspected
+ONNX Runtime artifact lacks its own manifest. The app supplies only its
+bundle model path. A linked symbol is not proof of a runtime call.
+
+Stockfish's Unix shared-memory code (`shm_unix.h`, `TempRoot`) can check
+a directory under `/tmp` via `lstat` if it already exists. Do not extend
+the app-container declaration to justify that path. Prefer a local-memory-only
+Apple engine build before distribution; verify the actual uses again. The
+Syzygy reader also links `fstat`, but CNF supplies no tablebase directory.
+These are packaging and API-use checks, not evidence of data collection.
+
+Separately, `TrainingCatalog` reads `URLResourceValues.fileSize` via
 `.fileSizeKey` to validate its bundled archive. Neither is on Apple's current
 required-reason API list; do not add a file-timestamp declaration solely because
 the C617.1 reason text mentions file size. Profile `Date` values are app-recorded
 events, not filesystem timestamps. Hardware keyboard detection through
 GameController is not `UITextInputMode.activeInputModes`.
 
-The linked SwiftChessTools products are ChessCore and ChessUI; ChessUI depends
-only on ChessCore and bundles local piece artwork. The package has no external
-package dependencies. No required-reason API calls, collection, tracking, or
-network requests were found in those modules. No dependency modification was
-needed. ChessUCI and development-only curator tools are outside the shipped
-dependency graph. Binary import inspection supplements the source audit; it
-does not replace Apple's eventual distribution validation.
+2.0 adds ChessUCI, MaiaEmbedded, ONNX Runtime and StockfishEmbedded to the
+app alongside ChessCore and ChessUI. Only the containing app links the
+engines, not the practice framework. Do not rely on the old 1.x dependency
+assessment for a combined binary. Recheck actual linked libraries, applicable
+required-reason APIs, third-party manifests and Xcode's archive privacy report
+for each candidate. The development configuration does not add a developer
+service or a runtime asset request. See [inputs and notices](EngineLicensing.md).
+
+App-local storage is not a promise to exclude data from OS backups. The local
+game can outlive an iCloud identity change on the same device. Explicit
+abandonment/replacement retires its recovery backup. Deleting an imported game
+does not remove the scoresheet, exported files or copies outside the app.
+Before a public 2.0 release, describe this separation on the support and
+privacy pages.
 
 ## Public Policy and Support
 

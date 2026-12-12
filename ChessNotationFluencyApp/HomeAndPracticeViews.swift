@@ -100,7 +100,7 @@ struct HomeView: View {
                                 .font(.headline)
                             Text("Play against Maia or record a game with a friend.")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)

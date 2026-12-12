@@ -32,6 +32,15 @@ for name in AGPL-3.0 GPL-3.0 MIT CC0 ONNXBindings-MIT ONNXRuntime-MIT ONNXRuntim
     cmp "$root/ChessNotationFluencyApp/Notices/CNF-$name.txt" "$resources/CNF-$name.txt"
 done
 plutil -lint "$resources/PrivacyInfo.xcprivacy"
+plutil -convert json -o - "$resources/PrivacyInfo.xcprivacy" | /usr/bin/jq -e '
+    def declares($type; $reason):
+        any(.NSPrivacyAccessedAPITypes[];
+            .NSPrivacyAccessedAPIType == $type and
+            (.NSPrivacyAccessedAPITypeReasons | index($reason) != null));
+    .NSPrivacyTracking == false and .NSPrivacyCollectedDataTypes == [] and
+    declares("NSPrivacyAccessedAPICategoryUserDefaults"; "CA92.1") and
+    declares("NSPrivacyAccessedAPICategoryFileTimestamp"; "C617.1")
+' >/dev/null
 test -f "$frameworks/onnxruntime.framework/onnxruntime"
 
 # The rules module must have one type identity in both the app and core.
