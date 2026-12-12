@@ -1,42 +1,54 @@
-# CNF 2.0: engine licensing and Apple distribution
-
-Decision recorded December 11, 2026 for [Play & Record](Post1EnhancementBacklog.md)
-on iPhone, iPad and Mac. This is a development and distribution plan, not a
-change to the current license or legal clearance to distribute a build.
+# CNF 2.0: licensing and distribution
 
 ## Decision
 
-**Plan CNF 2.0 as a free, open-source AGPLv3 application.** Use the published
-licenses as the starting point for local development. Do not wait for special
-permission before prototyping. Use Maia-3 as the sole opponent and Stockfish
-only for optional position evaluation. Both run on device. Practice and
-human game recording must work without loading either engine.
+**Use AGPL-3.0-only for the engine-enabled app. Keep 1.x under MIT.**
+[LICENSE](../LICENSE) and [the grants and credits](../THIRD_PARTY.md)
+apply to the 2.0 tree. The [1.x MIT notice](../ChessNotationFluencyApp/Notices/CNF-MIT.txt)
+still applies to 1.x material. Neither license change nor attribution
+relicenses upstream work. All play is local. Maia-3 picks the opponent's
+moves; Stockfish only evaluates. Turning a feature off does not unlink it.
 
-- **1.x stays engine-free and [MIT licensed](../LICENSE).** The 2.0 decision
-  does not withdraw existing MIT grants or relicense anyone else's work.
-- **For 2.0**, apply AGPLv3 to CNF's own application code, retain Stockfish
-  under GPLv3 and preserve all other applicable licenses and notices. Publish
-  the complete source matching each distributed build and make license texts,
-  credits and source links available in the app.
-- **Before TestFlight or App Store distribution**, verify the terms for each
-  channel, including whether a custom end-user license agreement (EULA) can
-  preserve the rights granted by both licenses. If a conflict remains, hold
-  distribution through that channel. A public repository or a custom EULA
-  alone does not resolve it. Changing the license file, making the repository
-  public and distributing builds are separate actions.
+**Recommendation (December 12, 2026):** continue private same-owner
+testing with Xcode. The next low-risk distribution option is publication
+of the reviewed source for people to build themselves, when the owner
+authorizes it. This branch is private; its source is not yet offered to
+the public. Do not use a TestFlight or App Store build as the first
+distribution experiment. The licensing issue is the restrictions on the
+recipient's copy, not the price, choice of labels, or need for attribution.
+Our review of public terms is not legal clearance. No exception or private
+permission is assumed. Keep distributing 1.x separately if 2.0's binary
+channel cannot be reconciled.
 
-## What would ship
+## Exact inputs for the local 2.0 build
 
-These inputs are used for the private prototype, not approved release pins.
-Recheck the exact revisions, artifacts and notices before distribution.
+Use [project setup](../README.md#quick-start) and check each dependency
+again for a candidate. A SwiftPM pin **does not** pin a local sibling.
+The [app notices](../THIRD_PARTY.md) identify the licenses for each part.
 
-| Component | Evidence and consequence |
+| Input | Source revision and role |
 | --- | --- |
-| CNF and SwiftChessTools | CNF 2.0 targets AGPLv3. Retain MIT notices for reused 1.x code and SwiftChessTools, including [SwiftChessTools' upstream notices](https://github.com/Trickfest/SwiftChessTools/blob/main/NOTICE.md). Keep [catalog and branding terms](../THIRD_PARTY.md) distinct from code licensing. |
-| Maia-3 opponent | [MaiaEmbedded](https://github.com/Trickfest/MaiaEmbedded#licensing) at `631b167` uses AGPL-3.0-only for its wrapper and adapts [CSSLab code](https://github.com/CSSLab/maia3/blob/1e13597c42d4858b7cfd7cfdae01e297263364b2/LICENSE). The [79M checkpoint](https://huggingface.co/UofTCSSLab/Maia3-79M/blob/a107d6ceb7b298cb04ae1da4edffe2939858b894/README.md) also says AGPLv3. The [Mobile Maia ONNX conversion](https://github.com/Dash1971/maia-chess-android/blob/main/MODEL_PROVENANCE.md) retains those terms. A Swift port or a format change does not supply new permission. |
-| Microsoft runtime | [ONNX Runtime 1.24.2](https://github.com/microsoft/onnxruntime/blob/v1.24.2/LICENSE) and bindings are MIT. Preserve the actual framework's license, [third-party notices](https://github.com/microsoft/onnxruntime/blob/v1.24.2/ThirdPartyNotices.txt) and [artifact provenance](https://github.com/Trickfest/MaiaEmbedded/blob/main/Docs/Provenance.md). Its license does not cover the model. |
-| Stockfish evaluator | [StockfishEmbedded](https://github.com/Trickfest/StockfishEmbedded#licensing) at `0b47e66e` is GPLv3. [Upstream](https://github.com/official-stockfish/Stockfish#terms-of-use) is vendored at `feb944e`; [engine headers](https://github.com/official-stockfish/Stockfish/blob/master/src/main.cpp) allow v3 or later. Use v3 for the analysis. The wrapper offers no alternate license. Disabling evaluation in Settings does not remove linked code. |
-| Stockfish weights | The [specific NNUE file](https://github.com/official-stockfish/networks/blob/master/nn-6abd563d6cfa.nnue) belongs to the official [CC0 network collection](https://github.com/official-stockfish/networks/blob/master/README.md). Retain provenance and upstream credits. The network's terms do not replace the engine's GPL. |
+| [SwiftChessTools 1.5.0](https://github.com/Trickfest/SwiftChessTools/tree/782a52d28e833cfb3471352cafc5c9d3841fd6ec) | `782a52d28e833cfb3471352cafc5c9d3841fd6ec` · local ChessCore, ChessUI, ChessUCI, including the [upstream MIT credits and art](../ChessNotationFluencyApp/Notices/CNF-SwiftChessTools.txt). |
+| [MaiaEmbedded 2.2.0](https://github.com/Trickfest/MaiaEmbedded/tree/631b167d5a2d18922346ca2b468ed6f3b41b62a4) | `631b167d5a2d18922346ca2b468ed6f3b41b62a4` · direct SwiftPM product. Keep its [notices](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/THIRD_PARTY_NOTICES.md), [model manifest](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Resources/Models/maia3-79m.json) and build scripts. |
+| [CSSLab Maia-3](https://github.com/CSSLab/maia3/tree/1e13597c42d4858b7cfd7cfdae01e297263364b2) | `1e13597c42d4858b7cfd7cfdae01e297263364b2` · [AGPL](https://github.com/CSSLab/maia3/blob/1e13597c42d4858b7cfd7cfdae01e297263364b2/LICENSE), encoding and model sources. |
+| [79M checkpoint](https://huggingface.co/UofTCSSLab/Maia3-79M/blob/a107d6ceb7b298cb04ae1da4edffe2939858b894/README.md) | `a107d6ceb7b298cb04ae1da4edffe2939858b894` · upstream model card, original PyTorch checkpoint and AGPL grant. |
+| [Mobile Maia](https://github.com/Dash1971/maia-chess-android/tree/5f6743eed5491d2e8413fe0dfd1f8ef612d0aa84) | `5f6743eed5491d2e8413fe0dfd1f8ef612d0aa84` · keep `LICENSE`, attribution, `MODEL_PROVENANCE.md`, `tool/export_maia3_onnx.py`, `tool/requirements-maia3-onnx.txt` and the exact converted model. PyTorch 2.2.2, opset 17, IR 8. The [conversion](https://github.com/Dash1971/maia-chess-android/blob/main/MODEL_PROVENANCE.md) retains the model's terms. |
+| [Microsoft ONNX Runtime](https://github.com/microsoft/onnxruntime/tree/058787ceead760166e3c50a0a4cba8a833a6f53f) | `058787ceead760166e3c50a0a4cba8a833a6f53f` · [NuGet 1.24.2](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.24.2) native runtime. Preserve the source, [Apple repackaging script](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Scripts/provision-onnx-runtime.py), build dependencies and package receipt. |
+| [ONNX Objective-C bindings](https://github.com/microsoft/onnxruntime-swift-package-manager/tree/b7fb7f7dea8a2469e6335d95a61b8f36d0dc83b2) | `b7fb7f7dea8a2469e6335d95a61b8f36d0dc83b2` · sources already in MaiaEmbedded. See [runtime provenance](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Docs/Provenance.md). |
+| [StockfishEmbedded 1.17.0](https://github.com/Trickfest/StockfishEmbedded/tree/0b47e66e87a01565501f0ec1f8d4dcd36b3d3ff6) | `0b47e66e87a01565501f0ec1f8d4dcd36b3d3ff6` · local SFEngine, including unmodified [Stockfish](https://github.com/official-stockfish/Stockfish/tree/feb944e2d7a5549e46a7fa741422e2729b4be706) at `feb944e2d7a5549e46a7fa741422e2729b4be706`; retain AUTHORS and Copying.txt. |
+| [NNUE weights](https://github.com/official-stockfish/networks/blob/master/nn-6abd563d6cfa.nnue) | Official [CC0 network collection](https://github.com/official-stockfish/networks/blob/master/README.md). Retain the [upstream acknowledgements](https://github.com/official-stockfish/Stockfish#acknowledgements) and verify [network provenance](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.0/Docs/Provenance.md). |
+
+The ONNX and NNUE are app resources. The checkpoint and runtime archives
+are build/source inputs, **not** additional downloads for players.
+SHA-256 digests for the candidate inventory:
+
+```text
+3fc6181d5db789b45a15305732148757ae74efa3e0028e81ba335b462dac45c2  maia3-79m.pt
+3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010  maia3-79m.onnx
+6abd563d6cfaffd0d648c21bfd0417a90984907ea824c45cf21da6d211a708df  nn-6abd563d6cfa.nnue
+782564d3d68e87269ea1812cc94710ad06fe014faf093f01a6f89d0bd58719d3  microsoft.ml.onnxruntime.1.24.2.nupkg
+99d4d32b79e4c951a45e322e3c4c5eb08171d9b0199b68dd5c0d4c11a9e32c1d  onnxruntime-1.24.2-nuget-apple.zip
+```
 
 ## What open sourcing accomplishes
 
@@ -93,44 +105,57 @@ this review used public terms, not the account contract.
 4. [TestFlight's own terms](https://www.apple.com/legal/internet-services/itunes/testflight/)
    limit use to beta testing and restrict copying, modification and transfers.
    It is not a licensing workaround. App Review approval would not grant
-   rights from upstream authors. The [FSF's GNU Go case](https://www.fsf.org/news/2010-05-app-store-compliance)
-   illustrates the risk, but concerned GPLv2 and older terms, not a ruling
-   on this combination.
-
-### Comparable apps
-
-[ChessLab's App Store listing](https://apps.apple.com/us/app/chesslab-chess-trainer/id6793097336)
-identifies both engines and points users to licenses and source in Settings.
-[Chess Acuity's checklist](https://github.com/alexostar/chess-acuity-app/blob/main/docs/gpl-appstore-compliance.md)
-proposes a custom EULA that gives the GPL priority in a conflict. These are
-useful examples, not evidence of private permissions or proof that the same
-approach satisfies Apple's terms for CNF.
+   rights from upstream authors.
 
 ## Before distributing an engine-linked build
 
-1. **Identify the exact inputs.** Record dependency revisions, model and
-   network hashes, conversion steps and license terms. Check the rights for
-   Maia-3 code, checkpoint and ONNX conversion separately from Stockfish and
-   its NNUE. Update [third-party notices](../THIRD_PARTY.md).
-2. **Publish matching source.** Provide the exact Corresponding Source
-   at no charge for each build, not just a moving branch. Include build and
-   install scripts, dependency sources, required interfaces and non-system
-   runtime sources. Preserve the preferred editable model form, export tools
-   and hashes; verify model-specific obligations. A hash or download script
-   alone is not the source. Provide clear access instructions alongside the
-   binary and verify a clean rebuild from the published materials.
-3. **Make the information easy to find.** In Settings, provide readable
-   license texts, copyright and modification notices, dates, warranty
-   disclaimers and a source link for the installed build. Check applicable
-   interactive notices. Verify the notices offline on all three platforms.
-4. **Review each channel separately before upload.** Compare Apple's actual
-   agreements, usage rules and content protection with GPLv3 and AGPLv3.
-   Evaluate a custom App Store EULA that preserves recipients' open-source
-   rights while meeting Apple's minimum terms. Do not assume it changes
-   TestFlight's terms. Document the basis for distribution or the unresolved
-   conflict. Seek targeted legal advice or permission from the relevant
-   rights holders if necessary. Do not silently change opponents, omit
-   Stockfish or move play to a server to bypass a conflict.
+Treat this as a checklist, **not** an assertion that an archive or a
+public URL exists. Repeat it for each release. Source publication, visibility,
+upload and release all need separate owner approval.
+
+1. **Prepare the candidate.** Choose a unique `v<version>-b<build>` source
+   tag (for example, `v2.0.0-b7`). For a binary planned for publication, set
+   `publishedSourceTag` in [LicenseNoticesView](../ChessNotationFluencyApp/LicenseNoticesView.swift)
+   to that tag before freezing the source. A mismatched or unset tag shows
+   the private-build message. Record CNF version, build number, commit,
+   platform, Xcode/SDK versions and the inputs above. Preserve dated change,
+   attribution and warranty notices. Update matching app labels and [offline
+   texts](../ChessNotationFluencyApp/Notices/) from those revisions. For
+   Microsoft, take both `LICENSE` and `ThirdPartyNotices.txt` from the resolved
+   XCFramework root, not just the bindings. The checked-in copies normalize
+   CRLF to LF; check other text verbatim. The CC0 text is the [standard
+   dedication](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en)
+   from Mobile Maia's `assets/openings/LICHESS_OPENINGS_CC0.txt`.
+2. **Assemble a separate offline source kit.** Archive the application,
+   Xcode projects and lockfile, scripts, catalog, editable artwork and
+   exact dependency source trees (including non-system runtime sources,
+   interface files, submodules, generator and packaging inputs). Include
+   the editable checkpoint, model source, converter and requirements, the
+   actual ONNX and NNUE files, instructions to reproduce the export and
+   check its output, licenses, checksum manifest and build/install instructions.
+   Preserve original notices for every included file. Include guidance for
+   using local package sources and provisioning one's own identifiers and
+   signing; do not include Apple SDKs, keys, profiles, accounts, personal
+   data or build caches. Keep large inputs out of source control. A hash,
+   moving branch, prebuilt runtime alone or download script is not the kit.
+3. **Prove the kit works.** Use only its contents, documented system tools
+   and the recipient's signing identity for a clean, offline rebuild. Verify
+   any separate runtime rebuild and dependencies, both bundled model hashes,
+   the visible license texts and offline play on all three platforms. If
+   upstream materials cannot be reproduced or mirrored under their terms,
+   identify the gap before distribution.
+4. **Provide exact source with each binary.** For the section 6(d) network
+   route, prepare an immutable GitHub release at the tag from step 1,
+   including the kit and checksums. After authorized
+   publication, check the source link anonymously from the actual build and
+   provide equivalent free access with clear directions beside every binary
+   download, not only inside Settings. Keep prior kits accessible as required.
+5. **Decide the channel separately.** Check the actual agreements, usage
+   rules, signing and any content protection against both licenses. If the
+   conflict above remains, hold the affected binary channel. Do not rely on
+   a custom EULA, other chess apps, App Review approval or the existence of
+   a source archive as clearance. If authorized to publish source only, avoid
+   including prebuilt runtime or app binaries by accident.
 
 ## Bundled model delivery
 
