@@ -33,9 +33,31 @@ candidate-selection criteria and repeatable workflow. Future curated PGNs must
 likewise record their source and redistribution basis; do not add a game merely
 because it can be downloaded from a chess site.
 
-No Stockfish, Arasan, or other chess engine is planned for this product.
-Update this document before adding any dependency, vendored material, bundled
-font or artwork, or curated game catalog.
+## Private Play & Record prototype only
+
+The 1.x app includes no engine. The separate prototype links SwiftChessTools
+v1.5.0 (including ChessUCI) with the following components. These components
+and their weights are not covered by the CNF MIT grant.
+
+- [MaiaEmbedded v2.2.0](https://github.com/Trickfest/MaiaEmbedded/tree/v2.2.0)
+  and [CSSLab Maia-3](https://github.com/CSSLab/maia3) (AGPLv3).
+  The [79M model](https://huggingface.co/UofTCSSLab/Maia3-79M) uses the
+  [Mobile Maia conversion](https://github.com/Dash1971/maia-chess-android/tree/5f6743eed5491d2e8413fe0dfd1f8ef612d0aa84)
+  identified in the [model manifest](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Resources/Models/maia3-79m.json).
+- Microsoft [ONNX Runtime 1.24.2](https://github.com/microsoft/onnxruntime/blob/v1.24.2/LICENSE)
+  (MIT), [third-party notices](https://github.com/microsoft/onnxruntime/blob/v1.24.2/ThirdPartyNotices.txt)
+  and [Apple runtime provenance](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Docs/Provenance.md).
+- [StockfishEmbedded v1.17.0](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.0/Docs/Provenance.md)
+  and vendored Stockfish (GPLv3), with the official
+  [NNUE](https://github.com/official-stockfish/networks/blob/master/nn-6abd563d6cfa.nnue)
+  from the CC0 network collection. Used for scores only.
+
+See [exact revisions and hashes](Docs/PlayAndRecordArchitecture.md#model-delivery)
+and [distribution gates](Docs/EngineLicensing.md). Do not distribute this
+prototype on the basis of these links alone.
+
+Update this inventory before adding any other dependency, vendored material,
+bundled font or artwork, or curated game catalog.
 
 ## App Branding
 

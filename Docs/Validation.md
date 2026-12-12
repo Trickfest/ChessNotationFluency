@@ -4,6 +4,10 @@ Start with the [contributor quick start](../README.md#quick-start) for an
 unsigned simulator build and focused tests. Run the full gate below for product
 changes that need broader verification and for release candidates.
 
+The standalone [Play & Record prototype](PlayAndRecord.md#local-validation)
+has its own project, test host, simulator checks and hardware measurements.
+These are not substitutes for the 1.x product gate or release sign-off.
+
 ## Required Local Gate
 
 Run from the repository root:
@@ -291,6 +295,11 @@ in the system's Default, Dark, Clear, and Tinted appearances.
 ## Distribution Candidate Review
 
 These checks belong to a separately authorized release, not ordinary docs work.
+
+For a future **engine-linked 2.0 build**, complete the
+[source, notices and channel checks](EngineLicensing.md#before-distributing-an-engine-linked-build)
+before uploading to TestFlight or the App Store. These checks do not apply to
+engine-free 1.x builds.
 
 1. Confirm the intended version/build and exact source revision. Complete the
    applicable same-revision automated gate and physical-device acceptance.

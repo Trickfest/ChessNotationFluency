@@ -5,6 +5,13 @@ App Store availability.
 
 ## Unreleased
 
+### Private 2.0 prototype
+
+- Added a separate Play & Record test app with bundled Maia-3 and optional
+  Stockfish scores, notation-only play, spoken replies, a two-player
+  scoresheet, corrections, local recovery and PGN text sharing. No change
+  to the training app's targets, catalog, grading or private storage.
+
 ### Fixed
 
 - Home shows Preparing Practice until startup storage is ready, so the first

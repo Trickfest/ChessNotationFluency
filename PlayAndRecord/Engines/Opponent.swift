@@ -1,0 +1,45 @@
+import ChessCore
+import Foundation
+import MaiaEmbedded
+
+protocol Opponent: Sendable {
+    func reply(to moves: [Move], rating: Int) async throws -> Move
+    func unload() async
+}
+
+struct PlayError: LocalizedError, Sendable {
+    let message: String
+    init(_ message: String) { self.message = message }
+    var errorDescription: String? { message }
+}
+
+/// The model is part of the signed app, never fetched or replaced at runtime.
+/// MaiaSession serializes native work and verifies size, SHA-256 and tensor names.
+struct MaiaOpponent: Opponent {
+    static let filename = "maia3-79m.onnx"
+    private let session: MaiaSession
+
+    init(url: URL = (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appending(path: filename)) {
+        session = MaiaSession(configuration: .init(modelURL: url))
+    }
+
+    func reply(to moves: [Move], rating: Int) async throws -> Move {
+        let request = MaiaRequest(
+            initialFEN: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            moves: moves.map { $0.description.lowercased() },
+            useHistory: true, selfRating: rating, opponentRating: rating
+        )
+        try await session.prepare()
+        try Task.checkCancellation()
+        let selection = try await session.selectMove(request)
+        try Task.checkCancellation()
+        guard let coordinate = selection.move else {
+            throw PlayError("Maia did not return a move. Retry or take back your move.")
+        }
+        return try Move(string: coordinate)
+    }
+
+    func unload() async {
+        await session.unload()
+    }
+}

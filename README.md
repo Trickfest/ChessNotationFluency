@@ -20,6 +20,14 @@ or read the notation and play the move on the board.
 Player handles are omitted from the bundled games to keep the app
 family-friendly. Original Lichess game links remain in the source catalog.
 
+## Private Play & Record prototype
+
+On `branch/cnf-2.0`, open **PlayAndRecord.xcodeproj**, not the training
+project, for the isolated [prototype and device checklist](Docs/PlayAndRecord.md).
+It uses a different bundle ID, separate local storage and two bundled models.
+It does not modify the training app or synchronize with its Library. The
+quick start below remains for the engine-free 1.x project.
+
 ## Quick Start
 
 The app targets iOS/iPadOS 26 and macOS 26 or later. The simulator quick start
@@ -100,12 +108,17 @@ checks, and the full local gate (`Scripts/validate.sh`).
 - [Validation](Docs/Validation.md)
 - [Privacy and data handling](Docs/Privacy.md)
 - [Catalog curation tool](Tools/CatalogCurator/README.md)
-- [Future enhancements](Docs/Post1EnhancementBacklog.md)
+- [2.0 requirements and future enhancements](Docs/Post1EnhancementBacklog.md)
+- [2.0 Play & Record architecture](Docs/PlayAndRecordArchitecture.md)
+- [2.0 engine licensing decision and distribution checks](Docs/EngineLicensing.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md) and [private security reporting](SECURITY.md)
 
 ## License
 
-Project-owned code and documentation are [MIT licensed](LICENSE). For catalog
-data, upstream notices, and official app branding, see [Third-party notices and
-asset use](THIRD_PARTY.md).
+Project-owned code and documentation in 1.x are [MIT licensed](LICENSE).
+For catalog data, upstream notices, and official app branding, see
+[Third-party notices and asset use](THIRD_PARTY.md).
+
+The [plan for 2.0](Docs/EngineLicensing.md#decision) is to license the
+engine-enabled app under AGPLv3. This does not change the license of 1.x.

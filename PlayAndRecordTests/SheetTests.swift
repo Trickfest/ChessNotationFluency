@@ -1,0 +1,118 @@
+import ChessCore
+import XCTest
+@testable import PlayAndRecord
+
+final class SheetTests: XCTestCase {
+    func record(_ sequence: String) throws -> GameSheet {
+        try sequence.split(separator: " ").reduce(GameSheet(mode: .record)) {
+            try $0.applying(.san(String($1)))
+        }
+    }
+
+    func testStrictRelaxedAndSpeech() throws {
+        let beforeMate = try record("f3 e5 g4")
+        let strict = try beforeMate.applying(.settings(.init(style: .strict)))
+        XCTAssertThrowsError(try strict.applying(.san("Qh4")))
+        XCTAssertThrowsError(try beforeMate.applying(.san("Qh4+")))
+        let mate = try beforeMate.applying(.san("Qh4"))
+        XCTAssertEqual(mate.result, .blackWins)
+        XCTAssertEqual(try strict.applying(.san("Qh4#")).result, .blackWins)
+        XCTAssertEqual(mate.line.moveRecords.last?.san, "Qh4#")
+        XCTAssertEqual(mate.line.moveRecords.last?.spoken(in: beforeMate.position), "Queen to H4, checkmate")
+        XCTAssertThrowsError(try mate.applying(.result(.agreement)))
+        XCTAssertThrowsError(try mate.applying(.san("a4")))
+        let check = try record("e4 d5 Bb5")
+        XCTAssertEqual(check.line.moveRecords.last?.san, "Bb5+")
+        XCTAssertEqual(try GameSheet(restoring: mate.snapshot).result, .blackWins)
+        XCTAssertThrowsError(try record("e4+"))
+        XCTAssertThrowsError(try record("e4 d5 ed5"))
+        XCTAssertThrowsError(try record("E4"))
+    }
+
+    func testSpecialMovesAndDisambiguation() throws {
+        let castle = try record("e4 e5 Nf3 Nc6 Bc4 Nf6")
+        XCTAssertThrowsError(try castle.applying(.san("0-0")))
+        let castled = try castle.applying(.board(Move(string: "e1g1")))
+        XCTAssertEqual(castled.line.moveRecords.last?.san, "O-O")
+        XCTAssertEqual(castled.line.moveRecords.last?.spoken(in: castle.position), "Castle kingside")
+        let ep = try record("e4 a6 e5 d5")
+        let capture = try ep.applying(.san("exd6"))
+        XCTAssertEqual(capture.line.moveRecords.last?.spoken(in: ep.position), "Pawn from E takes D6, en passant")
+        let ambiguous = try record("Nf3 d5 d4 e6")
+        XCTAssertThrowsError(try ambiguous.applying(.san("Nd2")))
+        let knight = try ambiguous.applying(.san("Nbd2"))
+        XCTAssertEqual(knight.line.moveRecords.last?.spoken(in: ambiguous.position), "Knight from B to D2")
+        let promo = try record("a4 h5 a5 h4 a6 h3 axb7 hxg2")
+        XCTAssertThrowsError(try promo.applying(.san("bxa8")))
+        let promoted = try promo.applying(.board(Move(string: "b7a8n")))
+        XCTAssertEqual(promoted.line.moveRecords.last?.san, "bxa8=N")
+        XCTAssertEqual(try GameSheet(restoring: promoted.snapshot).line.moves, promoted.line.moves)
+    }
+
+    func testBothColorsAndCorrection() throws {
+        let black = try GameSheet(mode: .black)
+        XCTAssertTrue(black.needsReply)
+        XCTAssertThrowsError(try black.applying(.san("e4")))
+        let opened = try black.applying(.opponent(Move(string: "e2e4")))
+        XCTAssertThrowsError(try opened.applying(.takeBack))
+        let pending = try opened.applying(.san("e5"))
+        let replied = try pending.applying(.opponent(Move(string: "g1f3")))
+        XCTAssertEqual(try pending.applying(.takeBack).line.moves, opened.line.moves)
+        XCTAssertEqual(try replied.applying(.takeBack).line.moves, opened.line.moves)
+        XCTAssertThrowsError(try replied.applying(.replace(after: 0, san: "d4")))
+        let changed = try replied.applying(.replace(after: 1, san: "c5"))
+        XCTAssertEqual(changed.line.moveRecords.map(\.san), ["e4", "c5"])
+        XCTAssertTrue(changed.needsReply)
+        XCTAssertEqual(try changed.applying(.result(.resignation)).result, .whiteWins)
+        let white = try GameSheet(mode: .white)
+        XCTAssertThrowsError(try white.applying(.board(Move(string: "e2e4"))))
+        XCTAssertThrowsError(try white.applying(.opponent(Move(string: "e2e4"))))
+        XCTAssertEqual(try white.applying(.result(.resignation)).result, .blackWins)
+    }
+
+    func testClaimsAndAutomaticDraws() throws {
+        let cycle = "Nf3 Nf6 Ng1 Ng8 "
+        let three = try record(String(repeating: cycle, count: 2))
+        XCTAssertFalse(three.finished)
+        XCTAssertEqual(try three.applying(.result(.repetition)).result, .draw)
+        XCTAssertThrowsError(try three.applying(.result(.fifty)))
+        let five = try record(String(repeating: cycle, count: 4))
+        XCTAssertEqual(five.status, .draw(.fivefoldRepetition))
+        XCTAssertThrowsError(try five.applying(.san("Nf3")))
+        var invalid = five.snapshot
+        invalid.moves.append("g1f3")
+        XCTAssertThrowsError(try GameSheet(restoring: invalid))
+        var black = try GameSheet(mode: .black)
+        for move in three.line.moveRecords {
+            black = try black.applying(black.playerTurn ? .san(move.san) : .opponent(move.move))
+        }
+        XCTAssertEqual(black.declared, .repetition)
+        XCTAssertFalse(black.needsReply)
+        XCTAssertEqual(try GameSheet(restoring: black.snapshot).result, .draw)
+    }
+
+    func testRecorderUndoRedoAndPGNRoundTrip() throws {
+        let line = try record("e4 e5 Nf3 Nc6")
+        let shortened = try line.applying(.undo).applying(.undo)
+        let restored = try GameSheet(restoring: shortened.snapshot)
+        XCTAssertEqual(try restored.applying(.redo).applying(.redo).line.moves, line.line.moves)
+        XCTAssertEqual(try restored.applying(.san("Nf3")).forward.count, 1)
+        XCTAssertTrue(try restored.applying(.san("Bc4")).forward.isEmpty)
+        var corrupt = shortened.snapshot
+        corrupt.redo = ["e2e4"]
+        XCTAssertThrowsError(try GameSheet(restoring: corrupt))
+        let finished = try restored.applying(.result(.agreement))
+        XCTAssertFalse(try finished.applying(.reopen).finished)
+        let pgn = try finished.pgn()
+        XCTAssertFalse(pgn.contains("Nf3"))
+        XCTAssertEqual(try GameSheet(restoring: finished.snapshot).pgn(), pgn)
+        let records = try ImportedGameImporter().prepare(pgnText: pgn).games
+        XCTAssertEqual(records.first?.result, "1/2-1/2")
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let library = try ImportedGameDocumentStore.open(localDirectory: dir, cloudAvailability: .disabled)
+        XCTAssertEqual(try library.save(records).added.count, 1)
+        XCTAssertEqual(try library.save(records).duplicateCount, 1)
+        XCTAssertEqual(try library.reload().first?.normalizedPGN, records.first?.normalizedPGN)
+    }
+}
