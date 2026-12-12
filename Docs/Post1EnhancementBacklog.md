@@ -13,13 +13,13 @@ Standard Algebraic Notation (SAN). The same experience supports players
 visualizing the position without a board. In a casual game against another
 person, use the app as an electronic scoresheet instead.
 
-**Status:** [Private prototype](PlayAndRecord.md) for iPhone, iPad and Apple silicon Mac. Version 1 remains engine-free
-and MIT licensed. The [2.0 licensing decision](EngineLicensing.md#decision)
-is to develop an open-source AGPLv3 app with Maia-3 and optional Stockfish
-evaluation. Special permission is not a prerequisite for local prototyping.
-Review Apple's terms separately before TestFlight or App Store distribution.
+**Status:** Integrated on the private 2.0 branch for owner review on iPhone,
+iPad and Apple silicon Mac. The [isolated test host](PlayAndRecord.md)
+remains available. The combined app is AGPL-3.0-only; 1.x remains
+engine-free and MIT licensed. [Source and channel review](EngineLicensing.md)
+is still required before binary distribution.
 See the [architecture](PlayAndRecordArchitecture.md) for integration boundaries
-and the decisions to verify before production work.
+and the decisions to verify before distribution.
 
 ### Two ways to play
 
@@ -93,7 +93,7 @@ Keep **Start Practice** the primary one-tap action on Home. Add a secondary
 4. Record both colors offline, alternating board and SAN. Correct a move,
    quit, resume, finish, export and replay the PGN. Verify the result and
    position match, no engine ran and practice statistics did not change.
-5. Find the engine and model licenses in Settings while offline. When online,
+5. Find the engine and model licenses in Settings while offline. For a published build,
    follow the source link and confirm it identifies the exact installed build.
 
 ## Learning and Practice

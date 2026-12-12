@@ -348,12 +348,22 @@ composition instead.
 - Plain custom rows must still show understandable pressed, selected, hover, and
   keyboard-focus behavior during hands-on review.
 
+## Play & Record
+
+Keep Home practice-first. Use a secondary entry for the scoresheet. In play,
+prioritize the last reply, side to move and editable SAN. Position review is
+deliberate and visually separate. In Record, users can switch to board entry.
+Stack the move list above input in narrow or tall panes and use columns when
+space permits. Keep the input controls reachable with large type. Never use
+the practice grading colors to imply the quality of a move. The four Debug
+fixtures below are static previews, not storage or engine tests.
+
 ## Exact Design Scenario Catalog
 
 `DesignScenario` is the single ordered catalog used by the debug browser,
 launch arguments, and automation. Raw identifiers are stable review contracts.
 Replay and reveal are catalog-backed integration behaviors; they do not replace
-or silently reclassify any of the 35 preserved fixture scenarios below.
+or silently reclassify any of the 39 preserved fixture scenarios below.
 
 ### Launch & Storage
 
@@ -410,7 +420,16 @@ or silently reclassify any of the 35 preserved fixture scenarios below.
 | `summary-complete` | Session Summary | Completed-session fixture result |
 | `summary-ended-early` | Early-Exit Summary | Completed fixture work retained after safe exit |
 
-There are 35 scenarios. The tables above mirror the browser's visual grouping.
+### Play & Record
+
+| Raw identifier | Browser title | Fixture intent |
+| --- | --- | --- |
+| `game-setup` | Play & Record — Setup | Choose Maia or record both sides |
+| `game-maia` | Play Against Maia | Prominent reply and SAN input, no board |
+| `game-recorder` | Record a Game | Two-player local scoresheet |
+| `game-result` | Game Result | Outcome, export and Library copy |
+
+There are 39 scenarios. The tables above mirror the browser's visual grouping.
 Previous and Next use this exact declaration order:
 
 ```text
@@ -449,6 +468,10 @@ training-exercise-complete
 training-paused
 summary-complete
 summary-ended-early
+game-setup
+game-maia
+game-recorder
+game-result
 ```
 
 Additions or raw-identifier changes must update this document, the design-review
@@ -459,7 +482,7 @@ matrix, relevant UI tests, and launch examples in the same change.
 The design browser, paintbrush fixture badge, and design launch arguments are
 available only in Debug builds. In the app, activate the badge from a browsing,
 launch/profile, or summary screen. On Mac, use **Design > State Browser…** or
-Shift-Command-D. The browser supports search, Previous/Next traversal, all 35
+Shift-Command-D. The browser supports search, Previous/Next traversal, all 39
 scenarios, and appearance controls.
 
 Use a direct launch for repeatable review:

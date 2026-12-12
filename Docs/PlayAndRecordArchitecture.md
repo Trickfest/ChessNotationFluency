@@ -1,13 +1,11 @@
 # Play & Record: CNF 2.0 architecture
 
-**Approved design · December 11, 2026.** A private, standalone
-[prototype](#step-4-private-feasibility-prototype) exercises this design.
-The integrated product and distribution remain future work. The [requirements](Post1EnhancementBacklog.md#20-play--record)
-define what players can do. The [licensing decision](EngineLicensing.md)
-covers source publication and distribution. The [current navigation contract](InformationArchitecture.md)
-and [design system](DesignSystem.md) still describe 1.x.
+**Private 2.0 branch.** The production app and [isolated test host](PlayAndRecord.md)
+compile the same scoresheet, coordinator and engine adapters. See [requirements](Post1EnhancementBacklog.md#20-play--record),
+[navigation](InformationArchitecture.md), [design](DesignSystem.md) and
+[distribution gates](EngineLicensing.md).
 
-**Recommendation:** Build one local scoresheet for both modes. In **Record a
+Both modes use one local scoresheet. In **Record a
 Game**, two people supply the moves. In **Play Against Maia**, Maia-3 supplies
 one side, the board stays hidden and the player enters SAN. Stockfish can
 report a score but cannot choose a move. A normal practice session never
@@ -34,7 +32,7 @@ reviewed documentation). Keep `main` available for engine-free maintenance.
 Bring intervening 1.x fixes forward deliberately. Keep the 1.x quick start,
 targets, product version and license intact on the maintenance line.
 
-These are the inputs for the isolated PlayAndRecord project, not 1.x.
+These are the inputs for both 2.0 projects, not 1.x.
 
 | Input | Revision | How CNF should consume it |
 | --- | --- | --- |
@@ -67,7 +65,7 @@ where eligible; verify [last-compatible version settings](https://developer.appl
 before release rather than promising a fresh Intel download.
 
 - Keep native SwiftUI on iOS/iPadOS 26+ and macOS 26+. Use arm64 devices,
-  simulators and Mac builds. Target Xcode 27.1 / Swift 6 for the prototype.
+  simulators and Mac builds. Target Xcode 27.1 / Swift 6 for development.
 - The inspected ONNX Runtime 1.24.2 XCFramework has a macOS arm64 slice only.
   Stockfish's [manifest](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.0/Package.swift)
   enables ARM NEON. Hiding a button at runtime cannot fix an Intel link.
@@ -78,11 +76,9 @@ before release rather than promising a fresh Intel download.
   signatures and load paths in actual archives, including the Mac dynamic
   runtime. Retain app sandboxing. Keep the same product identity and private
   storage for the eventual upgrade; use isolated test data in the prototype.
-- Confirm file export on Mac. Today's sandbox and [validation script](../Scripts/validate.sh)
-  require user-selected **read-only** files. For a native Save panel, plan
-  [user-selected read/write](https://developer.apple.com/documentation/security/accessing-files-from-the-macos-app-sandbox)
-  on Mac only, with the corresponding validation and privacy review. No broad
-  file-system access. Do not change entitlements for the prototype's core tests.
+- The Mac sandbox uses user-selected read/write for native PGN import
+  and export, not arbitrary filesystem access. Inspect signed entitlements
+  separately for release.
 
 ## Integration boundaries
 
@@ -92,22 +88,21 @@ not new packages or a general-purpose engine framework.
 | Owner | Responsibilities | Must not own |
 | --- | --- | --- |
 | App shell | Keep Start Practice first. Add a secondary Play & Record entry; route setup, resume and focused play. | Chess rules, inference or an extra copy of the line. |
-| CNF core: game session | Validate commands, maintain the timeline, result and settings, derive legal next actions, produce PGN. | SwiftUI, engine binaries, audio, practice grading or timers. |
-| CNF core: local game store | Serialize and validate versioned snapshots, replace atomically, recover locally. | The Fluency Profile, imported-game files or iCloud coordination. |
+| PlayAndRecord/Core: game session | Validate commands, maintain the timeline, result and settings, derive legal next actions, produce PGN. | SwiftUI, engine binaries, audio, practice grading or timers. |
+| PlayAndRecord/Core: local game store | Serialize and validate versioned snapshots, replace atomically, recover locally. | The Fluency Profile, imported-game files or iCloud coordination. |
 | App: play coordinator | Accept one command at a time; publish saved state, manage view selection, requests, lifecycle and speech. | Reimplementing rules or writing practice statistics. |
 | App: engine adapters and asset provider | Only Maia can return a proposed move. Stockfish returns a score or failure. Asset provider supplies verified local file access. | Mutating the game, navigating, grading or touching the Library. |
 
-Add a focused journey alongside training in [AppFoundationView](../ChessNotationFluencyApp/AppFoundationView.swift).
+The focused journey sits alongside training in [AppFoundationView](../ChessNotationFluencyApp/AppFoundationView.swift).
 Keep [FluencyAppModel](../ChessNotationFluencyApp/FluencyAppModel.swift)
 responsible for routing and the existing profile gate, not a second game
 engine. Preserve delayed profile refresh on returning to browsing. Do not add
 engine work to profile preparation or change [TrainingSessionEngine](../ChessNotationFluencyCore/TrainingSessionEngine.swift).
 
 Reuse [SANInputState](../ChessNotationFluencyCore/SANInputState.swift) with
-its keypad tokens and physical keyboard handling. The current
-[fixed keypad](../ChessNotationFluencyApp/FixedSANResponseKeypad.swift) calls
-practice-specific actions. Give the shared controls explicit edit and submit
-callbacks, labels and accessibility hints. **Play Move** and **Record Move**
+its keypad tokens and physical keyboard handling. The shared
+[fixed keypad](../ChessNotationFluencyApp/FixedSANResponseKeypad.swift) takes
+explicit edit and submit callbacks, labels and accessibility hints. **Play Move** and **Record Move**
 must not call **Check Answer**. Keep the old grading and focus behavior intact.
 
 Use ChessUI's vertical `ChessMoveListView` and selected-ply scrolling. Show
@@ -210,7 +205,7 @@ its eight-position history window. If the human chose Black, request White's
 opening move immediately after the initial save.
 
 Expose a single modeled Lichess rating (600–2600), not a guaranteed Elo.
-For the prototype, use that value for both model inputs to simulate peers.
+Use that value for both model inputs to simulate peers.
 Apply rating changes on the player's turn to the next prediction, without
 reloading the model. Sample the legal distribution with `MaiaSampler`
 (default temperature 1, TopP 1); no best-move override, Stockfish filter or
@@ -234,7 +229,7 @@ does not. Keep the NNUE file available unchanged through shutdown. Use
   obsolete search rather than delay a reply. No continuous background search.
 - Wait for `uciok`, configure one thread, a small hash and one line, then wait
   for `readyok`. Send the root plus full move list. Begin with 250 ms per search
-  as a prototype budget, not a player clock. Keep ordered callbacks serialized.
+  as a search budget, not a player clock. Keep ordered callbacks serialized.
 - Accept main-line exact scores only. Apply `whiteRelativeScore(sideToMove:)`
   to the **searched** side, not the human's color. Label positive scores as
   favoring White and express mate unambiguously. Never expose an engine move,
@@ -270,7 +265,7 @@ and is not the App Store transfer size or the peak memory footprint.
 | Enable evaluation | `nn-6abd563d6cfa.nnue` | 138,360,528 | `6abd563d6cfaffd0d648c21bfd0417a90984907ea824c45cf21da6d211a708df` |
 
 **Both files are ordinary signed app resources**, not asset packs. Build
-from the two sibling paths documented in the [prototype guide](PlayAndRecord.md).
+from the [two sibling paths](PlayAndRecord.md#developer-setup-for-a-clean-checkout).
 The developer provisions the files before building. Players need no network
 connection, account, download prompt, extension, shared group or hosted asset
 manifest. Ship updated weights only with a matching app update.
@@ -347,67 +342,12 @@ duplicate, unavailable and failure distinctly. Preserve the local game in
 all cases. The importer rejects empty games; do not offer a Library copy
 for a zero-move result.
 
-## Step 4: private feasibility prototype
+## Test boundaries
 
-Use [PlayAndRecord.xcodeproj](../PlayAndRecord.xcodeproj) and its shared
-scheme. It compiles the same CNF core sources without the catalog resources,
-adds isolated game logic and adapters, and owns its own sandbox and local
-save. See [setup, checks and device handoff](PlayAndRecord.md).
-The production Xcode project, entitlements, practice behavior and private
-Library are untouched. The prototype shares PGN text and verifies the real
-importer in temporary storage; it does not save to a user's Library.
-
-### Build and test in this order
-
-1. **Package and load check.** Inspect resolution, compile for native arm64
-   Mac, iPhone and iPad, and inspect linked runtime slices. Start each engine
-   independently, then together. Exercise missing and corrupt files. Do this
-   before building out the screens.
-2. **Rules and recovery.** With fake delayed replies, play either side,
-   record both colors, undo/redo and correct the line. Test Strict vs.
-   Relaxed, check/mate, disambiguation, promotion, castling, en passant,
-   resignation and draws. Try double submit, late replies, save failures
-   and relaunch before and after a reply. Round-trip a completed PGN through
-   the existing importer in isolated storage.
-3. **Real gameplay.** Play from the initial position to a result against
-   local Maia-3. Change strength, repeat a spoken reply, verify the position
-   and try all three score settings. Check a Black-to-move score, mate and
-   interrupted searches. Use legality, correct side and one saved response
-   as assertions, not a particular random move. Confirm no searches or
-   model loads in a recorder-only run.
-4. **Device measurements.** Compare the idle recorder, Maia alone and Maia
-   with Live evaluation using the same replayable positions. Measure cold
-   load to first reply, warm median/p95, save latency, peak memory, retained
-   memory after repeated exits, energy and thermal behavior. Include repeated
-   background/foreground transitions and a sustained game. On the test phone,
-   start with 10 enter/exit cycles and a 15-minute session per configuration,
-   recording at least 30 warm replies in each Maia run. Use Instruments on
-   hardware; simulator timing is not battery or memory evidence.
-
-[Maia's standalone measurements](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Docs/Benchmarks.md)
-show roughly 755 MiB peak on the tested mobile devices. That is **not** a
-combined-app budget. Start with one session and bounded Stockfish work;
-test the least capable available phone before committing to Live evaluation.
-If memory pressure, energy or input latency is unacceptable, first serialize
-work and reduce evaluation cost. Report remaining limits before changing the
-feature set. Do not substitute an older Maia model.
-
-### Review before production work
-
-- **Engineering:** demonstrate offline play after installation, correct
-  round-trips, no duplicate/stale effects or lost committed moves, no engine
-  work at startup, no crashes or continuing memory growth. Report measurements,
-  device coverage, untested OS versions and failures separately. Do not treat
-  isolated package measurements as a pass.
-- **Owner:** try a real board as White and Black. Can you follow the last
-  reply at a glance, recover from a wrong entry and resume without guessing
-  whose turn it is? Record a few moves using both input methods. Check speech
-  and VoiceOver separately. No hardware is needed for architecture review.
-- **Only after accepting the prototype:** confirm production Home and game
-  layouts, migrate the proven game core and adapters, verify the signed bundle,
-  Library handoff and native file export. Verify offline relaunch, upgrades,
-  accessibility, playback and practice regressions on all three platforms.
-  Reconcile notices, actual licenses and [distribution checks](EngineLicensing.md#before-distributing-an-engine-linked-build)
-  before TestFlight. Follow the [release validation guide](Validation.md);
-  the full catalog audit and outstanding two-device iCloud checks are release
-  work, not part of this prototype.
+The [isolated project](PlayAndRecord.md) provides the macOS test host for
+the shared files. Its own UI, measurements and test identity never ship
+inside CNF. The app project compiles the shared sources into the app target
+with `CNF_PRODUCT`, not into ChessNotationFluencyCore. Exercise real routing,
+responder teardown, saving, quitting and Library copying in the product UI
+tests. Use the [validation checklist](Validation.md) for integrated hardware
+checks. Prototype results are not evidence for a production binary.

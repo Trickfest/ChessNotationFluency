@@ -40,14 +40,17 @@ normal hardware-keyboard SAN entry and native Mac keyboard navigation.
 ## Architecture Boundary
 
 - Use native Swift and SwiftUI for the product experience.
-- Consume `ChessCore` and `ChessUI` from sibling `../SwiftChessTools`.
+- Consume `ChessCore`, `ChessUI` and `ChessUCI` from sibling `../SwiftChessTools`.
 - Keep app-specific presentation, session, grading, catalog, storage, and
   product behavior here.
 - Move code into `SwiftChessTools` only when it is genuinely reusable across
   chess applications. Follow that repo's `AGENTS.md` and documentation/testing
   requirements when doing so.
-- Do not add Stockfish, Arasan, or another chess engine. Version 1 is an
-  offline, curated-PGN training tool.
+- Keep 1.x, normal practice and the training framework engine-free. In 2.0,
+  only Play & Record owns the local Maia-3 opponent and optional Stockfish
+  score. Bundle both models; never check in weights or add runtime downloads.
+  Game saves stay outside profiles and iCloud. Only an explicit Library copy
+  may sync. Follow `Docs/EngineLicensing.md` before any distribution.
 - Preserve compatibility with released private-data formats. Do not reset user
   data or add migrations without a reviewed need and focused coverage.
 - Preserve the sibling dependency during local development unless the user

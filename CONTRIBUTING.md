@@ -4,6 +4,9 @@ Start with the [simulator quick start](README.md#quick-start). It builds against
 the verified SwiftChessTools release without the maintainer's signing team or
 iCloud account. Use synthetic PGNs and temporary profiles in tests.
 
+- Contributions to the 2.0 app must be compatible with AGPL-3.0-only.
+  Preserve upstream attribution and review [the licensing checklist](Docs/EngineLicensing.md)
+  before changing dependencies or model files. Never commit model weights.
 - Keep changes focused. App navigation, practice, and storage belong here;
   reusable chess rules and board controls belong in
   [SwiftChessTools](https://github.com/Trickfest/SwiftChessTools).

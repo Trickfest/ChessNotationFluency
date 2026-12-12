@@ -1,7 +1,10 @@
-# Play & Record · private 2.0 prototype
+# Play & Record · isolated test host
 
-This is a test host on `branch/cnf-2.0`, not an update to the training
-app. It shares CNF core source files, not CNF's app identity, iCloud
+**For product review, open [ChessNotationFluency.xcodeproj](../ChessNotationFluency.xcodeproj),
+choose the ChessNotationFluency scheme, then Home → Play & Record.** See the
+[product checklist](Validation.md#play--record-product-review) below the main
+validation instructions. The rest of this guide is for the *separate*
+PlayAndRecord test host. It shares CNF core source files, not CNF's app identity, iCloud
 container, practice history, catalog or imported games. It has one local
 game slot. Replacing or abandoning the game requires confirmation. A
 finished game remains available until replaced. Share the verified PGN
@@ -76,8 +79,9 @@ Xcode copies them unmodified. The app has no model downloader. See
   forced ending use a fresh game: `f3 e5 g4 Qh4` in Relaxed; Strict
   requires `Qh4#`. The scoresheet must record the mate marker either way.
 
-The production Home entry, native PGN file export, Save to Library, final
-styling and any distribution are deliberately outside this experiment.
+The production Home entry, native PGN export, Save to Library and final
+styling are in the main application only. This host intentionally does not
+exercise the real iCloud or Library paths.
 
 ## Measure on the phone
 

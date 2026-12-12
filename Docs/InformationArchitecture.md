@@ -7,7 +7,7 @@ and the Debug fixture catalog are described in [DesignSystem.md](DesignSystem.md
 Ordinary launches use live catalog-backed practice, both training directions,
 Mixed mode, remembered configuration, private durable statistics, and personal
 PGN import. All 5,000 bundled games and personal import are available by default
-without a purchase. Unfinished sessions are not restored after process
+without a purchase. Unfinished practice sessions are not restored after process
 termination.
 
 The single app-managed profile uses private iCloud storage when available and
@@ -57,8 +57,9 @@ The application has three structural layers:
 1. **Profile resolution** decides whether the product can open.
 2. **The browsing shell** contains the four peer destinations Home, Practice,
    Progress, and Library, plus platform-appropriate access to Settings.
-3. **The practice journey** temporarily replaces the browsing shell with
-   Training and then Session Summary.
+3. **Focused journeys** replace browsing with either Training followed by
+   Session Summary, or Play & Record followed by its own setup, game,
+   position review and result. They never share scoring or progress.
 
 Game Info, Pause, PGN Import, and compact-platform Settings are
 contextual presentations over one of those layers. They do not become
@@ -74,6 +75,10 @@ flowchart TD
     Unavailable -->|"Retry succeeds"| Home
 
     Home -->|"One-action Start Practice"| Training["Training"]
+    Home -->|"Play & Record"| Setup["Local scoresheet setup"]
+    Setup -->|"Start or resume"| Score["Maia or two-player recording"]
+    Score -->|"Pause or done"| Setup
+    Setup -->|"Home"| Home
     Home -->|"Customize"| Practice["Practice Configuration"]
     Practice -->|"Start Practice"| Training
     Training --> Pause["Paused"]
@@ -179,6 +184,7 @@ Permanent placement:
   begins with Mixed, White, Type, Any, and 3 rounds
 - `Customize Practice` immediately below; it selects the Practice destination
   rather than presenting a duplicate configuration screen
+- `Play & Record`, a secondary entry, also available from the Mac menu
 - a restrained recent-practice/progress preview below the primary actions
 - Settings access in the compact-platform toolbar
 
@@ -311,6 +317,27 @@ app's iCloud container, with the same private local fallback and later
 promotion policy as the Fluency Profile. They do not appear as user-managed
 iCloud Drive files. Library offers a confirmed Delete action for imported games
 only.
+
+## Play & Record Journey
+
+Start or resume one device-local game. Returning Home goes via setup.
+Replacing a game requires confirmation. Neither mode creates exercises or
+feeds Progress. For a suspended game, resume from the last committed move,
+not an unsubmitted edit. Review never changes the live move list. Explicit
+correction can replace a continuation.
+
+- **Play Against Maia:** use SAN only. Verify Position shows the board
+  temporarily. Optional speech announces the reply; Stockfish reports only
+  an evaluation, never a move. No clock or tournament assistance.
+- **Record a Game:** both players' moves are entered manually via SAN or
+  board. No engine assistance. Undo/redo and position correction are available.
+- **Result:** export a PGN via the native save panel or confirm Save to Library
+  for a finished game with moves. A Library copy follows normal imported-game
+  validation, duplicate checks and private sync. The local game is not moved.
+  If the active storage account changed, return Home before retrying a copy.
+
+See [Play & Record architecture](PlayAndRecordArchitecture.md) for storage
+and engine boundaries.
 
 ## Focused Practice Journey
 

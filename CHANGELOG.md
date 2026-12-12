@@ -5,12 +5,15 @@ App Store availability.
 
 ## Unreleased
 
-### Private 2.0 prototype
+### Added
 
-- Added a separate Play & Record test app with bundled Maia-3 and optional
-  Stockfish scores, notation-only play, spoken replies, a two-player
-  scoresheet, corrections, local recovery and PGN text sharing. No change
-  to the training app's targets, catalog, grading or private storage.
+- Play & Record on Home: play against Maia-3 by notation, with adjustable
+  strength, color, Relaxed or Strict SAN, optional spoken replies, position
+  verification and an optional Stockfish score. No engine moves in practice.
+- Record either side of a casual game by SAN or board. Review, correct and
+  resume a local game; export finished games as PGN or save a copy to Library.
+- Both models are bundled. 2.0 targets Apple silicon on Mac. Added offline
+  acknowledgements and license texts; the combined app uses AGPL-3.0-only.
 
 ### Fixed
 
