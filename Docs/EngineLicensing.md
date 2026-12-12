@@ -126,7 +126,9 @@ upload and release all need separate owner approval.
    CRLF to LF; check other text verbatim. The CC0 text is the [standard
    dedication](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en)
    from Mobile Maia's `assets/openings/LICHESS_OPENINGS_CC0.txt`.
-2. **Assemble a separate offline source kit.** Archive the application,
+2. **Assemble a separate offline source kit.** Start with the
+   [private staging rehearsal](SourceInputs.md); inspect its inventory and
+   fill the gaps. It is not a distributable kit. Archive the application,
    Xcode projects and lockfile, scripts, catalog, editable artwork and
    exact dependency source trees (including non-system runtime sources,
    interface files, submodules, generator and packaging inputs). Include

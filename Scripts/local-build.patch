@@ -1,0 +1,23 @@
+--- a/ChessNotationFluency/ChessNotationFluency.xcodeproj/project.pbxproj
++++ b/ChessNotationFluency/ChessNotationFluency.xcodeproj/project.pbxproj
+@@ -813,7 +813,4 @@
+-/* Begin XCRemoteSwiftPackageReference section */
+-		CA3500000000000000000001 /* MaiaEmbedded */ = {
+-			isa = XCRemoteSwiftPackageReference;
+-			repositoryURL = "https://github.com/Trickfest/MaiaEmbedded.git";
+-			requirement = {kind = exactVersion; version = 2.2.0; };
+-		};
+-/* End XCRemoteSwiftPackageReference section */
++		CA3500000000000000000001 /* MaiaEmbedded */ = {
++			isa = XCLocalSwiftPackageReference;
++			relativePath = ../MaiaEmbedded;
++		};
+--- a/MaiaEmbedded/Package.swift
++++ b/MaiaEmbedded/Package.swift
+@@ -21 +21 @@
+-        .package(url: "https://github.com/Trickfest/SwiftChessTools.git", from: "1.4.0"),
++        .package(path: "../SwiftChessTools"),
+@@ -27,2 +27 @@
+-            url: "https://github.com/Trickfest/ONNXRuntimeAppleArtifacts/releases/download/v1.24.2/onnxruntime-1.24.2-nuget-apple.zip",
+-            checksum: "99d4d32b79e4c951a45e322e3c4c5eb08171d9b0199b68dd5c0d4c11a9e32c1d"
++            path: "onnxruntime.xcframework"
