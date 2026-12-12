@@ -89,6 +89,35 @@ struct HomeView: View {
                 .controlSize(.large)
                 .accessibilityIdentifier("customize-practice")
 
+                Button(action: model.openPlayAndRecord) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "square.and.pencil")
+                            .font(.title2)
+                            .foregroundStyle(.tint)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Play & Record")
+                                .font(.headline)
+                            Text("Play against Maia or record a game with a friend.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .padding(18)
+                    .background(.background.secondary, in: RoundedRectangle(cornerRadius: FluencyDesign.compactRadius))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!model.canOpenPlayAndRecord)
+                .accessibilityIdentifier("home-play-and-record")
+
                 if model.isUsingDesignFixtures {
                     FluencySection("Your recent rhythm") {
                         AdaptiveMetricRow(metrics: [

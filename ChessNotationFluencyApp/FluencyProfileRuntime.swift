@@ -16,15 +16,7 @@ struct FluencyProfileRuntimeEnvironment: Sendable {
         arguments: [String] = ProcessInfo.processInfo.arguments
     ) async throws -> FluencyProfileRuntimeEnvironment {
         if functionalTest {
-            let profileIdentity = argumentValue(
-                named: "-functionalProfileIdentity",
-                in: arguments
-            ) ?? "Default"
-            let directory = FileManager.default.temporaryDirectory
-                .appendingPathComponent(
-                    "ChessNotationFluency-FunctionalProfile-\(profileIdentity)",
-                    isDirectory: true
-                )
+            let directory = testDirectory(arguments)
             if !arguments.contains("-functionalPreserveProfile"),
                FileManager.default.fileExists(atPath: directory.path) {
                 try FileManager.default.removeItem(at: directory)
@@ -77,6 +69,12 @@ struct FluencyProfileRuntimeEnvironment: Sendable {
             localDirectory: localDirectory,
             cloudAvailability: .available(directory: privateDataDirectory)
         )
+    }
+
+    nonisolated static func testDirectory(_ arguments: [String]) -> URL {
+        let identity = argumentValue(named: "-functionalProfileIdentity", in: arguments) ?? "Default"
+        return FileManager.default.temporaryDirectory
+            .appendingPathComponent("ChessNotationFluency-FunctionalProfile-\(identity)", isDirectory: true)
     }
 
     nonisolated private static func argumentValue(

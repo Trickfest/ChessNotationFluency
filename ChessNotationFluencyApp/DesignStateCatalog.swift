@@ -5,6 +5,7 @@ enum DesignStateGroup: String, CaseIterable, Identifiable {
     case browsing = "Browsing"
     case trainingPresentations = "Training Presentations"
     case feedbackAndCompletion = "Feedback & Completion"
+    case playAndRecord = "Play & Record"
 
     var id: String { rawValue }
 }
@@ -45,6 +46,10 @@ enum DesignScenario: String, CaseIterable, Identifiable {
     case trainingPaused = "training-paused"
     case summaryComplete = "summary-complete"
     case summaryEarly = "summary-ended-early"
+    case gameSetup = "game-setup"
+    case maiaSheet = "game-maia"
+    case gameRecorder = "game-recorder"
+    case recordedResult = "game-result"
 
     var id: String { rawValue }
 
@@ -68,6 +73,8 @@ enum DesignScenario: String, CaseIterable, Identifiable {
              .trainingExerciseComplete, .trainingPaused, .summaryComplete,
              .summaryEarly:
             .feedbackAndCompletion
+        case .gameSetup, .maiaSheet, .gameRecorder, .recordedResult:
+            .playAndRecord
         }
     }
 
@@ -108,6 +115,10 @@ enum DesignScenario: String, CaseIterable, Identifiable {
         case .trainingPaused: "Practice Paused"
         case .summaryComplete: "Session Summary"
         case .summaryEarly: "Early-Exit Summary"
+        case .gameSetup: "Play & Record — Setup"
+        case .maiaSheet: "Play Against Maia"
+        case .gameRecorder: "Record a Game"
+        case .recordedResult: "Game Result"
         }
     }
 
@@ -148,6 +159,10 @@ enum DesignScenario: String, CaseIterable, Identifiable {
         case .trainingPaused: "Resume or safely end the current short session."
         case .summaryComplete: "Concise completed-session result."
         case .summaryEarly: "Completed work retained after a safe early exit."
+        case .gameSetup: "Choose an opponent or record both sides."
+        case .maiaSheet: "A notation-only game with a recorded reply."
+        case .gameRecorder: "A casual game in progress, with no engine assistance."
+        case .recordedResult: "Completed game with explicit Library and export options."
         }
     }
 
@@ -157,6 +172,7 @@ enum DesignScenario: String, CaseIterable, Identifiable {
         case .browsing: "rectangle.grid.1x2"
         case .trainingPresentations: "checkerboard.rectangle"
         case .feedbackAndCompletion: "checkmark.bubble"
+        case .playAndRecord: "square.and.pencil"
         }
     }
 }

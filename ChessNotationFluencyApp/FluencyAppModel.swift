@@ -35,6 +35,7 @@ enum FluencyDestination: String, CaseIterable, Identifiable {
 
 enum PracticeJourney: Equatable {
     case browsing
+    case playAndRecord
     case training
     case summary(endedEarly: Bool)
 }
@@ -244,6 +245,8 @@ final class FluencyAppModel {
     private(set) var importedGameRecords = [ImportedGameRecord]()
     private(set) var pgnImportStatus: PGNImportStatus = .idle
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
+    // One owner across window reconstruction, not one writer per view.
+    private(set) var scoresheet = PlayController()
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
     @ObservationIgnored private var liveMoveAccessibilityAnnouncementSequence: UInt64 = 0
@@ -254,7 +257,7 @@ final class FluencyAppModel {
     @ObservationIgnored private var importedGameStore: ImportedGameDocumentStore?
     @ObservationIgnored private var isFunctionalTest = false
     private var isPreparingProfile = false
-    @ObservationIgnored private var isMutatingImportedGames = false
+    private var isMutatingImportedGames = false
     @ObservationIgnored private var needsProfileEnvironmentRefresh = false
     @ObservationIgnored private var isRefreshingProfileFromICloud = false
     @ObservationIgnored private var functionalGameID: String?
@@ -765,29 +768,44 @@ final class FluencyAppModel {
         selectedDestination = .practice
     }
 
+    var canOpenPlayAndRecord: Bool {
+        hasProfile && journey == .browsing && !isPracticeStartBlockedByStorage
+            && !isImportPGNPresented && !isMutatingImportedGames
+    }
+
+    func openPlayAndRecord() {
+        guard canOpenPlayAndRecord else { return }
+        #if DEBUG
+        if isUsingDesignFixtures {
+            applyDesignScenario(.gameSetup)
+            return
+        }
+        #endif
+        journey = .playAndRecord
+    }
+
+    func exitPlayAndRecord() {
+        guard journey == .playAndRecord, !scoresheet.playing else { return }
+        if isProfileWaitingForICloud { needsProfileEnvironmentRefresh = true }
+        selectedDestination = .home
+        journey = .browsing
+    }
+
     func presentImportPGN() {
+        guard journey != .playAndRecord else { return }
         pgnImportStatus = .idle
         isImportPGNPresented = true
     }
 
     func importPGN(text: String) async {
-        guard let importedGameStore, !isPreparingProfile, !isMutatingImportedGames else {
+        guard !isPreparingProfile, !isMutatingImportedGames else {
             pgnImportStatus = .failed("Personal game storage is busy. Please try again in a moment.")
             return
         }
 
-        isMutatingImportedGames = true
-        defer { finishImportedGameMutation() }
         pgnImportStatus = .importing
         do {
-            let outcome = try await Task.detached {
-                let prepared = try ImportedGameImporter().prepare(pgnText: text)
-                return try importedGameStore.save(prepared.games)
-            }.value
-            importedGameRecords = importedGameStore.records
-            if let firstAdded = outcome.added.first {
-                selectedCatalogLibraryGameID = firstAdded.id
-            }
+            let outcome = try await saveImportedPGN(text)
             pgnImportStatus = .succeeded(
                 addedCount: outcome.added.count,
                 duplicateCount: outcome.duplicateCount
@@ -795,6 +813,41 @@ final class FluencyAppModel {
         } catch {
             pgnImportStatus = .failed(error.localizedDescription)
         }
+    }
+
+    /// Only an explicit copy crosses from the local scoresheet to the Library.
+    /// In particular, don't queue work for a possibly different iCloud account.
+    func saveCompletedGame(_ pgn: String) async throws -> String {
+        guard !isUsingDesignFixtures, journey == .playAndRecord, scoresheet.playing,
+              let game = scoresheet.sheet, game.finished, game.ply > 0, !scoresheet.busy
+        else { throw PlayError("Finish a game with at least one move first.") }
+        let outcome = try await saveImportedPGN(pgn, from: game.revision)
+        return outcome.added.isEmpty ? "This game is already in your Library." : "Saved to Library."
+    }
+
+    private func saveImportedPGN(_ text: String, from revision: GameRevision? = nil) async throws -> ImportedGameSaveOutcome {
+        guard let importedGameStore, !isPreparingProfile, !isMutatingImportedGames else {
+            throw PlayError("Personal game storage is unavailable. Please try again in a moment.")
+        }
+        isMutatingImportedGames = true
+        defer { finishImportedGameMutation() }
+        let prepared = try await Task.detached {
+            try ImportedGameImporter().prepare(pgnText: text)
+        }.value
+        if let revision {
+            guard scoresheet.sheet?.revision == revision, !scoresheet.busy, scoresheet.playing else {
+                throw PlayError("The game changed. Review it before saving a copy.")
+            }
+            guard !needsProfileEnvironmentRefresh, !isProfileWaitingForICloud else {
+                throw PlayError("Return Home to refresh your Library, then reopen the game and save again.")
+            }
+        }
+        let outcome = try await Task.detached { try importedGameStore.save(prepared.games) }.value
+        importedGameRecords = importedGameStore.records
+        if let firstAdded = outcome.added.first {
+            selectedCatalogLibraryGameID = firstAdded.id
+        }
+        return outcome
     }
 
     func loadPGNText(from url: URL) async -> String? {
@@ -1189,6 +1242,11 @@ final class FluencyAppModel {
 
         #if DEBUG
         isFunctionalTest = arguments.contains("-functionalUITest")
+        if isFunctionalTest {
+            let directory = FluencyProfileRuntimeEnvironment.testDirectory(arguments)
+                .appending(path: "PlayAndRecord")
+            scoresheet = PlayController(store: GameStore(directory: directory))
+        }
         practiceStore = isFunctionalTest ? .ephemeral : RememberedPracticeStore()
         functionalGameID = Self.argumentValue(after: "-functionalGameID", in: arguments)
         functionalGameNumber = Self.argumentValue(after: "-functionalGameNumber", in: arguments)
@@ -2056,6 +2114,13 @@ final class FluencyAppModel {
         presentationTask?.cancel()
         liveSessionGeneration &+= 1
         isUsingDesignFixtures = true
+        #if DEBUG
+        // Switching to sample content must never read or replace a real game.
+        scoresheet = PlayController(
+            preview: scenario.previewGame,
+            store: GameStore(directory: URL.temporaryDirectory.appending(path: UUID().uuidString))
+        )
+        #endif
         liveEngine = nil
         completedPracticeSession = nil
         liveSelection = nil
@@ -2103,6 +2168,8 @@ final class FluencyAppModel {
             profileGateState = .unavailable
         case .home:
             break
+        case .gameSetup, .maiaSheet, .gameRecorder, .recordedResult:
+            journey = .playAndRecord
         case .practiceBoardToSAN:
             selectedDestination = .practice
         case .practiceSANToBoard:

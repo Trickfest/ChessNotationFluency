@@ -20,6 +20,8 @@ struct AppFoundationView: View {
                 switch model.journey {
                 case .browsing:
                     BrowsingShellView(model: model, preferredColorScheme: preferredColorScheme)
+                case .playAndRecord:
+                    playAndRecord
                 case .training:
                     TrainingView(model: model)
                 case let .summary(endedEarly):
@@ -114,6 +116,36 @@ struct AppFoundationView: View {
                 .preferredColorScheme(preferredColorScheme)
         }
         #endif
+    }
+
+    @ViewBuilder
+    private var playAndRecord: some View {
+        let controller = model.scoresheet
+        let screen = PlayAndRecordView(
+            model: controller,
+            onExit: model.exitPlayAndRecord,
+            onSaveToLibrary: model.saveCompletedGame
+        )
+        if model.isUsingDesignFixtures {
+            #if DEBUG
+            VStack(spacing: 0) {
+                screen.allowsHitTesting(false)
+                FixtureBadge(action: model.showDesignBrowser)
+            }
+            #endif
+        } else {
+            screen
+                .task { await controller.load() }
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    controller.sceneActive(phase == .active)
+                }
+                .onDisappear { controller.sceneActive(false) }
+                #if os(iOS)
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+                    controller.memoryWarning()
+                }
+                #endif
+        }
     }
 
     #if DEBUG

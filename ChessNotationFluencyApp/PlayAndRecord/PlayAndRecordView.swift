@@ -1,0 +1,101 @@
+import SwiftUI
+
+/// This is a focused journey, like Practice. The app shell owns the single
+/// controller across navigation, resizing, and scene activation.
+struct PlayAndRecordView: View {
+    let model: PlayController
+    let onExit: () -> Void
+    let onSaveToLibrary: (String) async throws -> String
+    @State private var confirmSetAside = false
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if model.playing, let game = model.sheet {
+                    ScoresheetScreen(model: model, game: game, onSaveToLibrary: onSaveToLibrary)
+                        .id(game.revision.id)
+                } else {
+                    setup
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Home", systemImage: "chevron.backward", action: onExit)
+                                    .labelStyle(.titleAndIcon)
+                                    .disabled(model.saving || model.failedSave || model.replacing)
+                                    .accessibilityIdentifier("game-home")
+                            }
+                        }
+                }
+            }
+            .navigationTitle(title)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+        }
+        .tint(colorScheme == .dark ? FluencyDesign.accent : FluencyDesign.prominentActionTint)
+        .alert("Confirm change", isPresented: Binding(
+            get: { model.replacing }, set: { _ in }
+        )) {
+            Button("Cancel", role: .cancel) { model.confirmChange(false) }
+            Button("Confirm", role: .destructive) { model.confirmChange(true) }
+                .accessibilityIdentifier("game-confirm")
+        } message: {
+            Text(model.confirmation ?? "")
+        }
+        .alert("Couldn’t save this change", isPresented: Binding(
+            get: { model.failedSave }, set: { _ in }
+        )) {
+            Button("Retry Save", action: model.retrySave)
+            Button("Discard Change", role: .destructive, action: model.discard)
+        } message: {
+            Text(model.error ?? "The last saved position is unchanged.")
+        }
+    }
+
+    private var title: String {
+        guard model.playing, let game = model.sheet else { return "Play & Record" }
+        if model.reviewPly != nil { return "Verify Position" }
+        if game.finished { return "Game Result" }
+        return game.mode == .record ? "Record a Game" : "Play Against Maia"
+    }
+
+    @ViewBuilder private var setup: some View {
+        switch model.loadState {
+        case .ready:
+            ScoresheetSetup(model: model).disabled(model.busy)
+        case .loading:
+            ProgressView("Opening local game…")
+        case .newer:
+            ContentUnavailableView(
+                "Update needed", systemImage: "arrow.down.app",
+                description: Text("This game was saved by a newer version of Chess Notation Fluency. Your moves are unchanged.")
+            )
+        case .failed(let message):
+            ContentUnavailableView {
+                Label("Couldn’t open the saved game", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(message)
+            } actions: {
+                Button("Try Again") { Task { await model.load() } }
+                    .fluencyProminentButtonStyle()
+            }
+        case .damaged(let canRecover):
+            ContentUnavailableView {
+                Label("Can’t read the saved game", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text("The original file will be set aside on this device.")
+            } actions: {
+                if canRecover {
+                    Button("Recover Previous Save") { model.recover(useBackup: true) }
+                        .fluencyProminentButtonStyle()
+                }
+                Button("Set Aside Game…", role: .destructive) { confirmSetAside = true }
+                    .confirmationDialog("Start with an empty scoresheet?", isPresented: $confirmSetAside,
+                                        titleVisibility: .visible) {
+                        Button("Set Aside Game", role: .destructive) { model.recover(useBackup: false) }
+                        Button("Cancel", role: .cancel) {}
+                    }
+            }
+        }
+    }
+}

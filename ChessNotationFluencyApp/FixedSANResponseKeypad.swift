@@ -8,17 +8,22 @@ import SwiftUI
 /// panes reflow full-size keys or put special-move shortcuts in a native menu;
 /// the selected layout stays fixed across the exercise's presentation phases.
 struct FixedSANResponseKeypad: View {
-    @Bindable var model: FluencyAppModel
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    // Practice submits an answer for grading. A scoresheet submits a move for
+    // legal validation. Neither consumer needs the other's model or actions.
+    let onAppend: (String) -> Void
+    let onDelete: () -> Void
+    let onClear: () -> Void
     var primaryTitle = "Check Answer"
     var primarySystemImage = "checkmark"
     var areEditingKeysDisabled = false
     var isPrimaryDisabled = false
     var primaryTint: Color = .accentColor
-    var onPrimaryAction: (() -> Void)?
+    let onPrimaryAction: () -> Void
     var layout: TrainingSANKeypadLayout = .standard
+    var isGameMove = false
 
     var body: some View {
         VStack(spacing: Self.rowSpacing) {
@@ -58,7 +63,7 @@ struct FixedSANResponseKeypad: View {
             HStack(spacing: Self.columnSpacing) {
                 Menu {
                     ForEach(["O-O", "O-O-O", "=Q", "=R", "=B", "=N"], id: \.self) { token in
-                        Button(accessibilityLabel(for: token)) { model.appendSAN(token) }
+                        Button(accessibilityLabel(for: token)) { onAppend(token) }
                             .accessibilityIdentifier("san-special-\(token)")
                     }
                 } label: {
@@ -213,7 +218,7 @@ struct FixedSANResponseKeypad: View {
                     .font(.headline.weight(.semibold))
             } else {
                 Label(
-                    layout == .narrow && primaryTitle == "Check Answer" ? "Check" : primaryTitle,
+                    compactTitle,
                     systemImage: primarySystemImage
                 )
                     .font(.subheadline.weight(.semibold))
@@ -231,29 +236,31 @@ struct FixedSANResponseKeypad: View {
         }
     }
 
+    private var compactTitle: String {
+        guard layout == .narrow else { return primaryTitle }
+        if primaryTitle == "Check Answer" { return "Check" }
+        if isGameMove { return String(primaryTitle.prefix(while: { $0 != " " })) }
+        return primaryTitle
+    }
+
     private func perform(_ action: FixedSANKeypadCell.Action) {
         switch action {
         case let .append(token):
-            model.appendSAN(token)
+            onAppend(token)
         case .delete:
-            model.deleteSANCharacter()
+            onDelete()
         case .clear:
-            model.clearSAN()
+            onClear()
         case .submit:
-            if let onPrimaryAction {
-                onPrimaryAction()
-            } else {
-                model.previewSubmit()
-            }
+            onPrimaryAction()
         }
     }
 
     private func accessibilityIdentifier(for cell: FixedSANKeypadCell) -> String {
         switch cell.action {
         case .submit:
-            primaryTitle == "Check Answer"
-                ? "check-answer"
-                : "training-primary-action"
+            isGameMove ? "game-submit"
+                : primaryTitle == "Check Answer" ? "check-answer" : "training-primary-action"
         case .append, .delete, .clear:
             "san-key-\(cell.id)"
         }
@@ -264,7 +271,7 @@ struct FixedSANResponseKeypad: View {
         case .delete:
             "Delete last character"
         case .clear:
-            "Clear notation answer"
+            isGameMove ? "Clear move" : "Clear notation answer"
         case .submit:
             primaryTitle
         case let .append(token):
@@ -275,15 +282,14 @@ struct FixedSANResponseKeypad: View {
     private func accessibilityHint(for cell: FixedSANKeypadCell) -> String {
         switch cell.action {
         case .delete:
-            "Deletes the last character in the notation answer"
+            isGameMove ? "Deletes the last character in the move" : "Deletes the last character in the notation answer"
         case .clear:
-            "Clears the notation answer"
+            isGameMove ? "Clears the entered move" : "Clears the notation answer"
         case .submit:
-            primaryTitle == "Check Answer"
-                ? "Checks the constructed notation answer"
-                : "Continues the practice session"
+            isGameMove ? "Checks the move before recording it"
+                : primaryTitle == "Check Answer" ? "Checks the constructed notation answer" : "Continues the practice session"
         case let .append(token):
-            "Inserts \(token) into the notation answer"
+            isGameMove ? "Inserts \(token) into the move" : "Inserts \(token) into the notation answer"
         }
     }
 

@@ -14,6 +14,8 @@ struct ExternalKeyboardSANField: UIViewRepresentable {
     let isEnabled: Bool
     let restrictsInputToKeypad: Bool
     let onSubmit: @MainActor () -> Void
+    var prompt = "SAN answer"
+    var identifier = "san-answer"
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -30,7 +32,7 @@ struct ExternalKeyboardSANField: UIViewRepresentable {
         field.font = .monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize,
                                            weight: .semibold)
         field.adjustsFontForContentSizeCategory = true
-        field.placeholder = "SAN answer"
+        field.placeholder = prompt
         field.borderStyle = .none
         field.backgroundColor = .clear
         field.textColor = .label
@@ -44,8 +46,8 @@ struct ExternalKeyboardSANField: UIViewRepresentable {
         field.keyboardType = .asciiCapable
         field.returnKeyType = .done
         field.clearButtonMode = .never
-        field.accessibilityLabel = "SAN answer"
-        field.accessibilityIdentifier = "san-answer"
+        field.accessibilityLabel = prompt
+        field.accessibilityIdentifier = identifier
         field.accessibilityAttributedValue = SANAccessibility.attributedUIKitValue(text)
         field.inputView = UIView(frame: .zero)
         field.inputAssistantItem.leadingBarButtonGroups = []
@@ -68,14 +70,18 @@ struct ExternalKeyboardSANField: UIViewRepresentable {
         field.shouldAcquireHardwareFocus = isEnabled
         if isEnabled {
             field.requestHardwareFocusIfNeeded()
-        } else {
+        } else if field.isFirstResponder {
             field.resignFirstResponder()
         }
     }
 
     static func dismantleUIView(_ field: HardwareSANTextField, coordinator: Coordinator) {
+        // UIKit clears focus on removal. Asking for the responder chain while
+        // SwiftUI is destroying the scroll view can re-enter its view graph.
         field.shouldAcquireHardwareFocus = false
-        field.resignFirstResponder()
+        field.onAttachedToWindow = nil
+        field.delegate = nil
+        field.removeTarget(coordinator, action: nil, for: .editingChanged)
     }
 
     @MainActor

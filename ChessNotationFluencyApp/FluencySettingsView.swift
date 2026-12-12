@@ -236,6 +236,14 @@ private struct ThirdPartyAcknowledgementsView: View {
                 Link("GitHub repository", destination: URL(string: "https://github.com/Trickfest/SwiftChessTools")!)
             }
 
+            Section("Play & Record") {
+                Text("Maia-3 plays by notation. Stockfish provides optional position scores. Both run on this device.")
+                NavigationLink("Licenses & Source") {
+                    LicenseNoticesView()
+                }
+                .accessibilityIdentifier("open-license-notices")
+            }
+
             Section {
                 Text("Chess Notation Fluency is not affiliated with or endorsed by Lichess.")
                     .font(.footnote)
@@ -253,6 +261,8 @@ private struct PrivacySettingsView: View {
             Section {
                 Text("Practice choices, exercise history, and imported games stay in app-managed local storage or your private iCloud storage. Chess Notation Fluency has no advertising, analytics, or developer account system.")
                     .fixedSize(horizontal: false, vertical: true)
+
+                Text("Your Play & Record game stays on this device. Save to Library makes a separate copy that may sync via iCloud. Export PGN writes to a location you choose.")
 
                 Link("View Privacy Policy", destination: AppWebsite.privacyPolicyURL)
                     .accessibilityIdentifier("privacy-policy-link")

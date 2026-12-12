@@ -69,7 +69,7 @@ private struct ChessNotationFluencyCommands: Commands {
                 model.presentImportPGN()
             }
             .keyboardShortcut("i", modifiers: [.command, .shift])
-            .disabled(!model.hasProfile)
+            .disabled(!model.hasProfile || model.journey == .playAndRecord)
         }
 
         CommandMenu("Practice") {
@@ -85,6 +85,12 @@ private struct ChessNotationFluencyCommands: Commands {
                 model.configurePractice()
             }
             .disabled(!model.hasProfile || model.journey != .browsing)
+
+            Button("Play & Record…") {
+                openMainWindow()
+                model.openPlayAndRecord()
+            }
+            .disabled(!model.canOpenPlayAndRecord)
 
             Divider()
 
@@ -108,7 +114,7 @@ private struct ChessNotationFluencyCommands: Commands {
                 model.isGameInfoPresented = true
             }
             .keyboardShortcut("i", modifiers: .command)
-            .disabled(model.journey == .browsing)
+            .disabled(model.journey == .browsing || model.journey == .playAndRecord)
 
             Divider()
 
@@ -151,16 +157,19 @@ private struct ChessNotationFluencyCommands: Commands {
                 model.showDesignBrowser()
             }
             .keyboardShortcut("d", modifiers: [.command, .shift])
+            .disabled(model.journey == .playAndRecord && !model.isUsingDesignFixtures)
 
             Divider()
 
             Button("Previous State") {
                 model.selectPreviousDesignScenario()
             }
+            .disabled(model.journey == .playAndRecord && !model.isUsingDesignFixtures)
 
             Button("Next State") {
                 model.selectNextDesignScenario()
             }
+            .disabled(model.journey == .playAndRecord && !model.isUsingDesignFixtures)
         }
         #endif
     }

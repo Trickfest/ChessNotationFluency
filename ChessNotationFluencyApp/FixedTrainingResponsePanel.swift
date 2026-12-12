@@ -399,13 +399,15 @@ struct FixedTrainingResponsePanel: View {
     private var typedSANDeck: some View {
         if shouldShowAppKeypad {
             FixedSANResponseKeypad(
-                model: model,
+                onAppend: model.appendSAN,
+                onDelete: model.deleteSANCharacter,
+                onClear: model.clearSAN,
                 primaryTitle: keypadPrimary.title,
                 primarySystemImage: keypadPrimary.symbol,
                 areEditingKeysDisabled: keypadPrimary.disablesEditing,
                 isPrimaryDisabled: keypadPrimary.isDisabled,
                 primaryTint: keypadPrimary.tint,
-                onPrimaryAction: keypadPrimary.action,
+                onPrimaryAction: keypadPrimary.action ?? model.previewSubmit,
                 layout: keypadLayout
             )
         } else {

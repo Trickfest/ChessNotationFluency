@@ -1,0 +1,15 @@
+{
+  "originHash" : "4e6c7b62353dce21f34b8535acc6ad4d376d4d79fd2e21fbe1f95970b504f91b",
+  "pins" : [
+    {
+      "identity" : "maiaembedded",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Trickfest/MaiaEmbedded.git",
+      "state" : {
+        "revision" : "631b167d5a2d18922346ca2b468ed6f3b41b62a4",
+        "version" : "2.2.0"
+      }
+    }
+  ],
+  "version" : 3
+}
