@@ -24,6 +24,12 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
 
 ### Fixed
 
+- Rapid hardware typing on iPad shares a single answer with the visible
+  SAN keypad, so earlier edits no longer replace newer characters.
+- Library search stays available beside the sidebar on the unfolded
+  iPhone Duo, even when Game Info opens in a separate screen.
+- StockfishEmbedded 1.17.1 keeps the evaluation network in process-local
+  memory without probing a shared temporary directory.
 - Showing or hiding the SAN keypad on Mac keeps the insertion point in your
   answer, so typing continues where you left off.
 - Play & Record keeps Play Move visible on portrait iPads with larger text

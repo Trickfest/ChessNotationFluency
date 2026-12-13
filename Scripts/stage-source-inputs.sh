@@ -48,7 +48,7 @@ for workspace in ChessNotationFluency.xcworkspace \
        "$(plutil -extract pins.0.state.revision raw "$pin")" == "$maia" ]] || fail "Check $workspace Maia pin."
 done
 sibling SwiftChessTools 782a52d28e833cfb3471352cafc5c9d3841fd6ec
-sibling StockfishEmbedded 0b47e66e87a01565501f0ec1f8d4dcd36b3d3ff6
+sibling StockfishEmbedded 9c4d12b225f3f9e0a96ad873841bb195d08ec83e
 sibling MaiaEmbedded "$maia"
 
 notices="$cnf/ChessNotationFluencyApp/Notices"

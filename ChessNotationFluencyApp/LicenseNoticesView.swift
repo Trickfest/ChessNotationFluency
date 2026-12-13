@@ -5,7 +5,7 @@ struct LicenseNoticesView: View {
 
     // Opt in per release, never point an unpublished build at a different revision.
     // The tag's release page must provide the complete source, not just GitHub's ZIP.
-    private let publishedSourceTag: String? = "v2.0.0-b8"
+    private let publishedSourceTag: String? = "v2.0.0-b9"
 
     var body: some View {
         List {
@@ -24,7 +24,7 @@ struct LicenseNoticesView: View {
             }
 
             Section("Stockfish") {
-                Text("© 2004–2026 The Stockfish developers. StockfishEmbedded 1.17.0 provides optional position scores under the GNU GPL v3. The engine is derived from Glaurung 2.1.")
+                Text("© 2004–2026 The Stockfish developers. StockfishEmbedded 1.17.1 provides optional position scores under the GNU GPL v3. The engine is derived from Glaurung 2.1.")
                 document("GNU General Public License v3", "GPL-3.0")
                 document("Stockfish authors", "Stockfish-Authors")
                 Text("The NNUE network is dedicated to the public domain under CC0. Stockfish credits Leela Chess Zero for training data under the Open Database License.")

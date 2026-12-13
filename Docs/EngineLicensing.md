@@ -41,8 +41,8 @@ The [app notices](../THIRD_PARTY.md) identify the licenses for each part.
 | [Mobile Maia](https://github.com/Dash1971/maia-chess-android/tree/5f6743eed5491d2e8413fe0dfd1f8ef612d0aa84) | `5f6743eed5491d2e8413fe0dfd1f8ef612d0aa84` · keep `LICENSE`, attribution, `MODEL_PROVENANCE.md`, `tool/export_maia3_onnx.py`, `tool/requirements-maia3-onnx.txt` and the exact converted model. PyTorch 2.2.2, opset 17, IR 8. The [conversion](https://github.com/Dash1971/maia-chess-android/blob/main/MODEL_PROVENANCE.md) retains the model's terms. |
 | [Microsoft ONNX Runtime](https://github.com/microsoft/onnxruntime/tree/058787ceead760166e3c50a0a4cba8a833a6f53f) | `058787ceead760166e3c50a0a4cba8a833a6f53f` · [NuGet 1.24.2](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.24.2) native runtime. Preserve the source, [Apple repackaging script](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Scripts/provision-onnx-runtime.py), build dependencies and package receipt. |
 | [ONNX Objective-C bindings](https://github.com/microsoft/onnxruntime-swift-package-manager/tree/b7fb7f7dea8a2469e6335d95a61b8f36d0dc83b2) | `b7fb7f7dea8a2469e6335d95a61b8f36d0dc83b2` · sources already in MaiaEmbedded. See [runtime provenance](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Docs/Provenance.md). |
-| [StockfishEmbedded 1.17.0](https://github.com/Trickfest/StockfishEmbedded/tree/0b47e66e87a01565501f0ec1f8d4dcd36b3d3ff6) | `0b47e66e87a01565501f0ec1f8d4dcd36b3d3ff6` · local SFEngine, including unmodified [Stockfish](https://github.com/official-stockfish/Stockfish/tree/feb944e2d7a5549e46a7fa741422e2729b4be706) at `feb944e2d7a5549e46a7fa741422e2729b4be706`; retain AUTHORS and Copying.txt. |
-| [NNUE weights](https://github.com/official-stockfish/networks/blob/master/nn-6abd563d6cfa.nnue) | Official [CC0 network collection](https://github.com/official-stockfish/networks/blob/master/README.md). Retain the [upstream acknowledgements](https://github.com/official-stockfish/Stockfish#acknowledgements) and verify [network provenance](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.0/Docs/Provenance.md). |
+| [StockfishEmbedded 1.17.1](https://github.com/Trickfest/StockfishEmbedded/tree/9c4d12b225f3f9e0a96ad873841bb195d08ec83e) | `9c4d12b225f3f9e0a96ad873841bb195d08ec83e` · local SFEngine, including unmodified [Stockfish](https://github.com/official-stockfish/Stockfish/tree/feb944e2d7a5549e46a7fa741422e2729b4be706) at `feb944e2d7a5549e46a7fa741422e2729b4be706`; retain AUTHORS and Copying.txt. |
+| [NNUE weights](https://github.com/official-stockfish/networks/blob/master/nn-6abd563d6cfa.nnue) | Official [CC0 network collection](https://github.com/official-stockfish/networks/blob/master/README.md). Retain the [upstream acknowledgements](https://github.com/official-stockfish/Stockfish#acknowledgements) and verify [network provenance](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.1/Docs/Provenance.md). |
 
 The ONNX and NNUE are app resources. The checkpoint and runtime archives
 are build/source inputs, **not** additional downloads for players.
@@ -121,7 +121,7 @@ public URL exists. Repeat it for each release. Source publication, visibility,
 upload and release all need separate owner approval.
 
 1. **Prepare the candidate.** Choose a unique `v<version>-b<build>` source
-   tag (for example, `v2.0.0-b8`). For a binary planned for publication, set
+   tag (for example, `v2.0.0-b9`). For a binary planned for publication, set
    `publishedSourceTag` in [LicenseNoticesView](../ChessNotationFluencyApp/LicenseNoticesView.swift)
    to that tag before freezing the source. A mismatched or unset tag shows
    the private-build message. Record CNF version, build number, commit,

@@ -151,7 +151,7 @@ cancellation: drain it before unloading. Never start two model loads at once.
 
 ### Stockfish: optional score only
 
-Use one [SFEngine](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.0/README.md)
+Use one [SFEngine](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.1/README.md)
 per process at most. It redirects process-wide C++ streams; direct Maia
 does not. Keep the NNUE file available unchanged through shutdown. Use
 `ChessUCI` commands from validated moves only, never raw user text.
@@ -189,7 +189,7 @@ answer-hiding narration separate.
 
 The following local files were measured and hashed against the
 [Maia manifest](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Resources/Models/maia3-79m.json)
-and [Stockfish provenance](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.0/Docs/Provenance.md).
+and [Stockfish provenance](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.1/Docs/Provenance.md).
 Total: **454,394,772 bytes** uncompressed. This excludes the app and runtime
 and is not the App Store transfer size or the peak memory footprint.
 

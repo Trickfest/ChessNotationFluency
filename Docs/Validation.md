@@ -98,7 +98,8 @@ The script performs:
   Library navigation/column UI tests
 - live correct-answer automatic advancement plus touch-only app-keypad,
   injected external-keyboard visibility/shared-buffer policy, and simultaneous
-  physical typing with keypad-visible character filtering and Return submission
+  physical typing with keypad-visible character filtering and Return submission.
+  On iPad, also exercise rapid typing across exercise changes and keypad clears
 - Mac unit tests while building the Mac application
 - when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, simultaneous
   physical-keyboard/keypad input, stable Library column, and single-window
@@ -180,7 +181,9 @@ so orientation and fold state do not compete between test runners.
 Review the following in Device Hub's Duo simulator, and on physical hardware
 when available:
 
-1. Search Library, choose a scope/game, then close, open, rotate, and resize
+1. With the sidebar visible, search Library. Hide and restore the sidebar;
+   verify there is still one usable search field with the same query and
+   results. Choose a scope/game, then close, open, rotate, and resize
    the app pane. Query, scope, selection, and Game Info intent should survive;
    Back should return to the filtered list. Short panes may need list scrolling.
 2. Start Mixed practice and fold/rotate with a partly entered SAN answer or a

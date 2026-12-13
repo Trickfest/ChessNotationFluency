@@ -43,7 +43,7 @@ and corresponding source](Docs/EngineLicensing.md) before sharing binaries.
   notices](Scripts/SourceKit/README.md#source-and-notice-map) as well.
   Eigen's MPL 2.0 sources are in `downloads/eigen-alt.zip` in the matching
   source kit. The runtime license does not cover the model.
-- [StockfishEmbedded 1.17.0](https://github.com/Trickfest/StockfishEmbedded/tree/v1.17.0)
+- [StockfishEmbedded 1.17.1](https://github.com/Trickfest/StockfishEmbedded/tree/v1.17.1)
   links [Stockfish](https://github.com/official-stockfish/Stockfish/tree/feb944e2d7a5549e46a7fa741422e2729b4be706)
   (© 2004–2026 [the Stockfish developers](ChessNotationFluencyApp/Notices/CNF-Stockfish-Authors.txt);
   derived from Glaurung 2.1) for optional evaluation. The wrapper is

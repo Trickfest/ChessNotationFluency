@@ -100,12 +100,13 @@ an app declaration does not replace a required SDK declaration. The inspected
 ONNX Runtime artifact lacks its own manifest. The app supplies only its
 bundle model path. A linked symbol is not proof of a runtime call.
 
-Stockfish's Unix shared-memory code (`shm_unix.h`, `TempRoot`) can check
-a directory under `/tmp` via `lstat` if it already exists. Do not extend
-the app-container declaration to justify that path. Prefer a local-memory-only
-Apple engine build before distribution; verify the actual uses again. The
-Syzygy reader also links `fstat`, but CNF supplies no tablebase directory.
-These are packaging and API-use checks, not evidence of data collection.
+StockfishEmbedded 1.17.1 uses process-local memory for NNUE replicas on
+Apple platforms. The upstream Unix shared-memory implementation is still
+in the source tree, but network loading bypasses its temporary directory
+and socket. Check the compiled SFEngine objects for `_lstat` and
+`/tmp/stockfish-` when updating the dependency. This does not require
+broadening the app-container declaration. The separate Syzygy reader
+still links `fstat`, but CNF supplies no tablebase directory.
 
 Separately, `TrainingCatalog` reads `URLResourceValues.fileSize` via
 `.fileSizeKey` to validate its bundled archive. Neither is on Apple's current

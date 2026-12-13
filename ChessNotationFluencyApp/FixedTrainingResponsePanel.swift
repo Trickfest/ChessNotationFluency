@@ -22,7 +22,6 @@ struct FixedTrainingResponsePanel: View {
     @Environment(\.scenePhase) private var scenePhase
     @AccessibilityFocusState private var isBoardMoveInstructionFocused: Bool
     @State private var isCompactFeedbackPresented = false
-    @State private var editableSAN = ""
 
     static let interSectionSpacing: CGFloat = 4
 
@@ -93,18 +92,7 @@ struct FixedTrainingResponsePanel: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("training-response-deck")
-        .onAppear {
-            synchronizeEditableSAN()
-            synchronizeSANFocus()
-        }
-        .onChange(of: editableSAN) { _, value in
-            guard value != model.sanEntry else { return }
-            model.replaceSANEntry(value)
-        }
-        .onChange(of: model.sanEntry) { _, value in
-            guard value != editableSAN else { return }
-            editableSAN = value
-        }
+        .onAppear { synchronizeSANFocus() }
         .onChange(of: model.liveSessionPhase) { _, _ in synchronizeSANFocus() }
         .onChange(of: model.isReplayingLiveMove) { _, _ in synchronizeSANFocus() }
         .onChange(of: model.isGameInfoPresented) { _, _ in synchronizeSANFocus() }
@@ -236,11 +224,11 @@ struct FixedTrainingResponsePanel: View {
         #if os(iOS)
         if shouldUseExternalKeyboardField {
             ExternalKeyboardSANField(
-                text: $editableSAN,
+                text: nativeSANBinding,
                 isEnabled: model.isLiveTypedSANInput && !model.isReplayingLiveMove
                     && scenePhase == .active && !model.isGameInfoPresented && !model.isPausePresented,
                 restrictsInputToKeypad: model.isKeypadVisible,
-                onSubmit: submitEditableSAN
+                onSubmit: model.previewSubmit
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.horizontal, 10)
@@ -262,11 +250,11 @@ struct FixedTrainingResponsePanel: View {
                 .frame(minHeight: 44)
                 .focused(isSANFieldFocused)
                 .submitLabel(.done)
-                .onSubmit(submitEditableSAN)
+                .onSubmit(model.previewSubmit)
                 .autocorrectionDisabled()
                 .onKeyPress(phases: [.down, .repeat], action: filterKeypadKeyboardPress)
                 .accessibilityLabel("SAN answer")
-                .accessibilityValue(SANAccessibility.notation(editableSAN))
+                .accessibilityValue(SANAccessibility.notation(model.sanEntry))
                 .accessibilityIdentifier("san-answer")
         } else {
             staticSANAnswer
@@ -792,26 +780,21 @@ struct FixedTrainingResponsePanel: View {
             && scenePhase == .active && !model.isGameInfoPresented && !model.isPausePresented
     }
 
-    private func synchronizeEditableSAN() {
-        guard editableSAN != model.sanEntry else { return }
-        editableSAN = model.sanEntry
-    }
-
+    // Publish each edit synchronously. Mirroring the draft with two onChange
+    // handlers let an older render overwrite a newer hardware keystroke.
     private var nativeSANBinding: Binding<String> {
         Binding(
-            get: { editableSAN },
+            get: { model.sanEntry },
             set: { value in
+                #if os(macOS)
+                // On iOS the text field delegate filters the replacement itself.
                 guard !model.isKeypadVisible
-                        || SANKeypadToken.acceptsPhysicalKeyboardEdit(from: editableSAN, to: value)
+                        || SANKeypadToken.acceptsPhysicalKeyboardEdit(from: model.sanEntry, to: value)
                 else { return }
-                editableSAN = value
+                #endif
+                model.replaceSANEntry(value)
             }
         )
-    }
-
-    private func submitEditableSAN() {
-        model.replaceSANEntry(editableSAN)
-        model.previewSubmit()
     }
 
     /// Native editing still owns selection, deletion, and Return. Consume only

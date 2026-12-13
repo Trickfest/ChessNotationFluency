@@ -1382,6 +1382,33 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         #endif
     }
 
+    #if os(iOS)
+    @MainActor
+    func testRapidHardwareEditsSurviveKeypadClearsAfterAdvancing() {
+        let app = launchFunctionalApp(keyboardArgument: "-functionalKeyboardConnected")
+        defer { app.terminate() }
+        activateControl(app.buttons["quick-practice"], in: app)
+        assertLivePhase("awaitingSAN", in: app)
+        activateControl(app.buttons["show-san-keypad"], in: app)
+        let answer = app.textFields["san-answer"]
+        XCTAssertTrue(answer.waitForExistence(timeout: 3))
+
+        // Submit in one burst, then type into the next exercise without
+        // tapping the field or waiting between individual characters.
+        app.typeText("e4\n")
+        assertLivePhase("awaitingSAN", in: app)
+        for draft in ["Nf3", "Rexd5", "a8=Q+", "Qh4#", "O-O", "Rc1", "c6", "Bxf2+", "Nf3"] {
+            app.typeText(draft)
+            XCTAssertTrue(waitForValue(draft, on: answer), "Expected \(draft), got \(String(describing: answer.value))")
+            activateControl(app.buttons["san-key-clear"], in: app)
+        }
+        tapSAN("N", in: app)
+        app.typeText("f3")
+        XCTAssertTrue(waitForValue("Nf3", on: answer))
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+    }
+    #endif
+
     @MainActor
     func testLibrarySearchSurvivesNavigationAndRotation() {
         #if os(iOS)
@@ -1400,6 +1427,24 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(secondGame.waitForNonExistence(timeout: 3))
 
         #if os(iOS)
+        // The unfolded Duo can switch between a single list beside the app
+        // sidebar and a wider list/detail layout while a query is applied.
+        let sidebar = element(in: app, identifier: "regular-sidebar")
+        if sidebar.exists && !element(in: app, identifier: "game-info-root").exists {
+            let showSidebar = app.buttons["Show Sidebar"].firstMatch
+            app.buttons["Hide Sidebar"].firstMatch.tap()
+            XCTAssertTrue(showSidebar.waitForExistence(timeout: 4))
+            XCTAssertTrue(waitForValue("Game 0001", on: search))
+            XCTAssertTrue(firstGame.waitForExistence(timeout: 3))
+            XCTAssertFalse(secondGame.exists)
+            showSidebar.tap()
+            XCTAssertTrue(sidebar.waitForExistence(timeout: 4))
+            XCTAssertTrue(waitForValue("Game 0001", on: search))
+            XCTAssertTrue(search.isHittable)
+            XCTAssertEqual(app.searchFields.count, 1)
+            XCTAssertTrue(firstGame.waitForExistence(timeout: 3))
+            XCTAssertFalse(secondGame.exists)
+        }
         XCUIDevice.shared.orientation = .landscapeLeft
         // Short landscape panes keep the introductory Library content above
         // the list. A filtered result may legitimately be below the viewport.

@@ -1,5 +1,8 @@
 import ChessNotationFluencyCore
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 struct GameLibraryView: View {
     @Bindable var model: FluencyAppModel
@@ -94,31 +97,56 @@ struct GameLibraryView: View {
             let usesSingleColumnLibrary = usesCompactNavigation
                 || geometry.size.width < minimumListDetailWidth
 
-            Group {
-                if usesSingleColumnLibrary {
-                    model.isUsingDesignFixtures ? AnyView(compactFixtureLibrary) : AnyView(compactCatalogLibrary)
-                } else {
-                    model.isUsingDesignFixtures ? AnyView(regularFixtureLibrary) : AnyView(regularCatalogLibrary)
+            searchableLibrary(singleColumn: usesSingleColumnLibrary)
+                .navigationDestination(isPresented: gameInfoPresentation(inSingleColumn: usesSingleColumnLibrary)) {
+                    if model.isUsingDesignFixtures {
+                        GameInfoView(gameID: model.selectedLibraryGameID, showsDismissButton: false)
+                    } else {
+                        catalogGameInfo(for: selectedCatalogGame, showsDismissButton: false)
+                    }
                 }
-            }
-            .navigationDestination(isPresented: gameInfoPresentation(inSingleColumn: usesSingleColumnLibrary)) {
-                if model.isUsingDesignFixtures {
-                    GameInfoView(gameID: model.selectedLibraryGameID, showsDismissButton: false)
-                } else {
-                    catalogGameInfo(for: selectedCatalogGame, showsDismissButton: false)
+                .onAppear {
+                    if !usesSingleColumnLibrary {
+                        regularColumnVisibility = .all
+                    }
                 }
-            }
-            .onAppear {
-                if !usesSingleColumnLibrary {
-                    regularColumnVisibility = .all
+                .onChange(of: usesSingleColumnLibrary) { _, usesSingleColumn in
+                    if !usesSingleColumn {
+                        regularColumnVisibility = .all
+                    }
                 }
-            }
-            .onChange(of: usesSingleColumnLibrary) { _, usesSingleColumn in
-                if !usesSingleColumn {
-                    regularColumnVisibility = .all
-                }
+        }
+    }
+
+    @ViewBuilder
+    private func searchableLibrary(singleColumn: Bool) -> some View {
+        let content = Group {
+            if singleColumn {
+                model.isUsingDesignFixtures ? AnyView(compactFixtureLibrary) : AnyView(compactCatalogLibrary)
+            } else {
+                model.isUsingDesignFixtures ? AnyView(regularFixtureLibrary) : AnyView(regularCatalogLibrary)
             }
         }
+        #if os(iOS)
+        if singleColumn && !usesCompactNavigation {
+            // A narrow detail pane beside the app sidebar can suppress the
+            // navigation drawer. Keep the search field in the pane itself.
+            content.safeAreaInset(edge: .top, spacing: 0) {
+                LibrarySearchField(text: $model.librarySearchDraft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12)
+                    .background(.regularMaterial)
+            }
+        } else {
+            content.searchable(
+                text: $model.librarySearchDraft,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Search games"
+            )
+        }
+        #else
+        content.searchable(text: $model.librarySearchDraft, prompt: "Search games")
+        #endif
     }
 
     private var libraryNavigation: some View {
@@ -128,7 +156,6 @@ struct GameLibraryView: View {
         .modifier(
             DebouncedLibrarySearchModifier(
                 searchText: $model.librarySearchText,
-                prompt: "Search games",
                 pendingSearchText: $model.librarySearchDraft
             )
         )
@@ -488,26 +515,37 @@ struct GameLibraryView: View {
 
 }
 
+#if os(iOS)
+private struct LibrarySearchField: UIViewRepresentable {
+    @Binding var text: String
+
+    func makeUIView(context: Context) -> UISearchBar {
+        let bar = UISearchBar()
+        bar.searchBarStyle = .minimal
+        bar.placeholder = "Search games"
+        let field = bar.searchTextField
+        field.autocorrectionType = .no
+        field.addAction(UIAction { [weak field, $text] _ in
+            $text.wrappedValue = field?.text ?? ""
+        }, for: .editingChanged)
+        field.addAction(UIAction { [weak field] _ in
+            field?.resignFirstResponder()
+        }, for: .editingDidEndOnExit)
+        return bar
+    }
+
+    func updateUIView(_ bar: UISearchBar, context: Context) {
+        if bar.text != text { bar.text = text }
+    }
+}
+#endif
+
 private struct DebouncedLibrarySearchModifier: ViewModifier {
     @Binding var searchText: String
-    let prompt: String
     @Binding var pendingSearchText: String
-
-    private var placement: SearchFieldPlacement {
-        #if os(iOS)
-        .navigationBarDrawer(displayMode: .always)
-        #else
-        .automatic
-        #endif
-    }
 
     func body(content: Content) -> some View {
         content
-            .searchable(
-                text: $pendingSearchText,
-                placement: placement,
-                prompt: prompt
-            )
             .task(id: pendingSearchText) {
                 if pendingSearchText.isEmpty {
                     searchText = ""

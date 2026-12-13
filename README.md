@@ -63,7 +63,7 @@ They ship in the app and are usable offline from first launch.
 ```sh
 git clone --branch main --single-branch https://github.com/Trickfest/ChessNotationFluency.git
 git clone --branch v1.5.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
-git clone --branch v1.17.0 --single-branch https://github.com/Trickfest/StockfishEmbedded.git
+git clone --branch v1.17.1 --single-branch https://github.com/Trickfest/StockfishEmbedded.git
 git clone --branch v2.2.0 --single-branch https://github.com/Trickfest/MaiaEmbedded.git
 MaiaEmbedded/Scripts/download-model.sh
 StockfishEmbedded/Scripts/download-nnue.sh

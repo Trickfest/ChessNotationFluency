@@ -249,6 +249,9 @@ at the bottom offers two deliberate routes:
 Search draft, applied search, scope, selected game, and Game Info intent are
 owned above the adaptive shell. Folding, rotating, resizing, and switching
 between compact tabs and a regular sidebar preserve that browsing context.
+If only the list fits beside the app sidebar, its search bar stays at the
+top of that pane. It shares the same draft and filtering as the search
+control in the compact and two-column layouts.
 Game Info appears inline where both columns fit, or as a push in one column;
 Back explicitly returns to the retained filtered list. These browsing values
 are in-process state, not a new persisted profile format or cross-device sync.

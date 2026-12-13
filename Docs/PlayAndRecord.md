@@ -30,7 +30,7 @@ products, device records, profiles or personal games to Git.
 
 The MaiaEmbedded sibling is a **source of model bytes only**. Xcode resolves
 the actual code at exact version 2.2.0 and its checksum-pinned ONNX Runtime
-1.24.2 using SwiftPM. StockfishEmbedded v1.17.0 and SwiftChessTools v1.5.0
+1.24.2 using SwiftPM. StockfishEmbedded v1.17.1 and SwiftChessTools v1.5.0
 are local package dependencies. Both source files below must exist before
 building, including for a recorder test:
 
