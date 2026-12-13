@@ -6,6 +6,35 @@ board, or two people can record a casual game. Recording and ordinary
 practice never start an engine. See the [user journey](InformationArchitecture.md#play--record-journey),
 [visual rules](DesignSystem.md#play--record) and [device checks](Validation.md#play--record-product-review).
 
+## Replacement design (not linked in build 9)
+
+Preserve build 9 on main as the comparison point. The private
+`branch/otter-arasan` branch records the following design; the implementation
+sections below still describe Maia and Stockfish until the switch is complete.
+
+- Use **OtterEmbedded** as the sole opponent. Supply the initial position,
+  played moves, Otter's rating and the player's rating separately. Start
+  with matching 1600–1699 bands, normal temperature (1.0), and allow 0.8
+  and 1.2. Use up to 20 plies of history and fixed Rapid 10+0, half-time
+  context for prediction only. The game has no timer. Bundle the verified
+  model in the app; never fetch weights during play.
+- Use **ArasanEmbedded** only for optional evaluation. Keep Off (default),
+  On Demand and Live. Supply local Syzygy WDL and DTZ data for up to four
+  pieces plus KRPvKR, KQRvKR, KRRvKR, KRBvKR and KRNvKR (about 51 MB).
+  Only mark a result exact when the current position was successfully
+  probed. Missing coverage must still permit normal evaluation.
+- Identify openings offline using the Lichess opening data, retaining the
+  last matching position and recomputing after undo. Do not let opening
+  names, tablebases or evaluations influence Otter's choice.
+- Keep scoresheet input, speech, optional board and PGN export independent
+  of either engine. Recording and practice remain engine-free. No migration
+  of private prototype games or engine preferences is required; this is
+  not a reason to discard data from public 1.x installs.
+
+The package is developed and verified independently first. Integration,
+new resources and the [license transition](EngineLicensing.md) are separate
+work. No publication or distribution is implied by this design.
+
 ## Build and platform boundaries
 
 Use the [workspace](../ChessNotationFluency.xcworkspace) and [quick start](../README.md#quick-start)

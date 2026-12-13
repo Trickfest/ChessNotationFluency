@@ -1,6 +1,17 @@
 # CNF 2.0: licensing and distribution
 
-## Decision
+## Replacement direction
+
+The [replacement design](PlayAndRecordArchitecture.md#replacement-design-not-linked-in-build-9)
+targets MIT for the app's own code after removing Maia and Stockfish.
+Build 9 and this documentation-only branch still include both. Do not
+relabel this tree, old commits, third-party assets or dependencies as MIT.
+Before switching, audit the resolved packages, linked products, sources,
+models, runtime notices, tablebases, opening data and final bundles.
+Update the license, credits, in-app notices and distribution checks together.
+Keep the repositories private until publication is separately approved.
+
+## Build 9 decision
 
 **Use AGPL-3.0-only for the engine-enabled app. Keep 1.x under MIT.**
 [LICENSE](../LICENSE) and [the grants and credits](../THIRD_PARTY.md)
