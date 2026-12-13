@@ -26,6 +26,8 @@ family-friendly. Original Lichess game links remain in the source catalog.
 Open [ChessNotationFluency.xcworkspace](ChessNotationFluency.xcworkspace),
 run the **ChessNotationFluency** scheme and choose **Play & Record** on Home.
 Play against Maia-3 with a physical board (or visualize the position).
+Choose Maia’s rating. By default Maia assumes you’re evenly matched. Open
+**Advanced Options** to enter your own rating or change the variety of replies.
 Enter your SAN and play the reply on your board. Optional speech reads it
 aloud. Verify the position when needed; optional Stockfish evaluation reports
 a score, never a suggested move. Or record both players’ moves with SAN or

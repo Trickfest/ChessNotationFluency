@@ -9,7 +9,7 @@ struct MaiaMovePanel: View {
         VStack(spacing: spacing) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Maia · \(game.settings.rating.formatted(.number.grouping(.never)))")
+                    Text("Maia · \(game.settings.maia.rating.formatted(.number.grouping(.never)))")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.primary.opacity(0.72))
                     if let reply = game.latestReply {

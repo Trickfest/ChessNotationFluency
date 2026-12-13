@@ -106,7 +106,6 @@ struct FixedTrainingResponsePanel: View {
             editableSAN = value
         }
         .onChange(of: model.liveSessionPhase) { _, _ in synchronizeSANFocus() }
-        .onChange(of: model.isKeypadVisible) { _, _ in synchronizeSANFocus() }
         .onChange(of: model.isReplayingLiveMove) { _, _ in synchronizeSANFocus() }
         .onChange(of: model.isGameInfoPresented) { _, _ in synchronizeSANFocus() }
         .onChange(of: model.liveInputState.isPhysicalKeyboardConnected) { _, _ in
@@ -255,6 +254,8 @@ struct FixedTrainingResponsePanel: View {
         }
         #else
         if shouldUseEditableTextField {
+            // Keep this field focused across keypad toggles. Refocusing it
+            // selects the entire answer in AppKit and discards the caret.
             TextField("SAN answer", text: nativeSANBinding)
                 .font(.system(.body, design: .monospaced, weight: .semibold))
                 .textFieldStyle(.roundedBorder)

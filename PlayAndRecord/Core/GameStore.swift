@@ -39,6 +39,7 @@ actor GameStore: GameWriting {
     private let directory: URL
     private var live: URL { directory.appending(path: "game.json") }
     private var backup: URL { directory.appending(path: "previous.json") }
+    private var preferences: URL { directory.appending(path: "maia-settings.json") }
     private let files = FileManager.default
 
     init(directory: URL = URL.applicationSupportDirectory.appending(path: "PlayAndRecord")) {
@@ -59,6 +60,14 @@ actor GameStore: GameWriting {
     private func contents(of file: URL) throws -> Data? {
         do { return try Data(contentsOf: file) }
         catch let error as CocoaError where error.code == .fileReadNoSuchFile { return nil }
+    }
+
+    /// New-game defaults are independent of the scoresheet and its recovery file.
+    func maiaDefaults() -> MaiaSettings {
+        guard let data = try? Data(contentsOf: preferences),
+              let saved = try? JSONDecoder().decode(MaiaSettings.self, from: data),
+              saved.isValid else { return MaiaSettings() }
+        return saved
     }
 
     func read() throws -> Read {
@@ -102,8 +111,10 @@ actor GameStore: GameWriting {
     func write(_ candidate: GameSheet?, replacing revision: GameRevision?) throws {
         try files.createDirectory(at: directory, withIntermediateDirectories: true)
         let old = try contents(of: live)
+        var priorMaia: MaiaSettings?
         if let old {
             guard let saved = try? unpack(old), saved.revision == revision else { throw Conflict() }
+            priorMaia = saved.settings.maia
         } else {
             guard revision == nil, try contents(of: backup) == nil else { throw Conflict() }
         }
@@ -118,6 +129,10 @@ actor GameStore: GameWriting {
                 try retireBackup()
             }
             try bytes.write(to: live, options: .atomic)
+            if candidate.mode != .record, !sameGame || priorMaia != candidate.settings.maia {
+                // A failed preference write must never turn a committed move into a retry.
+                try? JSONEncoder().encode(candidate.settings.maia).write(to: preferences, options: .atomic)
+            }
         } else {
             try retireBackup()
             if old != nil { try files.removeItem(at: live) }

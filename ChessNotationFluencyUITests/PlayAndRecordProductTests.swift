@@ -59,6 +59,105 @@ final class PlayAndRecordProductTests: XCTestCase {
         add(attachment)
     }
 
+    func testAdvancedMaiaOptionsPersistAndStayOutOfRecording() {
+        let app = launch()
+        defer { app.terminate() }
+        #if os(macOS)
+        let disclosure = app.disclosureTriangles["Advanced Options"].firstMatch
+        let match = app.checkBoxes["game-match-rating"].firstMatch
+        let variety = app.popUpButtons["game-move-variety"].firstMatch
+        let choices = app.menuItems
+        #else
+        let disclosure = app.buttons["Advanced Options"].firstMatch
+        let match = app.switches["game-match-rating"].firstMatch
+        let variety = app.buttons["game-move-variety"].firstMatch
+        let choices = app.buttons
+        tap(app.segmentedControls.buttons["White"].firstMatch)
+        #endif
+        let player = app.steppers["game-player-rating"].firstMatch
+        func expandOrCollapse() {
+            #if os(macOS)
+            // AppKit only toggles the disclosure triangle, not its text.
+            XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
+            disclosure.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).click()
+            #else
+            tap(disclosure)
+            #endif
+        }
+        func checkVariety(_ expected: String, line: UInt = #line) {
+            XCTAssertTrue(variety.waitForExistence(timeout: 5), line: line)
+            #if os(macOS)
+            XCTAssertEqual(variety.value as? String, expected, variety.debugDescription, line: line)
+            #else
+            XCTAssertEqual(variety.label, "Move variety, \(expected)", line: line)
+            #endif
+        }
+        func chooseVariety(_ choice: String) {
+            #if os(iOS)
+            // A sliver of the menu can be hittable below the Duo's fold.
+            // Bring its center into the actual app window before opening it.
+            let window = app.windows.firstMatch
+            if !window.frame.contains(variety.frame) {
+                let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.65))
+                let top = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.25))
+                middle.press(forDuration: 0.12, thenDragTo: top)
+            }
+            #endif
+            tap(variety)
+            tap(choices[choice].firstMatch)
+        }
+        XCTAssertFalse(match.exists)
+        expandOrCollapse()
+        capture("Advanced defaults", app)
+        checkVariety("Normal")
+        XCTAssertTrue(player.waitForExistence(timeout: 5))
+        XCTAssertFalse(player.isEnabled)
+        tap(match)
+        XCTAssertTrue(player.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        #if os(iOS)
+        tap(player.buttons.element(boundBy: 0))
+        #endif
+        chooseVariety("Predictable")
+        capture("Custom Maia setup", app)
+        expandOrCollapse()
+        tap(app.buttons["game-start"])
+        let key = app.buttons["san-key-token-e"]
+        XCTAssertTrue(key.wait(for: \.isEnabled, toEqual: true, timeout: 30))
+        let turn = app.staticTexts["game-turn"].label
+        submit(turn == "White to move" ? "e4" : "e5", in: app)
+        XCTAssertTrue(app.staticTexts["game-reply"].waitForExistence(timeout: 30))
+        XCTAssertTrue(key.wait(for: \.isEnabled, toEqual: true, timeout: 30))
+        tap(app.buttons["game-options"])
+        expandOrCollapse()
+        checkVariety("Predictable")
+        XCTAssertTrue(player.isEnabled)
+        chooseVariety("Varied")
+        capture("Midgame Maia options", app)
+        tap(app.buttons["Done"].firstMatch)
+        tap(app.buttons["game-pause"])
+        XCTAssertTrue(app.buttons["game-resume"].waitForExistence(timeout: 8))
+        app.terminate()
+        enter(app)
+        expandOrCollapse()
+        checkVariety("Varied")
+        tap(app.buttons["game-mode-record"])
+        XCTAssertFalse(match.exists)
+        XCTAssertFalse(variety.exists)
+        XCTAssertFalse(disclosure.exists)
+        tap(app.buttons["game-resume"])
+        tap(app.buttons["game-options"])
+        expandOrCollapse()
+        checkVariety("Varied")
+        XCTAssertTrue(player.isEnabled)
+        tap(match)
+        XCTAssertTrue(player.wait(for: \.isEnabled, toEqual: false, timeout: 5))
+        tap(app.buttons["Cancel"].firstMatch)
+        tap(app.buttons["game-options"])
+        expandOrCollapse()
+        checkVariety("Varied")
+        XCTAssertTrue(player.isEnabled)
+    }
+
     func testRecorderPersistsAndAllowsUndoAfterRelaunch() {
         let app = launch()
         defer { app.terminate() }

@@ -10,6 +10,8 @@ App Store availability.
 - Play & Record on Home: play against Maia-3 by notation, with adjustable
   strength, color, Relaxed or Strict SAN, optional spoken replies, position
   verification and an optional Stockfish score. No engine moves in practice.
+- Maia’s Advanced Options let you set your own rating and choose Predictable,
+  Normal or Varied replies. The app remembers those choices on this device.
 - Record either side of a casual game by SAN or board. Review, correct and
   resume a local game; export finished games as PGN or save a copy to Library.
 - Both models are bundled. 2.0 targets Apple silicon on Mac. Added offline
@@ -17,6 +19,8 @@ App Store availability.
 
 ### Fixed
 
+- Showing or hiding the SAN keypad on Mac keeps the insertion point in your
+  answer, so typing continues where you left off.
 - Play & Record keeps Play Move visible on portrait iPads with larger text
   and on the iPhone Duo outer display with Live evaluation. Narrow portrait
   title bars now show “Play Maia” without truncation.

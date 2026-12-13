@@ -50,6 +50,7 @@ final class PlayController {
     private var isPreview = false
 
     private(set) var sheet: GameSheet?
+    private(set) var maiaDefaults = MaiaSettings()
     private(set) var loadState = LoadState.loading
     private(set) var playing = false
     private(set) var reviewPly: Int?
@@ -103,6 +104,7 @@ final class PlayController {
         loadState = .loading
         sheet = nil
         error = nil
+        maiaDefaults = await store.maiaDefaults()
         do {
             switch try await store.read() {
             case .empty: sheet = nil
@@ -287,6 +289,10 @@ final class PlayController {
         sheet = change.sheet
         playing = change.show
         error = nil
+        if let next = sheet, next.mode != .record,
+           previous?.revision.id != next.revision.id || previous?.settings.maia != next.settings.maia {
+            maiaDefaults = next.settings.maia
+        }
         if change.settingsOnly, let next = sheet {
             // Same position. Retain any in-flight Maia request; do not sample
             // again just because speech or evaluation was toggled.
@@ -398,7 +404,7 @@ final class PlayController {
                 #if !CNF_PRODUCT
                 let start = ContinuousClock.now
                 #endif
-                let move = try await player.reply(to: sheet.line.moves, rating: sheet.settings.rating)
+                let move = try await player.reply(to: sheet.line.moves, settings: sheet.settings.maia)
                 while let saveTask { await saveTask.value }
                 guard current(request, for: token.id), let now = self.sheet, now.needsReply else { return }
                 #if !CNF_PRODUCT

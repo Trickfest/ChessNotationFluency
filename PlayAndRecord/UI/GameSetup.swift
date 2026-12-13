@@ -85,8 +85,8 @@ struct GameOptions: View {
             .font(.callout).foregroundStyle(.secondary)
 
         if !recording {
-            Stepper("Maia rating: \(settings.rating.formatted(.number.grouping(.never)))",
-                    value: $settings.rating, in: 600...2600, step: 100)
+            Stepper("Maia rating: \(settings.maia.rating.formatted(.number.grouping(.never)))",
+                    value: $settings.maia.rating, in: MaiaSettings.ratingRange, step: 100)
                 .disabled(!allowRating)
             Toggle("Speak Maia’s moves", isOn: $settings.speech)
             Picker("Stockfish score", selection: $settings.score) {

@@ -304,7 +304,7 @@ struct ScoresheetScreen: View {
     private var optionsSheet: some View {
         NavigationStack {
             ScrollView {
-                ScoresheetOptions(settings: $options, recording: recording, allowRating: game.playerTurn) {}
+                ScoresheetOptions(settings: $options, recording: recording, allowMaiaChanges: game.playerTurn) {}
                     .padding(FluencyDesign.pagePadding)
                     .frame(maxWidth: FluencyDesign.contentWidth)
             }

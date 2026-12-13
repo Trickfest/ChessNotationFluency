@@ -7,12 +7,12 @@ import XCTest
 private actor DelayedEngine: Opponent, PositionEvaluator {
     private var moves: [CheckedContinuation<Move, Error>] = []
     private var scores: [CheckedContinuation<UCIWhiteScore, Error>] = []
-    private(set) var ratings: [Int] = []
+    private(set) var requests: [MaiaSettings] = []
     var waiting: Int { moves.count }
     var scoring: Int { scores.count }
 
-    func reply(to moves: [Move], rating: Int) async throws -> Move {
-        ratings.append(rating)
+    func reply(to moves: [Move], settings: MaiaSettings) async throws -> Move {
+        requests.append(settings)
         return try await withCheckedThrowingContinuation { self.moves.append($0) }
     }
 
@@ -89,7 +89,8 @@ final class ControllerTests: XCTestCase {
         XCTAssertEqual(app.sheet?.line.moveRecords.first?.san, "e4")
         app.submit(.takeBack)
         try await until { app.acceptsInput }
-        app.submit(.settings(.init(rating: 1900, speech: true)))
+        let adjusted = MaiaSettings(rating: 1900, matchRating: false, customRating: 1100, variety: .predictable)
+        app.submit(.settings(.init(maia: adjusted, speech: true)))
         try await until { app.acceptsInput }
         app.submit(.san("d4"))
         try await until { await engine.waiting == 2 }
@@ -102,8 +103,8 @@ final class ControllerTests: XCTestCase {
         app.retrySave()
         try await until { app.acceptsInput }
         XCTAssertEqual(app.sheet?.line.moveRecords.map(\.san), ["d4", "d5"])
-        let ratings = await engine.ratings
-        XCTAssertEqual(ratings, [1600, 1900])
+        let requests = await engine.requests
+        XCTAssertEqual(requests, [MaiaSettings(), adjusted])
         XCTAssertEqual(speaker.phrases, ["Pawn to D5"])
         app.repeatReply()
         XCTAssertEqual(speaker.phrases.count, 2)

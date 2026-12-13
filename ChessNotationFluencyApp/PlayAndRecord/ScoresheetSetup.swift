@@ -4,9 +4,14 @@ struct ScoresheetSetup: View {
     let model: PlayController
     @State private var recording = false
     @State private var color: Side = .random
-    @State private var settings = GameSettings()
+    @State private var settings: GameSettings
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
+
+    init(model: PlayController) {
+        self.model = model
+        _settings = State(initialValue: GameSettings(maia: model.maiaDefaults))
+    }
 
     private enum Side: String, CaseIterable {
         case white = "White", black = "Black", random = "Random"
@@ -178,11 +183,11 @@ struct ScoresheetSetup: View {
 }
 
 /// Only the new-game form includes a side picker. Midgame changes cannot
-/// change colors, and rating changes apply on the player's turn.
+/// change colors, and Maia changes apply on the player's turn.
 struct ScoresheetOptions<Header: View>: View {
     @Binding var settings: GameSettings
     let recording: Bool
-    var allowRating = true
+    var allowMaiaChanges = true
     @ViewBuilder let header: () -> Header
 
     var body: some View {
@@ -191,16 +196,18 @@ struct ScoresheetOptions<Header: View>: View {
 
             if !recording {
                 VStack(alignment: .leading, spacing: 3) {
-                    Stepper(value: $settings.rating, in: 600...2600, step: 100) {
-                        Text("Maia rating: \(settings.rating.formatted(.number.grouping(.never)))")
+                    Stepper(value: $settings.maia.rating, in: MaiaSettings.ratingRange, step: 100) {
+                        Text("Maia rating: \(settings.maia.rating.formatted(.number.grouping(.never)))")
                             .monospacedDigit()
                     }
-                    .disabled(!allowRating)
+                    .disabled(!allowMaiaChanges)
                     .accessibilityIdentifier("game-rating")
-                    Text(allowRating ? "An estimate of human playing strength." : "Change the rating on your turn.")
+                    Text(allowMaiaChanges ? "An estimate of human playing strength." : "Change Maia’s settings on your turn.")
                         .font(.footnote)
                         .foregroundStyle(Color.primary.opacity(0.72))
                 }
+                Divider()
+                MaiaAdvancedOptions(maia: $settings.maia, editable: allowMaiaChanges)
                 Divider()
                 Toggle("Speak Maia’s moves", isOn: $settings.speech)
                     .accessibilityIdentifier("game-speech")
@@ -236,6 +243,47 @@ struct ScoresheetOptions<Header: View>: View {
                     .foregroundStyle(Color.primary.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+}
+
+private struct MaiaAdvancedOptions: View {
+    @Binding var maia: MaiaSettings
+    let editable: Bool
+
+    var body: some View {
+        DisclosureGroup("Advanced Options") {
+            VStack(alignment: .leading, spacing: 12) {
+                Toggle("Match Maia’s rating", isOn: $maia.matchRating)
+                    .accessibilityIdentifier("game-match-rating")
+                Stepper(value: $maia.opponentRating, in: MaiaSettings.ratingRange, step: 100) {
+                    Text("Your rating: \(maia.opponentRating.formatted(.number.grouping(.never)))")
+                        .monospacedDigit()
+                }
+                .disabled(maia.matchRating)
+                .accessibilityIdentifier("game-player-rating")
+                Text("Maia uses your rating to model the opponent it’s playing against.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.primary.opacity(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+                Divider()
+                LabeledContent("Move variety") {
+                    Picker("", selection: $maia.variety) {
+                        ForEach(MaiaSettings.Variety.allCases, id: \.self) { variety in
+                            Text(variety.rawValue).tag(variety)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .accessibilityIdentifier("game-move-variety")
+                }
+                Text("Predictable favors common replies. Varied makes less common replies more likely.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.primary.opacity(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 10)
+            .disabled(!editable)
         }
     }
 }

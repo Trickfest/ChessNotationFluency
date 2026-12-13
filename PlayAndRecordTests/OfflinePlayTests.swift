@@ -41,7 +41,10 @@ final class OfflinePlayTests: XCTestCase {
         app.review(0)
         XCTAssertFalse(app.acceptsInput)
         app.review(nil)
-        settings.rating = 2000
+        settings.maia.rating = 2000
+        settings.maia.matchRating = false
+        settings.maia.opponentRating = 1100
+        settings.maia.variety = .predictable
         settings.score = .onRequest
         app.submit(.settings(settings))
         try await settled()

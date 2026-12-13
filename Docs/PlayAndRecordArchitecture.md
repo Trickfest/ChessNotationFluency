@@ -18,7 +18,7 @@ opens a scoresheet, loads a model or waits for a download.
 | Mac compatibility | Keep macOS 26 as the minimum; make 2.0 Apple silicon only. | Intel Macs retain their installed 1.x app but cannot install 2.0. |
 | Engine files | Bundle both verified models with every prototype and production install. | Larger install; play and evaluate offline from first launch. |
 | Local games | One resumable game at a time across both modes, with explicit export or Library save on completion. | Simple recovery; no second archive of personal games or automatic sync. |
-| Initial settings | Relaxed SAN, random color resolved once, Maia 1600, speech and evaluation off. | Easy to start; allow Strict and explicit color/strength choices at setup. |
+| Initial settings | Relaxed SAN, random color resolved once, Maia 1600, matching player rating, Normal variety, speech and evaluation off. | The first game models peers; later games reuse the last committed Maia choices on this device. |
 | Draw claims | Offer a claim on the human's turn; let Maia claim on its own turn. | Predictable handling without asking Stockfish whether to take a draw. |
 
 These decisions apply to the 2.0 branch only. They do not authorize
@@ -204,12 +204,17 @@ accepted coordinate history, not a snapshot of the latest board. Set
 its eight-position history window. If the human chose Black, request White's
 opening move immediately after the initial save.
 
-Expose a single modeled Lichess rating (600–2600), not a guaranteed Elo.
-Use that value for both model inputs to simulate peers.
-Apply rating changes on the player's turn to the next prediction, without
-reloading the model. Sample the legal distribution with `MaiaSampler`
-(default temperature 1, TopP 1); no best-move override, Stockfish filter or
-artificial thinking timer. Use controlled responses in rule tests.
+Use Maia’s modeled Lichess rating (600–2600 in 100-point steps, not a
+guaranteed Elo) for `selfRating`, whichever color Maia plays. **Match Maia’s
+rating** uses the same value for `opponentRating`. Turning it off starts at
+the displayed value or restores the last custom rating. **Move variety**
+controls sampling temperature: Predictable 0.8, Normal 1.0, Varied 1.2. The
+full legal distribution remains eligible (Top P 1); there is no best-move
+override, Stockfish filter or artificial thinking timer.
+
+Keep Advanced Options collapsed by default and out of recording. Apply
+midgame changes on the player's turn to the next prediction without reloading
+the model. Cancel discards the draft. Never resample a pending reply.
 
 Recheck legality and persist exactly one reply. If preparation or prediction
 fails, or no legal reply is returned in an ongoing position, preserve the
@@ -290,7 +295,13 @@ second iCloud profile.
 | --- | --- |
 | Schema version, game ID, increasing revision, mode, creation date, stable PGN tags | Display rows, selected historical ply, board orientation derived from preferences |
 | Standard root, validated coordinate moves with promotion, recorder redo line, result and reason, state (active, paused, finished) | Current position, repetition counts, legal moves, SAN and side to move derived by replay |
-| Resolved human color, rating, input mode, evaluation and speech choices, compatible engine/model IDs | Loaded engines, resource paths, task IDs, transient input, audio and evaluation output |
+| Resolved human color, both ratings, matching preference, move variety, input mode, evaluation and speech choices, compatible engine/model IDs | Loaded engines, resource paths, task IDs, transient input, audio and evaluation output |
+
+Earlier 2.0 snapshots with a single rating resume with matching ratings and
+Normal variety. A local `maia-settings.json` stores only the last committed
+Maia choices for new games. It does not override a resumed game. A missing
+or invalid preferences file uses defaults, not scoresheet recovery. Neither
+recording nor abandoning a game clears those choices.
 
 - Use one serialized writer outside both profile and imported-game storage.
   Store versioned JSON with coordinate strings such as `e2e4` and `e7e8q`,

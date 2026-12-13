@@ -66,6 +66,52 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(try strict.applying(.san("Qxf7#")).result, .whiteWins)
     }
 
+    func testMatchingTracksMaiaWithoutLosingAnIndependentRating() throws {
+        var maia = MaiaSettings()
+        XCTAssertTrue(maia.matchRating)
+        XCTAssertEqual(maia.rating, 1600)
+        XCTAssertEqual(maia.variety, .normal)
+        maia.rating = 1400
+        XCTAssertEqual(maia.opponentRating, 1400)
+        maia.matchRating = false
+        maia.rating = 1500
+        XCTAssertEqual(maia.opponentRating, 1400)
+        maia.opponentRating = 1000
+        maia.matchRating = true
+        maia.rating = 1800
+        XCTAssertEqual(maia.opponentRating, 1800)
+        maia = try JSONDecoder().decode(MaiaSettings.self, from: JSONEncoder().encode(maia))
+        maia.matchRating = false
+        XCTAssertEqual(maia.opponentRating, 1000)
+        XCTAssertEqual(maia.rating, 1800)
+    }
+
+    func testMaiaSettingsAreValidatedAndLockedDuringReplies() throws {
+        let settings = MaiaSettings(rating: 2600, matchRating: false, customRating: 600, variety: .varied)
+        let white = try GameSheet(mode: .white)
+        let configured = try white.applying(.settings(.init(maia: settings)))
+        XCTAssertEqual(configured.settings.maia, settings)
+        XCTAssertThrowsError(try GameSheet(mode: .record, settings: configured.settings))
+        for bad in [MaiaSettings(rating: 599), MaiaSettings(rating: 2601),
+                    MaiaSettings(matchRating: false, customRating: 599),
+                    MaiaSettings(customRating: 2601), MaiaSettings(matchRating: false)] {
+            XCTAssertThrowsError(try white.applying(.settings(.init(maia: bad))))
+        }
+        let pending = try configured.applying(.san("e4"))
+        var changed = pending.settings
+        changed.maia.variety = .normal
+        XCTAssertThrowsError(try pending.applying(.settings(changed)))
+        changed = pending.settings
+        changed.maia.opponentRating = 1200
+        XCTAssertThrowsError(try pending.applying(.settings(changed)))
+        changed = pending.settings
+        changed.maia.matchRating = true
+        XCTAssertThrowsError(try pending.applying(.settings(changed)))
+        changed = pending.settings
+        changed.speech = true
+        XCTAssertTrue(try pending.applying(.settings(changed)).needsReply)
+    }
+
     func testBothColorsAndCorrection() throws {
         let black = try GameSheet(mode: .black)
         XCTAssertTrue(black.needsReply)

@@ -333,15 +333,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "import-pgn-sheet").waitForExistence(timeout: 3))
         XCTAssertTrue(labeledElement(in: app, containing: "Imported games are private").exists)
 
-        let editor = app.textViews["import-pgn-text"]
-        XCTAssertTrue(editor.waitForExistence(timeout: 3))
-        editor.tap()
-        editor.typeText("1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 *")
-        let submit = app.buttons["import-pgn-submit"]
-        scrollUntilHittable(submit, in: app)
-        XCTAssertTrue(submit.isEnabled)
-        XCTAssertTrue(submit.isHittable)
-        submit.tap()
+        submitPGN("1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 *", in: app)
         XCTAssertTrue(labeledElement(in: app, containing: "1 game imported.").waitForExistence(timeout: 5))
 
         app.buttons["import-pgn-close"].tap()
@@ -372,10 +364,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         scrollUntilHittable(importButton, in: app)
         importButton.tap()
 
-        let editor = app.textViews["import-pgn-text"]
-        XCTAssertTrue(editor.waitForExistence(timeout: 3))
-        editor.tap()
-        editor.typeText("""
+        submitPGN("""
         [White "Removal Fixture"]
         [Black "First Opponent"]
         [Result "*"]
@@ -387,11 +376,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         [Result "*"]
 
         1. d4 d5 2. c4 e6 3. Nc3 Nf6 *
-        """)
-        let submit = app.buttons["import-pgn-submit"]
-        scrollUntilHittable(submit, in: app)
-        XCTAssertTrue(submit.isEnabled)
-        submit.tap()
+        """, in: app)
         XCTAssertTrue(labeledElement(in: app, containing: "2 games imported.").waitForExistence(timeout: 5))
         app.buttons["import-pgn-close"].tap()
 
@@ -450,6 +435,30 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "library-game-number-", player))
             .firstMatch
+    }
+
+    @MainActor
+    private func submitPGN(_ pgn: String, in app: XCUIApplication) {
+        let editor = app.textViews["import-pgn-text"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 3))
+        editor.tap()
+        editor.typeText(pgn)
+        XCTAssertTrue(waitForValue(pgn, on: editor))
+
+        // The software keyboard can move the sheet and put its own suggestion
+        // strip first in the scroll-view hierarchy. Scroll only the import form.
+        let submit = app.buttons["import-pgn-submit"]
+        XCTAssertTrue(submit.wait(for: \.isEnabled, toEqual: true, timeout: 3))
+        if !submit.isHittable {
+            let form = app.scrollViews.containing(.button, identifier: "import-pgn-submit").firstMatch
+            // The form's full frame extends behind the keyboard. Drag in the
+            // visible left margin, clear of both the keys and the editor.
+            let start = form.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.45))
+            let end = form.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.14))
+            start.press(forDuration: 0.12, thenDragTo: end)
+        }
+        XCTAssertTrue(submit.wait(for: \.isHittable, toEqual: true, timeout: 3))
+        submit.tap()
     }
 
     @MainActor
@@ -1305,13 +1314,24 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let app = launchFunctionalApp(keyboardArgument: "-functionalKeyboardConnected")
         defer { app.terminate() }
 
-        app.buttons["quick-practice"].tap()
+        activateControl(app.buttons["quick-practice"], in: app)
         assertLivePhase("awaitingSAN", in: app)
         let initialFrames = fixedStageFrames(in: app)
-        app.buttons["show-san-keypad"].tap()
+        activateControl(app.buttons["show-san-keypad"], in: app)
         XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
         let answer = app.textFields["san-answer"]
         XCTAssertTrue(answer.waitForExistence(timeout: 3))
+
+        func assertEmptyAnswer(line: UInt = #line) {
+            let empty = NSPredicate { object, _ in
+                guard let field = object as? XCUIElement, field.exists else { return false }
+                // AppKit exposes an empty native field as nil with a placeholder.
+                guard let value = field.value as? String else { return field.placeholderValue == "SAN answer" }
+                return value.isEmpty || value == "SAN answer"
+            }
+            let expectation = XCTNSPredicateExpectation(predicate: empty, object: answer)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 4), .completed, line: line)
+        }
 
         // Do not tap the field: displaying the keypad must retain keyboard focus.
         app.typeText("Raxb7+=N#O-O-O")
@@ -1322,8 +1342,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertFalse(element(in: app, identifier: "training-feedback").exists)
 
         activateControl(app.buttons["san-key-clear"], in: app)
-        XCTAssertTrue(waitForValue("SAN answer", on: answer, timeout: 3)
-            || waitForValue("", on: answer, timeout: 1))
+        assertEmptyAnswer()
         tapSAN("e", in: app)
         app.typeText("3")
         XCTAssertTrue(waitForValue("e3", on: answer, timeout: 3))
@@ -1336,17 +1355,26 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         app.typeText("\n")
         assertLivePhase("awaitingSAN", in: app)
         XCTAssertTrue(element(in: app, identifier: "san-keypad").exists)
-        XCTAssertTrue(waitForValue("SAN answer", on: answer, timeout: 3)
-            || waitForValue("", on: answer, timeout: 1))
+        assertEmptyAnswer()
 
         // The next prompt must reacquire input after automatic move playback.
         app.typeText("Nf3")
         XCTAssertTrue(waitForValue("Nf3", on: answer, timeout: 3))
-        app.buttons["hide-san-keypad"].tap()
+        activateControl(app.buttons["hide-san-keypad"], in: app)
         XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
+        XCTAssertTrue(waitForValue("Nf3", on: answer, timeout: 3))
         app.typeText("!")
         XCTAssertTrue(waitForValue("Nf3!", on: answer, timeout: 3))
         assertFixedStageFrames(initialFrames, in: app)
+        #if os(macOS)
+        // Showing the keypad must leave the insertion point in the middle,
+        // not select the whole draft or move the insertion point to the end.
+        app.typeKey(.leftArrow, modifierFlags: [])
+        app.buttons["show-san-keypad"].click()
+        XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
+        app.typeText("+")
+        XCTAssertTrue(waitForValue("Nf3+!", on: answer, timeout: 3))
+        #endif
         #if os(iOS)
         XCTAssertFalse(app.keyboards.firstMatch.exists)
         #endif
@@ -1432,7 +1460,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let initialSelectionListFrame = gameList.frame
         let secondGame = element(in: app, identifier: "library-game-number-2")
         XCTAssertTrue(secondGame.waitForExistence(timeout: 3))
-        secondGame.tap()
+        secondGame.click()
         XCTAssertTrue(app.staticTexts["Game 0002"].waitForExistence(timeout: 3))
         assertFrame(
             gameList.frame,
@@ -1443,7 +1471,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let window = app.windows.firstMatch
         let initialWindowFrame = window.frame
         window.coordinate(withNormalizedOffset: CGVector(dx: 0.995, dy: 0.995))
-            .press(
+            .click(
                 forDuration: 0.2,
                 thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.95))
             )
@@ -1716,7 +1744,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let app = launchFunctionalApp(keyboardArgument: "-functionalKeyboardConnected")
         defer { app.terminate() }
 
-        app.buttons["quick-practice"].tap()
+        app.buttons["quick-practice"].click()
         assertLivePhase("awaitingSAN", in: app)
 
         let frames = fixedStageFrames(in: app)
@@ -1725,8 +1753,11 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(app.textFields["san-answer"].exists)
         XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
 
+        app.typeText("N")
         app.menuBars.menuItems["Show Keypad"].click()
         XCTAssertTrue(element(in: app, identifier: "san-keypad").waitForExistence(timeout: 3))
+        app.typeText("f")
+        XCTAssertTrue(waitForValue("Nf", on: app.textFields["san-answer"], timeout: 3))
         let keypadFrames = fixedStageFrames(in: app)
         assertFrame(
             keypadFrames.board,
@@ -1741,6 +1772,8 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         app.menuBars.menuItems["Hide Keypad"].click()
         XCTAssertFalse(element(in: app, identifier: "san-keypad").exists)
+        app.typeText("3")
+        XCTAssertTrue(waitForValue("Nf3", on: app.textFields["san-answer"], timeout: 3))
     }
     #endif
 
@@ -2251,10 +2284,10 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let answerScroll = app.scrollViews["training-answer-scroll"]
         let viewport = answerScroll.exists
             ? answerScroll.frame
-            : app.frame
+            : app.windows.firstMatch.frame
         XCTAssertTrue(
             viewport.insetBy(dx: -1, dy: -1).intersects(control.frame),
-            "Control \(control.label) is outside its visible viewport",
+            "Control \(control.label) at \(control.frame) is outside its visible viewport \(viewport)",
             file: file,
             line: line
         )
@@ -2262,6 +2295,10 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
     @MainActor
     private func activateControl(_ control: XCUIElement, in app: XCUIApplication) {
+        #if os(macOS)
+        // XCTest's touch synthesis can time out without a mouse event on Mac.
+        control.click()
+        #else
         if control.isHittable {
             control.tap()
             return
@@ -2280,6 +2317,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
                 dy: frame.midY / appFrame.height
             )
         ).tap()
+        #endif
     }
 
     @MainActor

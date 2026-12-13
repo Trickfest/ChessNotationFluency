@@ -216,7 +216,9 @@ keyboard when available.
 2. With the SAN keypad shown, mix physical typing and keypad taps in one
    answer. Check Delete, Clear, Return, next-prompt focus, and unsupported
    characters. Hide/show the keypad with a partial answer and preserve the
-   buffer and board geometry. Detach the iPad keyboard to check touch-only input.
+   buffer and board geometry. On Mac, check that typing after a toggle inserts
+   at the existing caret, both at the end of the answer and in the middle.
+   Detach the iPad keyboard to check touch-only input.
 3. Exercise remembered configuration, Library selection, personal PGN import
    and deletion, and Progress. On an isolated fresh profile, confirm the
    Included scope contains 5,000 games and Import PGN is available. Search and
@@ -258,7 +260,13 @@ or personal games to a public issue.
    Relaxed (Strict needs `Qh4#`). Export, inspect the PGN for `0-1`, and
    reopen it. Cancel the Save panel once. Check Save to Library twice and
    verify exactly one copy. Avoid copying private games into a test account.
-4. **Cross-check:** On each platform, review the result, resume and
+4. **Maia options:** In a fresh setup, expand Advanced Options. Your rating
+   should follow Maia’s and Move variety should be Normal. Turn matching off,
+   change your rating and choose Predictable. Start a game and wait for your
+   turn. In Game Options, change to Varied, then Cancel and check the original
+   choice. Repeat with Done. Pause and relaunch; check both new-game defaults
+   and Resume. Record a Game should have no Maia controls.
+5. **Cross-check:** On each platform, review the result, resume and
    replacement flows, layout and keyboard access. Check VoiceOver for one
    spoken reply, offline Settings → Acknowledgements → Licenses & Source,
    and a short ordinary practice session. Scoresheet play must not change

@@ -38,7 +38,7 @@ final class MeasurementTests: XCTestCase {
                 if let maia {
                     let start = ContinuousClock.now
                     async let value = sf?.evaluate(next.line.moves, turn: next.turn)
-                    let sample = try await maia.reply(to: next.line.moves, rating: 1600)
+                    let sample = try await maia.reply(to: next.line.moves, settings: .init())
                     readings.reply(since: start)
                     XCTAssertTrue(try next.line.game(atPly: next.ply).legalMoves.contains(sample))
                     if try await value != nil { readings.score(since: start) }

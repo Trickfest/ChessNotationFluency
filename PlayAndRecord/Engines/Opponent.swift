@@ -3,7 +3,7 @@ import Foundation
 import MaiaEmbedded
 
 nonisolated protocol Opponent: Sendable {
-    func reply(to moves: [Move], rating: Int) async throws -> Move
+    func reply(to moves: [Move], settings: MaiaSettings) async throws -> Move
     func unload() async
 }
 
@@ -23,15 +23,20 @@ nonisolated struct MaiaOpponent: Opponent {
         session = MaiaSession(configuration: .init(modelURL: url))
     }
 
-    func reply(to moves: [Move], rating: Int) async throws -> Move {
-        let request = MaiaRequest(
+    static func request(for moves: [Move], settings: MaiaSettings) -> MaiaRequest {
+        MaiaRequest(
             initialFEN: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
             moves: moves.map { $0.description.lowercased() },
-            useHistory: true, selfRating: rating, opponentRating: rating
+            useHistory: true, selfRating: settings.rating, opponentRating: settings.opponentRating
         )
+    }
+
+    func reply(to moves: [Move], settings: MaiaSettings) async throws -> Move {
+        let request = Self.request(for: moves, settings: settings)
+        let options = MaiaSamplingOptions(temperature: settings.variety.temperature)
         try await session.prepare()
         try Task.checkCancellation()
-        let selection = try await session.selectMove(request)
+        let selection = try await session.selectMove(request, options: options)
         try Task.checkCancellation()
         guard let coordinate = selection.move else {
             throw PlayError("Maia did not return a move. Retry or take back your move.")

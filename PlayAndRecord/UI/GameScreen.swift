@@ -134,7 +134,7 @@ struct GameScreen: View {
             if game.mode != .record {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Maia · \(game.settings.rating.formatted(.number.grouping(.never)))")
+                        Text("Maia · \(game.settings.maia.rating.formatted(.number.grouping(.never)))")
                             .foregroundStyle(.secondary)
                         Text(game.latestReply?.san ?? "—")
                             .font(.system(.largeTitle, design: .monospaced, weight: .bold))

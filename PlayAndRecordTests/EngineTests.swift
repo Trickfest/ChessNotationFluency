@@ -4,6 +4,25 @@ import XCTest
 @testable import PlayAndRecord
 
 final class EngineTests: XCTestCase {
+    func testMaiaConditionsOnBothPlayersRegardlessOfColor() throws {
+        let defaults = MaiaOpponent.request(for: [], settings: .init())
+        XCTAssertEqual(defaults.selfRating, 1600)
+        XCTAssertEqual(defaults.opponentRating, 1600)
+        let settings = MaiaSettings(rating: 1400, matchRating: false, customRating: 1000)
+        let line = try [Move(string: "e2e4"), Move(string: "e7e5")]
+        for ply in 0...2 {
+            let request = MaiaOpponent.request(for: Array(line.prefix(ply)), settings: settings)
+            XCTAssertEqual(request.selfRating, 1400)
+            XCTAssertEqual(request.opponentRating, 1000)
+            XCTAssertTrue(request.useHistory)
+            XCTAssertEqual(request.moves, Array(["e2e4", "e7e5"].prefix(ply)))
+            try request.validate()
+        }
+        XCTAssertEqual(MaiaSettings.Variety.predictable.temperature, 0.8)
+        XCTAssertEqual(MaiaSettings.Variety.normal.temperature, 1)
+        XCTAssertEqual(MaiaSettings.Variety.varied.temperature, 1.2)
+    }
+
     func testMissingOrCorruptResources() async throws {
         let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: file) }
@@ -12,7 +31,7 @@ final class EngineTests: XCTestCase {
             XCTAssertThrowsError(try StockfishEvaluator.verify(file))
             let maia = MaiaOpponent(url: file)
             do {
-                _ = try await maia.reply(to: [], rating: 1600)
+                _ = try await maia.reply(to: [], settings: .init())
                 XCTFail("Accepted invalid model")
             } catch { XCTAssertFalse(error is CancellationError) }
             await maia.unload()
@@ -36,7 +55,7 @@ final class EngineTests: XCTestCase {
         let maia = MaiaOpponent()
         do {
             let start = ContinuousClock.now
-            let white = try await maia.reply(to: [], rating: 1600)
+            let white = try await maia.reply(to: [], settings: .init())
             print("LAB Maia cold \(start.duration(to: .now))")
             XCTAssertTrue(Game().legalMoves.contains(white))
             await maia.unload()
@@ -47,7 +66,7 @@ final class EngineTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(40))
             interrupted.cancel()
             async let score = evaluator.evaluate([white], turn: .black)
-            async let reply = maia.reply(to: [white], rating: 2100)
+            async let reply = maia.reply(to: [white], settings: .init(rating: 2100, variety: .varied))
             let (black, _) = try await (reply, score)
             _ = await interrupted.result
             let legal = try Game.replay(initialPosition: .standard, moves: [white]).legalMoves

@@ -3,6 +3,49 @@ import XCTest
 @testable import PlayAndRecord
 
 final class StoreTests: XCTestCase {
+    func testEarlierScoresheetUsesMatchedRatingsAndNormalVariety() throws {
+        let sheet = try GameSheet(mode: .white).applying(.san("e4"))
+        let bytes = try JSONEncoder().encode(sheet.snapshot)
+        var saved = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+        saved["settings"] = ["style": "Strict", "rating": 1800, "speech": true, "score": "On Demand"]
+        let legacy = try JSONSerialization.data(withJSONObject: saved)
+        let decoded = try JSONDecoder().decode(GameSheet.Snapshot.self, from: legacy)
+        let restored = try GameSheet(restoring: decoded)
+        XCTAssertEqual(restored.settings, GameSettings(style: .strict, maia: .init(rating: 1800),
+                                                      speech: true, score: .onRequest))
+        XCTAssertTrue(restored.needsReply)
+        XCTAssertEqual(restored.line.moves, sheet.line.moves)
+    }
+
+    func testNewGameDefaultsFollowCommittedMaiaSettingsNotRecordingOrStaleWrites() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GameStore(directory: dir)
+        let initial = await store.maiaDefaults()
+        XCTAssertEqual(initial, MaiaSettings())
+        let game = try GameSheet(mode: .white, settings: .init(maia: .init(rating: 1700)))
+        try await store.write(game, replacing: nil)
+        let started = await store.maiaDefaults()
+        XCTAssertEqual(started, game.settings.maia)
+        let custom = MaiaSettings(rating: 1800, matchRating: false, customRating: 900, variety: .varied)
+        let updated = try game.applying(.settings(.init(maia: custom)))
+        try await store.write(updated, replacing: game.revision)
+        do {
+            try await store.write(GameSheet(mode: .black), replacing: game.revision)
+            XCTFail("Accepted a stale replacement")
+        } catch is GameStore.Conflict {}
+        guard case .saved(let restored) = try await GameStore(directory: dir).read() else { return XCTFail() }
+        XCTAssertEqual(restored.settings.maia, custom)
+        let recording = try GameSheet(mode: .record)
+        try await store.write(recording, replacing: updated.revision)
+        try await store.write(nil, replacing: recording.revision)
+        let remembered = await GameStore(directory: dir).maiaDefaults()
+        XCTAssertEqual(remembered, custom)
+        try Data("bad preferences".utf8).write(to: dir.appending(path: "maia-settings.json"))
+        let fallback = await store.maiaDefaults()
+        XCTAssertEqual(fallback, MaiaSettings())
+    }
+
     func testRelaunchBeforeAndAfterReplyAndStaleWrite() async throws {
         let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: dir) }

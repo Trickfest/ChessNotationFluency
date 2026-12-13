@@ -43,6 +43,9 @@ Keep **Start Practice** the primary one-tap action on Home. Add a secondary
   playing strength. Maia chooses every opponent move. Stockfish never selects,
   filters or improves Maia's moves. If Maia is unavailable, preserve the
   position and offer a retry rather than switching opponents.
+- Keep matching ratings and Normal variety as defaults. Offer a separate
+  player rating and Predictable or Varied replies under Advanced Options.
+  Remember these choices on this device, not in the synchronized profile.
 - Offer **Off**, **On Demand** and **Live** Stockfish evaluation. Show the
   score for the current position with an explicit perspective, not a best
   move. Ignore stale results after a move or correction. Evaluation failure

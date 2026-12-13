@@ -23,18 +23,70 @@ nonisolated enum ScoreMode: String, CaseIterable, Codable, Sendable {
     case live = "Live"
 }
 
+nonisolated struct MaiaSettings: Codable, Equatable, Sendable {
+    enum Variety: String, CaseIterable, Codable, Sendable {
+        case predictable = "Predictable", normal = "Normal", varied = "Varied"
+
+        var temperature: Double {
+            switch self {
+            case .predictable: 0.8
+            case .normal: 1.0
+            case .varied: 1.2
+            }
+        }
+    }
+
+    static let ratingRange = 600...2600
+    var rating = 1600
+    var matchRating = true {
+        didSet {
+            // Start from the displayed rating, but never erase a previous choice.
+            if !matchRating, customRating == nil { customRating = rating }
+        }
+    }
+    private(set) var customRating: Int?
+    var variety: Variety = .normal
+
+    var opponentRating: Int {
+        get { matchRating ? rating : (customRating ?? rating) }
+        set { if !matchRating { customRating = newValue } }
+    }
+
+    var isValid: Bool {
+        Self.ratingRange.contains(rating) && Self.ratingRange.contains(customRating ?? rating)
+            && (matchRating || customRating != nil)
+    }
+}
+
 nonisolated struct GameSettings: Codable, Equatable, Sendable {
     var style: EntryStyle = .relaxed
-    var rating = 1600
+    var maia = MaiaSettings()
     var speech = false
     var score: ScoreMode = .off
 
     func checked(for mode: GameMode) throws -> Self {
-        guard (600...2600).contains(rating),
-              mode != .record || (!speech && score == .off) else {
+        guard maia.isValid,
+              mode != .record || (!speech && score == .off && maia == MaiaSettings()) else {
             throw PlayError("Invalid game settings.")
         }
         return self
+    }
+}
+
+nonisolated extension GameSettings {
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        style = try values.decode(EntryStyle.self, forKey: .style)
+        speech = try values.decode(Bool.self, forKey: .speech)
+        score = try values.decode(ScoreMode.self, forKey: .score)
+        if values.contains(.maia) {
+            maia = try values.decode(MaiaSettings.self, forKey: .maia)
+        } else {
+            // Earlier 2.0 scoresheets stored one rating for both players.
+            enum LegacyKey: CodingKey { case rating }
+            let legacy = try decoder.container(keyedBy: LegacyKey.self)
+            maia = MaiaSettings(rating: try legacy.decode(Int.self, forKey: .rating))
+        }
     }
 }
 
@@ -167,7 +219,7 @@ nonisolated struct GameSheet: Sendable {
 
         switch command {
         case .settings(let new):
-            guard !finished, playerTurn || new.rating == settings.rating else { throw unavailable }
+            guard !finished, playerTurn || new.maia == settings.maia else { throw unavailable }
             settings = try new.checked(for: mode)
         case .san(let text):
             guard playerTurn, !finished else { throw unavailable }

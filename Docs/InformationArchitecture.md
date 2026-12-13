@@ -328,7 +328,9 @@ correction can replace a continuation.
 
 - **Play Against Maia:** use SAN only. Verify Position shows the board
   temporarily. Optional speech announces the reply; Stockfish reports only
-  an evaluation, never a move. No clock or tournament assistance.
+  an evaluation, never a move. Advanced Options in setup and Game Options
+  let you match Maia’s rating or specify your own and change move variety.
+  Change these on your turn. No clock or tournament assistance.
 - **Record a Game:** both players' moves are entered manually via SAN or
   board. No engine assistance. Undo/redo and position correction are available.
 - **Result:** export a PGN via the native save panel or confirm Save to Library
