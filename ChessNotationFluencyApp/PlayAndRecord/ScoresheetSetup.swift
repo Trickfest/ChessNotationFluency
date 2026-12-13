@@ -212,8 +212,8 @@ struct ScoresheetOptions<Header: View>: View {
                 Toggle("Speak Otter’s moves", isOn: $settings.speech)
                     .accessibilityIdentifier("game-speech")
                 Divider()
-                LabeledContent("Stockfish score") {
-                    Picker("Stockfish score", selection: $settings.score) {
+                LabeledContent("Arasan score") {
+                    Picker("Arasan score", selection: $settings.score) {
                         ForEach(ScoreMode.allCases, id: \.self) { score in
                             Text(score.rawValue).tag(score)
                         }

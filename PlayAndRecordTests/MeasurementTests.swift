@@ -20,7 +20,7 @@ final class MeasurementTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = GameStore(directory: dir)
         let otter = play ? OtterOpponent() : nil
-        let sf = live ? StockfishEvaluator.shared : nil
+        let evaluator = live ? ArasanEvaluator.shared : nil
         let moves = script.split(whereSeparator: \.isWhitespace)
         let name = live ? "Combined" : play ? "Otter" : "Recorder"
         var readings = LabMetrics()
@@ -37,7 +37,7 @@ final class MeasurementTests: XCTestCase {
                 game = next
                 if let otter {
                     let start = ContinuousClock.now
-                    async let value = sf?.evaluate(next.line.moves, turn: next.turn)
+                    async let value = evaluator?.evaluate(EvaluationRequest(next, mode: .live))
                     let sample = try await otter.reply(to: next.line.moves, settings: .init())
                     readings.reply(since: start)
                     XCTAssertTrue(try next.line.game(atPly: next.ply).legalMoves.contains(sample))
@@ -47,7 +47,7 @@ final class MeasurementTests: XCTestCase {
             revision = game.revision
             if cycle == 1 { report.append(readings.report) }
             await otter?.unload()
-            await sf?.unload()
+            await evaluator?.unload()
             readings.exited()
             report.append("After \(cycle) exits: \(LabMetrics.footprint)")
         }

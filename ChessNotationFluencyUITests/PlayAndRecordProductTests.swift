@@ -312,7 +312,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         checkMoveControls(app, "Accessibility size")
     }
 
-    func testBlackReceivesOpeningAndCanRequestStockfishScore() {
+    func testBlackReceivesOpeningAndCanRequestArasanScore() {
         let app = launch()
         defer { app.terminate() }
         tap(app.segmentedControls.buttons["Black"].firstMatch)
@@ -327,7 +327,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertTrue(score.waitForExistence(timeout: 30))
         XCTAssertFalse(score.label.isEmpty)
         XCTAssertEqual(turn.label, "Black to move")
-        capture("Stockfish on request", app)
+        capture("Arasan on request", app)
     }
 
     func testCorrectionAndExplicitLibraryCopy() {

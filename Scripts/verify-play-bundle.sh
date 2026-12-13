@@ -33,8 +33,12 @@ fi
 verify_model "$otter/model_fp16.onnx" d9067fafb23f13f12eb92683ca412eda6e6b8ea3b09f3fb9b504404871014536
 test -s "$resources/$otter/Otter-LICENSE.txt"
 test -s "$resources/$otter/Policy.txt"
-verify_model nn-6abd563d6cfa.nnue 6abd563d6cfaffd0d648c21bfd0417a90984907ea824c45cf21da6d211a708df
-for name in AGPL-3.0 GPL-3.0 MIT CC0 ONNXBindings-MIT ONNXRuntime-MIT ONNXRuntime-Notices Stockfish-Authors SwiftChessTools; do
+arasan=ArasanEmbedded_ArasanEmbedded.bundle
+if [[ -d "$resources/$arasan/Contents/Resources" ]]; then
+    arasan="$arasan/Contents/Resources"
+fi
+verify_model "$arasan/arasanv11-20261205.nnue" 8c0299586f84a3366cbc7e1dd302fcc4faa9f3b238cee3aa5651f6e25400c635
+for name in AGPL-3.0 GPL-3.0 MIT CC0 ONNXBindings-MIT ONNXRuntime-MIT ONNXRuntime-Notices Arasan Fathom SwiftChessTools; do
     cmp "$root/ChessNotationFluencyApp/Notices/CNF-$name.txt" "$resources/CNF-$name.txt"
 done
 plutil -lint "$resources/PrivacyInfo.xcprivacy"

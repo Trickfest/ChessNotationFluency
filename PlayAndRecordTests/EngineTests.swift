@@ -28,7 +28,7 @@ final class EngineTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: file) }
         for contents in [nil, Data("wrong model".utf8)] {
             try contents?.write(to: file)
-            XCTAssertThrowsError(try StockfishEvaluator.verify(file))
+            XCTAssertThrowsError(try ArasanEvaluator.verify(file))
             let otter = OtterOpponent(url: file)
             do {
                 _ = try await otter.reply(to: [], settings: .init())
@@ -36,6 +36,12 @@ final class EngineTests: XCTestCase {
             } catch { XCTAssertFalse(error is CancellationError) }
             await otter.unload()
         }
+    }
+
+    func testEvaluationIsOptInAndBudgetsMatchTheChosenMode() throws {
+        XCTAssertNil(EvaluationRequest(try GameSheet(mode: .white)).milliseconds)
+        XCTAssertEqual(EvaluationRequest(position: .standard, mode: .live).milliseconds, 1_000)
+        XCTAssertEqual(EvaluationRequest(position: .standard, mode: .onRequest).milliseconds, 3_000)
     }
 
     func testOnlyExactWhiteRelativeMainScores() throws {
@@ -51,7 +57,7 @@ final class EngineTests: XCTestCase {
     }
 
     func testBundledEnginesSeparatelyAndTogether() async throws {
-        let evaluator = StockfishEvaluator.shared
+        let evaluator = ArasanEvaluator.shared
         let otter = OtterOpponent()
         do {
             let start = ContinuousClock.now
@@ -59,21 +65,27 @@ final class EngineTests: XCTestCase {
             print("LAB Otter cold \(start.duration(to: .now))")
             XCTAssertTrue(Game().legalMoves.contains(white))
             await otter.unload()
-            let sfStart = ContinuousClock.now
-            let first = try await evaluator.evaluate([white], turn: .black)
-            print("LAB Stockfish cold \(sfStart.duration(to: .now)): \(first.label)")
-            let interrupted = Task { try await evaluator.evaluate([], turn: .white) }
+            let evaluationStart = ContinuousClock.now
+            let request = try EvaluationRequest(moves: [white], mode: .live)
+            let first = try await evaluator.evaluate(request)
+            print("LAB Arasan cold \(evaluationStart.duration(to: .now)): \(first.label)")
+            let interrupted = Task { try await evaluator.evaluate(.init(position: .standard, mode: .onRequest)) }
             try await Task.sleep(for: .milliseconds(40))
+            let cancelledAt = ContinuousClock.now
             interrupted.cancel()
-            async let score = evaluator.evaluate([white], turn: .black)
+            do {
+                _ = try await interrupted.value
+                XCTFail("Cancelled search returned a stale result")
+            } catch is CancellationError {}
+            XCTAssertLessThan(cancelledAt.duration(to: .now), .seconds(2))
+            async let score = evaluator.evaluate(request)
             async let reply = otter.reply(to: [white], settings: .init(rating: 2000, variety: .varied))
             let (black, _) = try await (reply, score)
-            _ = await interrupted.result
             let legal = try Game.replay(initialPosition: .standard, moves: [white]).legalMoves
             XCTAssertTrue(legal.contains(black))
             let mateLine = try ["f2f3", "e7e5", "g2g4"].map(Move.init(string:))
-            let mate = try await evaluator.evaluate(mateLine, turn: .black)
-            XCTAssertEqual(mate, .mate(moves: 1, side: .black))
+            let mate = try await evaluator.evaluate(try EvaluationRequest(moves: mateLine, mode: .live))
+            XCTAssertEqual(mate, .engine(.mate(moves: 1, side: .black)))
         } catch {
             await evaluator.unload()
             await otter.unload()
@@ -81,5 +93,12 @@ final class EngineTests: XCTestCase {
         }
         await evaluator.unload()
         await otter.unload()
+    }
+}
+
+private extension EvaluationRequest {
+    init(moves: [Move], mode: ScoreMode) throws {
+        let game = try Game.replay(initialPosition: .standard, moves: moves)
+        self.init(position: game.position, moves: moves, mode: mode)
     }
 }

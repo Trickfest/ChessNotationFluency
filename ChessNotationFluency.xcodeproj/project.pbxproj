@@ -14,10 +14,9 @@
 		CA3100000000000000000004 /* PositionEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000004 /* PositionEvaluator.swift */; };
 		CA3100000000000000000005 /* ReplySpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000005 /* ReplySpeaker.swift */; };
 		CA3100000000000000000006 /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000006 /* PlayController.swift */; };
-		CA3100000000000000000008 /* nn-6abd563d6cfa.nnue in Resources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000008 /* nn-6abd563d6cfa.nnue */; };
 		CA3300000000000000000000 /* ChessUCI in Frameworks */ = {isa = PBXBuildFile; productRef = CA3400000000000000000000 /* ChessUCI */; };
 		CA3300000000000000000001 /* OtterEmbedded in Frameworks */ = {isa = PBXBuildFile; productRef = CA3400000000000000000001 /* OtterEmbedded */; };
-		CA3300000000000000000002 /* SFEngine in Frameworks */ = {isa = PBXBuildFile; productRef = CA3400000000000000000002 /* SFEngine */; };
+		CA3300000000000000000002 /* ArasanEmbedded in Frameworks */ = {isa = PBXBuildFile; productRef = CA3400000000000000000002 /* ArasanEmbedded */; };
 		200000000000000000000001 /* ChessNotationFluencyCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 300000000000000000000002 /* ChessNotationFluencyCore.framework */; };
 		200000000000000000000002 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000002 /* ChessCore */; };
 		200000000000000000000003 /* ChessUI in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000003 /* ChessUI */; };
@@ -73,7 +72,6 @@
 		CA3200000000000000000004 /* PositionEvaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Engines/PositionEvaluator.swift"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000005 /* ReplySpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Engines/ReplySpeaker.swift"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000006 /* PlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/PlayController.swift"; sourceTree = SOURCE_ROOT; };
-		CA3200000000000000000008 /* nn-6abd563d6cfa.nnue */ = {isa = PBXFileReference; lastKnownFileType = file; path = "../StockfishEmbedded/Resources/NNUE/nn-6abd563d6cfa.nnue"; sourceTree = SOURCE_ROOT; };
 		300000000000000000000001 /* ChessNotationFluency.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ChessNotationFluency.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		300000000000000000000002 /* ChessNotationFluencyCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ChessNotationFluencyCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		300000000000000000000003 /* ChessNotationFluencyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChessNotationFluencyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -94,7 +92,7 @@
 			files = (
 				CA3300000000000000000000 /* ChessUCI in Frameworks */,
 				CA3300000000000000000001 /* OtterEmbedded in Frameworks */,
-				CA3300000000000000000002 /* SFEngine in Frameworks */,
+				CA3300000000000000000002 /* ArasanEmbedded in Frameworks */,
 				200000000000000000000001 /* ChessNotationFluencyCore.framework in Frameworks */,
 				200000000000000000000002 /* ChessCore in Frameworks */,
 				200000000000000000000003 /* ChessUI in Frameworks */,
@@ -138,7 +136,6 @@
 				CA3200000000000000000004 /* PositionEvaluator.swift */,
 				CA3200000000000000000005 /* ReplySpeaker.swift */,
 				CA3200000000000000000006 /* PlayController.swift */,
-				CA3200000000000000000008 /* nn-6abd563d6cfa.nnue */,
 			);
 			name = "Play & Record";
 			sourceTree = "<group>";
@@ -201,7 +198,7 @@
 				A00000000000000000000003 /* ChessUI */,
 				CA3400000000000000000000 /* ChessUCI */,
 				CA3400000000000000000001 /* OtterEmbedded */,
-				CA3400000000000000000002 /* SFEngine */,
+				CA3400000000000000000002 /* ArasanEmbedded */,
 			);
 			productName = ChessNotationFluency;
 			productReference = 300000000000000000000001 /* ChessNotationFluency.app */;
@@ -315,7 +312,7 @@
 			packageReferences = (
 				A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */,
 				CA3500000000000000000001 /* OtterEmbedded */,
-				CA3500000000000000000002 /* StockfishEmbedded */,
+				CA3500000000000000000002 /* ArasanEmbedded */,
 			);
 			productRefGroup = 500000000000000000000011 /* Products */;
 			projectDirPath = "";
@@ -334,7 +331,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CA3100000000000000000008 /* nn-6abd563d6cfa.nnue in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -799,7 +795,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		CA3500000000000000000002 /* StockfishEmbedded */ = {isa = XCLocalSwiftPackageReference; relativePath = ../StockfishEmbedded; };
 		A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../SwiftChessTools;
@@ -812,12 +807,17 @@
 			repositoryURL = "https://github.com/Trickfest/OtterEmbedded.git";
 			requirement = {kind = exactVersion; version = 1.0.0; };
 		};
+		CA3500000000000000000002 /* ArasanEmbedded */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Trickfest/ArasanEmbedded.git";
+			requirement = {kind = exactVersion; version = 1.8.0; };
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		CA3400000000000000000000 /* ChessUCI */ = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000001; productName = ChessUCI; };
 		CA3400000000000000000001 /* OtterEmbedded */ = {isa = XCSwiftPackageProductDependency; package = CA3500000000000000000001; productName = OtterEmbedded; };
-		CA3400000000000000000002 /* SFEngine */ = {isa = XCSwiftPackageProductDependency; package = CA3500000000000000000002; productName = SFEngine; };
+		CA3400000000000000000002 /* ArasanEmbedded */ = {isa = XCSwiftPackageProductDependency; package = CA3500000000000000000002; productName = ArasanEmbedded; };
 		A00000000000000000000002 /* ChessCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A00000000000000000000001 /* XCLocalSwiftPackageReference "../SwiftChessTools" */;

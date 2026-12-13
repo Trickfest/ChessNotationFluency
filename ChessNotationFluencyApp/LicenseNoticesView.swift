@@ -24,13 +24,10 @@ struct LicenseNoticesView: View {
                 document("ONNX Runtime third-party notices", "ONNXRuntime-Notices")
             }
 
-            Section("Stockfish") {
-                Text("© 2004–2026 The Stockfish developers. StockfishEmbedded 1.17.1 provides optional position scores under the GNU GPL v3. The engine is derived from Glaurung 2.1.")
-                document("GNU General Public License v3", "GPL-3.0")
-                document("Stockfish authors", "Stockfish-Authors")
-                Text("The NNUE network is dedicated to the public domain under CC0. Stockfish credits Leela Chess Zero for training data under the Open Database License.")
-                Link("Leela Chess Zero training data", destination: URL(string: "https://storage.lczero.org/files/training_data")!)
-                Link("Open Database License", destination: URL(string: "https://opendatacommons.org/licenses/odbl/1-0/")!)
+            Section("Arasan") {
+                Text("ArasanEmbedded 1.8.0 provides optional position scores with Jon Dart’s Arasan engine and its bundled network.")
+                document("Arasan engine and network · MIT", "Arasan")
+                document("Fathom tablebase probing · MIT", "Fathom")
             }
 
             Section("Board and games") {

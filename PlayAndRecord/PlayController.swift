@@ -74,7 +74,7 @@ final class PlayController {
 
     init(store: GameStore = GameStore(), writer: (any GameWriting)? = nil,
          makeOpponent: @escaping () -> any Opponent = { OtterOpponent() },
-         makeEvaluator: @escaping () -> any PositionEvaluator = { StockfishEvaluator.shared },
+         makeEvaluator: @escaping () -> any PositionEvaluator = { ArasanEvaluator.shared },
          makeSpeaker: @escaping () -> any ReplySpeaking = { ReplySpeaker() }) {
         self.store = store
         self.writer = writer ?? store
@@ -445,7 +445,7 @@ final class PlayController {
                 #if !CNF_PRODUCT
                 let start = ContinuousClock.now
                 #endif
-                let result = try await service.evaluate(sheet.line.moves, turn: sheet.turn)
+                let result = try await service.evaluate(EvaluationRequest(sheet))
                 while let saveTask { await saveTask.value }
                 guard current(scoreRequest, for: token.id) else { return }
                 #if !CNF_PRODUCT

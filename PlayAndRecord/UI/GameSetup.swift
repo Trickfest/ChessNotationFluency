@@ -89,7 +89,7 @@ struct GameOptions: View {
                     value: $settings.otter.rating, in: OtterSettings.ratingRange, step: OtterSettings.ratingStep)
                 .disabled(!allowRating)
             Toggle("Speak Otter’s moves", isOn: $settings.speech)
-            Picker("Stockfish score", selection: $settings.score) {
+            Picker("Arasan score", selection: $settings.score) {
                 ForEach(ScoreMode.allCases, id: \.self) { Text($0.rawValue) }
             }
         }

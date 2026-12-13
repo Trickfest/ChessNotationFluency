@@ -1,12 +1,53 @@
+import ArasanEmbedded
 import ChessCore
 import ChessUCI
 import CryptoKit
 import Foundation
-import SFEngine
 import Synchronization
 
+/// Live and on-demand analysis use the same position, but different budgets.
+/// Supplying the complete line preserves repetition information during search.
+nonisolated struct EvaluationRequest: Sendable {
+    let position: Position
+    let moves: [Move]?
+    let mode: ScoreMode
+
+    init(_ game: GameSheet, mode: ScoreMode? = nil) {
+        self.init(position: game.position, moves: game.line.moves, mode: mode ?? game.settings.score)
+    }
+
+    init(position: Position, moves: [Move]? = nil, mode: ScoreMode) {
+        self.position = position
+        self.moves = moves
+        self.mode = mode
+    }
+
+    var milliseconds: Int? {
+        switch mode {
+        case .off: nil
+        case .onRequest: 3_000
+        case .live: 1_000
+        }
+    }
+
+    var positionCommand: UCICommand {
+        if let moves { return .position(.startpos, moves: moves) }
+        return .position(.fen(FENSerializer().fen(from: position)))
+    }
+}
+
+nonisolated enum PositionEvaluation: Equatable, Sendable {
+    case engine(UCIWhiteScore)
+
+    var label: String {
+        switch self {
+        case .engine(let score): score.label
+        }
+    }
+}
+
 nonisolated protocol PositionEvaluator: Sendable {
-    func evaluate(_ moves: [Move], turn: PieceColor) async throws -> UCIWhiteScore
+    func evaluate(_ request: EvaluationRequest) async throws -> PositionEvaluation
     func unload() async
 }
 
@@ -28,15 +69,16 @@ nonisolated extension UCIWhiteScore {
 }
 
 /// One owner per process. Only the dedicated serial queue touches the wrapper,
-/// including shutdown, which can block. Callbacks arrive on SFEngine's own queue.
-nonisolated final class StockfishEvaluator: PositionEvaluator, @unchecked Sendable {
-    static let shared = StockfishEvaluator()
-    static let filename = "nn-6abd563d6cfa.nnue"
-    private let queue = DispatchQueue(label: "PlayAndRecord.Stockfish", qos: .utility)
+/// including shutdown, which can block. Callbacks arrive on ArasanEngine's own queue.
+nonisolated final class ArasanEvaluator: PositionEvaluator, @unchecked Sendable {
+    static let shared = ArasanEvaluator()
+    static let filename = "arasanv11-20261205.nnue"
+    private let queue = DispatchQueue(label: "PlayAndRecord.Arasan", qos: .utility)
     private var engine: SearchSession?
     private init() {}
 
-    func evaluate(_ moves: [Move], turn: PieceColor) async throws -> UCIWhiteScore {
+    func evaluate(_ request: EvaluationRequest) async throws -> PositionEvaluation {
+        guard let milliseconds = request.milliseconds else { throw CancellationError() }
         let cancelled = Mutex(false)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
@@ -45,14 +87,15 @@ nonisolated final class StockfishEvaluator: PositionEvaluator, @unchecked Sendab
                     do {
                         guard !isCancelled() else { throw CancellationError() }
                         if engine == nil {
-                            guard let url = Bundle.main.url(forResource: Self.filename, withExtension: nil)
-                            else { throw PlayError("The Stockfish network is missing from the app.") }
+                            guard let package = Bundle.main.url(forResource: "ArasanEmbedded_ArasanEmbedded", withExtension: "bundle"),
+                                  let url = Bundle(url: package)?.url(forResource: Self.filename, withExtension: nil)
+                            else { throw PlayError("The Arasan network is missing from the app.") }
                             try Self.verify(url)
                             guard !isCancelled() else { throw CancellationError() }
                             engine = try SearchSession(url: url)
                         }
                         guard let engine, !isCancelled() else { throw CancellationError() }
-                        let score = try engine.search(moves: moves, turn: turn, isCancelled: isCancelled)
+                        let score = try engine.search(request, milliseconds: milliseconds, isCancelled: isCancelled)
                         continuation.resume(returning: score)
                     } catch {
                         // A cancellation has already drained through bestmove. All
@@ -86,22 +129,24 @@ nonisolated final class StockfishEvaluator: PositionEvaluator, @unchecked Sendab
             count += bytes.count
         }
         let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
-        guard count == 138_360_528,
-              digest == "6abd563d6cfaffd0d648c21bfd0417a90984907ea824c45cf21da6d211a708df"
-        else { throw PlayError("The bundled Stockfish network failed verification.") }
+        guard count == 35_217_152,
+              digest == "8c0299586f84a3366cbc7e1dd302fcc4faa9f3b238cee3aa5651f6e25400c635"
+        else { throw PlayError("The bundled Arasan network failed verification.") }
     }
 }
 
 private nonisolated final class SearchSession {
-    private let wrapper: SFEngine
+    private let wrapper: ArasanEngine
     private let lines = Lines()
 
     init(url: URL) throws {
-        wrapper = SFEngine(networkFileURL: url) { [lines] line in lines.push(line) }
-        wrapper.start()
-        send(.uci)
-        try readUntil { $0 == .uciOK }
-        send(.setOption(name: "Threads", value: 1))
+        let settings = ArasanEngine.Configuration(nnueURL: url, useOpeningBook: false)
+        wrapper = ArasanEngine(configuration: settings) { [lines] line in lines.push(line) }
+        // The wrapper sends uci, configures its resources and requests readyok.
+        // It enforces a single search thread and rejects changes to Threads.
+        try wrapper.start()
+        try readUntil { $0 == .readyOK }
+        send(.setOption(name: "UCI_LimitStrength", value: false))
         send(.setOption(name: "Hash", value: 16))
         send(.setOption(name: "MultiPV", value: 1))
         send(.isReady)
@@ -114,39 +159,46 @@ private nonisolated final class SearchSession {
         wrapper.sendCommand(command.string)
     }
 
-    func search(moves: [Move], turn: PieceColor, isCancelled: () -> Bool) throws -> UCIWhiteScore {
-        send(.position(.startpos, moves: moves))
-        send(.go(.moveTime(milliseconds: 250)))
+    func search(_ request: EvaluationRequest, milliseconds: Int,
+                isCancelled: () -> Bool) throws -> PositionEvaluation {
+        send(request.positionCommand)
+        send(.go(.moveTime(milliseconds: milliseconds)))
         var score: UCIWhiteScore?
         var stopping = false
-        try readUntil { line in
-            if case .bestMove = line { return true }
+        try readUntil(poll: {
             if isCancelled(), !stopping {
                 stopping = true
                 send(.stop)
             }
-            if case .info(let info) = line, let exact = UCIWhiteScore.exactScore(info, turn: turn) {
+        }) { line in
+            if case .bestMove = line { return true }
+            if case .info(let info) = line,
+               let exact = UCIWhiteScore.exactScore(info, turn: request.position.state.turn) {
                 score = exact
             }
             return false
         }
         guard !isCancelled() else { throw CancellationError() }
         guard let score else { throw PlayError("No exact score. Evaluate again to retry.") }
-        return score
+        return .engine(score)
     }
 
     /// Always consume to a protocol boundary, including after stop. Never play
     /// or expose the bestmove; only the last exact main-line score escapes.
-    private func readUntil(_ accept: (UCIParsedLine) -> Bool) throws {
+    private func readUntil(poll: () -> Void = {}, _ accept: (UCIParsedLine) -> Bool) throws {
         let deadline = DispatchTime.now() + .seconds(12)
         let parser = UCIParser()
-        while let line = lines.next(until: deadline) {
-            if line.hasPrefix("info string StockfishEmbedded error") {
-                throw PlayError("Stockfish could not start with the bundled network.")
+        while DispatchTime.now() < deadline {
+            // An engine may be silent between depths. Don't wait for more
+            // output to stop an evaluation the player no longer needs.
+            poll()
+            guard let line = lines.next(until: .now() + .milliseconds(40)) else { continue }
+            if line.hasPrefix("info string ArasanEmbedded error") {
+                throw PlayError("Arasan could not start with the bundled network.")
             }
             if accept(parser.parse(line)) { return }
         }
-        throw PlayError("Stockfish timed out. You can keep playing.")
+        throw PlayError("Arasan timed out. You can keep playing.")
     }
 
     private final class Lines: Sendable {

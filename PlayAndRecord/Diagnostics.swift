@@ -61,7 +61,7 @@ struct LabMetrics {
             "Median / p95 since launch",
             stats("First Otter reply", cold),
             stats("Warm Otter", warm),
-            stats("Stockfish", evaluations),
+            stats("Arasan", evaluations),
             stats("Local save", saves),
             Self.footprint, "Thermal: \(thermal)"
         ].joined(separator: "\n")

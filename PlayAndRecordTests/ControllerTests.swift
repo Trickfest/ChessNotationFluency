@@ -6,7 +6,7 @@ import XCTest
 /// Deliberately ignores cancellation. Deliveries can outlive their position.
 private actor DelayedEngine: Opponent, PositionEvaluator {
     private var moves: [CheckedContinuation<Move, Error>] = []
-    private var scores: [CheckedContinuation<UCIWhiteScore, Error>] = []
+    private var scores: [CheckedContinuation<PositionEvaluation, Error>] = []
     private(set) var requests: [OtterSettings] = []
     var waiting: Int { moves.count }
     var scoring: Int { scores.count }
@@ -16,12 +16,12 @@ private actor DelayedEngine: Opponent, PositionEvaluator {
         return try await withCheckedThrowingContinuation { self.moves.append($0) }
     }
 
-    func evaluate(_ moves: [Move], turn: PieceColor) async throws -> UCIWhiteScore {
+    func evaluate(_ request: EvaluationRequest) async throws -> PositionEvaluation {
         try await withCheckedThrowingContinuation { scores.append($0) }
     }
 
     func deliver(_ uci: String) throws { moves.removeFirst().resume(returning: try Move(string: uci)) }
-    func deliverScore(_ cp: Int) { scores.removeFirst().resume(returning: .centipawns(cp)) }
+    func deliverScore(_ cp: Int) { scores.removeFirst().resume(returning: .engine(.centipawns(cp))) }
     func unload() {}
 }
 

@@ -332,7 +332,7 @@ nonisolated struct GameSheet: Sendable {
     }
 
     private var models: String? {
-        mode == .record ? nil : "otter-fp16:d9067faf+nn-6abd563d6cfa"
+        mode == .record ? nil : "otter-fp16:d9067faf+arasanv11:8c029958"
     }
 
     var snapshot: Snapshot {

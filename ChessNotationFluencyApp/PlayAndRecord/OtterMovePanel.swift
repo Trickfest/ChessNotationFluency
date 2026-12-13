@@ -44,7 +44,7 @@ struct OtterMovePanel: View {
             if !game.finished && game.settings.score != .off {
                 Divider()
                 HStack {
-                    Text("Stockfish").foregroundStyle(Color.primary.opacity(0.72))
+                    Text("Arasan").foregroundStyle(Color.primary.opacity(0.72))
                     Spacer(minLength: 4)
                     if model.evaluating {
                         ProgressView().accessibilityLabel("Evaluating the position")

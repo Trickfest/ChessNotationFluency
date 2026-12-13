@@ -1,6 +1,15 @@
 {
-  "originHash" : "3ee352dbb818bedd57d7651ee7768086cb24622d300a00385d09f9e4d6d449ab",
+  "originHash" : "13b21cc2776957752b436e37b7cb8fbf0dc646e51406e095e6b654ddc584d8c9",
   "pins" : [
+    {
+      "identity" : "arasanembedded",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Trickfest/ArasanEmbedded.git",
+      "state" : {
+        "revision" : "7d19d3384575fd6c5d28fa633caa4543bba05a41",
+        "version" : "1.8.0"
+      }
+    },
     {
       "identity" : "otterembedded",
       "kind" : "remoteSourceControl",

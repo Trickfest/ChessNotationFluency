@@ -188,7 +188,7 @@ struct GameScreen: View {
     private var evaluation: some View {
         VStack {
             HStack {
-                Text("Stockfish").foregroundStyle(.secondary)
+                Text("Arasan").foregroundStyle(.secondary)
                 Spacer()
                 if model.evaluating {
                     ProgressView()
