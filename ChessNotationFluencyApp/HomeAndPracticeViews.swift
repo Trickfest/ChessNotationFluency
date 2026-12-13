@@ -98,7 +98,7 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Play & Record")
                                 .font(.headline)
-                            Text("Play against Maia or record a game with a friend.")
+                            Text("Play against Otter or record a game with a friend.")
                                 .font(.subheadline)
                                 .foregroundStyle(.primary)
                                 .fixedSize(horizontal: false, vertical: true)

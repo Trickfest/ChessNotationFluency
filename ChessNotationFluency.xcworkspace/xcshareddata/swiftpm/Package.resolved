@@ -1,13 +1,13 @@
 {
-  "originHash" : "4e6c7b62353dce21f34b8535acc6ad4d376d4d79fd2e21fbe1f95970b504f91b",
+  "originHash" : "204b26d8114d80c9b5691c982abc97e1f1c2577abe00cc3611267973484b727d",
   "pins" : [
     {
-      "identity" : "maiaembedded",
+      "identity" : "otterembedded",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Trickfest/MaiaEmbedded.git",
+      "location" : "https://github.com/Trickfest/OtterEmbedded.git",
       "state" : {
-        "revision" : "631b167d5a2d18922346ca2b468ed6f3b41b62a4",
-        "version" : "2.2.0"
+        "revision" : "fe922c6404aff1ee8f505866527f2899e0273e56",
+        "version" : "1.0.0"
       }
     }
   ],

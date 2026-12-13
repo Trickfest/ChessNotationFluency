@@ -66,46 +66,54 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(try strict.applying(.san("Qxf7#")).result, .whiteWins)
     }
 
-    func testMatchingTracksMaiaWithoutLosingAnIndependentRating() throws {
-        var maia = MaiaSettings()
-        XCTAssertTrue(maia.matchRating)
-        XCTAssertEqual(maia.rating, 1600)
-        XCTAssertEqual(maia.variety, .normal)
-        maia.rating = 1400
-        XCTAssertEqual(maia.opponentRating, 1400)
-        maia.matchRating = false
-        maia.rating = 1500
-        XCTAssertEqual(maia.opponentRating, 1400)
-        maia.opponentRating = 1000
-        maia.matchRating = true
-        maia.rating = 1800
-        XCTAssertEqual(maia.opponentRating, 1800)
-        maia = try JSONDecoder().decode(MaiaSettings.self, from: JSONEncoder().encode(maia))
-        maia.matchRating = false
-        XCTAssertEqual(maia.opponentRating, 1000)
-        XCTAssertEqual(maia.rating, 1800)
+    func testAllElevenRatingBandsAreDistinctAndIncludeTheOpenEnds() {
+        let labels = stride(from: 1000, through: 2000, by: 100).map { OtterSettings(rating: $0).ratingLabel }
+        XCTAssertEqual(labels, ["<1100", "1100–1199", "1200–1299", "1300–1399", "1400–1499",
+                                "1500–1599", "1600–1699", "1700–1799", "1800–1899", "1900–1999", "2000+"])
+        XCTAssertEqual(OtterSettings().opponentRatingLabel, "1600–1699")
     }
 
-    func testMaiaSettingsAreValidatedAndLockedDuringReplies() throws {
-        let settings = MaiaSettings(rating: 2600, matchRating: false, customRating: 600, variety: .varied)
+    func testMatchingTracksOtterWithoutLosingAnIndependentRating() throws {
+        var otter = OtterSettings()
+        XCTAssertTrue(otter.matchRating)
+        XCTAssertEqual(otter.rating, 1600)
+        XCTAssertEqual(otter.variety, .normal)
+        otter.rating = 1400
+        XCTAssertEqual(otter.opponentRating, 1400)
+        otter.matchRating = false
+        otter.rating = 1500
+        XCTAssertEqual(otter.opponentRating, 1400)
+        otter.opponentRating = 1000
+        otter.matchRating = true
+        otter.rating = 1800
+        XCTAssertEqual(otter.opponentRating, 1800)
+        otter = try JSONDecoder().decode(OtterSettings.self, from: JSONEncoder().encode(otter))
+        otter.matchRating = false
+        XCTAssertEqual(otter.opponentRating, 1000)
+        XCTAssertEqual(otter.rating, 1800)
+    }
+
+    func testOtterSettingsAreValidatedAndLockedDuringReplies() throws {
+        let settings = OtterSettings(rating: 2000, matchRating: false, customRating: 1000, variety: .varied)
         let white = try GameSheet(mode: .white)
-        let configured = try white.applying(.settings(.init(maia: settings)))
-        XCTAssertEqual(configured.settings.maia, settings)
+        let configured = try white.applying(.settings(.init(otter: settings)))
+        XCTAssertEqual(configured.settings.otter, settings)
         XCTAssertThrowsError(try GameSheet(mode: .record, settings: configured.settings))
-        for bad in [MaiaSettings(rating: 599), MaiaSettings(rating: 2601),
-                    MaiaSettings(matchRating: false, customRating: 599),
-                    MaiaSettings(customRating: 2601), MaiaSettings(matchRating: false)] {
-            XCTAssertThrowsError(try white.applying(.settings(.init(maia: bad))))
+        for bad in [OtterSettings(rating: 999), OtterSettings(rating: 2001),
+                    OtterSettings(matchRating: false, customRating: 999),
+                    OtterSettings(customRating: 2001), OtterSettings(rating: 1650),
+                    OtterSettings(customRating: 1234), OtterSettings(matchRating: false)] {
+            XCTAssertThrowsError(try white.applying(.settings(.init(otter: bad))))
         }
         let pending = try configured.applying(.san("e4"))
         var changed = pending.settings
-        changed.maia.variety = .normal
+        changed.otter.variety = .normal
         XCTAssertThrowsError(try pending.applying(.settings(changed)))
         changed = pending.settings
-        changed.maia.opponentRating = 1200
+        changed.otter.opponentRating = 1200
         XCTAssertThrowsError(try pending.applying(.settings(changed)))
         changed = pending.settings
-        changed.maia.matchRating = true
+        changed.otter.matchRating = true
         XCTAssertThrowsError(try pending.applying(.settings(changed)))
         changed = pending.settings
         changed.speech = true

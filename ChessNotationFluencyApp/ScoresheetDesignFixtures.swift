@@ -4,11 +4,11 @@ import ChessCore
 extension DesignScenario {
     /// Use real validated positions, but never request an engine reply in a fixture.
     var previewGame: GameSheet? {
-        guard self == .maiaSheet || self == .gameRecorder || self == .recordedResult else {
+        guard self == .otterSheet || self == .gameRecorder || self == .recordedResult else {
             return nil
         }
         do {
-            var game = try GameSheet(mode: self == .maiaSheet ? .white : .record)
+            var game = try GameSheet(mode: self == .otterSheet ? .white : .record)
             for (white, black, move) in [
                 ("e4", "e5", "e7e5"), ("Nf3", "Nc6", "b8c6"),
                 ("Bb5", "a6", "a7a6"), ("Ba4", "Nf6", "g8f6")

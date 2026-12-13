@@ -10,17 +10,15 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
 
 ### Added
 
-- Play & Record on Home: play against Maia-3 by notation, with adjustable
+- Play & Record on Home: play against Otter by notation, with adjustable
   strength, color, Relaxed or Strict SAN, optional spoken replies, position
   verification and an optional Stockfish score. No engine moves in practice.
-- Maia’s Advanced Options let you set your own rating and choose Predictable,
-  Normal or Varied replies. The app remembers those choices on this device.
+- Otter offers 11 rating bands. Match its rating or set your own, and choose
+  Predictable, Normal or Varied replies. The app remembers those choices on this device.
 - Record either side of a casual game by SAN or board. Review, correct and
   resume a local game; export finished games as PGN or save a copy to Library.
 - Both models are bundled for offline play from first launch. Added offline
-  acknowledgements, license texts and a build-specific source link. The
-  combined app uses AGPL-3.0-only. The source kit includes both models,
-  the Maia conversion tools and the native runtime build recipe.
+  acknowledgements and license texts.
 
 ### Fixed
 

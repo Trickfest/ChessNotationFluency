@@ -81,7 +81,7 @@ struct ScoresheetScreen: View {
                 AccessibilityNotification.Announcement(game.resultLabel).post()
             } else if move.side != game.mode.human, !game.settings.speech {
                 let phrase = SANAccessibility.attributedPhrase(
-                    prefix: "Maia played ", san: move.san, suffix: ". \(game.resultLabel)"
+                    prefix: "Otter played ", san: move.san, suffix: ". \(game.resultLabel)"
                 )
                 AccessibilityNotification.Announcement(phrase).post()
             }
@@ -135,7 +135,7 @@ struct ScoresheetScreen: View {
 
     @ViewBuilder private func context(spacing: CGFloat = 12) -> some View {
         if !recording {
-            MaiaMovePanel(model: model, game: game, spacing: spacing)
+            OtterMovePanel(model: model, game: game, spacing: spacing)
         }
         if !game.finished {
             HStack(spacing: 8) {
@@ -272,7 +272,7 @@ struct ScoresheetScreen: View {
                         .frame(maxWidth: stacked ? .infinity : nil, minHeight: 32)
                 }
                 .disabled(game.takeBackPly == nil)
-                .accessibilityHint("Removes your last move and Maia’s reply")
+                .accessibilityHint("Removes your last move and Otter’s reply")
                 .accessibilityIdentifier("game-take-back")
             }
         }
@@ -304,7 +304,7 @@ struct ScoresheetScreen: View {
     private var optionsSheet: some View {
         NavigationStack {
             ScrollView {
-                ScoresheetOptions(settings: $options, recording: recording, allowMaiaChanges: game.playerTurn) {}
+                ScoresheetOptions(settings: $options, recording: recording, allowOtterChanges: game.playerTurn) {}
                     .padding(FluencyDesign.pagePadding)
                     .frame(maxWidth: FluencyDesign.contentWidth)
             }

@@ -39,10 +39,10 @@ actor GameStore: GameWriting {
     private let directory: URL
     private var live: URL { directory.appending(path: "game.json") }
     private var backup: URL { directory.appending(path: "previous.json") }
-    private var preferences: URL { directory.appending(path: "maia-settings.json") }
+    private var preferences: URL { directory.appending(path: "otter-settings.json") }
     private let files = FileManager.default
 
-    init(directory: URL = URL.applicationSupportDirectory.appending(path: "PlayAndRecord")) {
+    init(directory: URL = URL.applicationSupportDirectory.appending(path: "PlayAndRecord/Games")) {
         self.directory = directory
     }
 
@@ -63,10 +63,10 @@ actor GameStore: GameWriting {
     }
 
     /// New-game defaults are independent of the scoresheet and its recovery file.
-    func maiaDefaults() -> MaiaSettings {
+    func otterDefaults() -> OtterSettings {
         guard let data = try? Data(contentsOf: preferences),
-              let saved = try? JSONDecoder().decode(MaiaSettings.self, from: data),
-              saved.isValid else { return MaiaSettings() }
+              let saved = try? JSONDecoder().decode(OtterSettings.self, from: data),
+              saved.isValid else { return OtterSettings() }
         return saved
     }
 
@@ -111,10 +111,10 @@ actor GameStore: GameWriting {
     func write(_ candidate: GameSheet?, replacing revision: GameRevision?) throws {
         try files.createDirectory(at: directory, withIntermediateDirectories: true)
         let old = try contents(of: live)
-        var priorMaia: MaiaSettings?
+        var priorOtter: OtterSettings?
         if let old {
             guard let saved = try? unpack(old), saved.revision == revision else { throw Conflict() }
-            priorMaia = saved.settings.maia
+            priorOtter = saved.settings.otter
         } else {
             guard revision == nil, try contents(of: backup) == nil else { throw Conflict() }
         }
@@ -129,9 +129,9 @@ actor GameStore: GameWriting {
                 try retireBackup()
             }
             try bytes.write(to: live, options: .atomic)
-            if candidate.mode != .record, !sameGame || priorMaia != candidate.settings.maia {
+            if candidate.mode != .record, !sameGame || priorOtter != candidate.settings.otter {
                 // A failed preference write must never turn a committed move into a retry.
-                try? JSONEncoder().encode(candidate.settings.maia).write(to: preferences, options: .atomic)
+                try? JSONEncoder().encode(candidate.settings.otter).write(to: preferences, options: .atomic)
             }
         } else {
             try retireBackup()

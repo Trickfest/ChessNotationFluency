@@ -1,9 +1,9 @@
 import ChessCore
 import Foundation
-import MaiaEmbedded
+import OtterEmbedded
 
 nonisolated protocol Opponent: Sendable {
-    func reply(to moves: [Move], settings: MaiaSettings) async throws -> Move
+    func reply(to moves: [Move], settings: OtterSettings) async throws -> Move
     func unload() async
 }
 
@@ -13,38 +13,35 @@ nonisolated struct PlayError: LocalizedError, Sendable {
     var errorDescription: String? { message }
 }
 
-/// The model is part of the signed app, never fetched or replaced at runtime.
-/// MaiaSession serializes native work and verifies size, SHA-256 and tensor names.
-nonisolated struct MaiaOpponent: Opponent {
-    static let filename = "maia3-79m.onnx"
-    private let session: MaiaSession
+/// The package verifies its signed-bundle model on first use. Supplying a URL
+/// is only necessary when exercising missing or damaged assets in tests.
+nonisolated struct OtterOpponent: Opponent {
+    private let engine: OtterEngine
 
-    init(url: URL = (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appending(path: filename)) {
-        session = MaiaSession(configuration: .init(modelURL: url))
+    init(url: URL? = nil) {
+        engine = url.map { OtterEngine(modelURL: $0) } ?? OtterEngine()
     }
 
-    static func request(for moves: [Move], settings: MaiaSettings) -> MaiaRequest {
-        MaiaRequest(
-            initialFEN: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    static func request(for moves: [Move], settings: OtterSettings) -> OtterRequest {
+        // The active player is always Otter, regardless of board orientation.
+        // The network needs time context; games themselves remain untimed.
+        OtterRequest(
             moves: moves.map { $0.description.lowercased() },
-            useHistory: true, selfRating: settings.rating, opponentRating: settings.opponentRating
+            activeRating: OtterRating(elo: settings.rating),
+            opponentRating: OtterRating(elo: settings.opponentRating),
+            useHistory: true, clock: .rapid
         )
     }
 
-    func reply(to moves: [Move], settings: MaiaSettings) async throws -> Move {
-        let request = Self.request(for: moves, settings: settings)
-        let options = MaiaSamplingOptions(temperature: settings.variety.temperature)
-        try await session.prepare()
+    func reply(to moves: [Move], settings: OtterSettings) async throws -> Move {
         try Task.checkCancellation()
-        let selection = try await session.selectMove(request, options: options)
+        let prediction = try await engine.predict(Self.request(for: moves, settings: settings))
         try Task.checkCancellation()
-        guard let coordinate = selection.move else {
-            throw PlayError("Maia did not return a move. Retry or take back your move.")
-        }
-        return try Move(string: coordinate)
+        let selection = try prediction.sample(temperature: settings.variety.temperature)
+        return try Move(string: selection.uci)
     }
 
     func unload() async {
-        await session.unload()
+        await engine.unload()
     }
 }

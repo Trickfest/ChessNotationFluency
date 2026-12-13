@@ -2168,7 +2168,7 @@ final class FluencyAppModel {
             profileGateState = .unavailable
         case .home:
             break
-        case .gameSetup, .maiaSheet, .gameRecorder, .recordedResult:
+        case .gameSetup, .otterSheet, .gameRecorder, .recordedResult:
             journey = .playAndRecord
         case .practiceBoardToSAN:
             selectedDestination = .practice

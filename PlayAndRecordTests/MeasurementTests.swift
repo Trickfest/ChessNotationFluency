@@ -12,17 +12,17 @@ final class MeasurementTests: XCTestCase {
     """
 
     func testRecorderBaseline() async throws { try await replay(play: false, live: false) }
-    func testMaia() async throws { try await replay(play: true, live: false) }
+    func testOtter() async throws { try await replay(play: true, live: false) }
     func testCombined() async throws { try await replay(play: true, live: true) }
 
     private func replay(play: Bool, live: Bool) async throws {
         let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = GameStore(directory: dir)
-        let maia = play ? MaiaOpponent() : nil
+        let otter = play ? OtterOpponent() : nil
         let sf = live ? StockfishEvaluator.shared : nil
         let moves = script.split(whereSeparator: \.isWhitespace)
-        let name = live ? "Combined" : play ? "Maia" : "Recorder"
+        let name = live ? "Combined" : play ? "Otter" : "Recorder"
         var readings = LabMetrics()
         var revision: GameRevision?
         var report = ["\(name) at start: \(LabMetrics.footprint)"]
@@ -35,10 +35,10 @@ final class MeasurementTests: XCTestCase {
                 try await store.write(next, replacing: game.revision)
                 readings.saved(since: writeStart)
                 game = next
-                if let maia {
+                if let otter {
                     let start = ContinuousClock.now
                     async let value = sf?.evaluate(next.line.moves, turn: next.turn)
-                    let sample = try await maia.reply(to: next.line.moves, settings: .init())
+                    let sample = try await otter.reply(to: next.line.moves, settings: .init())
                     readings.reply(since: start)
                     XCTAssertTrue(try next.line.game(atPly: next.ply).legalMoves.contains(sample))
                     if try await value != nil { readings.score(since: start) }
@@ -46,7 +46,7 @@ final class MeasurementTests: XCTestCase {
             }
             revision = game.revision
             if cycle == 1 { report.append(readings.report) }
-            await maia?.unload()
+            await otter?.unload()
             await sf?.unload()
             readings.exited()
             report.append("After \(cycle) exits: \(LabMetrics.footprint)")

@@ -38,7 +38,7 @@
 				CA2000000000000000000030 /* ChessCore */,
 				CA2000000000000000000031 /* ChessUI */,
 				CA2000000000000000000032 /* ChessUCI */,
-				CA2000000000000000000033 /* MaiaEmbedded */,
+				CA2000000000000000000033 /* OtterEmbedded */,
 				CA2000000000000000000034 /* SFEngine */,
 			);
 			productName = PlayAndRecord;
@@ -64,7 +64,6 @@
 				CA2000000000000000000007 /* PlayAndRecordTests */,
 				CA2000000000000000000081 /* PlayAndRecordUITests */,
 				CA2000000000000000000008 /* ChessNotationFluencyCore */,
-				CA2000000000000000000015 /* maia3-79m.onnx */,
 				CA2000000000000000000016 /* nn-6abd563d6cfa.nnue */,
 				CA2000000000000000000005 /* Products */,
 			);
@@ -125,12 +124,10 @@
 		};
 		CA2000000000000000000010 = {isa = XCLocalSwiftPackageReference; relativePath = ../SwiftChessTools; };
 		CA2000000000000000000011 = {isa = XCLocalSwiftPackageReference; relativePath = ../StockfishEmbedded; };
-		CA2000000000000000000012 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/Trickfest/MaiaEmbedded.git"; requirement = {kind = exactVersion; version = 2.2.0; }; };
+		CA2000000000000000000012 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/Trickfest/OtterEmbedded.git"; requirement = {kind = exactVersion; version = 1.0.0; }; };
 		CA2000000000000000000013 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = PlayAndRecord.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CA2000000000000000000014 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = PlayAndRecordTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		CA2000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = file; path = "../MaiaEmbedded/Resources/Models/maia3-79m.onnx"; sourceTree = SOURCE_ROOT; };
 		CA2000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = file; path = "../StockfishEmbedded/Resources/NNUE/nn-6abd563d6cfa.nnue"; sourceTree = SOURCE_ROOT; };
-		CA2000000000000000000017 = {isa = PBXBuildFile; fileRef = CA2000000000000000000015; };
 		CA2000000000000000000018 = {isa = PBXBuildFile; fileRef = CA2000000000000000000016; };
 		CA2000000000000000000020 = {isa = PBXSourcesBuildPhase; files = (); };
 		CA2000000000000000000021 = {
@@ -139,11 +136,11 @@
 				CA2000000000000000000040 /* ChessCore */,
 				CA2000000000000000000041 /* ChessUI */,
 				CA2000000000000000000042 /* ChessUCI */,
-				CA2000000000000000000043 /* MaiaEmbedded */,
+				CA2000000000000000000043 /* OtterEmbedded */,
 				CA2000000000000000000044 /* SFEngine */,
 			);
 		};
-		CA2000000000000000000022 = {isa = PBXResourcesBuildPhase; files = (CA2000000000000000000017, CA2000000000000000000018); };
+		CA2000000000000000000022 = {isa = PBXResourcesBuildPhase; files = (CA2000000000000000000018); };
 		CA2000000000000000000023 = {isa = PBXSourcesBuildPhase; files = (); };
 		CA2000000000000000000024 = {isa = PBXFrameworksBuildPhase; files = (); };
 		CA2000000000000000000025 = {isa = PBXTargetDependency; target = CA2000000000000000000002; targetProxy = CA2000000000000000000026; };
@@ -154,7 +151,7 @@
 		CA2000000000000000000041 = {isa = PBXBuildFile; productRef = CA2000000000000000000031; };
 		CA2000000000000000000032 /* ChessUCI */ = {isa = XCSwiftPackageProductDependency; package = CA2000000000000000000010; productName = ChessUCI; };
 		CA2000000000000000000042 = {isa = PBXBuildFile; productRef = CA2000000000000000000032; };
-		CA2000000000000000000033 /* MaiaEmbedded */ = {isa = XCSwiftPackageProductDependency; package = CA2000000000000000000012; productName = MaiaEmbedded; };
+		CA2000000000000000000033 /* OtterEmbedded */ = {isa = XCSwiftPackageProductDependency; package = CA2000000000000000000012; productName = OtterEmbedded; };
 		CA2000000000000000000043 = {isa = PBXBuildFile; productRef = CA2000000000000000000033; };
 		CA2000000000000000000034 /* SFEngine */ = {isa = XCSwiftPackageProductDependency; package = CA2000000000000000000011; productName = SFEngine; };
 		CA2000000000000000000044 = {isa = PBXBuildFile; productRef = CA2000000000000000000034; };

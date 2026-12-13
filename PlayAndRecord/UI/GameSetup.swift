@@ -33,7 +33,7 @@ struct GameSetup: View {
 
             Section("New game") {
                 Picker("Mode", selection: $recording) {
-                    Text("Play Against Maia").tag(false)
+                    Text("Play Against Otter").tag(false)
                     Text("Record a Game").tag(true)
                 }
                 .pickerStyle(.segmented)
@@ -45,7 +45,7 @@ struct GameSetup: View {
                 GameOptions(settings: $settings, recording: recording)
                 Text(recording
                      ? "Enter moves for both sides by notation or on the board. No engine or hints."
-                     : "Use your own board. Enter your moves in SAN and play Maia’s replies. Verify Position shows the board when needed.")
+                     : "Use your own board. Enter your moves in SAN and play Otter’s replies. Verify Position shows the board when needed.")
                     .foregroundStyle(.secondary)
             }
             Section {
@@ -53,7 +53,7 @@ struct GameSetup: View {
                     let options = recording ? GameSettings(style: settings.style) : settings
                     model.start(recording ? .record : side.resolved, settings: options)
                 } label: {
-                    Label(recording ? "Start Recording" : "Play Against Maia",
+                    Label(recording ? "Start Recording" : "Play Against Otter",
                           systemImage: recording ? "pencil.line" : "play.fill")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 5)
@@ -85,10 +85,10 @@ struct GameOptions: View {
             .font(.callout).foregroundStyle(.secondary)
 
         if !recording {
-            Stepper("Maia rating: \(settings.maia.rating.formatted(.number.grouping(.never)))",
-                    value: $settings.maia.rating, in: MaiaSettings.ratingRange, step: 100)
+            Stepper("Otter rating: \(settings.otter.ratingLabel)",
+                    value: $settings.otter.rating, in: OtterSettings.ratingRange, step: OtterSettings.ratingStep)
                 .disabled(!allowRating)
-            Toggle("Speak Maia’s moves", isOn: $settings.speech)
+            Toggle("Speak Otter’s moves", isOn: $settings.speech)
             Picker("Stockfish score", selection: $settings.score) {
                 ForEach(ScoreMode.allCases, id: \.self) { Text($0.rawValue) }
             }

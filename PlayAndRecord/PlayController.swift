@@ -50,7 +50,7 @@ final class PlayController {
     private var isPreview = false
 
     private(set) var sheet: GameSheet?
-    private(set) var maiaDefaults = MaiaSettings()
+    private(set) var otterDefaults = OtterSettings()
     private(set) var loadState = LoadState.loading
     private(set) var playing = false
     private(set) var reviewPly: Int?
@@ -73,7 +73,7 @@ final class PlayController {
     var acceptsInput: Bool { live && sheet?.playerTurn == true && sheet?.finished == false }
 
     init(store: GameStore = GameStore(), writer: (any GameWriting)? = nil,
-         makeOpponent: @escaping () -> any Opponent = { MaiaOpponent() },
+         makeOpponent: @escaping () -> any Opponent = { OtterOpponent() },
          makeEvaluator: @escaping () -> any PositionEvaluator = { StockfishEvaluator.shared },
          makeSpeaker: @escaping () -> any ReplySpeaking = { ReplySpeaker() }) {
         self.store = store
@@ -104,7 +104,7 @@ final class PlayController {
         loadState = .loading
         sheet = nil
         error = nil
-        maiaDefaults = await store.maiaDefaults()
+        otterDefaults = await store.otterDefaults()
         do {
             switch try await store.read() {
             case .empty: sheet = nil
@@ -290,11 +290,11 @@ final class PlayController {
         playing = change.show
         error = nil
         if let next = sheet, next.mode != .record,
-           previous?.revision.id != next.revision.id || previous?.settings.maia != next.settings.maia {
-            maiaDefaults = next.settings.maia
+           previous?.revision.id != next.revision.id || previous?.settings.otter != next.settings.otter {
+            otterDefaults = next.settings.otter
         }
         if change.settingsOnly, let next = sheet {
-            // Same position. Retain any in-flight Maia request; do not sample
+            // Same position. Retain any in-flight Otter request; do not sample
             // again just because speech or evaluation was toggled.
             request?.revision = next.revision
             scoreRequest?.revision = next.revision
@@ -404,7 +404,7 @@ final class PlayController {
                 #if !CNF_PRODUCT
                 let start = ContinuousClock.now
                 #endif
-                let move = try await player.reply(to: sheet.line.moves, settings: sheet.settings.maia)
+                let move = try await player.reply(to: sheet.line.moves, settings: sheet.settings.otter)
                 while let saveTask { await saveTask.value }
                 guard current(request, for: token.id), let now = self.sheet, now.needsReply else { return }
                 #if !CNF_PRODUCT
@@ -419,7 +419,7 @@ final class PlayController {
                 guard current(request, for: token.id) else { return }
                 request = nil
                 replyTask = nil
-                opponentError = "Maia: \(error.localizedDescription)"
+                opponentError = "Otter: \(error.localizedDescription)"
             }
         }
     }
@@ -434,7 +434,7 @@ final class PlayController {
         scoreTask = Task {
             await cleanup?.value
             if sheet.needsReply && sheet.settings.score == .live {
-                // Coalesce positions Maia answers before the user can read a score.
+                // Coalesce positions Otter answers before the user can read a score.
                 try? await Task.sleep(for: .milliseconds(120))
             }
             while let saveTask { await saveTask.value }

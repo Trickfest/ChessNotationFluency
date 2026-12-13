@@ -59,7 +59,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         add(attachment)
     }
 
-    func testAdvancedMaiaOptionsPersistAndStayOutOfRecording() {
+    func testAdvancedOtterOptionsPersistAndStayOutOfRecording() {
         let app = launch()
         defer { app.terminate() }
         #if os(macOS)
@@ -118,7 +118,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         tap(player.buttons.element(boundBy: 0))
         #endif
         chooseVariety("Predictable")
-        capture("Custom Maia setup", app)
+        capture("Custom Otter setup", app)
         expandOrCollapse()
         tap(app.buttons["game-start"])
         let key = app.buttons["san-key-token-e"]
@@ -132,7 +132,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         checkVariety("Predictable")
         XCTAssertTrue(player.isEnabled)
         chooseVariety("Varied")
-        capture("Midgame Maia options", app)
+        capture("Midgame Otter options", app)
         tap(app.buttons["Done"].firstMatch)
         tap(app.buttons["game-pause"])
         XCTAssertTrue(app.buttons["game-resume"].waitForExistence(timeout: 8))
@@ -208,10 +208,10 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertTrue(bounds.contains(button), "\(state): \(button) outside \(bounds)")
         XCTAssertTrue(submit.isHittable)
         let narrowPortrait = bounds.width < 600 && bounds.width < bounds.height
-        XCTAssertTrue(app.navigationBars[narrowPortrait ? "Play Maia" : "Play Against Maia"].exists)
+        XCTAssertTrue(app.navigationBars[narrowPortrait ? "Play Otter" : "Play Against Otter"].exists)
     }
 
-    func testPortraitMaiaTitleAndMoveControlsStayVisible() {
+    func testPortraitOtterTitleAndMoveControlsStayVisible() {
         let original = XCUIDevice.shared.orientation
         XCUIDevice.shared.orientation = .portrait
         defer {
@@ -228,7 +228,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         checkMoveControls(app, "Ready to play")
         tap(app.buttons["game-submit"])
         XCTAssertTrue(app.staticTexts["game-reply"].waitForExistence(timeout: 30))
-        checkMoveControls(app, "Maia reply")
+        checkMoveControls(app, "Otter reply")
         tap(app.buttons["game-options"])
         tap(app.buttons["game-score-mode"].firstMatch)
         tap(app.buttons["Live"].firstMatch)
@@ -237,7 +237,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         checkMoveControls(app, "Live evaluation")
     }
 
-    func testMaiaDraftAndControlsAcrossRotation() {
+    func testOtterDraftAndControlsAcrossRotation() {
         let original = XCUIDevice.shared.orientation
         XCUIDevice.shared.orientation = .portrait
         let app = launch()
@@ -377,7 +377,7 @@ final class PlayAndRecordProductTests: XCTestCase {
     }
     #endif
 
-    func testBundledMaiaReplyReviewAndTakeBack() {
+    func testBundledOtterReplyReviewAndTakeBack() {
         let app = launch()
         defer { app.terminate() }
         #if os(iOS)
@@ -394,7 +394,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertTrue(key.wait(for: \.isEnabled, toEqual: true, timeout: 30))
         XCTAssertEqual(app.staticTexts["game-turn"].label, turn)
         XCTAssertFalse(app.descendants(matching: .any)["ChessUI.square.e4"].firstMatch.exists)
-        capture("Maia reply", app)
+        capture("Otter reply", app)
         tap(app.buttons["game-verify"])
         tap(app.buttons["game-review-previous"])
         capture("Verify position", app)

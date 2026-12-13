@@ -62,9 +62,9 @@ struct PlayAndRecordView: View {
         if game.finished { return "Game Result" }
         if game.mode == .record { return "Record a Game" }
         #if os(iOS)
-        if horizontalSizeClass == .compact && verticalSizeClass != .compact { return "Play Maia" }
+        if horizontalSizeClass == .compact && verticalSizeClass != .compact { return "Play Otter" }
         #endif
-        return "Play Against Maia"
+        return "Play Against Otter"
     }
 
     @ViewBuilder private var setup: some View {

@@ -5,7 +5,7 @@ struct LicenseNoticesView: View {
 
     // Opt in per release, never point an unpublished build at a different revision.
     // The tag's release page must provide the complete source, not just GitHub's ZIP.
-    private let publishedSourceTag: String? = "v2.0.0-b9"
+    private let publishedSourceTag: String? = nil
 
     var body: some View {
         List {
@@ -16,8 +16,9 @@ struct LicenseNoticesView: View {
                 document("1.x and SwiftChessTools · MIT", "MIT")
             }
 
-            Section("Maia-3") {
-                Text("MaiaEmbedded 2.2.0 uses the University of Toronto CSSLab’s Maia-3 code and 79M model, converted to ONNX by Mobile Maia. The code and model are covered by the GNU AGPL v3 above.")
+            Section("Otter") {
+                Text("OtterEmbedded 1.0.0 uses Peargent Labs’ Otter model and policy vocabulary to play by notation. Both are bundled for offline use.")
+                document("Otter model and policy · MIT", "Otter-LICENSE")
                 document("ONNX Runtime 1.24.2 · MIT", "ONNXRuntime-MIT")
                 document("Microsoft Objective-C bindings · MIT", "ONNXBindings-MIT")
                 document("ONNX Runtime third-party notices", "ONNXRuntime-Notices")
@@ -52,6 +53,7 @@ struct LicenseNoticesView: View {
             Text("For the app, engines, models and build instructions, download the free file ending in -source.tar.gz, not GitHub’s automatic ZIP. It includes Eigen’s source under the Mozilla Public License 2.0.")
         } else {
             Text("Private build. The source for this build hasn’t been published.")
+                .accessibilityIdentifier("license-source-status")
                 .foregroundStyle(.secondary)
         }
     }
@@ -72,6 +74,14 @@ private struct LicenseDocument: View {
     let name: String
     @State private var paragraphs: [String]?
 
+    private var noticeURL: URL? {
+        if name == "Otter-LICENSE" {
+            guard let bundle = Bundle.main.url(forResource: "OtterEmbedded_OtterEmbedded", withExtension: "bundle") else { return nil }
+            return Bundle(url: bundle)?.url(forResource: name, withExtension: "txt")
+        }
+        return Bundle.main.url(forResource: "CNF-\(name)", withExtension: "txt")
+    }
+
     var body: some View {
         ScrollView {
             if let paragraphs {
@@ -91,7 +101,7 @@ private struct LicenseDocument: View {
         }
         .navigationTitle(title)
         .task {
-            guard let url = Bundle.main.url(forResource: "CNF-\(name)", withExtension: "txt"),
+            guard let url = noticeURL,
                   let text = try? String(contentsOf: url, encoding: .utf8) else {
                 paragraphs = ["This notice couldn’t be opened."]
                 return

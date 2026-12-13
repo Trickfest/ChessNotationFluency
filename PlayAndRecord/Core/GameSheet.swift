@@ -1,5 +1,6 @@
 import ChessCore
 import Foundation
+import OtterEmbedded
 
 nonisolated enum GameMode: String, Codable, Sendable {
     case white, black, record
@@ -23,7 +24,7 @@ nonisolated enum ScoreMode: String, CaseIterable, Codable, Sendable {
     case live = "Live"
 }
 
-nonisolated struct MaiaSettings: Codable, Equatable, Sendable {
+nonisolated struct OtterSettings: Codable, Equatable, Sendable {
     enum Variety: String, CaseIterable, Codable, Sendable {
         case predictable = "Predictable", normal = "Normal", varied = "Varied"
 
@@ -36,7 +37,9 @@ nonisolated struct MaiaSettings: Codable, Equatable, Sendable {
         }
     }
 
-    static let ratingRange = 600...2600
+    // Store the lower boundary of a band; 1000 represents every rating below 1100.
+    static let ratingRange = 1000...2000
+    static let ratingStep = 100
     var rating = 1600
     var matchRating = true {
         didSet {
@@ -52,41 +55,30 @@ nonisolated struct MaiaSettings: Codable, Equatable, Sendable {
         set { if !matchRating { customRating = newValue } }
     }
 
+    var ratingLabel: String { OtterRating(elo: rating).label }
+    var opponentRatingLabel: String { OtterRating(elo: opponentRating).label }
+
     var isValid: Bool {
-        Self.ratingRange.contains(rating) && Self.ratingRange.contains(customRating ?? rating)
+        func isBand(_ value: Int) -> Bool {
+            Self.ratingRange.contains(value) && value.isMultiple(of: Self.ratingStep)
+        }
+        return isBand(rating) && isBand(customRating ?? rating)
             && (matchRating || customRating != nil)
     }
 }
 
 nonisolated struct GameSettings: Codable, Equatable, Sendable {
     var style: EntryStyle = .relaxed
-    var maia = MaiaSettings()
+    var otter = OtterSettings()
     var speech = false
     var score: ScoreMode = .off
 
     func checked(for mode: GameMode) throws -> Self {
-        guard maia.isValid,
-              mode != .record || (!speech && score == .off && maia == MaiaSettings()) else {
+        guard otter.isValid,
+              mode != .record || (!speech && score == .off && otter == OtterSettings()) else {
             throw PlayError("Invalid game settings.")
         }
         return self
-    }
-}
-
-nonisolated extension GameSettings {
-    init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        style = try values.decode(EntryStyle.self, forKey: .style)
-        speech = try values.decode(Bool.self, forKey: .speech)
-        score = try values.decode(ScoreMode.self, forKey: .score)
-        if values.contains(.maia) {
-            maia = try values.decode(MaiaSettings.self, forKey: .maia)
-        } else {
-            // Earlier 2.0 scoresheets stored one rating for both players.
-            enum LegacyKey: CodingKey { case rating }
-            let legacy = try decoder.container(keyedBy: LegacyKey.self)
-            maia = MaiaSettings(rating: try legacy.decode(Int.self, forKey: .rating))
-        }
     }
 }
 
@@ -219,7 +211,7 @@ nonisolated struct GameSheet: Sendable {
 
         switch command {
         case .settings(let new):
-            guard !finished, playerTurn || new.maia == settings.maia else { throw unavailable }
+            guard !finished, playerTurn || new.otter == settings.otter else { throw unavailable }
             settings = try new.checked(for: mode)
         case .san(let text):
             guard playerTurn, !finished else { throw unavailable }
@@ -307,12 +299,12 @@ nonisolated struct GameSheet: Sendable {
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
         formatter.dateFormat = "yyyy.MM.dd"
         let tags: [PGNTagPair] = [
-            .init(name: "Event", value: mode == .record ? "Casual game" : "Play against Maia"),
+            .init(name: "Event", value: mode == .record ? "Casual game" : "Play against Otter"),
             .init(name: "Site", value: "Local"),
             .init(name: "Date", value: formatter.string(from: created)),
             .init(name: "Round", value: "-"),
-            .init(name: "White", value: mode == .black ? "Maia-3" : "White"),
-            .init(name: "Black", value: mode == .white ? "Maia-3" : "Black"),
+            .init(name: "White", value: mode == .black ? "Otter" : "White"),
+            .init(name: "Black", value: mode == .white ? "Otter" : "Black"),
             .init(name: "Result", value: result.rawValue)
         ]
         let serializer = PGNSerializer()
@@ -340,7 +332,7 @@ nonisolated struct GameSheet: Sendable {
     }
 
     private var models: String? {
-        mode == .record ? nil : "maia3-79m:3454b03a+nn-6abd563d6cfa"
+        mode == .record ? nil : "otter-fp16:d9067faf+nn-6abd563d6cfa"
     }
 
     var snapshot: Snapshot {
@@ -359,7 +351,7 @@ nonisolated struct GameSheet: Sendable {
         let moves = try saved.moves.map(Move.init(string:))
         let redo = try saved.redo.map(Move.init(string:))
         // GameTimeline validates legality, but a legal move after an automatic
-        // draw (or an automatic Maia claim) is still not a legal continuation.
+        // draw (or an automatic Otter claim) is still not a legal continuation.
         for move in moves {
             guard game.outcome == nil,
                   game.position.state.turn == mode.human || mode == .record || game.drawClaims.isEmpty

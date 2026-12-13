@@ -237,7 +237,7 @@ private struct ThirdPartyAcknowledgementsView: View {
             }
 
             Section("Play & Record") {
-                Text("Maia-3 plays by notation. Stockfish provides optional position scores. Both run on this device.")
+                Text("Otter plays by notation. Stockfish provides optional position scores. Both run on this device.")
                 NavigationLink("Licenses & Source") {
                     LicenseNoticesView()
                 }

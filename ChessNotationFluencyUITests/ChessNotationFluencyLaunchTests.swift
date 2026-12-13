@@ -38,7 +38,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         "summary-complete",
         "summary-ended-early",
         "game-setup",
-        "game-maia",
+        "game-otter",
         "game-recorder",
         "game-result",
     ]

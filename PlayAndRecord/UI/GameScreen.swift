@@ -134,7 +134,7 @@ struct GameScreen: View {
             if game.mode != .record {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Maia · \(game.settings.maia.rating.formatted(.number.grouping(.never)))")
+                        Text("Otter · \(game.settings.otter.ratingLabel)")
                             .foregroundStyle(.secondary)
                         Text(game.latestReply?.san ?? "—")
                             .font(.system(.largeTitle, design: .monospaced, weight: .bold))
@@ -145,7 +145,7 @@ struct GameScreen: View {
                     if game.latestReply != nil {
                         Button("Repeat", systemImage: "speaker.wave.2", action: model.repeatReply)
                             .labelStyle(.iconOnly).buttonStyle(.bordered)
-                            .accessibilityLabel("Repeat Maia’s move")
+                            .accessibilityLabel("Repeat Otter’s move")
                     }
                 }
                 .padding(12)
@@ -157,7 +157,7 @@ struct GameScreen: View {
             }
             if let issue = model.opponentError {
                 Text(issue).foregroundStyle(.red)
-                Button("Retry Maia", action: model.requestReply)
+                Button("Retry Otter", action: model.requestReply)
             }
             if game.finished {
                 finishedPanel

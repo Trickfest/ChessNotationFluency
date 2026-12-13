@@ -99,7 +99,7 @@ struct GameResultActions: View {
             Text("This copy will appear in Imported games and may sync to your other devices through private iCloud storage. Your local game stays on this device.")
         }
         .fileExporter(isPresented: $exporting, document: document, contentType: ScoresheetPGN.type,
-                      defaultFilename: game.mode == .record ? "Recorded Game.pgn" : "Game Against Maia.pgn") { result in
+                      defaultFilename: game.mode == .record ? "Recorded Game.pgn" : "Game Against Otter.pgn") { result in
             switch result {
             case .success:
                 failure = nil

@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct MaiaMovePanel: View {
+struct OtterMovePanel: View {
     let model: PlayController
     let game: GameSheet
     let spacing: CGFloat
@@ -9,13 +9,13 @@ struct MaiaMovePanel: View {
         VStack(spacing: spacing) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Maia · \(game.settings.maia.rating.formatted(.number.grouping(.never)))")
+                    Text("Otter · \(game.settings.otter.ratingLabel)")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.primary.opacity(0.72))
                     if let reply = game.latestReply {
                         SANAccessibility.notation(reply.san)
                             .font(.system(.largeTitle, design: .monospaced, weight: .bold))
-                            .accessibilityLabel(SANAccessibility.phrase(prefix: "Maia played ", san: reply.san))
+                            .accessibilityLabel(SANAccessibility.phrase(prefix: "Otter played ", san: reply.san))
                             .accessibilityIdentifier("game-reply")
                     } else {
                         Text(game.mode == .white ? "You play White" : "You play Black")
@@ -24,10 +24,10 @@ struct MaiaMovePanel: View {
                 }
                 Spacer(minLength: 0)
                 if model.thinking {
-                    ProgressView().accessibilityLabel("Maia is thinking")
+                    ProgressView().accessibilityLabel("Otter is thinking")
                 } else if game.latestReply != nil {
                     Button(action: model.repeatReply) {
-                        Label("Repeat Maia’s move", systemImage: "speaker.wave.2.fill")
+                        Label("Repeat Otter’s move", systemImage: "speaker.wave.2.fill")
                             .labelStyle(.iconOnly)
                             .frame(minWidth: 28, minHeight: 32)
                     }
@@ -37,7 +37,7 @@ struct MaiaMovePanel: View {
             }
             if let error = model.opponentError {
                 FeedbackBanner(kind: .error, title: "Waiting for a reply", message: error)
-                Button("Retry Maia", action: model.requestReply)
+                Button("Retry Otter", action: model.requestReply)
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("game-retry")
             }

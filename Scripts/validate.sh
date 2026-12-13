@@ -120,7 +120,7 @@ if [[ "${SKIP_COMPACT_IOS:-0}" != "1" ]]; then
     -destination "platform=iOS Simulator,name=$COMPACT_IPHONE_NAME,OS=latest" \
     -derivedDataPath "$VALIDATION_ROOT/compact-iphone" \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/compact-iphone/SourcePackages" \
-    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testBundledMaiaReplyReviewAndTakeBack \
+    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testBundledOtterReplyReviewAndTakeBack \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth \

@@ -59,8 +59,8 @@ struct LabMetrics {
         }
         return [
             "Median / p95 since launch",
-            stats("First Maia reply", cold),
-            stats("Warm Maia", warm),
+            stats("First Otter reply", cold),
+            stats("Warm Otter", warm),
             stats("Stockfish", evaluations),
             stats("Local save", saves),
             Self.footprint, "Thermal: \(thermal)"

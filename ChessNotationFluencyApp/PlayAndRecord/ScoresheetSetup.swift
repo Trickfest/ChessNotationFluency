@@ -10,7 +10,7 @@ struct ScoresheetSetup: View {
 
     init(model: PlayController) {
         self.model = model
-        _settings = State(initialValue: GameSettings(maia: model.maiaDefaults))
+        _settings = State(initialValue: GameSettings(otter: model.otterDefaults))
     }
 
     private enum Side: String, CaseIterable {
@@ -43,7 +43,7 @@ struct ScoresheetSetup: View {
                     }
                     Text(recording
                          ? "Record both players’ moves by notation or on the board. For casual games only, without engine assistance."
-                         : "Use your own board or visualize the game. Enter your moves in notation and play Maia’s replies on your board.")
+                         : "Use your own board or visualize the game. Enter your moves in notation and play Otter’s replies on your board.")
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -94,7 +94,7 @@ struct ScoresheetSetup: View {
     private func modeChoice(_ recorder: Bool) -> some View {
         let selected = recording == recorder
         let tint = scheme == .dark ? FluencyDesign.accent : FluencyDesign.prominentActionTint
-        let title = recorder ? "Record a Game" : "Play Against Maia"
+        let title = recorder ? "Record a Game" : "Play Against Otter"
         let shape = RoundedRectangle(cornerRadius: FluencyDesign.compactRadius)
 
         return Button {
@@ -125,7 +125,7 @@ struct ScoresheetSetup: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier(recorder ? "game-mode-record" : "game-mode-maia")
+        .accessibilityIdentifier(recorder ? "game-mode-record" : "game-mode-otter")
     }
 
     @ViewBuilder private var chooseSide: some View {
@@ -157,7 +157,7 @@ struct ScoresheetSetup: View {
         FluencySection("Saved on this device") {
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(game.mode == .record ? "Recorded game" : "Maia · \(game.mode.title)")
+                    Text(game.mode == .record ? "Recorded game" : "Otter · \(game.mode.title)")
                         .font(.title3.bold())
                     Text(game.resultLabel).font(.subheadline)
                 }
@@ -183,11 +183,11 @@ struct ScoresheetSetup: View {
 }
 
 /// Only the new-game form includes a side picker. Midgame changes cannot
-/// change colors, and Maia changes apply on the player's turn.
+/// change colors, and Otter changes apply on the player's turn.
 struct ScoresheetOptions<Header: View>: View {
     @Binding var settings: GameSettings
     let recording: Bool
-    var allowMaiaChanges = true
+    var allowOtterChanges = true
     @ViewBuilder let header: () -> Header
 
     var body: some View {
@@ -196,20 +196,20 @@ struct ScoresheetOptions<Header: View>: View {
 
             if !recording {
                 VStack(alignment: .leading, spacing: 3) {
-                    Stepper(value: $settings.maia.rating, in: MaiaSettings.ratingRange, step: 100) {
-                        Text("Maia rating: \(settings.maia.rating.formatted(.number.grouping(.never)))")
+                    Stepper(value: $settings.otter.rating, in: OtterSettings.ratingRange, step: OtterSettings.ratingStep) {
+                        Text("Otter rating: \(settings.otter.ratingLabel)")
                             .monospacedDigit()
                     }
-                    .disabled(!allowMaiaChanges)
+                    .disabled(!allowOtterChanges)
                     .accessibilityIdentifier("game-rating")
-                    Text(allowMaiaChanges ? "An estimate of human playing strength." : "Change Maia’s settings on your turn.")
+                    Text(allowOtterChanges ? "Choose a range of human playing strength." : "Change Otter’s settings on your turn.")
                         .font(.footnote)
                         .foregroundStyle(Color.primary.opacity(0.72))
                 }
                 Divider()
-                MaiaAdvancedOptions(maia: $settings.maia, editable: allowMaiaChanges)
+                OtterAdvancedOptions(otter: $settings.otter, editable: allowOtterChanges)
                 Divider()
-                Toggle("Speak Maia’s moves", isOn: $settings.speech)
+                Toggle("Speak Otter’s moves", isOn: $settings.speech)
                     .accessibilityIdentifier("game-speech")
                 Divider()
                 LabeledContent("Stockfish score") {
@@ -247,29 +247,29 @@ struct ScoresheetOptions<Header: View>: View {
     }
 }
 
-private struct MaiaAdvancedOptions: View {
-    @Binding var maia: MaiaSettings
+private struct OtterAdvancedOptions: View {
+    @Binding var otter: OtterSettings
     let editable: Bool
 
     var body: some View {
         DisclosureGroup("Advanced Options") {
             VStack(alignment: .leading, spacing: 12) {
-                Toggle("Match Maia’s rating", isOn: $maia.matchRating)
+                Toggle("Match Otter’s rating", isOn: $otter.matchRating)
                     .accessibilityIdentifier("game-match-rating")
-                Stepper(value: $maia.opponentRating, in: MaiaSettings.ratingRange, step: 100) {
-                    Text("Your rating: \(maia.opponentRating.formatted(.number.grouping(.never)))")
+                Stepper(value: $otter.opponentRating, in: OtterSettings.ratingRange, step: OtterSettings.ratingStep) {
+                    Text("Your rating: \(otter.opponentRatingLabel)")
                         .monospacedDigit()
                 }
-                .disabled(maia.matchRating)
+                .disabled(otter.matchRating)
                 .accessibilityIdentifier("game-player-rating")
-                Text("Maia uses your rating to model the opponent it’s playing against.")
+                Text("Otter uses your rating to model the opponent it’s playing against.")
                     .font(.footnote)
                     .foregroundStyle(Color.primary.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
                 Divider()
                 LabeledContent("Move variety") {
-                    Picker("", selection: $maia.variety) {
-                        ForEach(MaiaSettings.Variety.allCases, id: \.self) { variety in
+                    Picker("", selection: $otter.variety) {
+                        ForEach(OtterSettings.Variety.allCases, id: \.self) { variety in
                             Text(variety.rawValue).tag(variety)
                         }
                     }

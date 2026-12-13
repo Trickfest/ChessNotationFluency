@@ -4,23 +4,23 @@ import XCTest
 @testable import PlayAndRecord
 
 final class EngineTests: XCTestCase {
-    func testMaiaConditionsOnBothPlayersRegardlessOfColor() throws {
-        let defaults = MaiaOpponent.request(for: [], settings: .init())
-        XCTAssertEqual(defaults.selfRating, 1600)
-        XCTAssertEqual(defaults.opponentRating, 1600)
-        let settings = MaiaSettings(rating: 1400, matchRating: false, customRating: 1000)
+    func testOtterConditionsOnBothPlayersRegardlessOfColor() throws {
+        let defaults = OtterOpponent.request(for: [], settings: .init())
+        XCTAssertEqual(defaults.activeRating, .r1600)
+        XCTAssertEqual(defaults.opponentRating, .r1600)
+        let settings = OtterSettings(rating: 1400, matchRating: false, customRating: 1000)
         let line = try [Move(string: "e2e4"), Move(string: "e7e5")]
         for ply in 0...2 {
-            let request = MaiaOpponent.request(for: Array(line.prefix(ply)), settings: settings)
-            XCTAssertEqual(request.selfRating, 1400)
-            XCTAssertEqual(request.opponentRating, 1000)
+            let request = OtterOpponent.request(for: Array(line.prefix(ply)), settings: settings)
+            XCTAssertEqual(request.activeRating, .r1400)
+            XCTAssertEqual(request.opponentRating, .below1100)
             XCTAssertTrue(request.useHistory)
             XCTAssertEqual(request.moves, Array(["e2e4", "e7e5"].prefix(ply)))
-            try request.validate()
+            XCTAssertEqual(request.clock, .rapid)
         }
-        XCTAssertEqual(MaiaSettings.Variety.predictable.temperature, 0.8)
-        XCTAssertEqual(MaiaSettings.Variety.normal.temperature, 1)
-        XCTAssertEqual(MaiaSettings.Variety.varied.temperature, 1.2)
+        XCTAssertEqual(OtterSettings.Variety.predictable.temperature, 0.8)
+        XCTAssertEqual(OtterSettings.Variety.normal.temperature, 1)
+        XCTAssertEqual(OtterSettings.Variety.varied.temperature, 1.2)
     }
 
     func testMissingOrCorruptResources() async throws {
@@ -29,12 +29,12 @@ final class EngineTests: XCTestCase {
         for contents in [nil, Data("wrong model".utf8)] {
             try contents?.write(to: file)
             XCTAssertThrowsError(try StockfishEvaluator.verify(file))
-            let maia = MaiaOpponent(url: file)
+            let otter = OtterOpponent(url: file)
             do {
-                _ = try await maia.reply(to: [], settings: .init())
+                _ = try await otter.reply(to: [], settings: .init())
                 XCTFail("Accepted invalid model")
             } catch { XCTAssertFalse(error is CancellationError) }
-            await maia.unload()
+            await otter.unload()
         }
     }
 
@@ -52,13 +52,13 @@ final class EngineTests: XCTestCase {
 
     func testBundledEnginesSeparatelyAndTogether() async throws {
         let evaluator = StockfishEvaluator.shared
-        let maia = MaiaOpponent()
+        let otter = OtterOpponent()
         do {
             let start = ContinuousClock.now
-            let white = try await maia.reply(to: [], settings: .init())
-            print("LAB Maia cold \(start.duration(to: .now))")
+            let white = try await otter.reply(to: [], settings: .init())
+            print("LAB Otter cold \(start.duration(to: .now))")
             XCTAssertTrue(Game().legalMoves.contains(white))
-            await maia.unload()
+            await otter.unload()
             let sfStart = ContinuousClock.now
             let first = try await evaluator.evaluate([white], turn: .black)
             print("LAB Stockfish cold \(sfStart.duration(to: .now)): \(first.label)")
@@ -66,7 +66,7 @@ final class EngineTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(40))
             interrupted.cancel()
             async let score = evaluator.evaluate([white], turn: .black)
-            async let reply = maia.reply(to: [white], settings: .init(rating: 2100, variety: .varied))
+            async let reply = otter.reply(to: [white], settings: .init(rating: 2000, variety: .varied))
             let (black, _) = try await (reply, score)
             _ = await interrupted.result
             let legal = try Game.replay(initialPosition: .standard, moves: [white]).legalMoves
@@ -76,10 +76,10 @@ final class EngineTests: XCTestCase {
             XCTAssertEqual(mate, .mate(moves: 1, side: .black))
         } catch {
             await evaluator.unload()
-            await maia.unload()
+            await otter.unload()
             throw error
         }
         await evaluator.unload()
-        await maia.unload()
+        await otter.unload()
     }
 }
