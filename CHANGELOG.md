@@ -5,6 +5,9 @@ App Store availability.
 
 ## Unreleased
 
+Target: **2.0.0**. The engine-enabled app requires Apple silicon on Mac.
+The minimum OS remains 26 on iPhone, iPad and Mac.
+
 ### Added
 
 - Play & Record on Home: play against Maia-3 by notation, with adjustable
@@ -14,7 +17,7 @@ App Store availability.
   Normal or Varied replies. The app remembers those choices on this device.
 - Record either side of a casual game by SAN or board. Review, correct and
   resume a local game; export finished games as PGN or save a copy to Library.
-- Both models are bundled. 2.0 targets Apple silicon on Mac. Added offline
+- Both models are bundled for offline play from first launch. Added offline
   acknowledgements and license texts; the combined app uses AGPL-3.0-only.
 
 ### Fixed
@@ -35,11 +38,6 @@ App Store availability.
   accepted final answer still completes the session if you exit during feedback.
 
 ## 1.3.0
-
-Released on the App Store for iPhone, iPad, and Mac. In post-release checks
-reported December 1, 2026, the owner confirmed that practice worked, progress
-synced across all three devices through iCloud, and all 5,000 games were
-available without a paywall on each device.
 
 ### Changed
 

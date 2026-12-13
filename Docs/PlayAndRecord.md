@@ -21,23 +21,12 @@ as text before replacing it if you want to keep a copy.
    The first build may need internet for dependency resolution. The two
    models are **already part of the installed app**. Quit it, go offline,
    and launch it directly to check offline startup.
-3. For a clean checkout follow the additional setup below. Do **not**
-   add weights, downloaded frameworks, build products, device records,
-   profiles or personal games to Git.
 
 ### Developer setup for a clean checkout
 
-Use the [pinned sources](PlayAndRecordArchitecture.md#development-baseline)
-as siblings of this repository. Use SwiftChessTools v1.5.0 for this branch.
-From the parent workspace, after checking out the repositories:
-
-```sh
-cd MaiaEmbedded
-Scripts/download-model.sh
-cd ../StockfishEmbedded
-Scripts/download-nnue.sh
-cd ../ChessNotationFluency
-```
+Before the first build, follow the same [quick start](../README.md#quick-start)
+as the product app. Do not add weights, downloaded frameworks, build
+products, device records, profiles or personal games to Git.
 
 The MaiaEmbedded sibling is a **source of model bytes only**. Xcode resolves
 the actual code at exact version 2.2.0 and its checksum-pinned ONNX Runtime
@@ -133,4 +122,4 @@ arm64 runtime, one ChessCore identity, Mac sandbox, supported orientations
 and absence of production iCloud entitlements. Verify fresh builds for
 `generic/platform=iOS` with signing disabled before the owner signs and
 runs on hardware. Follow [Validation.md](Validation.md) separately for the
-training app. The all-catalog audit is not a prototype test.
+training app. The all-catalog audit belongs to practice, not this host.

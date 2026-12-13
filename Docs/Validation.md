@@ -8,7 +8,32 @@ Open [ChessNotationFluency.xcworkspace](../ChessNotationFluency.xcworkspace)
 and build **ChessNotationFluency** to review the real app. The separate
 [Play & Record host](PlayAndRecord.md#local-validation) exercises shared
 code with synthetic games, not the product navigation, Library or iCloud.
-Both schemes use the workspace's pinned dependencies; do not check in either model.
+Both schemes use the same local packages and remote Maia pin; do not check
+in either model.
+
+## Fresh checkout verification
+
+Follow the [quick start](../README.md#quick-start) in a separate directory
+with four sibling repositories. Check the CNF commit, each package revision
+and the two downloaded model hashes against the [input table](EngineLicensing.md#exact-inputs-for-the-local-20-build).
+Use these checks from the CNF checkout before attributing results to a candidate:
+
+```sh
+git rev-parse HEAD
+git -C ../SwiftChessTools rev-parse HEAD
+git -C ../StockfishEmbedded rev-parse HEAD
+git -C ../MaiaEmbedded rev-parse HEAD
+shasum -a 256 ../MaiaEmbedded/Resources/Models/maia3-79m.onnx \
+  ../StockfishEmbedded/Resources/NNUE/nn-6abd563d6cfa.nnue
+```
+
+Use new DerivedData and `-onlyUsePackageVersionsFromResolvedFile` for
+candidate builds. Confirm the resolved Maia checkout matches the pin,
+not just the version in the sibling directory. Run
+`bash Scripts/verify-play-bundle.sh path/to/ChessNotationFluency.app` on each
+actual product. Compare [local build rehearsal](SourceInputs.md) results
+separately; unsigned builds, an offline runtime source rebuild and
+distribution signing are different checks.
 
 ## Required Local Gate
 
@@ -129,6 +154,13 @@ layouts. Visual review is useful evidence, but does not make a failed automated
 audit pass. Record accepted exceptions separately from test results and do
 not disable checks to obtain a pass.
 
+For intermittent live-training contrast reports that name only
+`SwiftUI.AccessibilityNode`, save the original result and screenshot.
+Compare the same position, appearance and simulator runtime with the previous
+build. Inspect the board, coordinate gutters, answer controls and toolbar.
+A pass on a different simulator does not identify the element or resolve
+the failure. Keep a focused rerun separate from the full UI suite.
+
 On the 11-inch iPad Pro (M5) simulator, the additional Home system audit
 has flagged contrast on the **Progress** and **Settings** sidebar rows.
 The captured light appearance showed dark text and icons on a pale
@@ -241,7 +273,7 @@ automated results.
 
 ## Play & Record product review
 
-Use **ChessNotationFluency**, not the isolated host, on the 2.0 branch.
+Use the **ChessNotationFluency** scheme, not the isolated host.
 Use disposable games; one local slot is shared by both modes. No separate
 download or engine service should be necessary. Do not send hardware logs
 or personal games to a public issue.
@@ -250,7 +282,9 @@ or personal games to a public issue.
    `e4`, play Maia's reply, try Speak, Repeat, Verify Position and Take Back.
    Check that SAN stays editable after illegal input. Background the app
    during a reply; resume once. Force-quit after a saved reply and check that
-   it doesn't change. Check for heat, memory pressure and load time.
+   it doesn't change. Try Take Back both during and after a reply. Enter a
+   different legal move; no stale reply, speech or score should appear.
+   Check for heat, memory pressure and load time.
 2. **iPad / keyboard:** Play Black. Check the opening reply, type and submit
    a move, toggle the keypad, rotate and resize. Change strength, try On Demand
    and Live, then Off. A positive score favors White; no suggested move.
@@ -272,6 +306,8 @@ or personal games to a public issue.
    and a short ordinary practice session. Scoresheet play must not change
    Progress. Only a confirmed Library copy can sync; continue with the
    [two-device check](#two-device-icloud-check) before release.
+   For a published source link, check that it matches the installed version
+   and build. An unpublished build should not link to another build's source.
 
 ## Exhaustive Catalog Audit Policy
 

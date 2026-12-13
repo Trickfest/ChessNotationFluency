@@ -1,11 +1,15 @@
 # Chess Notation Fluency
 
-Chess Notation Fluency is a SwiftUI app for practicing Standard Algebraic
-Notation (SAN) on iPhone, iPad, and Mac. Watch a move and write its notation,
-or read the notation and play the move on the board. In this 2.0 development
-branch you can also play on a physical board or record a casual game.
+Chess Notation Fluency is a SwiftUI app for learning Standard Algebraic
+Notation (SAN) on iPhone, iPad, and Mac. Practice reading and writing moves,
+play against Maia-3 using a physical board, or record both sides of a casual
+game. The catalog and chess engines work offline.
 
-## Capabilities
+`main` contains the 2.0 source. `branch/cnf-1.x` preserves the last
+engine-free development baseline, including fixes after 1.3.0. Neither
+branch is a record of which build is on the App Store.
+
+## Practice and Library
 
 - Watch & Write (Board to SAN) and Read & Play (SAN to Board), with Mixed
   practice, phase selection, short rounds, and Full Game sessions.
@@ -26,12 +30,18 @@ family-friendly. Original Lichess game links remain in the source catalog.
 Open [ChessNotationFluency.xcworkspace](ChessNotationFluency.xcworkspace),
 run the **ChessNotationFluency** scheme and choose **Play & Record** on Home.
 Play against Maia-3 with a physical board (or visualize the position).
-Choose Maia’s rating. By default Maia assumes you’re evenly matched. Open
+Choose White, Black, or Random and set Maia’s rating. By default Maia
+assumes you’re evenly matched. Open
 **Advanced Options** to enter your own rating or change the variety of replies.
 Enter your SAN and play the reply on your board. Optional speech reads it
-aloud. Verify the position when needed; optional Stockfish evaluation reports
-a score, never a suggested move. Or record both players’ moves with SAN or
-the on-screen board. Neither mode contributes practice statistics.
+aloud. **Verify Position** shows the board when needed. Optional Stockfish
+evaluation reports a score, never a suggested move.
+
+Choose **Record a Game** for two human players. Alternate between SAN and
+on-screen board entry, undo or redo a move, or correct an earlier position.
+The recorder does not run either engine. Both modes are untimed. Relaxed
+notation lets you omit a final `+` or `#`; Strict requires exact SAN.
+Neither changes practice grading or contributes to Progress.
 
 One game is kept locally. Before replacing it, export a finished game as
 PGN or explicitly save a copy to Library. Only the Library copy can sync.
@@ -42,16 +52,17 @@ its own bundle ID and no access to your training profile.
 
 Target iOS/iPadOS 26+ or macOS 26+ on Apple silicon. Use Xcode 27.2.
 Clone into a new directory with the following repositories side by side.
-The private CNF repository requires access. Provision the two models **at
-build time**; both ship in the app and are usable offline from first launch.
+The private CNF repository requires access. The example uses SSH for CNF;
+authenticated HTTPS also works. Provision both models **before building**.
+They ship in the app and are usable offline from first launch.
 
 ```sh
-git clone --branch branch/cnf-2.0 https://github.com/Trickfest/ChessNotationFluency.git
+git clone --branch main --single-branch git@github.com:Trickfest/ChessNotationFluency.git
 git clone --branch v1.5.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
 git clone --branch v1.17.0 --single-branch https://github.com/Trickfest/StockfishEmbedded.git
 git clone --branch v2.2.0 --single-branch https://github.com/Trickfest/MaiaEmbedded.git
-(cd MaiaEmbedded && Scripts/download-model.sh)
-(cd StockfishEmbedded && Scripts/download-nnue.sh)
+MaiaEmbedded/Scripts/download-model.sh
+StockfishEmbedded/Scripts/download-nnue.sh
 cd ChessNotationFluency
 ```
 
@@ -62,6 +73,9 @@ StockfishEmbedded is also a local package. The MaiaEmbedded
 checkout supplies model bytes, **not** a second code dependency. Xcode
 resolves MaiaEmbedded 2.2.0 and the ONNX Runtime binary via SwiftPM. See
 [exact inputs](Docs/EngineLicensing.md#exact-inputs-for-the-local-20-build).
+SwiftPM does not pin the local sibling directories. If you already develop
+these packages, use separate checkouts for the versions above instead of
+switching your working copies.
 
 Use an iPhone simulator that has no Apple Account signed in. Boot it in
 Simulator, then run `xcrun simctl list devices booted` to find its UDID. Set
@@ -133,7 +147,7 @@ checks, and the full local gate (`Scripts/validate.sh`).
 - [Validation](Docs/Validation.md)
 - [Privacy and data handling](Docs/Privacy.md)
 - [Catalog curation tool](Tools/CatalogCurator/README.md)
-- [2.0 requirements and future enhancements](Docs/Post1EnhancementBacklog.md)
+- [Future enhancements](Docs/Post1EnhancementBacklog.md)
 - [2.0 Play & Record architecture](Docs/PlayAndRecordArchitecture.md)
 - [2.0 engine licensing decision and distribution checks](Docs/EngineLicensing.md)
 - [Private source inventory and local build rehearsal](Docs/SourceInputs.md)

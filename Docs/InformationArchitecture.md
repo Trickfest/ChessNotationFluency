@@ -8,7 +8,8 @@ Ordinary launches use live catalog-backed practice, both training directions,
 Mixed mode, remembered configuration, private durable statistics, and personal
 PGN import. All 5,000 bundled games and personal import are available by default
 without a purchase. Unfinished practice sessions are not restored after process
-termination.
+termination. Play & Record is separate: it keeps one resumable scoresheet
+on this device, including completed games until replaced or abandoned.
 
 The single app-managed profile uses private iCloud storage when available and
 a private local fallback. Saves occur after completed exercises and sessions;
@@ -136,7 +137,7 @@ practice with a clear explanation and offers to start a new session. The app
 does not continuously observe the document because local
 exercise saves would otherwise be mistaken for incoming changes. Explicit
 fetch failures are nonfatal: the downloaded representation stays active and the
-system continues its automatic synchronization. Version 1 does not expose
+system continues its automatic synchronization. The app does not expose
 upload diagnostics or a manual sync control.
 
 ### Temporarily unavailable active profile
@@ -320,19 +321,25 @@ only.
 
 ## Play & Record Journey
 
-Start or resume one device-local game. Returning Home goes via setup.
+Enter from Home or the Mac Practice menu. Start or resume one device-local,
+untimed game. Pause or Done returns to setup; Home exits setup.
 Replacing a game requires confirmation. Neither mode creates exercises or
 feeds Progress. For a suspended game, resume from the last committed move,
 not an unsubmitted edit. Review never changes the live move list. Explicit
 correction can replace a continuation.
 
-- **Play Against Maia:** use SAN only. Verify Position shows the board
+- **Play Against Maia:** choose White, Black or Random. Maia-3 opens if you
+  play Black. Enter SAN only. Verify Position shows the board
   temporarily. Optional speech announces the reply; Stockfish reports only
   an evaluation, never a move. Advanced Options in setup and Game Options
   let you match Maia’s rating or specify your own and change move variety.
-  Change these on your turn. No clock or tournament assistance.
+  Change these on your turn. Take Back removes your last move and any reply.
+  You can resign, claim a draw when eligible or start a rematch after a result.
 - **Record a Game:** both players' moves are entered manually via SAN or
   board. No engine assistance. Undo/redo and position correction are available.
+- **Notation:** Relaxed permits omitting a final check or mate suffix; Strict
+  requires exact SAN. An invalid entry stays editable and does not advance.
+  Neither choice affects practice grading.
 - **Result:** export a PGN via the native save panel or confirm Save to Library
   for a finished game with moves. A Library copy follows normal imported-game
   validation, duplicate checks and private sync. The local game is not moved.
@@ -426,15 +433,15 @@ recent-session history. Once the learner has made an attempt or completed an
 exercise, the existing safe early-exit summary remains available; only completed
 exercises become durable profile history.
 
-Ending early proceeds to Session Summary; it never drops directly to Home.
+Ending after an attempt proceeds to Session Summary.
 This makes the saved result visible and prevents an ambiguous destructive
 dismissal. Interactive dismissal of Training is disabled; dismissing the Pause
 sheet means resume.
 
 This `Resume Practice` is strictly an in-session pause action. Normal
-background/foreground transitions retain the live process state, but version 1
-does not persist an unfinished session after process termination and does not
-offer a Home resume action. `Start Practice` always begins a fresh session.
+background/foreground transitions retain the live process state. Unlike a
+scoresheet, an unfinished practice session is not restored after process
+termination. `Start Practice` always begins a fresh session.
 
 ### Session Summary
 
@@ -463,15 +470,18 @@ does not assume that every configured exercise was completed.
 ## Settings And Profile Status
 
 Settings is deliberately sparse. Task-specific choices remain in Practice,
-where they are used and remembered automatically. The version 1 settings
-hierarchy is:
+where they are used and remembered automatically. Game options belong in
+Play & Record. The Settings hierarchy is:
 
 - **Game Library:** included game count and offline availability; directs
   learners to Import PGN in Library
 - **Storage:** automatic private local/iCloud status, saved exercise count, and
   recent-session count
-- **Practice Data:** the confirmed Reset Statistics action
-- **About:** version, acknowledgements, privacy, and content attribution
+- **Display:** device-local appearance and board coordinates
+- **Practice Data:** the confirmed Reset Statistics action, which leaves the
+  local scoresheet and Library intact
+- **About:** version, acknowledgements (including Licenses & Source),
+  privacy, and content attribution
 
 Mode, perspective, answer method, phase, and session length are not duplicated
 as Settings controls; the most recent valid choices in Practice immediately
@@ -522,7 +532,7 @@ app removes obsolete alternatives without record-level merging.
   regions when width permits.
 - Sheets and popovers use their native adaptive presentations rather than fixed
   desktop-sized panels.
-- Version 1 supports one main product scene. iPad multitasking support means the
+- The app supports one main product scene. iPad multitasking support means the
   scene adapts correctly in Split View and Stage Manager sizes; it does not
   create two simultaneous Fluency sessions in separate app windows.
 
@@ -548,7 +558,7 @@ app removes obsolete alternatives without record-level merging.
 - Standard focus rings, hover states, pointer interactions, Full Keyboard
   Access, toolbar behavior, and sidebar show/hide behavior are preserved rather
   than reimplemented.
-- Version 1 has one product window. It does not create separate Settings,
+- The app has one product window. It does not create separate Settings,
   browsing, or Training windows for the single active Fluency Profile.
 
 ## Mac Menu And Keyboard Command Map
@@ -556,12 +566,15 @@ app removes obsolete alternatives without record-level merging.
 | Menu | Command | Shortcut | Availability and result |
 | --- | --- | --- | --- |
 | App | Settings… | Command-Comma | Reopens the single main window and selects Settings outside the focused journey |
-| File | Import PGN… | Shift-Command-I | Opens validated paste/file import when a profile is available |
+| File | Import PGN… | Shift-Command-I | Opens validated paste/file import when a profile is available outside Play & Record |
 | Practice | Start Practice | Shift-Command-P | Reopens the single main window and starts a fresh session from the remembered configuration when the active profile is usable |
 | Practice | Configure Practice… | None | Reopens the single main window and selects Practice |
+| Practice | Play & Record… | None | Opens scoresheet setup from browsing when storage is ready and no import is in progress |
 | Practice | Pause Practice / Resume Practice | Escape | Toggles the contextual pause state during Training |
 | Practice | End Practice… | None | Opens the safe early-exit choice; enabled only during Training |
 | Practice | Game Info | Command-I | Opens metadata for the active source game |
+| Practice | Replay Move | Command-R | Replays the current move when available |
+| Practice | Show Answer / Show Move | None | Reveals the current notation or board move when available |
 | Practice | Show Keypad / Hide Keypad | None | Toggles the optional app keypad during typed Board-to-SAN while the Mac keyboard remains active |
 | Go | Home | Command-1 | Reopens the single main window and selects Home outside the focused journey |
 | Go | Practice | Command-2 | Reopens the single main window and selects full configuration outside the focused journey |
@@ -573,7 +586,7 @@ app removes obsolete alternatives without record-level merging.
 Escape dismisses a non-destructive contextual presentation before it pauses the
 underlying Training surface. End Practice has no single-keystroke shortcut so a
 learner cannot leave accidentally. Menu labels change with state where doing so
-clarifies the result. Command-N is intentionally not assigned because version 1
+clarifies the result. Command-N is intentionally not assigned because the app
 does not create additional product windows or documents.
 
 ## Presentation And Back-Behavior Matrix
@@ -588,6 +601,7 @@ does not create additional product windows or documents.
 | Progress | Browsing root | Tab | Sidebar detail | Sidebar detail | Remains root |
 | Library | Browsing root | Tab/stack | Sidebar list/detail | Sidebar list/detail | Standard back within games |
 | Training | Focused journey | Full screen | Replaces split view | Replaces split view | Pause only |
+| Play & Record | Separate focused journey | Full screen | Replaces split view | Replaces split view | Return from review; Pause or Done to setup; Home to browsing |
 | Pause | Contextual | Sheet | Adaptive modal | Modal | Resume or End Practice |
 | Session Summary | Focused journey | Full screen successor | Focused successor | Focused successor | Done, repeat, or Progress |
 | Game Info | Contextual/detail | Push from Library; otherwise sheet | Detail from Library; otherwise sheet | Detail from Library; otherwise sheet | Standard back/dismiss |
@@ -604,6 +618,7 @@ does not create additional product windows or documents.
 | Start Practice | Home action that uses the displayed remembered configuration, bypasses configuration, and enters a fresh Training session |
 | Full practice configuration | Stable Practice destination with five ordered dimensions |
 | Training screen | Focused journey replacing tabs/sidebar, with an in-session keypad visibility override |
+| Play & Record | One local scoresheet, separate from practice; explicit export or copy to Library |
 | Pause and safe early exit | Leading toolbar Pause; modal Resume or End Practice; an untouched session returns to its launch screen, otherwise early exit proceeds to Summary |
 | Session summary | Focused successor with Done, repeat, Progress, and Game Info |
 | Progress with and without history | Two states of one Progress destination |
@@ -623,7 +638,7 @@ The app implements this structure with shared route types and Debug fixtures:
 
 - `TabView` plus per-tab `NavigationStack` on compact iPhone layouts
 - adaptive `NavigationSplitView` on regular-width iPad and Mac layouts
-- a focused practice journey outside the browsing shell
+- separate focused practice and scoresheet journeys outside the browsing shell
 - contextual sheets and details according to the matrix above
 - integrated macOS Settings plus native `Commands`
 - debug-only launch/state selection sufficient to inspect every fixture state

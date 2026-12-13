@@ -1,8 +1,18 @@
 # Contributing
 
-Start with the [simulator quick start](README.md#quick-start). It builds against
-the verified SwiftChessTools release without the maintainer's signing team or
-iCloud account. Use synthetic PGNs and temporary profiles in tests.
+Start from `main` and follow the [simulator quick start](README.md#quick-start).
+Use the workspace, not an individual project. The unsigned simulator build
+does not need the maintainer's signing team or iCloud account. Use synthetic
+PGNs and temporary profiles in tests.
+
+| If you change… | Where to verify it |
+| --- | --- |
+| Training, grading or the catalog | `ChessNotationFluencyTests` and the live practice flow. Keep training engine-free. |
+| Scoresheet rules, saving or engine adapters | [PlayAndRecordTests](Docs/PlayAndRecord.md#local-validation), run serially in the isolated host. |
+| Play & Record UI or Library copying | [Product checks](Docs/Validation.md#play--record-product-review) in the **ChessNotationFluency** scheme. The host cannot verify these. |
+| Dependencies or model versions | Check all three Maia pins, both local packages, model digests, notices and [built products](Docs/Validation.md#required-local-gate). |
+
+## Before proposing changes
 
 - Contributions to the 2.0 app must be compatible with AGPL-3.0-only.
   Preserve upstream attribution and review [the licensing checklist](Docs/EngineLicensing.md)

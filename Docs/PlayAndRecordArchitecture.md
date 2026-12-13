@@ -1,157 +1,83 @@
 # Play & Record: CNF 2.0 architecture
 
-**Private 2.0 branch.** The production app and [isolated test host](PlayAndRecord.md)
-compile the same scoresheet, coordinator and engine adapters. See [requirements](Post1EnhancementBacklog.md#20-play--record),
-[navigation](InformationArchitecture.md), [design](DesignSystem.md) and
-[distribution gates](EngineLicensing.md).
+Home keeps **Start Practice** first. **Play & Record** opens a separate,
+untimed scoresheet. A player can enter SAN against Maia-3 without seeing a
+board, or two people can record a casual game. Recording and ordinary
+practice never start an engine. See the [user journey](InformationArchitecture.md#play--record-journey),
+[visual rules](DesignSystem.md#play--record) and [device checks](Validation.md#play--record-product-review).
 
-Both modes use one local scoresheet. In **Record a
-Game**, two people supply the moves. In **Play Against Maia**, Maia-3 supplies
-one side, the board stays hidden and the player enters SAN. Stockfish can
-report a score but cannot choose a move. A normal practice session never
-opens a scoresheet, loads a model or waits for a download.
+## Build and platform boundaries
 
-## Agreed decisions
+Use the [workspace](../ChessNotationFluency.xcworkspace) and [quick start](../README.md#quick-start)
+for both schemes. The workspace supplies one local SwiftChessTools to the
+app, training framework, test host and Maia. StockfishEmbedded is also a
+local package. SwiftPM resolves MaiaEmbedded (not MaiaUCI) and the ONNX
+Runtime artifact. The Maia sibling supplies only the model file to Xcode.
+A lockfile does not pin local packages; compare each sibling to the
+[exact input revisions](EngineLicensing.md#exact-inputs-for-the-local-20-build).
 
-| Question | Recommendation | Trade-off |
-| --- | --- | --- |
-| Mac compatibility | Keep macOS 26 as the minimum; make 2.0 Apple silicon only. | Intel Macs retain their installed 1.x app but cannot install 2.0. |
-| Engine files | Bundle both verified models with every prototype and production install. | Larger install; play and evaluate offline from first launch. |
-| Local games | One resumable game at a time across both modes, with explicit export or Library save on completion. | Simple recovery; no second archive of personal games or automatic sync. |
-| Initial settings | Relaxed SAN, random color resolved once, Maia 1600, matching player rating, Normal variety, speech and evaluation off. | The first game models peers; later games reuse the last committed Maia choices on this device. |
-| Draw claims | Offer a claim on the human's turn; let Maia claim on its own turn. | Predictable handling without asking Stockfish whether to take a draw. |
-
-These decisions apply to the 2.0 branch only. They do not authorize
-publication or distribution.
-
-## Development baseline
-
-The private `branch/cnf-2.0` starts from the reviewed CNF baseline
-(`a643310fe89ecb19f0366d38c7d63c5ed2ad9558` plus the
-reviewed documentation). **2.0 is the next planned release.** Reserve
-engine-free 1.x maintenance for urgent fixes that cannot wait for 2.0.
-Bring any such fixes forward deliberately.
-
-These are the inputs for both 2.0 projects, not 1.x.
-
-| Input | Revision | How CNF should consume it |
-| --- | --- | --- |
-| [SwiftChessTools v1.5.0](https://github.com/Trickfest/SwiftChessTools/tree/v1.5.0) | `782a52d28e833cfb3471352cafc5c9d3841fd6ec` | Keep sibling `../SwiftChessTools`. Use ChessCore for rules, ChessUI for presentation and ChessUCI for Stockfish messages. |
-| [MaiaEmbedded v2.2.0](https://github.com/Trickfest/MaiaEmbedded/tree/v2.2.0) | `631b167d5a2d18922346ca2b468ed6f3b41b62a4` | Exact public SwiftPM dependency. Link only the direct `MaiaEmbedded` product, not `MaiaUCI`. Package version 2.2.0 runs **Maia-3 79M**. |
-| [StockfishEmbedded v1.17.0](https://github.com/Trickfest/StockfishEmbedded/tree/v1.17.0) | `0b47e66e87a01565501f0ec1f8d4dcd36b3d3ff6` | Sibling `../StockfishEmbedded`, SwiftPM `SFEngine` with external NNUE, not the legacy embedded-network targets. |
-
-Maia's [manifest](https://github.com/Trickfest/MaiaEmbedded/blob/v2.2.0/Package.swift)
-allows SwiftChessTools from 1.4.0 within 1.x. Use the one local 1.5.0 package
-for all clients. [ChessNotationFluency.xcworkspace](../ChessNotationFluency.xcworkspace)
-includes the sibling as a top-level package so both the product and isolated
-host override Maia's remote SwiftChessTools dependency. Open the workspace
-rather than either project alone.
-
-At the first build, inspect a fresh Xcode resolution and link map for the
-app, core framework and tests. Check the remote pin in `Package.resolved`
-and verify sibling commits separately; the lockfile does not pin local paths.
-Fail on conflicting identities, duplicate runtime types or missing framework
-slices. Document checkout revisions and the model setup for contributors.
-Keep weights, downloaded frameworks, caches and signing details out of Git.
-
-## Platform feasibility
-
-The local 1.3.0 (6) Mac archive contains both `x86_64` and `arm64` and declares
-a 26.0 minimum. [Apple's June 18, 2026 release notes](https://developer.apple.com/help/app-store-connect/release-notes/)
-allow universal Mac apps with a minimum of 13 or later to drop Intel. That
-makes an arm64-only update viable without raising the minimum to macOS 27.
-The existing installation is not converted or erased. Keep 1.x available
-where eligible; verify [last-compatible version settings](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/make-a-version-unavailable-for-download/)
-before release rather than promising a fresh Intel download.
-
-- Keep native SwiftUI on iOS/iPadOS 26+ and macOS 26+. Use arm64 devices,
-  simulators and Mac builds. Target Xcode 27.2 / Swift 6 for development.
-- The inspected ONNX Runtime 1.24.2 XCFramework has a macOS arm64 slice only.
-  Stockfish's [manifest](https://github.com/Trickfest/StockfishEmbedded/blob/v1.17.0/Package.swift)
-  enables ARM NEON. Hiding a button at runtime cannot fix an Intel link.
-  Preserving Intel would need an engine-free build path, architecture-specific
-  linkage and extra distribution and testing work. Revisit only if required.
-- Maia's package resolves a checksum-pinned runtime at **build** time, not
-  when a player starts a game. Verify embedded frameworks, install names,
-  signatures and load paths in actual archives, including the Mac dynamic
-  runtime. Retain app sandboxing. Keep the same product identity and private
-  storage for the eventual upgrade; use isolated test data in the prototype.
-- The Mac sandbox uses user-selected read/write for native PGN import
-  and export, not arbitrary filesystem access. Inspect signed entitlements
-  separately for release.
+Both targets require arm64 and OS 26 or later. On Mac the runtime is
+arm64-only and the Stockfish package uses NEON; this is a link-time
+constraint, not a feature that can be switched off on Intel. Check
+[last-compatible version settings](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/make-a-version-unavailable-for-download/)
+before making any promise about Intel downloads. Check signing, sandbox,
+user-selected PGN read/write and private iCloud entitlements separately
+in the production archives.
 
 ## Integration boundaries
 
-Use the existing app and framework. Names below describe responsibilities,
-not new packages or a general-purpose engine framework.
+| Owner | Responsibility |
+| --- | --- |
+| [FluencyAppModel](../ChessNotationFluencyApp/FluencyAppModel.swift) and [AppFoundationView](../ChessNotationFluencyApp/AppFoundationView.swift) | Gate entry from browsing, own one controller across layout changes, forward scene and memory events, and provide the explicit Library copy operation. |
+| [Product views](../ChessNotationFluencyApp/PlayAndRecord/) | Setup, keypad, moves, review, game options, PGN export and confirmation UI. The app and [isolated host](PlayAndRecord.md) have different views and storage identities. |
+| [PlayController](../PlayAndRecord/PlayController.swift) | Serialize user actions on the main actor, wait for persistence, publish state, manage the review cursor and coordinate effects. |
+| [GameSheet](../PlayAndRecord/Core/GameSheet.swift) and [Notation](../PlayAndRecord/Core/Notation.swift) | Apply commands to a candidate value, validate legal play and results, produce canonical notation and PGN. No UI or scoring of practice attempts. |
+| [GameStore](../PlayAndRecord/Core/GameStore.swift) | Serialize local writes, compare revisions and recover the saved line. No profile or iCloud access. |
+| [Adapters](../PlayAndRecord/Engines/) | Maia chooses moves, Stockfish computes an optional score, system speech reads replies. None owns the game. |
 
-| Owner | Responsibilities | Must not own |
-| --- | --- | --- |
-| App shell | Keep Start Practice first. Add a secondary Play & Record entry; route setup, resume and focused play. | Chess rules, inference or an extra copy of the line. |
-| PlayAndRecord/Core: game session | Validate commands, maintain the timeline, result and settings, derive legal next actions, produce PGN. | SwiftUI, engine binaries, audio, practice grading or timers. |
-| PlayAndRecord/Core: local game store | Serialize and validate versioned snapshots, replace atomically, recover locally. | The Fluency Profile, imported-game files or iCloud coordination. |
-| App: play coordinator | Accept one command at a time; publish saved state, manage view selection, requests, lifecycle and speech. | Reimplementing rules or writing practice statistics. |
-| App: engine adapters and asset provider | Only Maia can return a proposed move. Stockfish returns a score or failure. Asset provider supplies verified local file access. | Mutating the game, navigating, grading or touching the Library. |
+The production app compiles the shared files with `CNF_PRODUCT`. The
+[training engine](../ChessNotationFluencyCore/TrainingSessionEngine.swift)
+stays in the engine-free practice framework. [SANInputState](../ChessNotationFluencyCore/SANInputState.swift)
+and the [keypad](../ChessNotationFluencyApp/FixedSANResponseKeypad.swift)
+are shared input tools. **Play Move** and **Record Move** do not call
+**Check Answer**. Review uses a separate buffer for corrections.
 
-The focused journey sits alongside training in [AppFoundationView](../ChessNotationFluencyApp/AppFoundationView.swift).
-Keep [FluencyAppModel](../ChessNotationFluencyApp/FluencyAppModel.swift)
-responsible for routing and the existing profile gate, not a second game
-engine. Preserve delayed profile refresh on returning to browsing. Do not add
-engine work to profile preparation or change [TrainingSessionEngine](../ChessNotationFluencyCore/TrainingSessionEngine.swift).
-
-Reuse [SANInputState](../ChessNotationFluencyCore/SANInputState.swift) with
-its keypad tokens and physical keyboard handling. The shared
-[fixed keypad](../ChessNotationFluencyApp/FixedSANResponseKeypad.swift) takes
-explicit edit and submit callbacks, labels and accessibility hints. **Play Move** and **Record Move**
-must not call **Check Answer**. Keep the old grading and focus behavior intact.
-
-Use ChessUI's vertical `ChessMoveListView` and selected-ply scrolling. Show
-whose turn it is and a large latest Maia reply beside the entry field, with
-no acknowledgement tap. **Verify Position** temporarily opens a read-only
-`ChessBoardView` oriented to the player with the last move highlighted.
-Record mode can also accept board attempts, including a promotion choice.
-Keep the same state through rotation, Duo folding, window resizing and
-keyboard changes. Never create a second writer or engine for another scene.
+Setup defaults to Random (resolved once on start), Relaxed SAN, Maia 1600,
+matching player rating, Normal variety, speech and score off. The latest
+reply stays visible without an acknowledgement tap. Verify Position opens a
+read-only board from the human's side, with the last move highlighted.
+Recording also accepts board attempts, including a promotion choice.
 
 ## One game, one line
 
-The authoritative game is the standard starting position, a linear sequence
-of legal moves, and an explicit game ending when needed. A **ply** is one
-player's move. Use [GameTimeline](https://github.com/Trickfest/SwiftChessTools/blob/v1.5.0/Sources/ChessCore/GameTimeline.swift)
-for the accepted line and display records. Reconstruct a ChessCore `Game`
-at a ply for legality, repetition and status. Keep that non-Sendable game
-inside the rules operation; pass immutable values across tasks. No parallel
-history of board images, SAN strings, engine recommendations or variations.
+A `GameSheet` starts at the standard position. Its ChessCore `GameTimeline`
+is the accepted line. One ply is one player's move. The sheet caches the
+current position and status; it does not store a second history of boards,
+SAN strings or engine suggestions.
 
 ### Accepting a move
 
-1. Confirm the session is live, the expected side owns the turn and there
-   is no result or outstanding write. Review mode cannot submit moves.
-2. Resolve input against the **pre-move** position. For text, obtain canonical
-   SAN for legal candidates with [SANSerializer](https://github.com/Trickfest/SwiftChessTools/blob/v1.5.0/Sources/ChessCore/SANSerializer.swift).
-   Its parser alone is insufficient: it strips check/mate suffixes and accepts
-   castling zeros. Compare the submitted token with the canonical spelling.
-   **Strict** requires equality. **Relaxed** also permits removing one final
-   `+` or `#` from the canonical spelling only. Require one match. Reject
-   wrong or extra suffixes, wrong case, omitted captures, ambiguous origins,
-   missing promotions and `0-0`. Keep invalid text editable; do not advance.
-3. For board input or a Maia reply, resolve the actual move including promotion
-   and check it against the same legal set. Never trust a view's legality flag
-   or an engine response as authorization. Append to a candidate timeline.
-4. Determine the ending, then atomically save the candidate. Only on success
-   publish the new line, clear committed input, announce the move and start
-   eligible new work. A failed write cannot leave the player one move ahead
-   of the recoverable game.
+1. `PlayController` checks the live state, pending operations and turn.
+   A reviewed position cannot accept a normal move.
+2. `EntryStyle.resolve` compares the token with canonical SAN for legal
+   moves in the **pre-move** position. The general PGN parser accepts
+   spellings that are not valid here. Strict requires equality. Relaxed
+   also accepts omission of one final `+` or `#`. Wrong suffixes, castling
+   zeros, wrong case, missing captures, ambiguous origins and missing
+   promotions are rejected. Invalid input stays editable.
+3. `GameSheet.applying` creates a candidate. Board and Maia moves go
+   through the same legal-move check. Use the full line to reconstruct
+   repetition, draw claims and forced endings, not just the diagram.
+4. Save against the previous revision. Only after a successful write can
+   the controller publish the new line, clear the submitted text, announce
+   a reply or start new work. A failed write cannot advance the live game.
 
-The timeline verifies legality, **not** permission to keep playing after an
-automatic draw. Check [Game.status](https://github.com/Trickfest/SwiftChessTools/blob/v1.5.0/Sources/ChessCore/Game.swift)
-before and after each ply, including recovery. Honor mate, stalemate, material
-and dead-position detection, fivefold repetition and the 75-move rule. Offer
-only currently available threefold/50-move claims and validate with `claimDraw`.
-Proposal: Maia takes an available claim on its turn before inference. In the
-recorder, never claim for the humans. Store resignation, agreement, claimed
-draw or human-entered result separately from the line. Reject a result that
-contradicts a forced ending. Abandoning a draft is not resigning.
+A position with legal moves can still be a forced draw. Check the outcome
+during play and recovery. Mate, stalemate, insufficient material, dead
+position, fivefold repetition and the 75-move rule take precedence over
+declared results. Maia automatically takes a threefold or 50-move claim
+on its turn; humans decide for themselves. The recorder can also declare
+a winner or draw by agreement. Abandoning the slot is not resignation.
 
 ### Review and correction
 
@@ -164,8 +90,8 @@ contradicts a forced ending. Abandoning a draft is not resigning.
 | Finish / rematch | Stop engine work. Keep the final line available for inspection, export and explicit Library save. A rematch starts a distinct game, not another branch in the old one. |
 
 Entering history while Maia is pending invalidates the pending request. On
-return, request a reply only if one is still owed. A move already being saved
-finishes before a queued correction. A physical-board mismatch alone requires
+return, request a reply only if one is still owed. The controller rejects
+corrections while a write is pending. A physical-board mismatch alone requires
 no edit. Correcting a recorded ending is explicit; never mutate a previously
 exported PGN or saved Library copy.
 
@@ -177,23 +103,20 @@ appear, be spoken or supply the new score.
 
 ## Engine and speech lifecycle
 
-Run one play coordinator on the main actor. Keep model loading, inference,
-search, file I/O and blocking shutdown off it. Each effect carries a game ID,
-saved revision, position ply, and a request ID unique to its service. Check
-all of them, the active mode and the turn after every suspension and again
-at acceptance. A repeated position or identical move number is not identity.
+Each move or score request has a unique ID, game revision (game ID and
+sequence number) and ply. The controller waits for pending saves and checks
+that the request still belongs to the live game before accepting an output.
+A repeated position or identical move number is not identity.
 
-- On position change, invalidate old requests and clear the score immediately.
-  On pause, correction, backgrounding, abandonment or exit, also stop speech
-  and cancel searches. Discard late output even if cancellation was too late.
-  Invalidate only evaluation when switching it off; don't cancel Maia.
-- While inactive, issue no new gameplay work. Finish an in-flight save, then
-  release expensive resources on background/exit. Await teardown before
-  replacement. Resume from committed state without replaying old speech.
-  On memory pressure release evaluation first; if necessary unload Maia
-  and offer retry from the saved line. Never downgrade the opponent.
-- Record mode creates no engine or speech services. Entering practice or a
-  recorder does not depend on the availability of either engine.
+- Moving, correcting or entering review invalidates outstanding requests,
+  stops speech and clears the score. Late output is ignored. A settings-only
+  save updates the surviving request's revision without resampling Maia.
+- Pausing, leaving or going inactive releases services. A write already
+  underway can finish, but returning does not replay old speech. New work
+  awaits asynchronous teardown. On an iOS memory warning the controller
+  releases both engines and offers retry for work still needed.
+- Recording creates no engine or speech service. Neither entering practice
+  nor recording depends on successful model initialization.
 
 ### Maia-3: moves only
 
@@ -232,9 +155,10 @@ does not. Keep the NNUE file available unchanged through shutdown. Use
   live position once on request. **Live**: request a bounded score after
   each committed move, coalescing rapid changes. Prioritize Maia; skip an
   obsolete search rather than delay a reply. No continuous background search.
-- Wait for `uciok`, configure one thread, a small hash and one line, then wait
-  for `readyok`. Send the root plus full move list. Begin with 250 ms per search
-  as a search budget, not a player clock. Keep ordered callbacks serialized.
+- Wait for `uciok`, configure one thread, a 16 MiB hash and one line, then
+  wait for `readyok`. Send the root plus full move list. The 250 ms budget
+  is for a search, not a player clock. Protocol reads have a 12-second
+  deadline. Blocking work runs on the adapter's serial queue.
 - Accept main-line exact scores only. Apply `whiteRelativeScore(sideToMove:)`
   to the **searched** side, not the human's color. Label positive scores as
   favoring White and express mate unambiguously. Never expose an engine move,
@@ -269,7 +193,7 @@ and is not the App Store transfer size or the peak memory footprint.
 | Play Against Maia | `maia3-79m.onnx` | 316,034,244 | `3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010` |
 | Enable evaluation | `nn-6abd563d6cfa.nnue` | 138,360,528 | `6abd563d6cfaffd0d648c21bfd0417a90984907ea824c45cf21da6d211a708df` |
 
-**Both files are ordinary signed app resources**, not asset packs. Build
+**Both files are ordinary app resources**, not asset packs. Build
 from the [two sibling paths](PlayAndRecord.md#developer-setup-for-a-clean-checkout).
 The developer provisions the files before building. Players need no network
 connection, account, download prompt, extension, shared group or hosted asset
@@ -285,17 +209,17 @@ including an offline first launch, on every platform.
 
 ## Persistence, recovery and export
 
-Propose **one local game slot**, including a finished game until the player
-chooses what to do with it. Offer Resume or View Result from Play & Record.
+Both modes share **one local game slot**, including a finished game until
+the player replaces or abandons it. Setup offers Resume Game or View Result.
 Before New Game, Rematch or Abandon would replace it, offer a way back and
 confirm any loss. Never overwrite silently. A device-local save is not a
 second iCloud profile.
 
 | Durable snapshot in private Application Support | Reconstructed or transient |
 | --- | --- |
-| Schema version, game ID, increasing revision, mode, creation date, stable PGN tags | Display rows, selected historical ply, board orientation derived from preferences |
-| Standard root, validated coordinate moves with promotion, recorder redo line, result and reason, state (active, paused, finished) | Current position, repetition counts, legal moves, SAN and side to move derived by replay |
-| Resolved human color, both ratings, matching preference, move variety, input mode, evaluation and speech choices, compatible engine/model IDs | Loaded engines, resource paths, task IDs, transient input, audio and evaluation output |
+| Schema version, payload digest, game ID, increasing revision, mode, creation date | PGN tags, display rows, selected historical ply, board orientation |
+| Coordinate moves with promotion, redo line, declared ending, result and pause flag | Starting position (always standard), current position, repetition counts, legal moves, SAN and side to move |
+| Resolved color, both ratings, matching preference, move variety, entry style, score and speech choices, model identity for Maia games | Loaded engines, resource paths, task IDs, draft text, audio and score output |
 
 Earlier 2.0 snapshots with a single rating resume with matching ratings and
 Normal variety. A local `maia-settings.json` stores only the last committed
@@ -303,7 +227,9 @@ Maia choices for new games. It does not override a resumed game. A missing
 or invalid preferences file uses defaults, not scoresheet recovery. Neither
 recording nor abandoning a game clears those choices.
 
-- Use one serialized writer outside both profile and imported-game storage.
+- `GameStore` serializes writes under `Application Support/PlayAndRecord`,
+  outside profile and imported-game storage. The current file is `game.json`;
+  `previous.json` is only for recovery within the same game.
   Store versioned JSON with coordinate strings such as `e2e4` and `e7e8q`,
   not serialized Swift package objects. Mark a game with a stable ID even
   if the same people play the same opening twice.
@@ -323,16 +249,15 @@ recording nor abandoning a game clears those choices.
   rebuild the current turn. If the last saved move was human and a reply is
   due, request one on resume. If the reply is saved, show it unchanged.
   Finished games, review and recorder recovery need no engine files.
-- Do not synchronize snapshots, include them in Reset Statistics, increment
-  practice counts. Ordinary device
-  backup is distinct from app-managed synchronization. Keep all processing
-  local. Review [privacy disclosures](Privacy.md) before release.
+- Scoresheets never sync, contribute to Progress or get cleared by Reset
+  Statistics. Ordinary device backup is distinct from app-managed
+  synchronization. Review [privacy disclosures](Privacy.md) before release.
 
 ### From game to PGN
 
 Use [PGNSerializer](https://github.com/Trickfest/SwiftChessTools/blob/v1.5.0/Sources/ChessCore/PGNSerializer.swift)
-with the accepted line, consistent result and stable standard tags. Default
-to neutral human labels unless supplied; do not infer names from an account.
+with the accepted line, consistent result and stable standard tags. Human
+players are labeled White or Black; no names are inferred from an account.
 Preserve the original date across retries. No engine lines, private identifiers
 or redo moves. Verify export by parsing and replaying it. A literal PGN
 result can preserve a resignation or agreement; the local record also keeps
@@ -361,4 +286,4 @@ inside CNF. The app project compiles the shared sources into the app target
 with `CNF_PRODUCT`, not into ChessNotationFluencyCore. Exercise real routing,
 responder teardown, saving, quitting and Library copying in the product UI
 tests. Use the [validation checklist](Validation.md) for integrated hardware
-checks. Prototype results are not evidence for a production binary.
+checks. Host results are not evidence for a production binary.
