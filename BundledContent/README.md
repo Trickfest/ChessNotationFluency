@@ -34,3 +34,18 @@ No generator code is included. ArasanEmbedded supplies its own Fathom reader.
 The app checks the installed set before first analysis. If verification fails,
 normal engine evaluation is still available. A search hit below the root
 does not qualify the displayed position for a tablebase verdict.
+
+## Play & Record openings
+
+[Openings.tsv](Openings.tsv) contains 3,865 positions from the five
+[Lichess chess-openings volumes](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074)
+(CC0). It is checked in; no network or generation step is required at build
+or run time for this index. There are no move recommendations.
+
+To regenerate from the repository root, run `bash Scripts/rebuild-openings.sh`.
+This verifies [the pinned source hashes](../Tools/OpeningIndex/SHA256SUMS),
+then replays each SAN line with the sibling SwiftChessTools checkout and
+rejects conflicting names for the same position. Each output row stores
+the first four FEN fields (with only legally capturable en passant targets),
+ECO code and full opening name, including variations. The app derives matches
+from the moves through the displayed ply, never from a later continuation.

@@ -27,6 +27,8 @@
 		CA3100000000000000000007 /* Syzygy in Resources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000007 /* Syzygy */; };
 		CA3100000000000000000008 /* Syzygy-v1.tsv in Resources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000008 /* Syzygy-v1.tsv */; };
 		CA3100000000000000000009 /* Syzygy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000009 /* Syzygy.swift */; };
+		CA3100000000000000000010 /* OpeningIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000010 /* OpeningIndex.swift */; };
+		CA3100000000000000000011 /* Openings.tsv in Resources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000011 /* Openings.tsv */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -82,6 +84,8 @@
 		CA3200000000000000000007 /* Syzygy */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "BundledContent/Syzygy"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000008 /* Syzygy-v1.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = "BundledContent/Syzygy-v1.tsv"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000009 /* Syzygy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Engines/Syzygy.swift"; sourceTree = SOURCE_ROOT; };
+		CA3200000000000000000010 /* OpeningIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Core/OpeningIndex.swift"; sourceTree = SOURCE_ROOT; };
+		CA3200000000000000000011 /* Openings.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = "BundledContent/Openings.tsv"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -142,6 +146,8 @@
 				CA3200000000000000000004 /* PositionEvaluator.swift */,
 				CA3200000000000000000005 /* ReplySpeaker.swift */,
 				CA3200000000000000000006 /* PlayController.swift */,
+				CA3200000000000000000011 /* Openings.tsv */,
+				CA3200000000000000000010 /* OpeningIndex.swift */,
 				CA3200000000000000000009 /* Syzygy.swift */,
 				CA3200000000000000000008 /* Syzygy-v1.tsv */,
 				CA3200000000000000000007 /* Syzygy */,
@@ -340,6 +346,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CA3100000000000000000011 /* Openings.tsv in Resources */,
 				CA3100000000000000000008 /* Syzygy-v1.tsv in Resources */,
 				CA3100000000000000000007 /* Syzygy in Resources */,
 			);
@@ -404,6 +411,7 @@
 				CA3100000000000000000004 /* PositionEvaluator.swift in Sources */,
 				CA3100000000000000000005 /* ReplySpeaker.swift in Sources */,
 				CA3100000000000000000006 /* PlayController.swift in Sources */,
+				CA3100000000000000000010 /* OpeningIndex.swift in Sources */,
 				CA3100000000000000000009 /* Syzygy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

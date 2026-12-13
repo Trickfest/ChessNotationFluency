@@ -63,6 +63,7 @@
 				CA2000000000000000000006 /* PlayAndRecord */,
 				CA2000000000000000000007 /* PlayAndRecordTests */,
 				CA2000000000000000000081 /* PlayAndRecordUITests */,
+				CA2000000000000000000090 /* Openings.tsv */,
 				CA2000000000000000000016 /* Syzygy-v1.tsv */,
 				CA2000000000000000000015 /* Syzygy */,
 				CA2000000000000000000008 /* ChessNotationFluencyCore */,
@@ -132,6 +133,8 @@
 		CA2000000000000000000017 = {isa = PBXBuildFile; fileRef = CA2000000000000000000015; };
 		CA2000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = text; path = "BundledContent/Syzygy-v1.tsv"; sourceTree = SOURCE_ROOT; };
 		CA2000000000000000000018 = {isa = PBXBuildFile; fileRef = CA2000000000000000000016; };
+		CA2000000000000000000090 = {isa = PBXFileReference; lastKnownFileType = text; path = "BundledContent/Openings.tsv"; sourceTree = SOURCE_ROOT; };
+		CA2000000000000000000092 = {isa = PBXBuildFile; fileRef = CA2000000000000000000090; };
 		CA2000000000000000000020 = {isa = PBXSourcesBuildPhase; files = (); };
 		CA2000000000000000000021 = {
 			isa = PBXFrameworksBuildPhase;
@@ -143,7 +146,7 @@
 				CA2000000000000000000044 /* ArasanEmbedded */,
 			);
 		};
-		CA2000000000000000000022 = {isa = PBXResourcesBuildPhase; files = (CA2000000000000000000017, CA2000000000000000000018); };
+		CA2000000000000000000022 = {isa = PBXResourcesBuildPhase; files = (CA2000000000000000000017, CA2000000000000000000018, CA2000000000000000000092); };
 		CA2000000000000000000023 = {isa = PBXSourcesBuildPhase; files = (); };
 		CA2000000000000000000024 = {isa = PBXFrameworksBuildPhase; files = (); };
 		CA2000000000000000000025 = {isa = PBXTargetDependency; target = CA2000000000000000000002; targetProxy = CA2000000000000000000026; };

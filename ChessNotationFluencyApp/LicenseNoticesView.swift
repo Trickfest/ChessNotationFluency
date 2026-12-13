@@ -33,7 +33,7 @@ struct LicenseNoticesView: View {
 
             Section("Board and games") {
                 document("SwiftChessTools 1.5.0, ChessKit, ChessboardKit and artwork", "SwiftChessTools")
-                Text("The Lichess game scores and Sashite Merida piece images are available under CC0.")
+                Text("The Lichess game scores and opening names, and Sashite Merida piece images, are available under CC0.")
                 document("CC0 1.0 Universal", "CC0")
             }
         }

@@ -115,6 +115,9 @@ nonisolated struct GameSheet: Sendable {
     let created: Date
     private(set) var settings: GameSettings
     private(set) var line: GameTimeline
+    // Derived matches only. A branch edit can drop its suffix without
+    // rescanning the game. Review at an earlier ply never sees a later name.
+    private var openings: [Int: ChessOpening] = [:]
     private(set) var forward: [Move] = []
     private(set) var declared: DeclaredResult?
     private(set) var paused = false
@@ -131,6 +134,13 @@ nonisolated struct GameSheet: Sendable {
 
     var turn: PieceColor { position.state.turn }
     var ply: Int { line.moveCount }
+    var opening: ChessOpening? { opening(at: ply) }
+
+    func opening(at target: Int) -> ChessOpening? {
+        guard let latest = openings.keys.filter({ $0 <= target }).max() else { return nil }
+        return openings[latest]
+    }
+
     var playerTurn: Bool { mode.human == nil || turn == mode.human }
     var needsReply: Bool { !paused && !finished && !playerTurn }
     var latestReply: ChessMoveRecord? {
@@ -260,6 +270,7 @@ nonisolated struct GameSheet: Sendable {
         guard game.outcome == nil else { throw PlayError("The game has ended.") }
         try game.applyLegal(move: move)
         try line.append(move)
+        openings[ply] = OpeningIndex.shared.match(game.position)
         if forward.first == move { forward.removeFirst() } else { forward = [] }
         position = game.position
         status = game.status
@@ -276,6 +287,7 @@ nonisolated struct GameSheet: Sendable {
 
     private mutating func truncate(after target: Int) throws {
         try line.replaceContinuation(afterPly: target, with: [])
+        openings = openings.filter { $0.key <= target }
         let game = try line.game(atPly: target)
         position = game.position
         status = game.status
@@ -298,7 +310,7 @@ nonisolated struct GameSheet: Sendable {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
         formatter.dateFormat = "yyyy.MM.dd"
-        let tags: [PGNTagPair] = [
+        var tags: [PGNTagPair] = [
             .init(name: "Event", value: mode == .record ? "Casual game" : "Play against Otter"),
             .init(name: "Site", value: "Local"),
             .init(name: "Date", value: formatter.string(from: created)),
@@ -307,6 +319,10 @@ nonisolated struct GameSheet: Sendable {
             .init(name: "Black", value: mode == .white ? "Otter" : "Black"),
             .init(name: "Result", value: result.rawValue)
         ]
+        if let opening {
+            tags.append(.init(name: "ECO", value: opening.eco))
+            tags.append(.init(name: "Opening", value: opening.name))
+        }
         let serializer = PGNSerializer()
         let pgn = try serializer.pgn(moves: line.moves, tags: tags, result: result)
         let parsed = try serializer.game(from: pgn)
@@ -352,11 +368,12 @@ nonisolated struct GameSheet: Sendable {
         let redo = try saved.redo.map(Move.init(string:))
         // GameTimeline validates legality, but a legal move after an automatic
         // draw (or an automatic Otter claim) is still not a legal continuation.
-        for move in moves {
+        for (index, move) in moves.enumerated() {
             guard game.outcome == nil,
                   game.position.state.turn == mode.human || mode == .record || game.drawClaims.isEmpty
             else { throw invalid }
             try game.applyLegal(move: move)
+            openings[index + 1] = OpeningIndex.shared.match(game.position)
         }
         revision = saved.revision
         line = try GameTimeline(moves: moves)

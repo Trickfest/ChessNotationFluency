@@ -38,6 +38,7 @@ if [[ -d "$resources/$arasan/Contents/Resources" ]]; then
     arasan="$arasan/Contents/Resources"
 fi
 verify_model "$arasan/arasanv11-20261205.nnue" 8c0299586f84a3366cbc7e1dd302fcc4faa9f3b238cee3aa5651f6e25400c635
+cmp "$root/BundledContent/Openings.tsv" "$resources/Openings.tsv"
 cmp "$root/BundledContent/Syzygy-v1.tsv" "$resources/Syzygy-v1.tsv"
 bash "$root/Scripts/prepare-syzygy.sh" --verify "$resources/Syzygy"
 for name in AGPL-3.0 GPL-3.0 MIT CC0 ONNXBindings-MIT ONNXRuntime-MIT ONNXRuntime-Notices Arasan Fathom SwiftChessTools; do
