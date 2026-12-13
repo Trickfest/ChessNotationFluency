@@ -1,12 +1,12 @@
 {
   "version": "2.0.0",
-  "build": "8",
-  "stageSHA256": "3a44d7da3c6b8f6a0d4a090897a2b041581189458f92628ed9de843079df4b29",
+  "build": "9",
+  "stageSHA256": "0720df8ffe5986b1dca7e17e17a325227fd0f647af8a15b2ea06ceb5f6df845f",
   "referenceSHA256": "118810169ce860b1ae3ed0b095cf5d88fccd1fab47ab255b64781ac2f63097b9",
   "revisions": {
-    "ChessNotationFluency": "4a7a112b071250a62a05b57444de034f478c0c5a",
+    "ChessNotationFluency": "0d7cbfd2d66032aa2df03aaa4923b390a9898d5c",
     "SwiftChessTools": "782a52d28e833cfb3471352cafc5c9d3841fd6ec",
-    "StockfishEmbedded": "0b47e66e87a01565501f0ec1f8d4dcd36b3d3ff6",
+    "StockfishEmbedded": "9c4d12b225f3f9e0a96ad873841bb195d08ec83e",
     "MaiaEmbedded": "631b167d5a2d18922346ca2b468ed6f3b41b62a4",
     "maia3": "1e13597c42d4858b7cfd7cfdae01e297263364b2",
     "mobile-maia": "5f6743eed5491d2e8413fe0dfd1f8ef612d0aa84"
