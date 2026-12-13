@@ -127,15 +127,20 @@ upload and release all need separate owner approval.
    dedication](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en)
    from Mobile Maia's `assets/openings/LICHESS_OPENINGS_CC0.txt`.
 2. **Assemble a separate offline source kit.** Start with the
-   [private staging rehearsal](SourceInputs.md); inspect its inventory and
-   fill the gaps. It is not a distributable kit. Archive the application,
+   [private inventory and native rebuild](SourceInputs.md); inspect the
+   inventory and fill any gaps. The inventory alone is not a kit. Archive the application,
    Xcode workspace, projects and lockfiles, scripts, catalog, editable artwork
    and exact dependency source trees (including non-system runtime sources,
    interface files, submodules, generator and packaging inputs). Include
    the editable checkpoint, model source, converter and requirements, the
    actual ONNX and NNUE files, instructions to reproduce the export and
    check its output, licenses, checksum manifest and build/install instructions.
-   Preserve original notices for every included file. Include guidance for
+   Preserve original notices for every included file. For Eigen, include
+   the editable headers, applicable patches and licenses, and tell
+   recipients where to obtain the matching source under
+   [MPL 2.0 §§3.1–3.2](https://www.mozilla.org/en-US/MPL/2.0/#distribution-of-executable-form).
+   See the [kit index](../Scripts/SourceKit/README.md#source-and-notice-map).
+   Include guidance for
    using local package sources and provisioning one's own identifiers and
    signing; do not include Apple SDKs, keys, profiles, accounts, personal
    data or build caches. Keep large inputs out of source control. A hash,
