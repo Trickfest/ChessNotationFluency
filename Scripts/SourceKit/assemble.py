@@ -103,8 +103,8 @@ def collect(stage, cache, reference, kit):
     check(reference / receipt, PINS["referenceSHA256"])
     notices = kit / "ChessNotationFluency/ChessNotationFluencyApp/Notices"
     (kit / "reference").mkdir()
-    for name, tag in [("LICENSE", "MIT"), ("ThirdPartyNotices.txt", "Notices")]:
-        require((reference / name).read_text() == (notices / f"CNF-ONNXRuntime-{tag}.txt").read_text(),
+    for name, notice in [("LICENSE", "MIT"), ("ThirdPartyNotices.txt", "Notices")]:
+        require((reference / name).read_text() == (notices / f"CNF-ONNXRuntime-{notice}.txt").read_text(),
                 f"Unexpected package notice: {name}")
         shutil.copyfile(reference / name, kit / "reference" / name)
     shutil.copyfile(reference / receipt, kit / "reference" / receipt)
