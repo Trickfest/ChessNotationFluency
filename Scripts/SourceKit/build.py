@@ -13,6 +13,7 @@ import zipfile
 
 sys.dont_write_bytecode = True
 from integrity import HERE, PINS, require, sha, verify
+from runtime_privacy import install_privacy, verify_product
 
 KIT = HERE.parent
 APP = "ChessNotationFluency"
@@ -156,6 +157,7 @@ def assemble_runtime(work):
     info = plistlib.loads(metadata.read_bytes())
     info["LSMinimumSystemVersion"] = "26.0"
     metadata.write_bytes(plistlib.dumps(info))
+    install_privacy(mac, work / "macosx")
     run("codesign", "--force", "--sign", "-", "--timestamp=none", mac)
     run("codesign", "--verify", "--strict", mac)
     for sdk in ("iphoneos", "iphonesimulator"):
@@ -164,6 +166,7 @@ def assemble_runtime(work):
         target = output / ident / FRAMEWORK
         shutil.copytree(folder, target, ignore=shutil.ignore_patterns("onnxruntime"))
         static_runtime(work / sdk, target / "onnxruntime")
+        install_privacy(target, work / sdk)
         entry = dict(BinaryPath=f"{FRAMEWORK}/onnxruntime", LibraryIdentifier=ident,
                      LibraryPath=FRAMEWORK, SupportedArchitectures=["arm64"], SupportedPlatform="ios")
         if sdk == "iphonesimulator":
@@ -184,6 +187,7 @@ def app(work, sdk):
         "-disablePackageRepositoryCache", "-quiet", "CODE_SIGNING_ALLOWED=NO", "ARCHS=arm64", "build")
     bundle = dd / "Build/Products" / configuration / f"{APP}.app"
     run("bash", work / APP / "Scripts/verify-play-bundle.sh", bundle)
+    verify_product(bundle)
     root = bundle / "Contents" if sdk == "macosx" else bundle
     info = plistlib.loads((root / "Info.plist").read_bytes())
     require(info["CFBundleShortVersionString"] == PINS["version"]

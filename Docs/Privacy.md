@@ -96,9 +96,15 @@ application resource bundle. The same declaration ships on iPhone/iPad and Mac.
 **2.0 distribution check:** Review [Apple's reporting rules](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)
 and [approved categories and reasons](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)
 against the archive. Check static dependencies and SDK manifests separately;
-an app declaration does not replace a required SDK declaration. The inspected
-ONNX Runtime artifact lacks its own manifest. The app supplies only its
-bundle model path. A linked symbol is not proof of a runtime call.
+an app declaration does not replace a required SDK declaration. The SwiftPM
+development artifact lacks a runtime manifest. Use the [source kit's native
+build](SourceInputs.md#native-source-rebuild) for distribution. Its [packaging
+step](../Scripts/SourceKit/runtime_privacy.py) puts a separate `C617.1`
+declaration in each ONNX Runtime framework, alongside the pinned Abseil
+manifest and CNF's declaration for the linked Protobuf Lite sources. Only
+the bundled model path is supplied to the runtime. A linked symbol is not
+proof of a runtime call. Reassess [SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/)
+and reasons when changing dependencies or their use.
 
 StockfishEmbedded 1.17.1 uses process-local memory for NNUE replicas on
 Apple platforms. The upstream Unix shared-memory implementation is still
@@ -152,11 +158,12 @@ each Release bundle's manifest to source and confirm its expected bundle path.
 Inspect application/core imports as supporting evidence, not a substitute for
 dependency review or signed distribution archive privacy reports.
 
-The reviewed source/build audit declared no tracking, no collected-data
-categories, and the CA92.1 UserDefaults reason. Recheck these declarations after
-data-practice or dependency changes, and verify live App Store Connect answers
-before a submission. Unsigned resource checks do not prove signing or Apple
-distribution validation.
+For native distribution use the [outer kit's verification command](../Scripts/SourceKit/README.md#runtime-privacy-resources).
+Expect no tracking, no collected-data categories, the app's CA92.1 and
+C617.1 reasons and the runtime's C617.1 reason. Recheck these disclosures
+after data-practice or dependency changes and verify live App Store Connect
+answers before submission. Unsigned resource checks do not prove signing
+or Apple distribution validation.
 
 ## References
 

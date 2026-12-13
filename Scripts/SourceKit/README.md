@@ -54,7 +54,7 @@ uses that XCFramework and fresh DerivedData to compile the production
 workspace for arm64 macOS, iOS (iPhone and iPad) and iOS Simulator.
 Check the reported paths under `../build/app-*/Build/Products`. Product
 checks cover version/build, both model hashes, nine license/credit files,
-the privacy manifest, runtime presence and shared ChessCore linkage.
+app and SDK privacy manifests, runtime presence and shared ChessCore linkage.
 The Mac framework receives a local ad hoc signature; no account is needed.
 These app products are **not** signed for installation on physical devices.
 
@@ -84,6 +84,32 @@ xcodebuild -workspace ../build/ChessNotationFluency/ChessNotationFluency.xcworks
 For any actual candidate, also verify a cold offline launch, Maia reply,
 Stockfish evaluation and readable Settings notices on Mac, iPhone and iPad.
 A successful build is not that hands-on check.
+
+## Runtime privacy resources
+
+This native build, unlike the development binary download, packages the
+following declarations before final signing. The framework manifest covers
+the combined runtime. Two resource-only bundles preserve each statically
+linked component's disclosure under its own name.
+
+- ONNX Runtime 1.24.2 checks file type and size for the bundled Maia model
+  (`onnxruntime/onnxruntime/core/platform/posix/env.cc`, `stat` and `fstat`).
+  Its manifest declares file metadata reason `C617.1` for this app-local use.
+  The app's separate preferences declaration does not belong in the runtime.
+- Abseil 20250814.0: the original `PrivacyInfo.xcprivacy` from the pinned
+  Abseil sources, checked by SHA-256 before packaging.
+- Protobuf v21.12 has no upstream manifest. The explicit declaration in
+  `SourceKit/runtime_privacy.py` is CNF's assessment of its C++ Lite target
+  (`cmake/libprotobuf-lite.cmake`), not an assertion about the compiler,
+  other language bindings or different versions. It parses local model data;
+  this use involves no collection, tracking or required-reason APIs.
+
+Reassess disclosures if the app's use or any linked input changes. Run
+`python3.13 -B SourceKit/runtime_privacy.py /path/to/ChessNotationFluency.app`
+on each archived app and the apps extracted from the IPA and Mac installer.
+Do not add resources to an already signed export. See Apple's [SDK list](https://developer.apple.com/support/third-party-SDK-requirements/),
+[framework layouts](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)
+and [API reasons](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
 
 ## Source and notice map
 

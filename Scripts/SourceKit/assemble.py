@@ -116,7 +116,7 @@ def collect(stage, cache, reference, kit):
     copy_credits(kit)
     (kit / "SourceKit").mkdir()
     for name in ("assemble.py", "integrity.py", "inputs.json", "tools.txt", "converter.txt",
-                 "build.py", "export.py", "README.md"):
+                 "build.py", "runtime_privacy.py", "export.py", "README.md"):
         shutil.copyfile(HERE / name, kit / "SourceKit" / name)
     title, guide = (HERE / "README.md").read_text().split("\n", 1)
     revision = PINS["revisions"]["ChessNotationFluency"]

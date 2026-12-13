@@ -130,6 +130,14 @@ runtime, not from a fresh checkout with the vendor binary. Preserve the
 working copy and prove that the signed archive used the same inputs. Do
 not change the release runtime without rebuilding and retesting the kit.
 
+Use the [outer kit's privacy verifier](../Scripts/SourceKit/README.md#runtime-privacy-resources)
+on the actual archived apps and again after extracting each local export.
+Pass the `.app` path, not the enclosing `.xcarchive`, IPA or installer. Also
+run `Scripts/verify-play-bundle.sh` from the matching app checkout for the
+app's own declarations, notices and model hashes. A successful check of a
+development build against a prebuilt runtime is not evidence of the native
+framework's privacy resources.
+
 ## Source-access copy
 
 For a separately approved binary, set the planned release tag before
