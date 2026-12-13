@@ -18,7 +18,9 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
 - Record either side of a casual game by SAN or board. Review, correct and
   resume a local game; export finished games as PGN or save a copy to Library.
 - Both models are bundled for offline play from first launch. Added offline
-  acknowledgements and license texts; the combined app uses AGPL-3.0-only.
+  acknowledgements, license texts and a build-specific source link. The
+  combined app uses AGPL-3.0-only. The source kit includes both models,
+  the Maia conversion tools and the native runtime build recipe.
 
 ### Fixed
 

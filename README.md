@@ -1,13 +1,19 @@
 # Chess Notation Fluency
 
-Chess Notation Fluency is a SwiftUI app for learning Standard Algebraic
-Notation (SAN) on iPhone, iPad, and Mac. Practice reading and writing moves,
-play against Maia-3 using a physical board, or record both sides of a casual
-game. The catalog and chess engines work offline.
+Learn to read and write chess moves on iPhone, iPad, and Mac. Practice
+Standard Algebraic Notation (SAN) with 5,000 real games, play against Maia-3
+on your own chessboard, or record a game with a friend. The catalog and
+both chess engines work offline. No account or purchase is required.
 
-`main` contains the 2.0 source. `branch/cnf-1.x` preserves the last
-engine-free development baseline, including fixes after 1.3.0. Neither
-branch is a record of which build is on the App Store.
+[App Store](https://apps.apple.com/app/id6809233054) · [Website and support](https://www.marktharris.com/apps/chess-notation-fluency/) · [Build from Git](#quick-start) · [Source packages](#source-packages)
+
+| Practice notation | Play against Maia | Record a game |
+| :---: | :---: | :---: |
+| ![Enter the highlighted move using the SAN keypad](Docs/Images/practice.png) | ![Follow the scoresheet, Maia’s reply and an optional evaluation](Docs/Images/play.png) | ![Record both sides on the board beside the move list](Docs/Images/record.png) |
+
+`main` contains the 2.0 source. `branch/cnf-1.x` preserves the engine-free
+line. See the [changelog](CHANGELOG.md) for source changes; the store
+version may differ.
 
 ## Practice and Library
 
@@ -27,8 +33,7 @@ family-friendly. Original Lichess game links remain in the source catalog.
 
 ## Play & Record
 
-Open [ChessNotationFluency.xcworkspace](ChessNotationFluency.xcworkspace),
-run the **ChessNotationFluency** scheme and choose **Play & Record** on Home.
+Choose **Play & Record** on Home.
 Play against Maia-3 with a physical board (or visualize the position).
 Choose White, Black, or Random and set Maia’s rating. By default Maia
 assumes you’re evenly matched. Open
@@ -52,12 +57,11 @@ its own bundle ID and no access to your training profile.
 
 Target iOS/iPadOS 26+ or macOS 26+ on Apple silicon. Use Xcode 27.2.
 Clone into a new directory with the following repositories side by side.
-The private CNF repository requires access. The example uses SSH for CNF;
-authenticated HTTPS also works. Provision both models **before building**.
+This is the development setup. Provision both models **before building**.
 They ship in the app and are usable offline from first launch.
 
 ```sh
-git clone --branch main --single-branch git@github.com:Trickfest/ChessNotationFluency.git
+git clone --branch main --single-branch https://github.com/Trickfest/ChessNotationFluency.git
 git clone --branch v1.5.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
 git clone --branch v1.17.0 --single-branch https://github.com/Trickfest/StockfishEmbedded.git
 git clone --branch v2.2.0 --single-branch https://github.com/Trickfest/MaiaEmbedded.git
@@ -66,7 +70,9 @@ StockfishEmbedded/Scripts/download-nnue.sh
 cd ChessNotationFluency
 ```
 
-Open the **workspace**, not either standalone `.xcodeproj`. The workspace
+Open [ChessNotationFluency.xcworkspace](ChessNotationFluency.xcworkspace)
+and select the **ChessNotationFluency** scheme. Use the workspace, not
+one of the standalone projects. The workspace
 includes `../SwiftChessTools` so the app, the isolated **PlayAndRecord**
 test host and Maia use one local copy of the chess rules.
 StockfishEmbedded is also a local package. The MaiaEmbedded
@@ -107,6 +113,17 @@ xcodebuild -workspace ChessNotationFluency.xcworkspace -scheme ChessNotationFlue
 
 See the [validation guide](Docs/Validation.md) for UI tests, accessibility
 checks, and the full local gate (`Scripts/validate.sh`).
+
+## Source packages
+
+For a particular binary, use **Settings → Acknowledgements → Licenses & Source**
+to identify its [matching release](https://github.com/Trickfest/ChessNotationFluency/releases).
+Choose the attached `…-source.tar.gz` and its `.sha256` file, not GitHub’s
+automatic ZIP. Verify the checksum, extract the archive, and follow its
+top-level README. That kit includes the model weights, exporter, native
+runtime sources and build tools missing from a Git checkout. Install the
+listed prerequisites before building offline. See the [rebuild guide](Scripts/SourceKit/README.md)
+and [how the kit is assembled](Docs/SourceInputs.md).
 
 ## Project Structure
 
@@ -150,7 +167,7 @@ checks, and the full local gate (`Scripts/validate.sh`).
 - [Future enhancements](Docs/Post1EnhancementBacklog.md)
 - [2.0 Play & Record architecture](Docs/PlayAndRecordArchitecture.md)
 - [2.0 engine licensing decision and distribution checks](Docs/EngineLicensing.md)
-- [Private source inventory and local build rehearsal](Docs/SourceInputs.md)
+- [Source packaging and native rebuild](Docs/SourceInputs.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md) and [private security reporting](SECURITY.md)
 

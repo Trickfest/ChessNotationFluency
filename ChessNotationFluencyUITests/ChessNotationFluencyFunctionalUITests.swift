@@ -567,6 +567,8 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         notices.tap()
         let agpl = app.buttons["license-AGPL-3.0"].firstMatch
         XCTAssertTrue(agpl.waitForExistence(timeout: 5))
+        XCTAssertTrue(element(in: app, identifier: "license-build-source").exists)
+        scrollToSettingsRow(agpl, in: app, form: "license-notices")
         agpl.tap()
         XCTAssertTrue(labeledElement(in: app, containing: "19 November 2007").waitForExistence(timeout: 5))
         #endif

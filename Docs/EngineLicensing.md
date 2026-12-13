@@ -9,16 +9,22 @@ still applies to 1.x material. Neither license change nor attribution
 relicenses upstream work. All play is local. Maia-3 picks the opponent's
 moves; Stockfish only evaluates. Turning a feature off does not unlink it.
 
-**Recommendation (December 12, 2026):** continue private same-owner
-testing with Xcode. The next low-risk distribution option is publication
-of the reviewed source for people to build themselves, when the owner
-authorizes it. This branch is private; its source is not yet offered to
-the public. Do not use a TestFlight or App Store build as the first
-distribution experiment. The licensing issue is the restrictions on the
-recipient's copy, not the price, choice of labels, or need for attribution.
-Our review of public terms is not legal clearance. No exception or private
-permission is assumed. Keep distributing 1.x separately if 2.0's binary
-channel cannot be reconciled.
+**Distribution decision (December 12, 2026): source first, then a
+separately reviewed Apple build.** Prepare a public repository and a free,
+versioned source kit for each engine-enabled release. Verify the kit without
+a developer account before distributing the corresponding binary. Use the
+kit's native runtime recipe for the release, not the convenience binary
+from the development checkout. Give recipients clear source directions on
+the product page and in the app. Identify each component and its terms in
+review notes. Keep older kits available.
+
+The App Store is the intended binary channel, not a finding of compatibility.
+The outstanding question is the restrictions on a recipient's copy, not
+the price. Source publication, similar apps on the store and Apple's review
+do not resolve it. This is an engineering review, not legal clearance. No
+exception or private permission is assumed. If obligations cannot be met
+together, do not distribute that binary. Source-only distribution and the
+engine-free 1.x line remain alternatives.
 
 ## Exact inputs for the local 2.0 build
 
@@ -78,8 +84,9 @@ Read [AGPLv3](https://opensource.org/license/agpl-3.0) and
 
 The [public Apple Developer Program License Agreement](https://developer.apple.com/support/terms/apple-developer-program-license-agreement/)
 applies Schedule 1 to free apps. Check the [binding English agreement](https://developer.apple.com/support/terms/)
-accepted in the developer account and the intended territories before acting;
-this review used public terms, not the account contract.
+before distributing, including any changes and territory-specific terms.
+The October 29, 2026 agreement was checked against the points below.
+Keep account records and agreement copies out of the source package.
 
 1. Section 3.3.4(A)(v) requires compliance with open-source licenses and
    protection of Apple's proprietary software. Section 5.1 requires the
@@ -114,7 +121,7 @@ public URL exists. Repeat it for each release. Source publication, visibility,
 upload and release all need separate owner approval.
 
 1. **Prepare the candidate.** Choose a unique `v<version>-b<build>` source
-   tag (for example, `v2.0.0-b7`). For a binary planned for publication, set
+   tag (for example, `v2.0.0-b8`). For a binary planned for publication, set
    `publishedSourceTag` in [LicenseNoticesView](../ChessNotationFluencyApp/LicenseNoticesView.swift)
    to that tag before freezing the source. A mismatched or unset tag shows
    the private-build message. Record CNF version, build number, commit,
@@ -127,7 +134,7 @@ upload and release all need separate owner approval.
    dedication](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en)
    from Mobile Maia's `assets/openings/LICHESS_OPENINGS_CC0.txt`.
 2. **Assemble a separate offline source kit.** Start with the
-   [private inventory and native rebuild](SourceInputs.md); inspect the
+   [local inventory and native rebuild](SourceInputs.md); inspect the
    inventory and fill any gaps. The inventory alone is not a kit. Archive the application,
    Xcode workspace, projects and lockfiles, scripts, catalog, editable artwork
    and exact dependency source trees (including non-system runtime sources,
@@ -168,7 +175,7 @@ upload and release all need separate owner approval.
 
 Bundle the 316,034,244-byte ONNX and 138,360,528-byte NNUE with the app,
 about **454 MB uncompressed** before code and runtime. This decision covers
-both the private prototype and the intended 2.0 release. There is no player
+the 2.0 app and its isolated test host. There is no player
 download or separate pack. Verify [hashes and offline first launch](PlayAndRecordArchitecture.md#model-delivery)
 independently of the distribution rights review.
 
@@ -180,9 +187,8 @@ asset support is not approval. Review agreement section 3.3.1(B) and
 notes and revisit [privacy](Privacy.md). No downloaded plug-ins or custom
 operators. Keep practice and recording independent of engine initialization.
 
-## Separate 1.x notice check
+## Maintaining 1.x
 
-A filename and text search of the local 1.3.0 (6) iOS and Mac archives found
-acknowledgement links but not full MIT notices. Before the next 1.x release,
-verify inclusion of SwiftChessTools' license and its ChessKit and ChessboardKit
-notices. Bundle readable copies if missing. This is independent of 2.0.
+For an engine-free 1.x build, retain the applicable MIT and artwork notices,
+including SwiftChessTools, ChessKit and ChessboardKit. Verify that readable
+copies accompany the product; acknowledgement links alone are insufficient.

@@ -1,12 +1,13 @@
-# Chess Notation Fluency 2.0.0 (7) — private source rebuild
+# Chess Notation Fluency · Build from source
 
-Use the adjacent SourceKit tools. No permission to publish or distribute binaries is implied.
+Use the top-level `SourceKit/inputs.json` in the extracted kit to identify
+the exact app revision and dependencies. The scripts nested inside
+`ChessNotationFluency/Scripts/` are part of the frozen app checkout. Their
+older packaging lock does **not** identify this kit. GitHub's automatic
+source ZIP does not include the complete build inputs.
 
-**App revision:** `883e9331ba4969f917295657fa3f42fa3ceb38cb`. This is the
-private, unsigned, Apple Silicon recipe for this source snapshot, not the
-1.x app or a published release. `SourceKit/` and this guide are separate
-packaging tools, not part of that application commit. The app's source link
-is deliberately inactive. There is no warranty. Do not publish build outputs.
+These instructions produce unsigned Apple silicon builds. There is no
+warranty. For distribution, see the notices and license files below.
 
 ## Rebuild from the extracted folder
 
@@ -63,8 +64,10 @@ ChessNotationFluency and a recent arm64 simulator with no iCloud sign-in,
 and Run. On your own hardware change the app and any companion test host's
 team, signing and identifiers in the working copy. Replace the iCloud
 container in both app entitlements and `FluencyProfileRuntime.swift` with
-your own provisioned identifier, or remove iCloud capabilities and use the
-local fallback. Retain the Mac app sandbox/file access. Use Xcode to pair
+your own provisioned identifier. For a local-only test use a simulator or
+a separate Mac user with no iCloud sign-in: a missing entitlement while
+signed in is not equivalent to turning off iCloud. Retain the Mac app
+sandbox/file access. Use Xcode to pair
 your own devices and install; do not use the author's team or storage.
 No provisioned install is performed by the scripts.
 
@@ -149,8 +152,6 @@ For these, use `SHA256SUMS` for the included extracts, not the download hashes.
 archive digests in the working copy, leaving source code and notices intact.
 The original app and sibling revisions are never patched in the archive.
 
-When distribution is separately approved, supply a durable, free, tested
-link to this exact source and notices **next to each matching download** as
-well as in the app. Ordinary repository ZIPs omit required material. Never
-publish this private rehearsal, its work directories or account data as a
-substitute for reviewing and freezing the actual release.
+When sharing a binary, provide a durable, free, tested link to this exact
+source and its notices **next to each matching download** as well as in
+the app. Do not include working directories, signing keys or account data.

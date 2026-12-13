@@ -16,6 +16,11 @@ Runtime artifact. The Maia sibling supplies only the model file to Xcode.
 A lockfile does not pin local packages; compare each sibling to the
 [exact input revisions](EngineLicensing.md#exact-inputs-for-the-local-20-build).
 
+For a [source-package rebuild](SourceInputs.md#native-source-rebuild), the
+recipe makes a separate working copy, connects it to the included Maia
+sources and builds the native runtime locally. Never replace the development
+workspace or publish a binary built with a different runtime recipe.
+
 Both targets require arm64 and OS 26 or later. On Mac the runtime is
 arm64-only and the Stockfish package uses NEON; this is a link-time
 constraint, not a feature that can be switched off on Intel. Check

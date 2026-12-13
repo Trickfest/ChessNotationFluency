@@ -209,8 +209,8 @@ in this order:
 4. phase: `Any`, `Opening`, `Middlegame`, or `Endgame`
 5. session length: 3, 5, or 10 full-move rounds, or `Full Game`
 
-The ordinary Home and Practice source remains `Random Included Game` in version
-1. A Game Info route can temporarily fix that source to the selected game for
+The ordinary Home and Practice source remains `Random Included Game` by default.
+A Game Info route can temporarily fix that source to the selected game for
 one session, but game identity is never stored in the remembered Home preset.
 Answer method is hidden when SAN to Board is selected because it does not apply.
 Phase is disabled or omitted for Full Game because a complete game always

@@ -5,8 +5,11 @@ The project's own 2.0 code, documentation and bundled icon artwork may be
 redistributed and modified under the [GNU Affero General Public License
 version 3 only](LICENSE) (`AGPL-3.0-only`). This program comes without
 warranty to the extent permitted by law. The December 12, 2026 changes
-add Play & Record and combine the libraries below; CNF does not modify their
-source or the downloaded model files. Prior MIT grants for 1.x code and
+add Play & Record and combine the libraries below. Both packaged model files
+are unchanged. The [native build recipe](Scripts/SourceKit/README.md) adapts
+the app and Maia package references for local builds, and adjusts runtime
+dependency paths, archive contents and build settings in a working copy.
+It does not replace the upstream licenses. Prior MIT grants for 1.x code and
 documentation remain in effect. The [original MIT notice](ChessNotationFluencyApp/Notices/CNF-MIT.txt)
 also matches the SwiftChessTools license.
 
@@ -35,8 +38,11 @@ and corresponding source](Docs/EngineLicensing.md) before sharing binaries.
   are MIT licensed. Preserve both the [runtime license](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-MIT.txt)
   and [binding license](ChessNotationFluencyApp/Notices/CNF-ONNXBindings-MIT.txt),
   plus [Microsoft's third-party notices](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-Notices.txt)
-  from the actual [Apple runtime archive](https://github.com/Trickfest/ONNXRuntimeAppleArtifacts/releases/tag/v1.24.2).
-  The runtime license does not cover the model.
+  from the [reference archive](https://github.com/Trickfest/ONNXRuntimeAppleArtifacts/releases/tag/v1.24.2).
+  For the source-built runtime, keep the [additional sources and
+  notices](Scripts/SourceKit/README.md#source-and-notice-map) as well.
+  Eigen's MPL 2.0 sources are in `downloads/eigen-alt.zip` in the matching
+  source kit. The runtime license does not cover the model.
 - [StockfishEmbedded 1.17.0](https://github.com/Trickfest/StockfishEmbedded/tree/v1.17.0)
   links [Stockfish](https://github.com/official-stockfish/Stockfish/tree/feb944e2d7a5549e46a7fa741422e2729b4be706)
   (© 2004–2026 [the Stockfish developers](ChessNotationFluencyApp/Notices/CNF-Stockfish-Authors.txt);

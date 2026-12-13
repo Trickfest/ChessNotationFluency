@@ -3,7 +3,10 @@
 Start from `main` and follow the [simulator quick start](README.md#quick-start).
 Use the workspace, not an individual project. The unsigned simulator build
 does not need the maintainer's signing team or iCloud account. Use synthetic
-PGNs and temporary profiles in tests.
+PGNs and temporary profiles in tests. To reproduce an engine-enabled release
+rather than develop against the SwiftPM runtime, start with its [source
+package](README.md#source-packages). Never commit downloaded models, signing
+material, local Xcode state or test profiles.
 
 | If you change… | Where to verify it |
 | --- | --- |

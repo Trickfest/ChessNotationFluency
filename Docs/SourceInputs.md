@@ -1,4 +1,4 @@
-# Preparing a private source kit
+# Preparing a versioned source kit
 
 There are three distinct checks: the local inventory, a quick rehearsal
 with the existing prebuilt runtime, and the [native source rebuild](#native-source-rebuild).
@@ -80,6 +80,11 @@ license documents, native sources, local archives, the model files and
 the [rebuild guide](../Scripts/SourceKit/README.md). It does not embed
 the prebuilt Apple runtime.
 
+The lock beside the assembler is updated **after** freezing the app revision.
+The copy under the app's own `Scripts/` at that earlier revision necessarily
+describes a prior snapshot. The top-level `SourceKit/inputs.json` inside the
+kit, not the older copy inside the exported app tree, identifies the build.
+
 1. Use a clean checkout of the specified app revision with the three
    specified siblings. Provision both models, the upstream sources, the
    editable checkpoint and the reference NuGet package before staging.
@@ -120,11 +125,12 @@ This recipe builds arm64 slices locally using Microsoft's pinned CMake
 dependencies. Microsoft's Mac packaging instead uses vcpkg; in particular
 its Dawn overlay specifies `4cb1f9be`, while the CMake route uses
 `13c1635a`. Do not present the latter as an exact source match for a
-binary made by the former. For a future engine-linked binary, prefer a
-reviewed, tested build made from the same sources and recipe as the kit.
-Otherwise reconcile the actual vendor build inputs and notices first.
+binary made by the former. Build the release from the reviewed kit's working copy using the local
+runtime, not from a fresh checkout with the vendor binary. Preserve the
+working copy and prove that the signed archive used the same inputs. Do
+not change the release runtime without rebuilding and retesting the kit.
 
-## Source-access copy for a future release
+## Source-access copy
 
 For a separately approved binary, set the planned release tag before
 freezing and packaging that candidate. Replace each placeholder below

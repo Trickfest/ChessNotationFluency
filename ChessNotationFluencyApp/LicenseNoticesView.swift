@@ -5,7 +5,7 @@ struct LicenseNoticesView: View {
 
     // Opt in per release, never point an unpublished build at a different revision.
     // The tag's release page must provide the complete source, not just GitHub's ZIP.
-    private let publishedSourceTag: String? = nil
+    private let publishedSourceTag: String? = "v2.0.0-b8"
 
     var body: some View {
         List {
@@ -48,6 +48,8 @@ struct LicenseNoticesView: View {
         if tag == publishedSourceTag,
            let url = URL(string: "https://github.com/Trickfest/ChessNotationFluency/releases/tag/\(tag)") {
             Link("Source for this build", destination: url)
+                .accessibilityIdentifier("license-build-source")
+            Text("For the app, engines, models and build instructions, download the free file ending in -source.tar.gz, not GitHub’s automatic ZIP. It includes Eigen’s source under the Mozilla Public License 2.0.")
         } else {
             Text("Private build. The source for this build hasn’t been published.")
                 .foregroundStyle(.secondary)

@@ -1,4 +1,4 @@
-"""Assemble one private, versioned source archive. Never build or publish from this process."""
+"""Assemble one local, versioned source archive. Never build or publish from this process."""
 import argparse
 import gzip
 from pathlib import Path, PurePosixPath
@@ -82,8 +82,20 @@ def copy_credits(kit):
 def collect(stage, cache, reference, kit):
     check(stage / "SHA256SUMS", PINS["stageSHA256"])
     verify(stage)
-    for name in PINS["revisions"]:
+    inventory = (stage / "INVENTORY.txt").read_text().splitlines()
+    for name, revision in PINS["revisions"].items():
+        require(f"{name} {revision}" in inventory, f"Different revision: {name}")
         shutil.copytree(stage / name, kit / name)
+    app = kit / "ChessNotationFluency"
+    project = (app / "ChessNotationFluency.xcodeproj/project.pbxproj").read_text()
+    for setting, expected in (("CURRENT_PROJECT_VERSION", PINS["build"]),
+                              ("MARKETING_VERSION", PINS["version"])):
+        values = {line.split(" = ")[1].rstrip(";") for line in project.splitlines()
+                  if line.strip().startswith(setting + " = ")}
+        require(values == {expected}, f"Inconsistent app identity: {setting}")
+    tag = f"v{PINS['version']}-b{PINS['build']}"
+    view = (app / "ChessNotationFluencyApp/LicenseNoticesView.swift").read_text()
+    require(f'publishedSourceTag: String? = "{tag}"' in view, "Check the in-app source link")
     shutil.copyfile(stage / "maia3-79m.pt", kit / "maia3-79m.pt")
     for name in ("model-card.md", "networks.md", "networks.LICENSE"):
         shutil.copyfile(cache / name, kit / name)
@@ -106,7 +118,11 @@ def collect(stage, cache, reference, kit):
     for name in ("assemble.py", "integrity.py", "inputs.json", "tools.txt", "converter.txt",
                  "build.py", "export.py", "README.md"):
         shutil.copyfile(HERE / name, kit / "SourceKit" / name)
-    shutil.copyfile(HERE / "README.md", kit / "README.md")
+    title, guide = (HERE / "README.md").read_text().split("\n", 1)
+    revision = PINS["revisions"]["ChessNotationFluency"]
+    (kit / "README.md").write_text(
+        f"{title}\n\n**Build:** `{tag}` · **App revision:** `{revision}`\n{guide}"
+    )
     (kit / "SHA256SUMS").write_text(manifest(kit))
 
 
