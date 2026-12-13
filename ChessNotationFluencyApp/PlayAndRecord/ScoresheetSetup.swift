@@ -201,6 +201,8 @@ struct ScoresheetOptions<Header: View>: View {
                             .monospacedDigit()
                     }
                     .disabled(!allowOtterChanges)
+                    .accessibilityLabel("Otter rating")
+                    .accessibilityValue(settings.otter.ratingLabel)
                     .accessibilityIdentifier("game-rating")
                     Text(allowOtterChanges ? "Choose a range of human playing strength." : "Change Otter’s settings on your turn.")
                         .font(.footnote)
@@ -261,6 +263,8 @@ private struct OtterAdvancedOptions: View {
                         .monospacedDigit()
                 }
                 .disabled(otter.matchRating)
+                .accessibilityLabel("Your rating")
+                .accessibilityValue(otter.opponentRatingLabel)
                 .accessibilityIdentifier("game-player-rating")
                 Text("Otter uses your rating to model the opponent it’s playing against.")
                     .font(.footnote)

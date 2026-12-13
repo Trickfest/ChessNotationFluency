@@ -197,7 +197,25 @@ struct ScoresheetScreen: View {
     }
 
     private func moves(height: CGFloat? = nil) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 4) {
+            // Leave the SAN keypad and the move columns in place as the
+            // name changes. Verify Position shows the full variation.
+            if let opening = game.opening {
+                HStack(spacing: 6) {
+                    Text(opening.name)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(opening.eco)
+                        .font(.caption.monospaced().weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(opening.label)
+                .accessibilityIdentifier("game-opening")
+                .help(opening.label)
+            }
             HStack(spacing: 8) {
                 Color.clear.frame(width: 32, height: 1)
                 Text("White").padding(.leading, 7).frame(maxWidth: .infinity, alignment: .leading)
@@ -225,7 +243,8 @@ struct ScoresheetScreen: View {
         // The shared SAN cells are single-line. Bound their glyphs just like
         // the keypad; the selected move in Review uses the full type size.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: height, maxHeight: height ?? .infinity)
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: FluencyDesign.compactRadius))
         .accessibilityElement(children: .contain)

@@ -67,15 +67,17 @@ run_release_xcodebuild() {
         "$@"
 }
 
-echo "Verifying the absence of StoreKit configuration references"
+echo "Verifying the offline Syzygy tablebases"
 bash "$SCRIPT_DIR/prepare-syzygy.sh" --verify
+
+echo "Verifying the absence of StoreKit configuration references"
 verify_storekit_configuration_removed
 
 echo "Verifying platform-specific entitlement sources"
 verify_platform_entitlement_sources
 
 echo "Testing the shared scoresheet, storage, speech and offline engine adapters"
-# Use a separate test host and one process at a time: SFEngine owns native streams.
+# Use a separate test host and one instance at a time: Arasan owns process-wide native state.
 xcodebuild -workspace "$WORKSPACE" -scheme PlayAndRecord \
     -configuration Debug -destination "platform=macOS,arch=arm64" \
     -derivedDataPath "$VALIDATION_ROOT/scoresheet" -parallel-testing-enabled NO \
@@ -122,6 +124,7 @@ if [[ "${SKIP_COMPACT_IOS:-0}" != "1" ]]; then
     -derivedDataPath "$VALIDATION_ROOT/compact-iphone" \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/compact-iphone/SourcePackages" \
     -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testBundledOtterReplyReviewAndTakeBack \
+    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testLongVariationKeepsKeypadUsableAndShowsFullNameInReview \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth \

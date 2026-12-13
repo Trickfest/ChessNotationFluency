@@ -46,7 +46,6 @@ final class OpeningTests: XCTestCase {
         XCTAssertEqual(try GameSheet(restoring: repaired.snapshot).opening, repaired.opening)
     }
 
-
     func testUndoRedoAndBoardInputUseOnlyTheVisibleLine() throws {
         let recorded = try recording("e4").applying(.board(Move(string: "c7c5")))
         let undo = try recorded.applying(.undo)

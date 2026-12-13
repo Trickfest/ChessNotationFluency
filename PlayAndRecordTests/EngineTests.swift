@@ -1,5 +1,6 @@
 import ChessCore
 import ChessUCI
+import OtterEmbedded
 import XCTest
 @testable import PlayAndRecord
 
@@ -21,6 +22,23 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(OtterSettings.Variety.predictable.temperature, 0.8)
         XCTAssertEqual(OtterSettings.Variety.normal.temperature, 1)
         XCTAssertEqual(OtterSettings.Variety.varied.temperature, 1.2)
+    }
+
+    func testMoveVarietyChangesWeightsWithoutChangingLegalMoves() async throws {
+        // Compare one real prediction, not a random sample of replies.
+        let engine = OtterEngine()
+        let prediction = try await engine.predict(OtterOpponent.request(for: [], settings: .init()))
+        await engine.unload()
+        let normal = try prediction.distribution(temperature: OtterSettings.Variety.normal.temperature)
+        let predictable = try prediction.distribution(temperature: OtterSettings.Variety.predictable.temperature)
+        let varied = try prediction.distribution(temperature: OtterSettings.Variety.varied.temperature)
+        XCTAssertEqual(normal, prediction.moves)
+        XCTAssertEqual(normal.count, Game().legalMoves.count)
+        XCTAssertEqual(predictable.map(\.uci), normal.map(\.uci))
+        XCTAssertEqual(varied.map(\.uci), normal.map(\.uci))
+        let first = try XCTUnwrap(normal.first).probability
+        XCTAssertGreaterThan(try XCTUnwrap(predictable.first).probability, first)
+        XCTAssertLessThan(try XCTUnwrap(varied.first).probability, first)
     }
 
     func testMissingOrCorruptResources() async throws {

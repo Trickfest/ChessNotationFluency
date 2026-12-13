@@ -59,6 +59,21 @@ final class PlayAndRecordProductTests: XCTestCase {
         add(attachment)
     }
 
+    private func checkOpening(_ expected: String, in app: XCUIApplication, review: Bool = false, line: UInt = #line) {
+        let id = review ? "game-review-opening" : "game-opening"
+        let opening = app.descendants(matching: .any)[id].firstMatch
+        #if os(macOS)
+        // AppKit exposes plain static text as its AXValue. The combined
+        // name and ECO group on the scoresheet has an explicit AXLabel.
+        if review {
+            let match = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: opening)
+            XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: 5), .completed, "Expected \(expected): \(opening)", line: line)
+            return
+        }
+        #endif
+        XCTAssertTrue(opening.wait(for: \.label, toEqual: expected, timeout: 5), "Expected \(expected): \(opening)", line: line)
+    }
+
     func testAdvancedOtterOptionsPersistAndStayOutOfRecording() {
         let app = launch()
         defer { app.terminate() }
@@ -158,6 +173,38 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertTrue(player.isEnabled)
     }
 
+    func testLongVariationKeepsKeypadUsableAndShowsFullNameInReview() {
+        let app = launch(additionalArguments: ["-appAppearance", "dark"])
+        defer { app.terminate() }
+        tap(app.buttons["game-mode-record"])
+        tap(app.buttons["game-start"])
+        for move in ["c4", "f5", "e4"] { submit(move, in: app) }
+        let variation = "English Opening: Anglo-Dutch Defense, Hickmann Gambit · A10"
+        checkOpening(variation, in: app)
+        let window = app.windows.firstMatch
+        #if os(macOS)
+        // Exercise the narrow two-column layout, including both the
+        // scoresheet and the adjacent keypad. The content minimum is 760.
+        if window.frame.width > 800 {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.995, dy: 0.995))
+                .click(forDuration: 0.2, thenDragTo: window.coordinate(
+                    withNormalizedOffset: CGVector(dx: 755 / window.frame.width, dy: 510 / window.frame.height)
+                ))
+        }
+        XCTAssertLessThanOrEqual(window.frame.width, 800)
+        checkOpening(variation, in: app)
+        #endif
+        let submitButton = app.buttons["game-submit"]
+        XCTAssertTrue(window.frame.contains(submitButton.frame))
+        XCTAssertTrue(submitButton.isHittable)
+        capture("Long opening", window)
+        tap(app.buttons["game-verify"])
+        checkOpening(variation, in: app, review: true)
+        capture("Full variation", window)
+        tap(app.buttons["game-review-previous"])
+        checkOpening("English Opening: Anglo-Dutch Defense · A10", in: app, review: true)
+    }
+
     func testRecorderPersistsAndAllowsUndoAfterRelaunch() {
         let app = launch()
         defer { app.terminate() }
@@ -165,6 +212,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         tap(app.buttons["game-mode-record"])
         tap(app.buttons["game-start"])
         submit("e4", in: app)
+        checkOpening("King's Pawn Game · B00", in: app)
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "Black to move", timeout: 5))
         XCTAssertFalse(app.buttons["game-take-back"].exists)
         #if os(iOS)
@@ -176,13 +224,17 @@ final class PlayAndRecordProductTests: XCTestCase {
         submit("e5", in: app)
         #endif
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "White to move", timeout: 5))
+        checkOpening("King's Pawn Game · C20", in: app)
         capture("Recorded moves", app)
         app.terminate()
         enter(app)
         tap(app.buttons["game-resume"])
+        checkOpening("King's Pawn Game · C20", in: app)
         tap(app.buttons["game-undo"])
+        checkOpening("King's Pawn Game · B00", in: app)
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "Black to move", timeout: 5))
         tap(app.buttons["game-redo"])
+        checkOpening("King's Pawn Game · C20", in: app)
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "White to move", timeout: 5))
         tap(app.buttons["game-pause"])
         tap(app.buttons["game-home"])
@@ -228,6 +280,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         checkMoveControls(app, "Ready to play")
         tap(app.buttons["game-submit"])
         XCTAssertTrue(app.staticTexts["game-reply"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.descendants(matching: .any)["game-opening"].firstMatch.exists)
         checkMoveControls(app, "Otter reply")
         tap(app.buttons["game-options"])
         tap(app.buttons["game-score-mode"].firstMatch)
@@ -341,11 +394,14 @@ final class PlayAndRecordProductTests: XCTestCase {
         submit("e4", in: app)
         submit("e5", in: app)
         tap(app.buttons["game-verify"])
+        checkOpening("King's Pawn Game · C20", in: app, review: true)
         tap(app.buttons["game-review-previous"])
+        checkOpening("King's Pawn Game · B00", in: app, review: true)
         tap(app.buttons["game-correct"])
         submit("c5", in: app)
         tap(app.alerts.buttons["game-confirm"].firstMatch)
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "White to move", timeout: 5))
+        checkOpening("Sicilian Defense · B20", in: app)
         tap(app.buttons["game-finish"])
         tap(app.buttons["Draw by agreement"].firstMatch)
         tap(app.alerts.buttons["game-confirm"].firstMatch)

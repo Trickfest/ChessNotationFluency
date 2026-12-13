@@ -20,7 +20,8 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
   resume a local game; export finished games as PGN or save a copy to Library.
 - Identify openings offline by position, including transpositions. Keep the
   last recognized Lichess opening and ECO code in both play and recording,
-  and include them in PGN exports.
+  and include them in PGN exports. See the full variation for any selected
+  move in Verify Position.
 - Show exact Syzygy outcomes for covered endgames when evaluation is on.
   Include all three- and four-piece endings, rook and pawn versus rook and
   its four promotion continuations. Uncovered positions use normal search.
@@ -33,13 +34,11 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
   SAN keypad, so earlier edits no longer replace newer characters.
 - Library search stays available beside the sidebar on the unfolded
   iPhone Duo, even when Game Info opens in a separate screen.
-- StockfishEmbedded 1.17.1 keeps the evaluation network in process-local
-  memory without probing a shared temporary directory.
 - Showing or hiding the SAN keypad on Mac keeps the insertion point in your
   answer, so typing continues where you left off.
 - Play & Record keeps Play Move visible on portrait iPads with larger text
   and on the iPhone Duo outer display with Live evaluation. Narrow portrait
-  title bars now show “Play Maia” without truncation.
+  title bars now show “Play Otter” without truncation.
 - Home shows Preparing Practice until startup storage is ready, so the first
   enabled tap starts the session.
 - Saving practice no longer overwrites newer progress already available on the

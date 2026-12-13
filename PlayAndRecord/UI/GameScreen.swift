@@ -107,6 +107,9 @@ struct GameScreen: View {
 
     private func scoresheet(height: CGFloat) -> some View {
         VStack(spacing: 6) {
+            if let opening = game.opening {
+                Text(opening.label).font(.subheadline).multilineTextAlignment(.center)
+            }
             HStack {
                 Text("White")
                 Spacer()
@@ -241,6 +244,9 @@ struct GameScreen: View {
                     .disabled(ply == game.ply)
             }
             .labelStyle(.iconOnly).buttonStyle(.bordered)
+            if let opening = game.opening(at: ply) {
+                Text(opening.label).font(.subheadline).multilineTextAlignment(.center)
+            }
             HStack {
                 Text(ply == game.ply ? game.resultLabel : "\(turn.displayName) to move")
                 Spacer()

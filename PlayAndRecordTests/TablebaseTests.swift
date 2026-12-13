@@ -34,6 +34,19 @@ final class TablebaseTests: XCTestCase {
         XCTAssertEqual(loss, .tablebase(.win(.black)))
     }
 
+    func testEveryRookAndPawnPromotionHasARealRootProbe() async throws {
+        let service = ArasanEvaluator.shared
+        for piece in ["q", "r", "b", "n"] {
+            let next = try request("4k2r/P7/8/8/8/8/8/R3K3 w - - 0 1", ["a7a8" + piece])
+            let result = try await service.evaluate(next)
+            guard case .tablebase = result else {
+                XCTFail("Missing root probe for promotion to \(piece): \(result)")
+                continue
+            }
+        }
+        await service.unload()
+    }
+
     func testUntrustworthyAndNonRootScoresAreNeverTablebaseVerdicts() throws {
         XCTAssertNil(TablebaseVerdict(line: "info score cp 12 tbhits 33", turn: .white))
         XCTAssertNil(TablebaseVerdict(line: "score = +0.00", turn: .white))

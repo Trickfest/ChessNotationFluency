@@ -26,6 +26,11 @@ verify_model() {
     fi
 }
 
+# An incremental build must not silently retain an older network as well.
+if [[ "$(find "$resources" -type f \( -iname '*.onnx' -o -iname '*.nnue' \) | wc -l)" -ne 2 ]]; then
+    echo "Expected only the Otter and Arasan networks in $app" >&2
+    exit 1
+fi
 otter=OtterEmbedded_OtterEmbedded.bundle
 if [[ -d "$resources/$otter/Contents/Resources" ]]; then
     otter="$otter/Contents/Resources"

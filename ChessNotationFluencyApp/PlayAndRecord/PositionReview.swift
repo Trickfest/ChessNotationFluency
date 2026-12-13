@@ -32,6 +32,13 @@ struct PositionReview: View {
                         .frame(width: boardWidth(layout))
                     VStack(spacing: 14) {
                         navigation
+                        if let opening = game.opening(at: ply) {
+                            Text(opening.label)
+                                .font(.subheadline.weight(.medium))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("game-review-opening")
+                        }
                         if editing && canCorrect {
                             replacement(layout.keypad)
                         } else {
@@ -70,7 +77,9 @@ struct PositionReview: View {
 
     private func boardWidth(_ layout: ScoresheetLayout) -> CGFloat {
         let width = layout.columns ? layout.movesWidth : layout.entryWidth
-        let reserved: CGFloat = layout.columns ? 0 : editing ? 455 : 180
+        // Reserve a couple of lines even at ply zero so stepping through
+        // an opening doesn't change the size of the board.
+        let reserved: CGFloat = layout.columns ? 0 : editing ? 505 : 230
         return min(width, max(220, layout.height - reserved))
     }
 
