@@ -47,8 +47,10 @@ normal hardware-keyboard SAN entry and native Mac keyboard navigation.
   chess applications. Follow that repo's `AGENTS.md` and documentation/testing
   requirements when doing so.
 - Keep 1.x, normal practice and the training framework engine-free. In 2.0,
-  only Play & Record owns the local Maia-3 opponent and optional Stockfish
-  score. Bundle both models; never check in weights or add runtime downloads.
+  only Play & Record owns the local Otter opponent and optional Arasan
+  score. Use both packages’ bundled weights. Prepare the tablebases with
+  `bash Scripts/prepare-syzygy.sh` before building, and keep the generated
+  opening index in Git. Never add model weights here or runtime downloads.
   Game saves stay outside profiles and iCloud. Only an explicit Library copy
   may sync. Follow `Docs/EngineLicensing.md` before any distribution.
 - Preserve compatibility with released private-data formats. Do not reset user
@@ -60,7 +62,7 @@ normal hardware-keyboard SAN entry and native Mac keyboard navigation.
 
 Use `ChessNotationFluency.xcworkspace` for both the `ChessNotationFluency`
 and `PlayAndRecord` schemes. Opening a standalone project bypasses the
-workspace's local SwiftChessTools override for MaiaEmbedded.
+workspace's local SwiftChessTools override for OtterEmbedded.
 
 Start with the [simulator quick start](README.md#quick-start) and use focused
 checks for isolated changes. Normally run `Scripts/validate.sh` after UI, test,

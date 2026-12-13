@@ -1,11 +1,10 @@
 # Contributing
 
-Start from `main` and follow the [simulator quick start](README.md#quick-start).
+For the engine replacement, start from `branch/otter-arasan` and follow the [simulator quick start](README.md#quick-start).
 Use the workspace, not an individual project. The unsigned simulator build
 does not need the maintainer's signing team or iCloud account. Use synthetic
-PGNs and temporary profiles in tests. To reproduce an engine-enabled release
-rather than develop against the SwiftPM runtime, start with its [source
-package](README.md#source-packages). Never commit downloaded models, signing
+PGNs and temporary profiles in tests. Prepare [Syzygy resources](BundledContent/README.md) before the first
+build. Never commit downloaded tablebases, models, signing
 material, local Xcode state or test profiles.
 
 | If you change… | Where to verify it |
@@ -13,7 +12,7 @@ material, local Xcode state or test profiles.
 | Training, grading or the catalog | `ChessNotationFluencyTests` and the live practice flow. Keep training engine-free. |
 | Scoresheet rules, saving or engine adapters | [PlayAndRecordTests](Docs/PlayAndRecord.md#local-validation), run serially in the isolated host. |
 | Play & Record UI or Library copying | [Product checks](Docs/Validation.md#play--record-product-review) in the **ChessNotationFluency** scheme. The host cannot verify these. |
-| Dependencies or model versions | Check all three Maia pins, both local packages, model digests, notices and [built products](Docs/Validation.md#required-local-gate). |
+| Dependencies or model versions | Check Otter and Arasan pins in all three lockfiles, sibling SwiftChessTools, opening data, tablebases, model digests, notices and [built products](Docs/Validation.md#required-local-gate). |
 
 ## Before proposing changes
 

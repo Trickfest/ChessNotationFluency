@@ -1,17 +1,17 @@
 # Chess Notation Fluency
 
 Learn to read and write chess moves on iPhone, iPad, and Mac. Practice
-Standard Algebraic Notation (SAN) with 5,000 real games, play against Maia-3
+Standard Algebraic Notation (SAN) with 5,000 real games, play against Otter
 on your own chessboard, or record a game with a friend. The catalog and
 both chess engines work offline. No account or purchase is required.
 
 [App Store](https://apps.apple.com/app/id6809233054) · [Website and support](https://www.marktharris.com/apps/chess-notation-fluency/) · [Build from Git](#quick-start) · [Source packages](#source-packages)
 
-| Practice notation | Play against Maia | Record a game |
+| Practice notation | Play against Otter | Record a game |
 | :---: | :---: | :---: |
-| ![Enter the highlighted move using the SAN keypad](Docs/Images/practice.png) | ![Follow the scoresheet, Maia’s reply and an optional evaluation](Docs/Images/play.png) | ![Record both sides on the board beside the move list](Docs/Images/record.png) |
+| <img src="Docs/Images/practice.png" width="280" alt="Enter the highlighted move using the SAN keypad"> | <img src="Docs/Images/play.png" width="280" alt="Follow the opening, Otter’s reply and an optional Arasan evaluation"> | <img src="Docs/Images/record.png" width="280" alt="Record both sides using the board below the move list"> |
 
-`main` contains the 2.0 source. `branch/cnf-1.x` preserves the engine-free
+This branch contains the 2.0 engine replacement. `branch/cnf-1.x` preserves the engine-free
 line. See the [changelog](CHANGELOG.md) for source changes; the store
 version may differ.
 
@@ -34,19 +34,25 @@ family-friendly. Original Lichess game links remain in the source catalog.
 ## Play & Record
 
 Choose **Play & Record** on Home.
-Play against Maia-3 with a physical board (or visualize the position).
-Choose White, Black, or Random and set Maia’s rating. By default Maia
+Play against Otter with a physical board (or visualize the position).
+Choose White, Black, or Random. Select one of eleven strength bands, from
+below 1100 to 2000+ (default 1600–1699). By default Otter
 assumes you’re evenly matched. Open
 **Advanced Options** to enter your own rating or change the variety of replies.
 Enter your SAN and play the reply on your board. Optional speech reads it
-aloud. **Verify Position** shows the board when needed. Optional Stockfish
-evaluation reports a score, never a suggested move.
+aloud. **Verify Position** shows the board when needed. Optional Arasan
+evaluation reports a score, never a suggested move. Choose Off (default),
+Live or On Demand. Covered endings can show a tablebase win or draw.
 
 Choose **Record a Game** for two human players. Alternate between SAN and
 on-screen board entry, undo or redo a move, or correct an earlier position.
 The recorder does not run either engine. Both modes are untimed. Relaxed
 notation lets you omit a final `+` or `#`; Strict requires exact SAN.
 Neither changes practice grading or contributes to Progress.
+
+Both modes identify openings offline by position. Verify Position shows the
+full variation for the move you’re reviewing. PGN exports include the last
+recognized name and ECO code.
 
 One game is kept locally. Before replacing it, export a finished game as
 PGN or explicitly save a copy to Library. Only the Library copy can sync.
@@ -57,31 +63,26 @@ its own bundle ID and no access to your training profile.
 
 Target iOS/iPadOS 26+ or macOS 26+ on Apple silicon. Use Xcode 27.2.
 Clone into a new directory with the following repositories side by side.
-This is the development setup. Provision both models **before building**.
-They ship in the app and are usable offline from first launch.
+The engines bring their own models. Prepare the endgame files once before
+opening Xcode. Both models, the opening index and the endgames are included
+in the installed app, with no player downloads.
 
 ```sh
-git clone --branch main --single-branch https://github.com/Trickfest/ChessNotationFluency.git
+git clone --branch branch/otter-arasan --single-branch https://github.com/Trickfest/ChessNotationFluency.git
 git clone --branch v1.5.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
-git clone --branch v1.17.1 --single-branch https://github.com/Trickfest/StockfishEmbedded.git
-git clone --branch v2.2.0 --single-branch https://github.com/Trickfest/MaiaEmbedded.git
-MaiaEmbedded/Scripts/download-model.sh
-StockfishEmbedded/Scripts/download-nnue.sh
 cd ChessNotationFluency
+bash Scripts/prepare-syzygy.sh
 ```
 
 Open [ChessNotationFluency.xcworkspace](ChessNotationFluency.xcworkspace)
 and select the **ChessNotationFluency** scheme. Use the workspace, not
 one of the standalone projects. The workspace
 includes `../SwiftChessTools` so the app, the isolated **PlayAndRecord**
-test host and Maia use one local copy of the chess rules.
-StockfishEmbedded is also a local package. The MaiaEmbedded
-checkout supplies model bytes, **not** a second code dependency. Xcode
-resolves MaiaEmbedded 2.2.0 and the ONNX Runtime binary via SwiftPM. See
-[exact inputs](Docs/EngineLicensing.md#exact-inputs-for-the-local-20-build).
-SwiftPM does not pin the local sibling directories. If you already develop
-these packages, use separate checkouts for the versions above instead of
-switching your working copies.
+test host and Otter use one local copy of the chess rules. SwiftPM pulls
+OtterEmbedded 1.0.0, ArasanEmbedded 1.8.0 and the checksum-pinned ONNX
+Runtime dependency. See [model delivery](Docs/PlayAndRecordArchitecture.md#model-delivery)
+and [offline data](BundledContent/README.md). Use a separate SwiftChessTools
+checkout if needed rather than switching an existing working copy.
 
 Use an iPhone simulator that has no Apple Account signed in. Boot it in
 Simulator, then run `xcrun simctl list devices booted` to find its UDID. Set
@@ -116,14 +117,10 @@ checks, and the full local gate (`Scripts/validate.sh`).
 
 ## Source packages
 
-For a particular binary, use **Settings → Acknowledgements → Licenses & Source**
-to identify its [matching release](https://github.com/Trickfest/ChessNotationFluency/releases).
-Choose the attached `…-source.tar.gz` and its `.sha256` file, not GitHub’s
-automatic ZIP. Verify the checksum, extract the archive, and follow its
-top-level README. That kit includes the model weights, exporter, native
-runtime sources and build tools missing from a Git checkout. Install the
-listed prerequisites before building offline. See the [rebuild guide](Scripts/SourceKit/README.md)
-and [how the kit is assembled](Docs/SourceInputs.md).
+This is a private development branch. Use the quick start above. The older
+source-kit scripts and instructions describe the preceding engine stack,
+not this one. See [distribution status](Docs/EngineLicensing.md) before
+preparing any release.
 
 ## Project Structure
 
@@ -153,6 +150,8 @@ and [how the kit is assembled](Docs/SourceInputs.md).
   decoded on demand.
 - `Tools/CatalogCurator`: an offline Swift tool that turns a Lichess CC0
   archive into the packed catalog and audit and coverage reports.
+- `Tools/OpeningIndex`: builds the checked-in Lichess position index from
+  pinned opening lines; not part of the training catalog.
 - `Fixtures`: the approved visual-state catalog, kept separate from live
   training behavior.
 - `BundledContent` and `TestResources`: content guidance and test-only support.
@@ -167,7 +166,7 @@ and [how the kit is assembled](Docs/SourceInputs.md).
 - [Future enhancements](Docs/Post1EnhancementBacklog.md)
 - [2.0 Play & Record architecture](Docs/PlayAndRecordArchitecture.md)
 - [2.0 engine licensing decision and distribution checks](Docs/EngineLicensing.md)
-- [Source packaging and native rebuild](Docs/SourceInputs.md)
+- [Previous engine stack: source packaging](Docs/SourceInputs.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md) and [private security reporting](SECURITY.md)
 

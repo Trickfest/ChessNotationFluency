@@ -15,8 +15,9 @@ as text before replacing it if you want to keep a copy.
 1. Open **[ChessNotationFluency.xcworkspace](../ChessNotationFluency.xcworkspace)** in Xcode.
    Select **PlayAndRecord**, then My Mac (Apple silicon), an iPhone or an
    iPad. The minimum OS is 26. Use the Debug configuration for the first
-   run. A physical device needs development signing, Developer Mode and
-   trust for the Mac. No App Store Connect action or iCloud setup is needed.
+   run. Complete the developer setup below before building. A physical device
+   needs development signing, Developer Mode and trust for the Mac.
+   No App Store Connect action or iCloud setup is needed.
 2. Press **⌘R**. Look for **Play & Record**, not the CNF practice Home.
    The first build may need internet for dependency resolution. The two
    models are **already part of the installed app**. Quit it, go offline,
@@ -28,19 +29,12 @@ Before the first build, follow the same [quick start](../README.md#quick-start)
 as the product app. Do not add weights, downloaded frameworks, build
 products, device records, profiles or personal games to Git.
 
-The MaiaEmbedded sibling is a **source of model bytes only**. Xcode resolves
-the actual code at exact version 2.2.0 and its checksum-pinned ONNX Runtime
-1.24.2 using SwiftPM. StockfishEmbedded v1.17.1 and SwiftChessTools v1.5.0
-are local package dependencies. Both source files below must exist before
-building, including for a recorder test:
-
-- `../MaiaEmbedded/Resources/Models/maia3-79m.onnx`
-- `../StockfishEmbedded/Resources/NNUE/nn-6abd563d6cfa.nnue`
-
+The shared workspace uses the local SwiftChessTools package, pinned
+OtterEmbedded 1.0.0 (including ONNX Runtime 1.24.2) and ArasanEmbedded 1.8.0.
+Each engine package includes its own network. Both schemes bundle the same
+[tablebases and opening index](../BundledContent/README.md). Run
+`bash Scripts/prepare-syzygy.sh` from CNF before the first build.
 [Size and digest reference](PlayAndRecordArchitecture.md#model-delivery).
-Xcode copies them unmodified. The app has no model downloader. See
-[third-party notices](../THIRD_PARTY.md) and the separate
-[distribution gates](EngineLicensing.md) before considering distribution.
 
 ## Physical-device checklist
 
@@ -55,14 +49,14 @@ Xcode copies them unmodified. The app has no model downloader. See
   replacement and confirm. Try Take Back. No stale score or old reply
   should appear. An invalid move should stay editable.
 - **Black:** start a new game or rematch after saving anything you want.
-  Maia opens. Change rating on your turn. Try On Demand → Evaluate,
+  Otter opens. Change rating on your turn. Try On Demand → Evaluate,
   then Live, then Off. A positive number favors White, even as Black.
-  Stockfish never suggests a move. Try the flag menu to resign.
+  Arasan never suggests a move. Try the flag menu to resign.
 - **Recovery:** pause and resume. Switch apps and return. Force quit after
   a reply, launch again and resume. The saved reply must be identical;
   if a reply wasn't saved, only one is due. Rotate and resize when useful.
 - **Record a Game:** enter `e4`, switch to Board and move the black
-  pawn from e7 to e5. Try Undo, Redo and changing the continuation.
+  pawn from e7 to e5. Check that B00 changes to C20. Try Undo, Redo and changing the continuation.
   No opponent, score or spoken move should appear. Try a result from
   the flag menu, inspect the PGN, then correct the result. For a quick
   forced ending use a fresh game: `f3 e5 g4 Qh4` in Relaxed; Strict
@@ -75,7 +69,7 @@ exercise the real iCloud or Library paths.
 ## Measure on the phone
 
 Start with the least powerful available phone, offline. Compare recording
-alone, Maia with score Off, and Maia with Live scores. Start each comparison
+alone, Otter with score Off, and Otter with Live scores. Start each comparison
 in a fresh process so the peak is meaningful. Tap the gauge for the session's
 first and warm reply times, score latency, save latency, current memory
 footprint, peak resident memory and thermal state. The samples are held
@@ -85,7 +79,7 @@ not the subsequent save, speech or rendering.
 For the extended hardware check, try 10 entry/exit cycles (Pause/Resume,
 allowing a reply after each entry) and a 15-minute session per configuration.
 Include several background/foreground transitions. Aim for 30 warm replies
-per Maia configuration. Note the device, OS, delays, peak and post-exit
+per Otter configuration. Note the device, OS, delays, peak and post-exit
 memory, thermal changes or termination. Capture readings before quitting.
 Use Instruments on the device for energy and allocations; the gauge and
 simulator results cannot establish battery cost. The recorder should never
@@ -94,7 +88,7 @@ compare Off with Live before changing the model or gameplay.
 
 ## Local validation
 
-Use Xcode 27.2 and a local checkout with both files provisioned. From the
+Use Xcode 27.2 and a local checkout with the tablebases provisioned. From the
 CNF repository, for example:
 
 ```sh
@@ -109,8 +103,8 @@ xcodebuild -workspace ChessNotationFluency.xcworkspace -scheme PlayAndRecord \
 ```
 
 Repeat for a representative iPad. The unit host uses temporary game stores.
-Debug simulator UI tests supply a per-run UUID for a temporary slot. Stockfish
-owns process-wide C++ streams: serialize tests, and drain a cancelled search
+Debug simulator UI tests supply a per-run UUID for a temporary slot. Arasan
+uses process-wide engine state: serialize tests, and drain a cancelled search
 before reusing the wrapper. The macOS-only `MeasurementTests` exercise a
 repeatable 32-position line and ten load/unload cycles. Run each method
 separately with `-only-testing:PlayAndRecordTests/MeasurementTests/<method>`

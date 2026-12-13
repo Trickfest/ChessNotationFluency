@@ -8,32 +8,28 @@ Open [ChessNotationFluency.xcworkspace](../ChessNotationFluency.xcworkspace)
 and build **ChessNotationFluency** to review the real app. The separate
 [Play & Record host](PlayAndRecord.md#local-validation) exercises shared
 code with synthetic games, not the product navigation, Library or iCloud.
-Both schemes use the same local packages and remote Maia pin; do not check
-in either model.
+Both schemes use the same local SwiftChessTools checkout and the same two
+remote engine pins. Do not add model weights or raw tablebases to this repo.
 
 ## Fresh checkout verification
 
-Follow the [quick start](../README.md#quick-start) in a separate directory
-with four sibling repositories. Check the CNF commit, each package revision
-and the two downloaded model hashes against the [input table](EngineLicensing.md#exact-inputs-for-the-local-20-build).
-Use these checks from the CNF checkout before attributing results to a candidate:
+Follow the [quick start](../README.md#quick-start) in a separate directory.
+From the CNF checkout, check the app revision, local sibling, engine pins
+and [endgame data](../BundledContent/README.md):
 
 ```sh
 git rev-parse HEAD
 git -C ../SwiftChessTools rev-parse HEAD
-git -C ../StockfishEmbedded rev-parse HEAD
-git -C ../MaiaEmbedded rev-parse HEAD
-shasum -a 256 ../MaiaEmbedded/Resources/Models/maia3-79m.onnx \
-  ../StockfishEmbedded/Resources/NNUE/nn-6abd563d6cfa.nnue
+cat ChessNotationFluency.xcworkspace/xcshareddata/swiftpm/Package.resolved
+bash Scripts/prepare-syzygy.sh --verify
 ```
 
 Use new DerivedData and `-onlyUsePackageVersionsFromResolvedFile` for
-candidate builds. Confirm the resolved Maia checkout matches the pin,
-not just the version in the sibling directory. Run
-`bash Scripts/verify-play-bundle.sh path/to/ChessNotationFluency.app` on each
-actual product. Compare [local build rehearsal](SourceInputs.md) results
-separately; unsigned builds, an offline runtime source rebuild and
-distribution signing are different checks.
+candidate builds. Compare the resolved revisions against the
+[engine inputs](PlayAndRecordArchitecture.md#build-and-platform-boundaries).
+Run `bash Scripts/verify-play-bundle.sh path/to/ChessNotationFluency.app`
+on each built product. The older source-kit procedure is not a build
+recipe for these engines. Distribution is separate from local verification.
 
 ## Required Local Gate
 
@@ -104,13 +100,14 @@ The script performs:
 - when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, simultaneous
   physical-keyboard/keypad input, stable Library column, and single-window
   sidebar-to-Settings UI tests
-- integrated Play & Record UI tests (real Maia, position review, takeback,
-  recording, recovery, correction and duplicate-safe Library copy) on iPhone
-  and iPad, a compact Maia check and optional Mac tests
+- integrated Play & Record UI tests (real Otter, Arasan scoring, opening
+  identification, position review, takeback, recording, recovery, correction
+  and duplicate-safe Library copy) on iPhone and iPad, compact Otter and
+  long-variation checks, and optional Mac tests
 - arm64 iOS Simulator and arm64 Mac Release builds
 - [bundle checks](../Scripts/verify-play-bundle.sh) for both engine model
-  digests, nine offline license documents, privacy declarations, native
-  runtime and one shared ChessCore framework identity. Stockfish requires ARM NEON;
+  digests, 80 tablebase files and manifest, opening index, notices, privacy
+  declarations, native runtime and one shared ChessCore framework identity;
   request `ARCHS=arm64` for a generic simulator Release build, not Intel.
   Use `generic/platform=iOS` separately for a device Release check
 - embedded `ChessNotationFluencyCore` framework checks for iOS and macOS
@@ -135,7 +132,8 @@ xcodebuild -resolvePackageDependencies -workspace ChessNotationFluency.xcworkspa
 ```
 
 Expect one SwiftChessTools at `../SwiftChessTools` and the pinned remote
-MaiaEmbedded. The workspace's local package overrides Maia's GitHub dependency.
+OtterEmbedded and ArasanEmbedded. The local package overrides Otter’s
+SwiftChessTools dependency.
 The bundle checks confirm the app and core load the same ChessCore framework.
 
 The Mac unit-test build disables code signing so that part of the source gate
@@ -282,7 +280,7 @@ download or engine service should be necessary. Do not send hardware logs
 or personal games to a public issue.
 
 1. **iPhone / first offline launch:** Play White on a real board. Enter
-   `e4`, play Maia's reply, try Speak, Repeat, Verify Position and Take Back.
+   `e4`, play Otter's reply, try Speak, Repeat, Verify Position and Take Back.
    Check that SAN stays editable after illegal input. Background the app
    during a reply; resume once. Force-quit after a saved reply and check that
    it doesn't change. Try Take Back both during and after a reply. Enter a
@@ -297,13 +295,23 @@ or personal games to a public issue.
    Relaxed (Strict needs `Qh4#`). Export, inspect the PGN for `0-1`, and
    reopen it. Cancel the Save panel once. Check Save to Library twice and
    verify exactly one copy. Avoid copying private games into a test account.
-4. **Maia options:** In a fresh setup, expand Advanced Options. Your rating
-   should follow Maia’s and Move variety should be Normal. Turn matching off,
+4. **Otter options:** In a fresh setup, expand Advanced Options. Your rating
+   should follow Otter’s and Move variety should be Normal. Turn matching off,
    change your rating and choose Predictable. Start a game and wait for your
    turn. In Game Options, change to Varied, then Cancel and check the original
    choice. Repeat with Done. Pause and relaunch; check both new-game defaults
-   and Resume. Record a Game should have no Maia controls.
-5. **Cross-check:** On each platform, review the result, resume and
+   and Resume. Record a Game should have no Otter controls.
+5. **Openings:** Record `e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6`. Check
+   Sicilian Defense · B20 at move one and Najdorf · B90 at move five. Check
+   the full name in Verify Position. Step backward, undo/redo and replace
+   Black’s first move with `e5`. Expect C20, including in the exported PGN.
+   On a narrow screen, record `c4 f5 e4` in a new game. The scoresheet
+   should keep A10 and the keypad visible, even if it shortens the name.
+   Verify Position should show “English Opening: Anglo-Dutch Defense,
+   Hickmann Gambit” in full.
+   Run `OpeningTests` for transpositions and `TablebaseTests` for real root
+   outcomes, all four promotions, the halfmove clock and safe fallback.
+6. **Cross-check:** On each platform, review the result, resume and
    replacement flows, layout and keyboard access. Check VoiceOver for one
    spoken reply, offline Settings → Acknowledgements → Licenses & Source,
    and a short ordinary practice session. Scoresheet play must not change

@@ -77,7 +77,7 @@ flowchart TD
 
     Home -->|"One-action Start Practice"| Training["Training"]
     Home -->|"Play & Record"| Setup["Local scoresheet setup"]
-    Setup -->|"Start or resume"| Score["Maia or two-player recording"]
+    Setup -->|"Start or resume"| Score["Otter or two-player recording"]
     Score -->|"Pause or done"| Setup
     Setup -->|"Home"| Home
     Home -->|"Customize"| Practice["Practice Configuration"]
@@ -331,15 +331,20 @@ feeds Progress. For a suspended game, resume from the last committed move,
 not an unsubmitted edit. Review never changes the live move list. Explicit
 correction can replace a continuation.
 
-- **Play Against Maia:** choose White, Black or Random. Maia-3 opens if you
+- **Play Against Otter:** choose White, Black or Random. Otter opens if you
   play Black. Enter SAN only. Verify Position shows the board
-  temporarily. Optional speech announces the reply; Stockfish reports only
+  temporarily. Optional speech announces the reply; Arasan reports only
   an evaluation, never a move. Advanced Options in setup and Game Options
-  let you match Maia’s rating or specify your own and change move variety.
-  Change these on your turn. Take Back removes your last move and any reply.
+  let you match Otter’s rating or specify your own and change move variety.
+  Arasan is off by default. Live and On Demand can show an exact tablebase
+  result for a covered ending; otherwise the score is an estimate.
+  Change opponent settings on your turn. Take Back removes your last move and any reply.
   You can resign, claim a draw when eligible or start a rematch after a result.
 - **Record a Game:** both players' moves are entered manually via SAN or
   board. No engine assistance. Undo/redo and position correction are available.
+- **Opening:** both modes show the last recognized opening and ECO code.
+  Reviewing an earlier position shows the full name through that move only.
+  Export includes the opening tags when known.
 - **Notation:** Relaxed permits omitting a final check or mate suffix; Strict
   requires exact SAN. An invalid entry stays editable and does not advance.
   Neither choice affects practice grading.

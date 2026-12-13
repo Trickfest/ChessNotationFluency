@@ -2,14 +2,15 @@
 
 ## Replacement direction
 
-The [replacement design](PlayAndRecordArchitecture.md#replacement-design-not-linked-in-build-9)
-targets MIT for the app's own code after removing Maia and Stockfish.
-Build 9 and this documentation-only branch still include both. Do not
-relabel this tree, old commits, third-party assets or dependencies as MIT.
+The [development workspace](PlayAndRecordArchitecture.md#build-and-platform-boundaries)
+now uses Otter and Arasan. The build 9 decision and source-kit instructions
+below concern the previous Maia and Stockfish combination, not this branch.
+Changing the app's own code to MIT is a separate, pending step. Do not
+relabel old commits, third-party assets or dependencies as MIT.
 Before switching, audit the resolved packages, linked products, sources,
 models, runtime notices, tablebases, opening data and final bundles.
 Update the license, credits, in-app notices and distribution checks together.
-Keep the repositories private until publication is separately approved.
+Keep CNF private until publication is separately approved.
 
 ## Build 9 decision
 

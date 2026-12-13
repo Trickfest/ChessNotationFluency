@@ -40,8 +40,8 @@ report or information voluntarily supplied by a user.
 | Imported PGN | Normalized PGN including preserved source tags, player names/ratings, event/site/date, moves, and derived training metadata; one private JSON document per game | `ChessNotationFluencyCore/ImportedGameLibrary.swift`; `ImportedGameDocumentStore.swift` |
 | Import draft and chosen file | User-entered/pasted text or explicitly chosen file, read through security-scoped access; selection fills editor, explicit Import persists | `ChessNotationFluencyApp/FluencyAppModel.swift` (`loadPGNText`, import); `ChessNotationFluencyApp/ImportPGNView.swift` |
 | Bundled catalog and artwork | Shipped local resources; source URLs are metadata, not automatically fetched | `ChessNotationFluencyCore/TrainingCatalogResources.swift`; `SwiftChessTools/Package.swift` |
-| Current scoresheet | One device-local game (including moves, result and settings) plus same-game rollback data in Application Support/PlayAndRecord. Storage is not tied to the iCloud profile. Explicit recovery can preserve damaged bytes. | `PlayAndRecord/Core/GameStore.swift` |
-| Maia preferences | Ratings, matching preference and move variety stay on the device for future games, separate from the scoresheet. No rating lookup, account or synchronization. | `PlayAndRecord/Core/GameStore.swift` |
+| Current scoresheet | One device-local game (including moves, result and settings) plus same-game rollback data in Application Support/PlayAndRecord/Games. Storage is not tied to the iCloud profile. Explicit recovery can preserve damaged bytes. | `PlayAndRecord/Core/GameStore.swift` |
+| Otter preferences | Ratings, matching preference and move variety stay on the device for future games, separate from the scoresheet. No rating lookup, account or synchronization. | `PlayAndRecord/Core/GameStore.swift` |
 | Engine evaluation and speech | On-device moves and optional score; optional system speech output. No voice recognition, microphone, model downloader or game service. | `PlayAndRecord/Engines` |
 | Game export and Library copy | User chooses a PGN destination. Only a confirmed Library copy enters the imported collection. Reset Statistics does not remove either. | `ChessNotationFluencyApp/PlayAndRecord/GameResultActions.swift` |
 | External acknowledgements links | User-initiated browser links to credited projects; those sites receive normal browser requests | `ChessNotationFluencyApp/FluencySettingsView.swift` |
@@ -88,7 +88,7 @@ The app declares the following use:
 | Category | Reason | Usage and owning bundle |
 | --- | --- | --- |
 | `NSPrivacyAccessedAPICategoryUserDefaults` | `CA92.1` | `RememberedPracticeStore` reads/writes its own preferences using `UserDefaults.standard`; declared in the main app's `PrivacyInfo.xcprivacy` |
-| `NSPrivacyAccessedAPICategoryFileTimestamp` | `C617.1` | Metadata of the bundled Maia model inside the app container. The iOS/iPadOS executable statically links ONNX Runtime, including file existence and length checks (`stat`, `fstat`). |
+| `NSPrivacyAccessedAPICategoryFileTimestamp` | `C617.1` | Bundled resources inside the app container, including Otter’s ONNX model, Arasan network and Syzygy files. Inspect file metadata calls in the linked runtime and tablebase reader for each archive. |
 
 The app's synchronized Xcode source folder includes the manifest in the main
 application resource bundle. The same declaration ships on iPhone/iPad and Mac.
@@ -96,23 +96,17 @@ application resource bundle. The same declaration ships on iPhone/iPad and Mac.
 **2.0 distribution check:** Review [Apple's reporting rules](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)
 and [approved categories and reasons](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)
 against the archive. Check static dependencies and SDK manifests separately;
-an app declaration does not replace a required SDK declaration. The SwiftPM
-development artifact lacks a runtime manifest. Use the [source kit's native
-build](SourceInputs.md#native-source-rebuild) for distribution. Its [packaging
-step](../Scripts/SourceKit/runtime_privacy.py) puts a separate `C617.1`
-declaration in each ONNX Runtime framework, alongside the pinned Abseil
-manifest and CNF's declaration for the linked Protobuf Lite sources. Only
-the bundled model path is supplied to the runtime. A linked symbol is not
-proof of a runtime call. Reassess [SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/)
-and reasons when changing dependencies or their use.
+an app declaration does not replace a required SDK declaration. The previous
+native source-kit setup targets a different engine stack.
+Do not rely on its checks for this workspace. Inspect the resolved runtime,
+Arasan and Fathom alongside the app before distribution. A linked symbol
+alone is not proof of a runtime call. Reassess [SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/)
+and reasons if inputs change.
 
-StockfishEmbedded 1.17.1 uses process-local memory for NNUE replicas on
-Apple platforms. The upstream Unix shared-memory implementation is still
-in the source tree, but network loading bypasses its temporary directory
-and socket. Check the compiled SFEngine objects for `_lstat` and
-`/tmp/stockfish-` when updating the dependency. This does not require
-broadening the app-container declaration. The separate Syzygy reader
-still links `fstat`, but CNF supplies no tablebase directory.
+Opening identification, endgame lookup and move prediction use only files in
+the app. No position is sent to Lichess. The tablebase downloader and the
+opening-index generator are developer tools, not runtime features. The full
+opening name and ECO code can appear in PGNs copied or exported by the user.
 
 Separately, `TrainingCatalog` reads `URLResourceValues.fileSize` via
 `.fileSizeKey` to validate its bundled archive. Neither is on Apple's current
@@ -121,13 +115,13 @@ the C617.1 reason text mentions file size. Profile `Date` values are app-recorde
 events, not filesystem timestamps. Hardware keyboard detection through
 GameController is not `UITextInputMode.activeInputModes`.
 
-2.0 adds ChessUCI, MaiaEmbedded, ONNX Runtime and StockfishEmbedded to the
+2.0 adds ChessUCI, OtterEmbedded, ONNX Runtime and ArasanEmbedded to the
 app alongside ChessCore and ChessUI. Only the containing app links the
 engines, not the practice framework. Do not rely on the old 1.x dependency
 assessment for a combined binary. Recheck actual linked libraries, applicable
 required-reason APIs, third-party manifests and Xcode's archive privacy report
 for each candidate. The development configuration does not add a developer
-service or a runtime asset request. See [inputs and notices](EngineLicensing.md).
+service or a runtime asset request. See [inputs](PlayAndRecordArchitecture.md#model-delivery).
 
 App-local storage is not a promise to exclude data from OS backups. The local
 game can outlive an iCloud identity change on the same device. Explicit
@@ -158,12 +152,13 @@ each Release bundle's manifest to source and confirm its expected bundle path.
 Inspect application/core imports as supporting evidence, not a substitute for
 dependency review or signed distribution archive privacy reports.
 
-For native distribution use the [outer kit's verification command](../Scripts/SourceKit/README.md#runtime-privacy-resources).
-Expect no tracking, no collected-data categories, the app's CA92.1 and
-C617.1 reasons and the runtime's C617.1 reason. Recheck these disclosures
-after data-practice or dependency changes and verify live App Store Connect
-answers before submission. Unsigned resource checks do not prove signing
-or Apple distribution validation.
+For local builds the [bundle check](../Scripts/verify-play-bundle.sh) verifies
+the app manifest declares no tracking, no collected-data categories, and the
+CA92.1 and C617.1 reasons. Independently verify each bundled SDK's manifest,
+required reasons and signed archive privacy report before distribution.
+Recheck these disclosures after data-practice or dependency changes and
+verify live App Store Connect answers before submission. Unsigned resource
+checks do not prove signing or Apple distribution validation.
 
 ## References
 

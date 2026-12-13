@@ -353,6 +353,9 @@ composition instead.
 Keep Home practice-first. Use a secondary entry for the scoresheet. In play,
 prioritize the last reply, side to move and editable SAN. Position review is
 deliberate and visually separate. In Record, users can switch to board entry.
+The scoresheet header pairs a quiet, single-line opening name with a fixed
+ECO code. Keep the complete variation available in Verify Position and to
+VoiceOver. Never announce the opening over a spoken reply.
 Stack the move list above input in narrow or tall panes and use columns when
 space permits. Keep the input controls reachable with large type. Never use
 the practice grading colors to imply the quality of a move. The four Debug
@@ -424,8 +427,8 @@ or silently reclassify any of the 39 preserved fixture scenarios below.
 
 | Raw identifier | Browser title | Fixture intent |
 | --- | --- | --- |
-| `game-setup` | Play & Record — Setup | Choose Maia or record both sides |
-| `game-maia` | Play Against Maia | Prominent reply and SAN input, no board |
+| `game-setup` | Play & Record — Setup | Choose Otter or record both sides |
+| `game-otter` | Play Against Otter | Prominent reply and SAN input, no board |
 | `game-recorder` | Record a Game | Two-player local scoresheet |
 | `game-result` | Game Result | Outcome, export and Library copy |
 
@@ -469,7 +472,7 @@ training-paused
 summary-complete
 summary-ended-early
 game-setup
-game-maia
+game-otter
 game-recorder
 game-result
 ```

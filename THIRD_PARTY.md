@@ -4,12 +4,9 @@
 The project's own 2.0 code, documentation and bundled icon artwork may be
 redistributed and modified under the [GNU Affero General Public License
 version 3 only](LICENSE) (`AGPL-3.0-only`). This program comes without
-warranty to the extent permitted by law. The December 12, 2026 changes
-add Play & Record and combine the libraries below. Both packaged model files
-are unchanged. The [native build recipe](Scripts/SourceKit/README.md) adapts
-the app and Maia package references for local builds, and adjusts runtime
-dependency paths, archive contents and build settings in a working copy.
-It does not replace the upstream licenses. Prior MIT grants for 1.x code and
+warranty to the extent permitted by law. The two engine packages each supply their
+own model, unchanged. The older native build recipe was for a different
+engine stack and is not the setup for this branch. Prior MIT grants for 1.x code and
 documentation remain in effect. The [original MIT notice](ChessNotationFluencyApp/Notices/CNF-MIT.txt)
 also matches the SwiftChessTools license.
 
@@ -26,35 +23,23 @@ and corresponding source](Docs/EngineLicensing.md) before sharing binaries.
   ChessKit (© 2020 Alexander Perechnev), ChessboardKit (© 2025 Oğuzhan Eroğlu),
   Sashite Merida chess pieces under [CC0 1.0](ChessNotationFluencyApp/Notices/CNF-CC0.txt)
   and the other package piece sets. The app uses system fonts.
-- [MaiaEmbedded 2.2.0](https://github.com/Trickfest/MaiaEmbedded/tree/v2.2.0)
-  (`AGPL-3.0-only`) adapts encoding, orientation, move mappings and history
-  from [Maia-3](https://github.com/CSSLab/maia3/tree/1e13597c42d4858b7cfd7cfdae01e297263364b2)
-  (© University of Toronto CSSLab contributors). The [79M checkpoint](https://huggingface.co/UofTCSSLab/Maia3-79M/tree/a107d6ceb7b298cb04ae1da4edffe2939858b894)
-  and [Mobile Maia ONNX conversion](https://github.com/Dash1971/maia-chess-android/blob/5f6743eed5491d2e8413fe0dfd1f8ef612d0aa84/MODEL_PROVENANCE.md)
-  retain the [AGPLv3](ChessNotationFluencyApp/Notices/CNF-AGPL-3.0.txt).
-  Credit to Dash (© 2026, Mobile Maia exporter); no Android app code is linked.
+- [OtterEmbedded 1.0.0](https://github.com/Trickfest/OtterEmbedded/tree/fe922c6404aff1ee8f505866527f2899e0273e56)
+  provides the local move predictor. Its resource bundle carries the
+  [model and policy notice](https://github.com/Trickfest/OtterEmbedded/blob/fe922c6404aff1ee8f505866527f2899e0273e56/Notices/Otter-LICENSE.txt)
+  for Peargent Labs’ Otter.
 - [Microsoft ONNX Runtime 1.24.2](https://github.com/microsoft/onnxruntime/tree/v1.24.2)
-  and the [Objective-C bindings](https://github.com/microsoft/onnxruntime-swift-package-manager/tree/b7fb7f7dea8a2469e6335d95a61b8f36d0dc83b2)
-  are MIT licensed. Preserve both the [runtime license](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-MIT.txt)
-  and [binding license](ChessNotationFluencyApp/Notices/CNF-ONNXBindings-MIT.txt),
-  plus [Microsoft's third-party notices](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-Notices.txt)
-  from the [reference archive](https://github.com/Trickfest/ONNXRuntimeAppleArtifacts/releases/tag/v1.24.2).
-  For the source-built runtime, keep the [additional sources and
-  notices](Scripts/SourceKit/README.md#source-and-notice-map) as well.
-  Eigen's MPL 2.0 sources are in `downloads/eigen-alt.zip` in the matching
-  source kit. The runtime license does not cover the model.
-- [StockfishEmbedded 1.17.1](https://github.com/Trickfest/StockfishEmbedded/tree/v1.17.1)
-  links [Stockfish](https://github.com/official-stockfish/Stockfish/tree/feb944e2d7a5549e46a7fa741422e2729b4be706)
-  (© 2004–2026 [the Stockfish developers](ChessNotationFluencyApp/Notices/CNF-Stockfish-Authors.txt);
-  derived from Glaurung 2.1) for optional evaluation. The wrapper is
-  [GPLv3](ChessNotationFluencyApp/Notices/CNF-GPL-3.0.txt); upstream
-  v3-or-later grants are used at v3. The [NNUE](https://github.com/official-stockfish/networks/blob/master/nn-6abd563d6cfa.nnue)
-  comes from the [CC0 network collection](https://github.com/official-stockfish/networks/blob/master/README.md).
-  Stockfish credits [Leela Chess Zero training data](https://storage.lczero.org/files/training_data)
-  under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The
-  training database itself is not bundled. The vendored source also credits
-  Dale Weiler for [incbin.h](https://github.com/official-stockfish/Stockfish/blob/feb944e2d7a5549e46a7fa741422e2729b4be706/src/incbin/UNLICENCE)
-  (public domain). SFEngine builds with embedded networks disabled.
+  is provided through the [Apple artifact](https://github.com/Trickfest/ONNXRuntimeAppleArtifacts/releases/tag/v1.24.2).
+  See the [runtime license](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-MIT.txt),
+  [third-party notices](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-Notices.txt)
+  and [Eigen source information](https://github.com/Trickfest/OtterEmbedded/blob/fe922c6404aff1ee8f505866527f2899e0273e56/Notices/Eigen-SOURCE.txt).
+- [ArasanEmbedded 1.8.0](https://github.com/Trickfest/ArasanEmbedded/tree/7d19d3384575fd6c5d28fa633caa4543bba05a41)
+  supplies the optional [Arasan engine and network](ChessNotationFluencyApp/Notices/CNF-Arasan.txt)
+  and [Fathom reader](ChessNotationFluencyApp/Notices/CNF-Fathom.txt).
+- The [endgame selection](BundledContent/README.md#play--record-endgames)
+  uses Ronald de Man’s generated Syzygy data from the Lichess mirror.
+  The [opening index](BundledContent/README.md#play--record-openings)
+  derives from Lichess’s CC0 chess-openings database, separate from the
+  training catalog below.
 
 ## Lichess Game Scores
 
