@@ -5,6 +5,15 @@
 .swiftpm/
 build/
 DerivedData/
+*.xcresult/
+
+# Local Play & Record assets: provision model files outside this repository.
+*.onnx
+*.onnx.data
+*.nnue
+*.pt
+*.nupkg
+onnxruntime-*-nuget-apple.zip
 
 # Xcode user-specific state
 *.xcuserstate
@@ -16,6 +25,7 @@ xcuserdata/
 
 # Distribution and signing products
 *.ipa
+*.pkg
 *.dSYM
 *.dSYM.zip
 *.mobileprovision
@@ -23,6 +33,11 @@ xcuserdata/
 *.xcarchive/
 *.p8
 *.p12
+*.pfx
+*.key
+*.pem
+*.cer
+*.certSigningRequest
 
 # Local configuration
 .env
