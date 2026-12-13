@@ -13,3 +13,24 @@ and the [curator guide](../Tools/CatalogCurator/README.md) for the repeatable
 generation and review workflow. Catalog updates regenerate the packed PGN
 resource and manifest, then run full catalog validation; they should not
 require session-code changes.
+
+## Play & Record endgames
+
+From the repository root, run `bash Scripts/prepare-syzygy.sh` before the
+first Xcode build. This developer-only step fetches missing files over HTTPS,
+checks them and stores them in ignored `BundledContent/Syzygy/`. Keep that
+directory free of other files. Re-run with `--verify` to check it offline, or
+with `--verify /path/to/Syzygy` to check a built copy. Both Xcode schemes
+bundle the verified folder and manifest. Users never need to download data.
+
+[Syzygy-v1.tsv](Syzygy-v1.tsv) pins byte counts and SHA-256 from the
+[Lichess standard tablebase mirror](https://tablebase.lichess.ovh/tables/standard/)
+(`bytes.tsv` and `sha256`, using `3-4-5-wdl` and `3-4-5-dtz`, not `dtz-nr`).
+There are 40 WDL and 40 DTZ files, totaling 50,577,152 bytes: all three- and
+four-piece endings plus KRPvKR, KQRvKR, KRRvKR, KRBvKR and KRNvKR.
+See the [generator's terms for the generated tables](https://github.com/syzygy1/tb#terms-of-use).
+No generator code is included. ArasanEmbedded supplies its own Fathom reader.
+
+The app checks the installed set before first analysis. If verification fails,
+normal engine evaluation is still available. A search hit below the root
+does not qualify the displayed position for a tablebase verdict.

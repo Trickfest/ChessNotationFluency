@@ -18,6 +18,9 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
   Predictable, Normal or Varied replies. The app remembers those choices on this device.
 - Record either side of a casual game by SAN or board. Review, correct and
   resume a local game; export finished games as PGN or save a copy to Library.
+- Show exact Syzygy outcomes for covered endgames when evaluation is on.
+  Include all three- and four-piece endings, rook and pawn versus rook and
+  its four promotion continuations. Uncovered positions use normal search.
 - Both models are bundled for offline play from first launch. Added offline
   acknowledgements and license texts.
 

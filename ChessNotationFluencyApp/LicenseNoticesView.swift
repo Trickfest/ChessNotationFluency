@@ -28,6 +28,7 @@ struct LicenseNoticesView: View {
                 Text("ArasanEmbedded 1.8.0 provides optional position scores with Jon Dart’s Arasan engine and its bundled network.")
                 document("Arasan engine and network · MIT", "Arasan")
                 document("Fathom tablebase probing · MIT", "Fathom")
+                Text("Selected Syzygy endgame tables by Ronald de Man, provided by the Lichess tablebase mirror.")
             }
 
             Section("Board and games") {

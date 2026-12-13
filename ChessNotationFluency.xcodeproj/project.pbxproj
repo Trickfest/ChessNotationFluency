@@ -24,6 +24,9 @@
 		200000000000000000000005 /* ChessNotationFluencyCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 300000000000000000000002 /* ChessNotationFluencyCore.framework */; };
 		200000000000000000000006 /* ChessNotationFluencyCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 300000000000000000000002 /* ChessNotationFluencyCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		200000000000000000000007 /* ChessCore in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000000005 /* ChessCore */; };
+		CA3100000000000000000007 /* Syzygy in Resources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000007 /* Syzygy */; };
+		CA3100000000000000000008 /* Syzygy-v1.tsv in Resources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000008 /* Syzygy-v1.tsv */; };
+		CA3100000000000000000009 /* Syzygy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000009 /* Syzygy.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -76,6 +79,9 @@
 		300000000000000000000002 /* ChessNotationFluencyCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ChessNotationFluencyCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		300000000000000000000003 /* ChessNotationFluencyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChessNotationFluencyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		300000000000000000000004 /* ChessNotationFluencyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChessNotationFluencyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CA3200000000000000000007 /* Syzygy */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "BundledContent/Syzygy"; sourceTree = SOURCE_ROOT; };
+		CA3200000000000000000008 /* Syzygy-v1.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = "BundledContent/Syzygy-v1.tsv"; sourceTree = SOURCE_ROOT; };
+		CA3200000000000000000009 /* Syzygy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Engines/Syzygy.swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -136,6 +142,9 @@
 				CA3200000000000000000004 /* PositionEvaluator.swift */,
 				CA3200000000000000000005 /* ReplySpeaker.swift */,
 				CA3200000000000000000006 /* PlayController.swift */,
+				CA3200000000000000000009 /* Syzygy.swift */,
+				CA3200000000000000000008 /* Syzygy-v1.tsv */,
+				CA3200000000000000000007 /* Syzygy */,
 			);
 			name = "Play & Record";
 			sourceTree = "<group>";
@@ -331,6 +340,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CA3100000000000000000008 /* Syzygy-v1.tsv in Resources */,
+				CA3100000000000000000007 /* Syzygy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,6 +404,7 @@
 				CA3100000000000000000004 /* PositionEvaluator.swift in Sources */,
 				CA3100000000000000000005 /* ReplySpeaker.swift in Sources */,
 				CA3100000000000000000006 /* PlayController.swift in Sources */,
+				CA3100000000000000000009 /* Syzygy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

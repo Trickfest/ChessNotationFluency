@@ -68,6 +68,7 @@ run_release_xcodebuild() {
 }
 
 echo "Verifying the absence of StoreKit configuration references"
+bash "$SCRIPT_DIR/prepare-syzygy.sh" --verify
 verify_storekit_configuration_removed
 
 echo "Verifying platform-specific entitlement sources"

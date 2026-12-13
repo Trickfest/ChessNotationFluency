@@ -9,16 +9,18 @@ import Synchronization
 /// Supplying the complete line preserves repetition information during search.
 nonisolated struct EvaluationRequest: Sendable {
     let position: Position
-    let moves: [Move]?
+    let line: GameTimeline
     let mode: ScoreMode
 
     init(_ game: GameSheet, mode: ScoreMode? = nil) {
-        self.init(position: game.position, moves: game.line.moves, mode: mode ?? game.settings.score)
+        self.position = game.position
+        self.line = game.line
+        self.mode = mode ?? game.settings.score
     }
 
-    init(position: Position, moves: [Move]? = nil, mode: ScoreMode) {
-        self.position = position
-        self.moves = moves
+    init(line: GameTimeline, mode: ScoreMode) throws {
+        self.position = try line.position(atPly: line.moveCount)
+        self.line = line
         self.mode = mode
     }
 
@@ -30,18 +32,34 @@ nonisolated struct EvaluationRequest: Sendable {
         }
     }
 
-    var positionCommand: UCICommand {
-        if let moves { return .position(.startpos, moves: moves) }
-        return .position(.fen(FENSerializer().fen(from: position)))
+    // Arasan 1.8 ignores the clock in a bare FEN. Replay from the start, or
+    // rebase an exceptionally long game before its last capture/pawn move to
+    // leave headroom in the engine's fixed-size repetition buffer.
+    func positionCommand() throws -> UCICommand {
+        let start = line.moveCount > 512 ? max(0, line.moveCount - position.counter.halfMoves - 1) : 0
+        let base = try line.position(atPly: start)
+        let source: UCIPosition = base == .standard ? .startpos : .fen(FENSerializer().fen(from: base))
+        return .position(source, moves: Array(line.moves.dropFirst(start)))
+    }
+
+    var canProbe: Bool {
+        guard Syzygy.canProbe(position) else { return false }
+        let quiet = position.counter.halfMoves
+        // A capture/pawn move resets any clock inherited from a custom FEN.
+        // Castling resets Arasan's internal counter but not the FIDE counter.
+        guard quiet < line.moveCount || line.initialPosition == .standard else { return false }
+        return !line.moveRecords.suffix(quiet).contains { $0.san.hasPrefix("O-O") }
     }
 }
 
 nonisolated enum PositionEvaluation: Equatable, Sendable {
     case engine(UCIWhiteScore)
+    case tablebase(TablebaseVerdict)
 
     var label: String {
         switch self {
         case .engine(let score): score.label
+        case .tablebase(let verdict): verdict.label
         }
     }
 }
@@ -138,9 +156,14 @@ nonisolated final class ArasanEvaluator: PositionEvaluator, @unchecked Sendable 
 private nonisolated final class SearchSession {
     private let wrapper: ArasanEngine
     private let lines = Lines()
+    private let tablebases = Syzygy.bundledDirectory
 
     init(url: URL) throws {
-        let settings = ArasanEngine.Configuration(nnueURL: url, useOpeningBook: false)
+        let settings = ArasanEngine.Configuration(
+            nnueURL: url, useOpeningBook: false,
+            useTablebases: tablebases != nil, tablebaseDirectoryURL: tablebases,
+            tablebaseProbeDepth: 4, syzygyUses50MoveRule: true
+        )
         wrapper = ArasanEngine(configuration: settings) { [lines] line in lines.push(line) }
         // The wrapper sends uci, configures its resources and requests readyok.
         // It enforces a single search thread and rejects changes to Threads.
@@ -161,7 +184,13 @@ private nonisolated final class SearchSession {
 
     func search(_ request: EvaluationRequest, milliseconds: Int,
                 isCancelled: () -> Bool) throws -> PositionEvaluation {
-        send(request.positionCommand)
+        let position = try request.positionCommand()
+        if tablebases != nil, request.canProbe {
+            let verdict = try probe(position, turn: request.position.state.turn)
+            guard !isCancelled() else { throw CancellationError() }
+            if let verdict { return .tablebase(verdict) }
+        }
+        send(position)
         send(.go(.moveTime(milliseconds: milliseconds)))
         var score: UCIWhiteScore?
         var stopping = false
@@ -183,9 +212,26 @@ private nonisolated final class SearchSession {
         return .engine(score)
     }
 
+    /// Arasan's diagnostic eval command probes the root with the halfmove
+    /// counter, then flips its internal board. Every search/probe must set a
+    /// fresh position; never continue from the diagnostic board.
+    private func probe(_ position: UCICommand, turn: PieceColor) throws -> TablebaseVerdict? {
+        send(position)
+        wrapper.sendCommand("eval")
+        send(.isReady)
+        var verdict: TablebaseVerdict?
+        try readUntil(inspect: { line in
+            if let result = TablebaseVerdict(line: line, turn: turn) {
+                verdict = result
+            }
+        }) { $0 == .readyOK }
+        return verdict
+    }
+
     /// Always consume to a protocol boundary, including after stop. Never play
     /// or expose the bestmove; only the last exact main-line score escapes.
-    private func readUntil(poll: () -> Void = {}, _ accept: (UCIParsedLine) -> Bool) throws {
+    private func readUntil(poll: () -> Void = {}, inspect: (String) -> Void = { _ in },
+                           _ accept: (UCIParsedLine) -> Bool) throws {
         let deadline = DispatchTime.now() + .seconds(12)
         let parser = UCIParser()
         while DispatchTime.now() < deadline {
@@ -196,6 +242,7 @@ private nonisolated final class SearchSession {
             if line.hasPrefix("info string ArasanEmbedded error") {
                 throw PlayError("Arasan could not start with the bundled network.")
             }
+            inspect(line)
             if accept(parser.parse(line)) { return }
         }
         throw PlayError("Arasan timed out. You can keep playing.")

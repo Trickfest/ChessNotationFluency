@@ -40,8 +40,8 @@ final class EngineTests: XCTestCase {
 
     func testEvaluationIsOptInAndBudgetsMatchTheChosenMode() throws {
         XCTAssertNil(EvaluationRequest(try GameSheet(mode: .white)).milliseconds)
-        XCTAssertEqual(EvaluationRequest(position: .standard, mode: .live).milliseconds, 1_000)
-        XCTAssertEqual(EvaluationRequest(position: .standard, mode: .onRequest).milliseconds, 3_000)
+        XCTAssertEqual(try EvaluationRequest(line: GameTimeline(), mode: .live).milliseconds, 1_000)
+        XCTAssertEqual(try EvaluationRequest(line: GameTimeline(), mode: .onRequest).milliseconds, 3_000)
     }
 
     func testOnlyExactWhiteRelativeMainScores() throws {
@@ -69,7 +69,7 @@ final class EngineTests: XCTestCase {
             let request = try EvaluationRequest(moves: [white], mode: .live)
             let first = try await evaluator.evaluate(request)
             print("LAB Arasan cold \(evaluationStart.duration(to: .now)): \(first.label)")
-            let interrupted = Task { try await evaluator.evaluate(.init(position: .standard, mode: .onRequest)) }
+            let interrupted = Task { try await evaluator.evaluate(try .init(line: GameTimeline(), mode: .onRequest)) }
             try await Task.sleep(for: .milliseconds(40))
             let cancelledAt = ContinuousClock.now
             interrupted.cancel()
@@ -98,7 +98,6 @@ final class EngineTests: XCTestCase {
 
 private extension EvaluationRequest {
     init(moves: [Move], mode: ScoreMode) throws {
-        let game = try Game.replay(initialPosition: .standard, moves: moves)
-        self.init(position: game.position, moves: moves, mode: mode)
+        try self.init(line: GameTimeline(moves: moves), mode: mode)
     }
 }
