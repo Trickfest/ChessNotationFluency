@@ -32,6 +32,8 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
 
 - The app’s own code, documentation and icon use the MIT License.
   Settings includes offline engine notices and Eigen source information.
+- Build the release runtime from pinned sources with a CPU-only configuration,
+  retaining privacy manifests for the runtime, Abseil and Protobuf Lite.
 
 ### Fixed
 

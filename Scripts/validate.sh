@@ -4,13 +4,16 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-WORKSPACE="$REPO_ROOT/ChessNotationFluency.xcworkspace"
+WORKSPACE="${CNF_NATIVE_WORKSPACE:-$REPO_ROOT/ChessNotationFluency.xcworkspace}"
+if [[ -n "${CNF_NATIVE_WORKSPACE:-}" ]]; then
+    export CNF_NATIVE_RUNTIME=1
+fi
 PROJECT="$REPO_ROOT/ChessNotationFluency.xcodeproj"
 SCHEME="ChessNotationFluency"
 IPHONE_NAME="${IOS_SIMULATOR_NAME:-iPhone 18 Pro}"
 COMPACT_IPHONE_NAME="${COMPACT_IOS_SIMULATOR_NAME:-iPhone 17e}"
 IPAD_NAME="${IPADOS_SIMULATOR_NAME:-iPad Pro 13-inch (M5)}"
-VALIDATION_ROOT="$REPO_ROOT/.build/xcode-validation"
+VALIDATION_ROOT="${CNF_VALIDATION_ROOT:-$REPO_ROOT/.build/xcode-validation}"
 SHARED_SCHEME="$PROJECT/xcshareddata/xcschemes/$SCHEME.xcscheme"
 IOS_ENTITLEMENTS="$REPO_ROOT/ChessNotationFluencyApp/ChessNotationFluency.entitlements"
 MACOS_ENTITLEMENTS="$REPO_ROOT/ChessNotationFluencyApp/ChessNotationFluency.macOS.entitlements"
@@ -55,7 +58,7 @@ run_xcodebuild() {
     xcodebuild \
         -workspace "$WORKSPACE" \
         -scheme "$SCHEME" \
-        -configuration Debug \
+        -configuration Debug -parallel-testing-enabled NO \
         "$@"
 }
 
@@ -100,7 +103,6 @@ if [[ "${SKIP_PRIMARY_IOS:-0}" != "1" ]]; then
         -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
         -derivedDataPath "$VALIDATION_ROOT/iphone-training-accessibility-audit" \
         -clonedSourcePackagesDirPath "$VALIDATION_ROOT/iphone-training-accessibility-audit/SourcePackages" \
-        -parallel-testing-enabled NO \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyFunctionalUITests/testLiveTrainingPassesSystemAccessibilityAudit \
         test
 
@@ -110,7 +112,6 @@ if [[ "${SKIP_PRIMARY_IOS:-0}" != "1" ]]; then
         -destination "platform=iOS Simulator,name=$IPHONE_NAME,OS=latest" \
         -derivedDataPath "$VALIDATION_ROOT/iphone-accessibility-audit" \
         -clonedSourcePackagesDirPath "$VALIDATION_ROOT/iphone-accessibility-audit/SourcePackages" \
-        -parallel-testing-enabled NO \
         -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testSupportingSurfacesPassSystemAccessibilityAudit \
         test
 else

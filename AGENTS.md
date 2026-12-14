@@ -52,7 +52,8 @@ normal hardware-keyboard SAN entry and native Mac keyboard navigation.
   `bash Scripts/prepare-syzygy.sh` before building, and keep the generated
   opening index in Git. Never add model weights here or runtime downloads.
   Game saves stay outside profiles and iCloud. Only an explicit Library copy
-  may sync. Follow `Docs/EngineLicensing.md` before any distribution.
+  may sync. Follow `Docs/AppleRuntime.md` and `Docs/EngineLicensing.md` for
+  distribution candidates.
 - Preserve compatibility with released private-data formats. Do not reset user
   data or add migrations without a reviewed need and focused coverage.
 - Preserve the sibling dependency during local development unless the user

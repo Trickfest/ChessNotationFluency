@@ -19,6 +19,7 @@ struct LicenseNoticesView: View {
                 document("Otter model and policy · MIT", "Otter-LICENSE")
                 document("ONNX Runtime 1.24.2 · MIT", "ONNXRuntime-MIT")
                 document("ONNX Runtime third-party notices", "ONNXRuntime-Notices")
+                document("Additional runtime notices", "Runtime-Supplement")
                 document("Eigen source information · MPL 2.0", "Eigen-SOURCE")
                 if let url = URL(string: "https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33") {
                     Link("Eigen source code", destination: url)

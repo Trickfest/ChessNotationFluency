@@ -96,10 +96,13 @@ application resource bundle. The same declaration ships on iPhone/iPad and Mac.
 **2.0 distribution check:** Review [Apple's reporting rules](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)
 and [approved categories and reasons](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)
 against the archive. Check static dependencies and SDK manifests separately;
-an app declaration does not replace a required SDK declaration. The previous
-native source-kit setup targets a different engine stack.
-Do not rely on its checks for this workspace. Inspect the resolved runtime,
-Arasan and Fathom alongside the app before distribution. A linked symbol
+an app declaration does not replace a required SDK declaration. Use the
+[source-built runtime](AppleRuntime.md). It carries ONNX Runtime’s declaration
+for in-container file metadata, the pinned upstream Abseil manifest and
+a CNF declaration for the linked C++ Protobuf Lite configuration. The latter
+is not a vendor file. Neither component declares tracking, data collection
+or required-reason calls. Reassess this when changing targets, feature
+flags or versions. Inspect Arasan and Fathom too. A linked symbol
 alone is not proof of a runtime call. Reassess [SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/)
 and reasons if inputs change.
 

@@ -2,7 +2,10 @@
 # Recheck the completed gate's products without running the tests again.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VALIDATION_ROOT="$SCRIPT_DIR/../.build/xcode-validation"
+VALIDATION_ROOT="${CNF_VALIDATION_ROOT:-$SCRIPT_DIR/../.build/xcode-validation}"
+if [[ -n "${CNF_NATIVE_WORKSPACE:-}" ]]; then
+    export CNF_NATIVE_RUNTIME=1
+fi
 
 IPHONE_APP="$VALIDATION_ROOT/iphone/Build/Products/Debug-iphonesimulator/ChessNotationFluency.app"
 IPAD_APP="$VALIDATION_ROOT/ipad/Build/Products/Debug-iphonesimulator/ChessNotationFluency.app"
@@ -85,5 +88,17 @@ echo "Verifying 2.0 runtime, offline engine models, privacy and notices"
 for product in "$IPHONE_APP" "$IPAD_APP" "$MAC_APP" "$RELEASE_IOS_APP" "$RELEASE_MAC_APP"; do
     bash "$SCRIPT_DIR/verify-play-bundle.sh" "$product"
 done
+
+if [[ -n "${CNF_NATIVE_WORKSPACE:-}" ]]; then
+    verify_selection() {
+        python3 -B "$SCRIPT_DIR/AppleRuntime/verify_selection.py" "$CNF_NATIVE_WORKSPACE" \
+            "$VALIDATION_ROOT/$1/SourcePackages" "$VALIDATION_ROOT/$1/Build/Products/$2" "$3"
+    }
+    verify_selection iphone Debug-iphonesimulator iphonesimulator
+    verify_selection ipad Debug-iphonesimulator iphonesimulator
+    verify_selection macos Debug macosx
+    verify_selection release-ios Release-iphonesimulator iphonesimulator
+    verify_selection release-macos Release macosx
+fi
 
 echo "Built-product checks passed. No tests executed by this script."

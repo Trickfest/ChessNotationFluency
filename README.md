@@ -5,7 +5,7 @@ Standard Algebraic Notation (SAN) with 5,000 real games, play against Otter
 on your own chessboard, or record a game with a friend. The catalog and
 both chess engines work offline. No account or purchase is required.
 
-[App Store](https://apps.apple.com/app/id6809233054) · [Website and support](https://www.marktharris.com/apps/chess-notation-fluency/) · [Build from Git](#quick-start) · [Source packages](#source-packages)
+[App Store](https://apps.apple.com/app/id6809233054) · [Website and support](https://www.marktharris.com/apps/chess-notation-fluency/) · [Build from Git](#quick-start) · [Distribution builds](#building-for-distribution)
 
 | Practice notation | Play against Otter | Record a game |
 | :---: | :---: | :---: |
@@ -115,12 +115,12 @@ xcodebuild -workspace ChessNotationFluency.xcworkspace -scheme ChessNotationFlue
 See the [validation guide](Docs/Validation.md) for UI tests, accessibility
 checks, and the full local gate (`Scripts/validate.sh`).
 
-## Source packages
+## Building for distribution
 
-This is a private development branch. Use the quick start above. The older
-source-kit scripts and instructions describe the preceding engine stack,
-not this one. See [distribution status](Docs/EngineLicensing.md) before
-preparing any release.
+For everyday development, use the workspace above. For an engine-linked
+candidate, use the [source-built runtime](Docs/AppleRuntime.md) instead:
+the developer binary is not the distribution configuration. Check the
+[licenses and packaging](Docs/EngineLicensing.md) before sharing a build.
 
 ## Project Structure
 
@@ -166,7 +166,7 @@ preparing any release.
 - [Future enhancements](Docs/Post1EnhancementBacklog.md)
 - [2.0 Play & Record architecture](Docs/PlayAndRecordArchitecture.md)
 - [2.0 engine licensing decision and distribution checks](Docs/EngineLicensing.md)
-- [Previous engine stack: source packaging](Docs/SourceInputs.md)
+- [Building and inspecting the Apple runtime](Docs/AppleRuntime.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md) and [private security reporting](SECURITY.md)
 

@@ -28,8 +28,9 @@ Use new DerivedData and `-onlyUsePackageVersionsFromResolvedFile` for
 candidate builds. Compare the resolved revisions against the
 [engine inputs](PlayAndRecordArchitecture.md#build-and-platform-boundaries).
 Run `bash Scripts/verify-play-bundle.sh path/to/ChessNotationFluency.app`
-on each built product. The older source-kit procedure is not a build
-recipe for these engines. Distribution is separate from local verification.
+on each built product. For a release candidate, use the [native workspace
+and stricter product checks](AppleRuntime.md) instead. Keep DerivedData
+separate from normal builds. Distribution is separate from local verification.
 
 ## Required Local Gate
 
@@ -340,7 +341,7 @@ work or returns later to inspect the result. From the repository root, run:
 
 ```sh
 xcodebuild \
-  -workspace ChessNotationFluency.xcworkspace \
+  -workspace "${CNF_NATIVE_WORKSPACE:-ChessNotationFluency.xcworkspace}" \
   -scheme ChessNotationFluency \
   -configuration Debug \
   -destination 'platform=macOS,arch=arm64' \

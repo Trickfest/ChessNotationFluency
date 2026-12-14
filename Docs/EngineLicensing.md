@@ -35,7 +35,7 @@ Do not reintroduce the old engines, weights or bindings into distribution builds
 
 ## Before distributing an engine-linked build
 
-1. Verify a fresh checkout, exact source and asset pins, toolchain, required
+1. Use the [source-built runtime workspace](AppleRuntime.md). Verify a fresh checkout, exact source and asset pins, toolchain, required
    privacy declarations and the resolved package graph. Record the app revision
    and selected versions with the private build evidence, not in app data.
 2. Check [SDK packaging requirements](https://developer.apple.com/support/third-party-SDK-requirements/),

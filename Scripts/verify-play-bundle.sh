@@ -49,7 +49,7 @@ cmp "$root/BundledContent/Openings.tsv" "$resources/Openings.tsv"
 cmp "$root/BundledContent/Syzygy-v1.tsv" "$resources/Syzygy-v1.tsv"
 bash "$root/Scripts/prepare-syzygy.sh" --verify "$resources/Syzygy"
 cmp "$root/LICENSE" "$resources/CNF-MIT.txt"
-notices=(MIT CC0 ONNXRuntime-MIT ONNXRuntime-Notices Eigen-SOURCE Arasan Fathom SwiftChessTools)
+notices=(MIT CC0 ONNXRuntime-MIT ONNXRuntime-Notices Runtime-Supplement Eigen-SOURCE Arasan Fathom SwiftChessTools)
 bundled=("$resources"/CNF-*.txt)
 if [[ "${#notices[@]}" -ne "${#bundled[@]}" ]]; then
     echo "Missing or stale CNF notices: clean and rebuild $app" >&2
@@ -69,6 +69,9 @@ plutil -convert json -o - "$resources/PrivacyInfo.xcprivacy" | /usr/bin/jq -e '
     declares("NSPrivacyAccessedAPICategoryFileTimestamp"; "C617.1")
 ' >/dev/null
 test -f "$frameworks/onnxruntime.framework/onnxruntime"
+if [[ "${CNF_NATIVE_RUNTIME:-0}" == "1" ]]; then
+    python3 -B "$root/Scripts/AppleRuntime/runtime_privacy.py" "$app"
+fi
 
 # The rules module must have one type identity in both the app and core.
 chess_core() {

@@ -19,10 +19,11 @@ pinned by the lockfiles.
 | [OtterEmbedded](https://github.com/Trickfest/OtterEmbedded) | 1.0.0 | `fe922c6404aff1ee8f505866527f2899e0273e56` |
 | [ArasanEmbedded](https://github.com/Trickfest/ArasanEmbedded) | 1.8.0 | `7d19d3384575fd6c5d28fa633caa4543bba05a41` |
 
-Otter brings the checksum-pinned ONNX Runtime 1.24.2 binary. Both targets
-require arm64 and OS 26 or later. The previous source-kit instructions do
-not describe this pair of engines. Verify the packaging, notices, privacy
-manifests, signing, sandbox and entitlements separately before distribution.
+Otter uses checksum-pinned ONNX Runtime 1.24.2 for development. The
+[distribution workspace](AppleRuntime.md) builds the same runtime version
+from source with only the CPU provider used by Otter. Both targets require
+arm64 and OS 26 or later. Verify packaging, notices, privacy manifests,
+signing, sandbox and entitlements separately before distribution.
 
 ## Integration boundaries
 

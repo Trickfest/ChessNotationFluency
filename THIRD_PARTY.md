@@ -25,7 +25,8 @@ and component sources](Docs/EngineLicensing.md) before sharing binaries.
 - [Microsoft ONNX Runtime 1.24.2](https://github.com/microsoft/onnxruntime/tree/v1.24.2)
   uses the C API. Local development normally uses the [Apple artifact](https://github.com/Trickfest/ONNXRuntimeAppleArtifacts/releases/tag/v1.24.2).
   See the [runtime license](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-MIT.txt),
-  [third-party notices](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-Notices.txt)
+  [third-party notices](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-Notices.txt),
+  [supplementary component licenses](ChessNotationFluencyApp/Notices/CNF-Runtime-Supplement.txt)
   and [Eigen source information](ChessNotationFluencyApp/Notices/CNF-Eigen-SOURCE.txt).
 - [ArasanEmbedded 1.8.0](https://github.com/Trickfest/ArasanEmbedded/tree/7d19d3384575fd6c5d28fa633caa4543bba05a41)
   supplies the optional [Arasan engine and network](ChessNotationFluencyApp/Notices/CNF-Arasan.txt)
