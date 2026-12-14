@@ -26,7 +26,16 @@ nonisolated enum ScoreMode: String, CaseIterable, Codable, Sendable {
 
 nonisolated struct OtterSettings: Codable, Equatable, Sendable {
     enum Variety: String, CaseIterable, Codable, Sendable {
+        // Raw values are stored in saved games and on-device preferences.
         case predictable = "Predictable", normal = "Normal", varied = "Varied"
+
+        var label: String {
+            switch self {
+            case .predictable: "Consistent"
+            case .normal: "Balanced"
+            case .varied: "Adventurous"
+            }
+        }
 
         var temperature: Double {
             switch self {

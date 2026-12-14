@@ -44,7 +44,7 @@ are shared input tools. **Play Move** and **Record Move** do not call
 **Check Answer**. Review uses a separate buffer for corrections.
 
 Setup defaults to Random (resolved once on start), Relaxed SAN, Otter 1600–1699,
-matching player rating, Normal variety, speech and score off. The latest
+matching player rating, Balanced variety, speech and score off. The latest
 reply stays visible without an acknowledgement tap. Verify Position opens a
 read-only board from the human's side, with the last move highlighted.
 Recording also accepts board attempts, including a promotion choice.
@@ -132,7 +132,7 @@ human's, even when the human plays Black. Both have eleven bands: below
 1100, nine 100-point ranges from 1100–1199 to 1900–1999, and 2000+.
 They are model inputs, not guaranteed Elo strengths. Matching follows
 Otter's band without erasing the player's last independent choice.
-Predictable, Normal and Varied sample the same legal policy at temperatures
+Consistent, Balanced and Adventurous sample the same legal policy at temperatures
 0.8, 1.0 and 1.2 respectively. Neither Arasan, tablebases nor opening names
 take part in choosing a move.
 

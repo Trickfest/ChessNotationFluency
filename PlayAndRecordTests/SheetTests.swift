@@ -73,6 +73,20 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(OtterSettings().opponentRatingLabel, "1600–1699")
     }
 
+    func testSavedMoveVarietyKeepsItsMeaningWithNewLabels() throws {
+        for (stored, label, temperature) in [
+            ("Predictable", "Consistent", 0.8),
+            ("Normal", "Balanced", 1.0),
+            ("Varied", "Adventurous", 1.2)
+        ] {
+            let data = try JSONEncoder().encode(stored)
+            let variety = try JSONDecoder().decode(OtterSettings.Variety.self, from: data)
+            XCTAssertEqual(variety.label, label)
+            XCTAssertEqual(variety.temperature, temperature)
+            XCTAssertEqual(try JSONEncoder().encode(variety), data)
+        }
+    }
+
     func testMatchingTracksOtterWithoutLosingAnIndependentRating() throws {
         var otter = OtterSettings()
         XCTAssertTrue(otter.matchRating)

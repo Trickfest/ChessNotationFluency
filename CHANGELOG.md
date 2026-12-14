@@ -15,7 +15,8 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
   verification and optional Arasan scores. Choose live (1 s) or
   on-demand (3 s) evaluation. No engine moves in practice.
 - Otter offers 11 rating bands. Match its rating or set your own, and choose
-  Predictable, Normal or Varied replies. The app remembers those choices on this device.
+  Consistent, Balanced (default) or Adventurous replies. The app remembers
+  those choices on this device.
 - Record either side of a casual game by SAN or board. Review, correct and
   resume a local game; export finished games as PGN or save a copy to Library.
 - Identify openings offline by position, including transpositions. Keep the

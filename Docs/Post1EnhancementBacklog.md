@@ -8,6 +8,27 @@ For current Play & Record behavior, see the [user journey](InformationArchitectu
 and [architecture](PlayAndRecordArchitecture.md). Its [device checks](Validation.md#play--record-product-review)
 are separate from this backlog.
 
+## After CNF 2.0
+
+These follow-ups do not block 2.0.
+
+- [ ] **Make it easier to start over in Play & Record.** Make abandoning a
+  saved game and starting a new one easier to find and use. Make it clear
+  when the current game will be kept or discarded, and keep confirmation
+  before discarding it. Decide the wording and layout during design review.
+- [ ] **Remember settings between games and app launches.** Start with
+  **Speak Otter’s moves**: it is saved with the current game but is not
+  restored as a new-game default. Audit the other settings, including
+  notation, side, Arasan score, ratings and move variety. Test resuming a
+  game separately from starting a new one after relaunch on iPhone, iPad
+  and Mac. Keep recording free of engine and speech options.
+- [ ] **Submit an upstream Arasan pull request.** Recheck
+  [Arasan’s memory option parser](https://github.com/jdart1/arasan-chess/blob/0b3ed483ce5ec56bb2690837a802089f99cf92af/src/options.cpp#L90)
+  against the latest upstream source. If still needed, validate the hash
+  size before narrowing from `size_t` to `int`, cover valid and oversized
+  inputs, and submit the fix to Arasan. Pick it up in ArasanEmbedded on
+  a subsequent upstream refresh.
+
 ## Learning and Practice
 
 - **Explain SAN.** After an answer, explain each part of the canonical

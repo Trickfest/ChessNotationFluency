@@ -310,9 +310,9 @@ or personal games to a public issue.
    reopen it. Cancel the Save panel once. Check Save to Library twice and
    verify exactly one copy. Avoid copying private games into a test account.
 4. **Otter options:** In a fresh setup, expand Advanced Options. Your rating
-   should follow Otter’s and Move variety should be Normal. Turn matching off,
-   change your rating and choose Predictable. Start a game and wait for your
-   turn. In Game Options, change to Varied, then Cancel and check the original
+   should follow Otter’s and Move variety should be Balanced. Turn matching off,
+   change your rating and choose Consistent. Start a game and wait for your
+   turn. In Game Options, change to Adventurous, then Cancel and check the original
    choice. Repeat with Done. Pause and relaunch; check both new-game defaults
    and Resume. Record a Game should have no Otter controls.
 5. **Openings:** Record `e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6`. Check

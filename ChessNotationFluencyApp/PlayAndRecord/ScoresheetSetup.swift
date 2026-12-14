@@ -274,14 +274,14 @@ private struct OtterAdvancedOptions: View {
                 LabeledContent("Move variety") {
                     Picker("", selection: $otter.variety) {
                         ForEach(OtterSettings.Variety.allCases, id: \.self) { variety in
-                            Text(variety.rawValue).tag(variety)
+                            Text(variety.label).tag(variety)
                         }
                     }
                     .labelsHidden()
                     .pickerStyle(.menu)
                     .accessibilityIdentifier("game-move-variety")
                 }
-                Text("Predictable favors common replies. Varied makes less common replies more likely.")
+                Text("Consistent favors common moves. Balanced uses Otter’s usual mix. Adventurous chooses unusual moves more often.")
                     .font(.footnote)
                     .foregroundStyle(Color.primary.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
