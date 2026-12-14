@@ -65,10 +65,9 @@ should not imply a redesign of storage.
 
 ## Deferred: Voice Input
 
-The Debug-only experiment on `branch/voice-integration` found that recognition
-was not reliable enough for natural chess input. The prototype and its full
-design notes remain in that branch, not in the product. Revisit only with
-evidence of better on-device recognition.
+An early prototype often misheard spoken chess moves. Revisit voice input
+only when tests show that on-device speech recognition can reliably handle
+natural chess phrases.
 
 A future design would use explicit push-to-talk and confirmation, resolve
 notation or natural-language move intent against legal moves, and never count

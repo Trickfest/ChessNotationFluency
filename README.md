@@ -11,9 +11,8 @@ both chess engines work offline. No account or purchase is required.
 | :---: | :---: | :---: |
 | <img src="Docs/Images/practice.png" width="280" alt="Enter the highlighted move using the SAN keypad"> | <img src="Docs/Images/play.png" width="280" alt="Follow the opening, Otter’s reply and an optional Arasan evaluation"> | <img src="Docs/Images/record.png" width="280" alt="Record both sides using the board below the move list"> |
 
-The `main` branch contains 2.0. `branch/cnf-1.x` preserves the engine-free
-line. See the [changelog](CHANGELOG.md) for source changes; the store
-version may differ.
+The `main` branch contains the source for version 2.0. The App Store version
+may differ. See the [changelog](CHANGELOG.md) for details.
 
 ## Practice and Library
 
