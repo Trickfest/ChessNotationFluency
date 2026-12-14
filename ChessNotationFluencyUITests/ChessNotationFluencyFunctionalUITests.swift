@@ -565,13 +565,13 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         scrollToSettingsRow(notices, in: app, form: "acknowledgements-root")
         XCTAssertTrue(notices.isHittable)
         notices.tap()
-        let agpl = app.buttons["license-AGPL-3.0"].firstMatch
-        XCTAssertTrue(agpl.waitForExistence(timeout: 5))
+        let mit = app.buttons["license-MIT"].firstMatch
+        XCTAssertTrue(mit.waitForExistence(timeout: 5))
         XCTAssertTrue(element(in: app, identifier: "license-source-status").exists)
         XCTAssertFalse(element(in: app, identifier: "license-build-source").exists)
-        scrollToSettingsRow(agpl, in: app, form: "license-notices")
-        agpl.tap()
-        XCTAssertTrue(labeledElement(in: app, containing: "19 November 2007").waitForExistence(timeout: 5))
+        scrollToSettingsRow(mit, in: app, form: "license-notices")
+        mit.tap()
+        XCTAssertTrue(labeledElement(in: app, containing: "Permission is hereby granted").waitForExistence(timeout: 5))
         #endif
 
         #if os(macOS)

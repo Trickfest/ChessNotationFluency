@@ -48,7 +48,7 @@ private struct ChessNotationFluencyCommands: Commands {
             Button("About Chess Notation Fluency") {
                 NSApplication.shared.orderFrontStandardAboutPanel(options: [
                     .credits: NSAttributedString(
-                        string: "Built with SwiftChessTools. Training catalog curated from the Lichess open game database."
+                        string: "Built with SwiftChessTools, OtterEmbedded and ArasanEmbedded. Games and openings from Lichess."
                     )
                 ])
             }

@@ -4,24 +4,25 @@ struct LicenseNoticesView: View {
     private let build = ApplicationBuildIdentity.current
 
     // Opt in per release, never point an unpublished build at a different revision.
-    // The tag's release page must provide the complete source, not just GitHub's ZIP.
     private let publishedSourceTag: String? = nil
 
     var body: some View {
         List {
             Section("Chess Notation Fluency \(build.canonicalDescription)") {
-                Text("© 2026 Mark Harris. You can modify and redistribute the 2.0 app under the GNU Affero General Public License, version 3 only. It comes without warranty, to the extent allowed by law.")
+                Text("© 2026 Mark Harris. Chess Notation Fluency is available under the MIT License. Third-party materials retain their own terms.")
                 source
-                document("GNU Affero General Public License v3", "AGPL-3.0")
-                document("1.x and SwiftChessTools · MIT", "MIT")
+                document("App, SwiftChessTools, OtterEmbedded and ArasanEmbedded · MIT", "MIT")
             }
 
             Section("Otter") {
                 Text("OtterEmbedded 1.0.0 uses Peargent Labs’ Otter model and policy vocabulary to play by notation. Both are bundled for offline use.")
                 document("Otter model and policy · MIT", "Otter-LICENSE")
                 document("ONNX Runtime 1.24.2 · MIT", "ONNXRuntime-MIT")
-                document("Microsoft Objective-C bindings · MIT", "ONNXBindings-MIT")
                 document("ONNX Runtime third-party notices", "ONNXRuntime-Notices")
+                document("Eigen source information · MPL 2.0", "Eigen-SOURCE")
+                if let url = URL(string: "https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33") {
+                    Link("Eigen source code", destination: url)
+                }
             }
 
             Section("Arasan") {
@@ -45,10 +46,9 @@ struct LicenseNoticesView: View {
     private var source: some View {
         let tag = "v\(build.marketingVersion)-b\(build.buildNumber)"
         if tag == publishedSourceTag,
-           let url = URL(string: "https://github.com/Trickfest/ChessNotationFluency/releases/tag/\(tag)") {
+           let url = URL(string: "https://github.com/Trickfest/ChessNotationFluency/tree/\(tag)") {
             Link("Source for this build", destination: url)
                 .accessibilityIdentifier("license-build-source")
-            Text("For the app, engines, models and build instructions, download the free file ending in -source.tar.gz, not GitHub’s automatic ZIP. It includes Eigen’s source under the Mozilla Public License 2.0.")
         } else {
             Text("Private build. The source for this build hasn’t been published.")
                 .accessibilityIdentifier("license-source-status")

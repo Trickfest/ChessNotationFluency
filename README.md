@@ -172,7 +172,7 @@ preparing any release.
 
 ## License
 
-CNF 2.0 is licensed under the [GNU AGPL version 3 only](LICENSE).
-Earlier MIT grants remain in effect. See [component notices and asset
+CNF’s own code, documentation and app icon are [MIT licensed](LICENSE).
+Third-party materials retain their original terms. See [component notices and asset
 use](THIRD_PARTY.md). [Distribution checks](Docs/EngineLicensing.md)
 are separate from the ability to build and run locally.

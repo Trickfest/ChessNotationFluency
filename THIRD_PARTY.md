@@ -1,19 +1,14 @@
 # Licenses, credits and content
 
 **Chess Notation Fluency 2.0 · Copyright © 2026 Mark Harris.**
-The project's own 2.0 code, documentation and bundled icon artwork may be
-redistributed and modified under the [GNU Affero General Public License
-version 3 only](LICENSE) (`AGPL-3.0-only`). This program comes without
-warranty to the extent permitted by law. The two engine packages each supply their
-own model, unchanged. The older native build recipe was for a different
-engine stack and is not the setup for this branch. Prior MIT grants for 1.x code and
-documentation remain in effect. The [original MIT notice](ChessNotationFluencyApp/Notices/CNF-MIT.txt)
-also matches the SwiftChessTools license.
+The project's own code, documentation and icon are under the [MIT License](LICENSE).
+Prior grants remain in effect for the revisions to which they apply. Third-party
+materials are not relicensed. The [offline MIT text](ChessNotationFluencyApp/Notices/CNF-MIT.txt)
+is also the license and copyright notice of all three Swift packages below.
 
 In the app, open **Settings → Acknowledgements → Licenses & Source**.
-[Offline texts](ChessNotationFluencyApp/Notices/) accompany the app. Each
-third-party contribution retains its own license. See [distribution checks
-and corresponding source](Docs/EngineLicensing.md) before sharing binaries.
+[Offline texts](ChessNotationFluencyApp/Notices/) accompany the app. See [distribution checks
+and component sources](Docs/EngineLicensing.md) before sharing binaries.
 
 ## Chess software and artwork
 
@@ -26,17 +21,18 @@ and corresponding source](Docs/EngineLicensing.md) before sharing binaries.
 - [OtterEmbedded 1.0.0](https://github.com/Trickfest/OtterEmbedded/tree/fe922c6404aff1ee8f505866527f2899e0273e56)
   provides the local move predictor. Its resource bundle carries the
   [model and policy notice](https://github.com/Trickfest/OtterEmbedded/blob/fe922c6404aff1ee8f505866527f2899e0273e56/Notices/Otter-LICENSE.txt)
-  for Peargent Labs’ Otter.
+  for Otter by Tarun (Peargent Labs), under MIT.
 - [Microsoft ONNX Runtime 1.24.2](https://github.com/microsoft/onnxruntime/tree/v1.24.2)
-  is provided through the [Apple artifact](https://github.com/Trickfest/ONNXRuntimeAppleArtifacts/releases/tag/v1.24.2).
+  uses the C API. Local development normally uses the [Apple artifact](https://github.com/Trickfest/ONNXRuntimeAppleArtifacts/releases/tag/v1.24.2).
   See the [runtime license](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-MIT.txt),
   [third-party notices](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-Notices.txt)
-  and [Eigen source information](https://github.com/Trickfest/OtterEmbedded/blob/fe922c6404aff1ee8f505866527f2899e0273e56/Notices/Eigen-SOURCE.txt).
+  and [Eigen source information](ChessNotationFluencyApp/Notices/CNF-Eigen-SOURCE.txt).
 - [ArasanEmbedded 1.8.0](https://github.com/Trickfest/ArasanEmbedded/tree/7d19d3384575fd6c5d28fa633caa4543bba05a41)
   supplies the optional [Arasan engine and network](ChessNotationFluencyApp/Notices/CNF-Arasan.txt)
   and [Fathom reader](ChessNotationFluencyApp/Notices/CNF-Fathom.txt).
 - The [endgame selection](BundledContent/README.md#play--record-endgames)
-  uses Ronald de Man’s generated Syzygy data from the Lichess mirror.
+  uses Ronald de Man’s [freely redistributable generated Syzygy data](https://github.com/syzygy1/tb#terms-of-use)
+  from the Lichess mirror. The generator does not ship in the app.
   The [opening index](BundledContent/README.md#play--record-openings)
   derives from Lichess’s CC0 chess-openings database, separate from the
   training catalog below.
@@ -72,7 +68,7 @@ because it can be downloaded from a chess site.
 ## App Branding
 
 Mark Harris owns the [bundled app icon](Design/AppIcon/README.md).
-Its inclusion under AGPLv3 in 2.0 grants copyright permissions, **not**
+Its inclusion under MIT in 2.0 grants copyright permissions, **not**
 trademark rights in the official name or logo, or permission to imply
 endorsement. Identify modified builds accurately. For independent apps,
 use distinct branding. This does not restrict redistributing the original

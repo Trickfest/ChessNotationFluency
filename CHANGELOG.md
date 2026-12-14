@@ -28,6 +28,11 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
 - Both models are bundled for offline play from first launch. Added offline
   acknowledgements and license texts.
 
+### Changed
+
+- The app’s own code, documentation and icon use the MIT License.
+  Settings includes offline engine notices and Eigen source information.
+
 ### Fixed
 
 - Rapid hardware typing on iPad shares a single answer with the visible

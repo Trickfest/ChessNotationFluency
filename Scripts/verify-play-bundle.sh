@@ -17,11 +17,11 @@ if [[ -f "$binary.debug.dylib" ]]; then
     binary="$binary.debug.dylib"
 fi
 
-verify_model() {
+verify_hash() {
     local file="$resources/$1" digest
     digest="$(shasum -a 256 "$file" | awk '{print $1}')"
     if [[ "$digest" != "$2" ]]; then
-        echo "Missing or unexpected offline model: $file" >&2
+        echo "Missing or unexpected resource: $file" >&2
         exit 1
     fi
 }
@@ -35,18 +35,27 @@ otter=OtterEmbedded_OtterEmbedded.bundle
 if [[ -d "$resources/$otter/Contents/Resources" ]]; then
     otter="$otter/Contents/Resources"
 fi
-verify_model "$otter/model_fp16.onnx" d9067fafb23f13f12eb92683ca412eda6e6b8ea3b09f3fb9b504404871014536
-test -s "$resources/$otter/Otter-LICENSE.txt"
-test -s "$resources/$otter/Policy.txt"
+verify_hash "$otter/model_fp16.onnx" d9067fafb23f13f12eb92683ca412eda6e6b8ea3b09f3fb9b504404871014536
+verify_hash "$otter/Otter-LICENSE.txt" 0fac9cb5c999e2d8e1e6d0deb5c19c05ec541ce05823c745a6380c9f2098fa52
+verify_hash "$otter/Policy.txt" 626c9838e5ebd41bbc84d4b7d54a37c5dcc6a0da921d144e735ae27bbf5f8a90
 arasan=ArasanEmbedded_ArasanEmbedded.bundle
 if [[ -d "$resources/$arasan/Contents/Resources" ]]; then
     arasan="$arasan/Contents/Resources"
 fi
-verify_model "$arasan/arasanv11-20261205.nnue" 8c0299586f84a3366cbc7e1dd302fcc4faa9f3b238cee3aa5651f6e25400c635
+verify_hash "$arasan/arasanv11-20261205.nnue" 8c0299586f84a3366cbc7e1dd302fcc4faa9f3b238cee3aa5651f6e25400c635
+verify_hash Openings.tsv 72b89d98a7b629de56c7bef7c70fd56f1ca8e5471073e8f8d7f627928e5359f0
+verify_hash Syzygy-v1.tsv 33df4aafbe54369e1ab6d0d2d0ec5c683b8014f2811c6443c7fceeeaa006ceb8
 cmp "$root/BundledContent/Openings.tsv" "$resources/Openings.tsv"
 cmp "$root/BundledContent/Syzygy-v1.tsv" "$resources/Syzygy-v1.tsv"
 bash "$root/Scripts/prepare-syzygy.sh" --verify "$resources/Syzygy"
-for name in AGPL-3.0 GPL-3.0 MIT CC0 ONNXBindings-MIT ONNXRuntime-MIT ONNXRuntime-Notices Arasan Fathom SwiftChessTools; do
+cmp "$root/LICENSE" "$resources/CNF-MIT.txt"
+notices=(MIT CC0 ONNXRuntime-MIT ONNXRuntime-Notices Eigen-SOURCE Arasan Fathom SwiftChessTools)
+bundled=("$resources"/CNF-*.txt)
+if [[ "${#notices[@]}" -ne "${#bundled[@]}" ]]; then
+    echo "Missing or stale CNF notices: clean and rebuild $app" >&2
+    exit 1
+fi
+for name in "${notices[@]}"; do
     cmp "$root/ChessNotationFluencyApp/Notices/CNF-$name.txt" "$resources/CNF-$name.txt"
 done
 plutil -lint "$resources/PrivacyInfo.xcprivacy"

@@ -16,7 +16,7 @@ material, local Xcode state or test profiles.
 
 ## Before proposing changes
 
-- Contributions to the 2.0 app must be compatible with AGPL-3.0-only.
+- Contribute your own changes under the [MIT License](LICENSE).
   Preserve upstream attribution and review [the licensing checklist](Docs/EngineLicensing.md)
   before changing dependencies or model files. Never commit model weights.
 - Keep changes focused. App navigation, practice, and storage belong here;
