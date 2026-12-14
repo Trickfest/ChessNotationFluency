@@ -152,6 +152,8 @@ wrapper on a background queue. Off is the default. On Demand searches for
 up to 3 seconds per request and Live for 1 second per position. Coalesce
 rapid changes while Otter is responding. The engine uses one thread, full
 strength, a 16 MiB hash, one principal variation and no opening book.
+See the [500-position comparison](Evaluation.md) for the search budgets
+and the limits of interpreting small advantages.
 
 - Send trusted positions and coordinate moves through ChessUCI. Replay
   from the root to preserve history. Beyond 512 plies, start immediately

@@ -143,6 +143,11 @@ UI automation retains the project's normal signing settings for its app and
 test runner; it may require authorization. Distribution signing and
 release-candidate validation remain separate release checks.
 
+For evaluator or search-budget changes, repeat the
+[position comparison](Evaluation.md) separately from the practice audit.
+Keep the reference engine outside the application. The study measures
+practical agreement, not an exact numeric regression target.
+
 ## Accessibility Limitations
 
 The physical-iPad Full Keyboard Access Tab-order limitation is known; ordinary
