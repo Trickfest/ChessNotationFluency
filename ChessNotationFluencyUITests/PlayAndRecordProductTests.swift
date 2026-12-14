@@ -94,6 +94,13 @@ final class PlayAndRecordProductTests: XCTestCase {
             #if os(macOS)
             // AppKit only toggles the disclosure triangle, not its text.
             XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
+            // A saved game can push the triangle below a short Mac window.
+            // Coordinate clicks don't scroll the target into view.
+            let viewport = app.scrollViews.containing(.disclosureTriangle, identifier: "Advanced Options").firstMatch
+            if viewport.exists, !viewport.frame.contains(disclosure.frame) {
+                viewport.scroll(byDeltaX: 0, deltaY: disclosure.frame.midY > viewport.frame.midY ? -360 : 360)
+            }
+            XCTAssertTrue(disclosure.wait(for: \.isHittable, toEqual: true, timeout: 5))
             disclosure.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).click()
             #else
             tap(disclosure)
