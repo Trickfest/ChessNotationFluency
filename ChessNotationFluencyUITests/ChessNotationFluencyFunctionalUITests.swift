@@ -559,24 +559,7 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(labeledElement(in: app, containing: "Support Lichess").exists)
         XCTAssertFalse(labeledElement(in: app, containing: "Player names are omitted").exists)
 
-        #if os(iOS)
-        // Follow local navigation only; never open an external source link.
-        let notices = app.buttons["open-license-notices"].firstMatch
-        scrollToSettingsRow(notices, in: app, form: "acknowledgements-root")
-        XCTAssertTrue(notices.isHittable)
-        notices.tap()
-        let mit = app.buttons["license-MIT"].firstMatch
-        XCTAssertTrue(mit.waitForExistence(timeout: 5))
-        XCTAssertTrue(element(in: app, identifier: "license-source-status").exists)
-        XCTAssertFalse(element(in: app, identifier: "license-build-source").exists)
-        scrollToSettingsRow(mit, in: app, form: "license-notices")
-        mit.tap()
-        XCTAssertTrue(labeledElement(in: app, containing: "Permission is hereby granted").waitForExistence(timeout: 5))
-        #endif
-
-        #if os(macOS)
-        XCTAssertEqual(app.windows.count, 1)
-        #endif
+        verifyLocalLicense(in: app)
     }
 
     @MainActor
@@ -1582,11 +1565,12 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(support.waitForExistence(timeout: 3))
 
         let acknowledgements = app.buttons["Acknowledgements"]
-        scrollUntilHittable(acknowledgements, in: app)
+        scrollToSettingsRow(acknowledgements, in: app)
         XCTAssertTrue(acknowledgements.waitForExistence(timeout: 3))
         XCTAssertTrue(acknowledgements.isHittable)
         acknowledgements.click()
         XCTAssertTrue(element(in: app, identifier: "acknowledgements-root").waitForExistence(timeout: 3))
+        verifyLocalLicense(in: app)
         XCTAssertEqual(app.windows.count, 1)
     }
 
@@ -1599,10 +1583,10 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 5))
 
         let privacy = app.buttons["Privacy"]
-        scrollUntilHittable(privacy, in: app)
+        scrollToSettingsRow(privacy, in: app)
         XCTAssertTrue(privacy.waitForExistence(timeout: 3))
         XCTAssertTrue(privacy.isHittable)
-        privacy.tap()
+        activateControl(privacy, in: app)
 
         XCTAssertTrue(element(in: app, identifier: "privacy-root").waitForExistence(timeout: 3))
         XCTAssertTrue(element(in: app, identifier: "privacy-policy-link").waitForExistence(timeout: 3))
@@ -2611,18 +2595,39 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
+    private func verifyLocalLicense(in app: XCUIApplication) {
+        // Follow local navigation only; never open an external source link.
+        let notices = app.buttons["open-license-notices"].firstMatch
+        scrollToSettingsRow(notices, in: app, form: "acknowledgements-root")
+        XCTAssertTrue(notices.isHittable)
+        activateControl(notices, in: app)
+        let mit = app.buttons["license-MIT"].firstMatch
+        XCTAssertTrue(mit.waitForExistence(timeout: 5))
+        XCTAssertTrue(element(in: app, identifier: "license-source-status").exists)
+        XCTAssertFalse(element(in: app, identifier: "license-build-source").exists)
+        scrollToSettingsRow(mit, in: app, form: "license-notices")
+        activateControl(mit, in: app)
+        // A read-only SwiftUI Text exposes its content via AXValue on Mac.
+        let text = "Permission is hereby granted"
+        let grant = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)
+        ).firstMatch
+        XCTAssertTrue(grant.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     private func scrollToSettingsRow(_ row: XCUIElement, in app: XCUIApplication, form: String = "settings-root") {
-        #if os(iOS)
-        // These rows are below the initial viewport. A downward swipe at
-        // the top can dismiss the sheet and leave XCTest scrolling Home.
+        // Target the form, not the first scroll view (the Mac sidebar).
+        // Scrolling towards the top of an iPhone sheet can dismiss it.
         let surface = element(in: app, identifier: form)
         for _ in 0..<6 {
             if row.exists && row.isHittable { return }
+            #if os(macOS)
+            surface.scroll(byDeltaX: 0, deltaY: -360)
+            #else
             surface.swipeUp()
+            #endif
         }
-        #else
-        scrollUntilHittable(row, in: app)
-        #endif
     }
 
     @MainActor
