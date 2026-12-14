@@ -16,6 +16,12 @@ These follow-ups do not block 2.0.
   saved game and starting a new one easier to find and use. Make it clear
   when the current game will be kept or discarded, and keep confirmation
   before discarding it. Decide the wording and layout during design review.
+- [ ] **Flip the board in Record a Game.** Let either White or Black face
+  the recorder. Keep that orientation for the rest of the game, including
+  after moves, corrections, switching entry methods, and resuming the game.
+  Consider the same control in **Verify Position** when playing against
+  Otter. Flipping changes only the view, not the player's color, the side
+  to move, or the recorded notation.
 - [ ] **Remember settings between games and app launches.** Start with
   **Speak Otter’s moves**: it is saved with the current game but is not
   restored as a new-game default. Audit the other settings, including
