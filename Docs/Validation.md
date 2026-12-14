@@ -166,6 +166,14 @@ build. Inspect the board, coordinate gutters, answer controls and toolbar.
 A pass on a different simulator does not identify the element or resolve
 the failure. Keep a focused rerun separate from the full UI suite.
 
+To isolate this, run a contrast-only audit of Board to SAN in light
+appearance with **Board Coordinates → Outside** and retain the element
+screenshot, label and frame. On the iPhone 18 Pro simulator (iOS 27.2),
+both Debug and Release have flagged the small `c` below the board. Compare
+with **Hidden**, then restore **Outside** and try dark appearance and
+Increase Contrast separately. Check legibility at normal viewing distance
+on a phone. Don't assume every unnamed finding is a coordinate label.
+
 On the 11-inch iPad Pro (M5) simulator, the additional Home system audit
 has flagged contrast on the **Progress** and **Settings** sidebar rows.
 The captured light appearance showed dark text and icons on a pale
