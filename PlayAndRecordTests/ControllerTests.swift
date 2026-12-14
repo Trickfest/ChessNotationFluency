@@ -22,7 +22,8 @@ private actor DelayedEngine: Opponent, PositionEvaluator {
 
     func deliver(_ uci: String) throws { moves.removeFirst().resume(returning: try Move(string: uci)) }
     func deliverScore(_ cp: Int) { scores.removeFirst().resume(returning: .engine(.centipawns(cp))) }
-    func unload() {}
+    private(set) var unloads = 0
+    func unload() { unloads += 1 }
 }
 
 @MainActor
@@ -156,6 +157,43 @@ final class ControllerTests: XCTestCase {
         XCTAssertEqual(app.sheet?.ply, 2)
     }
 
+    func testMemoryWarningUnloadsBothServicesAndRejectsLateResultsBeforeRetry() async throws {
+        let engine = DelayedEngine()
+        let speaker = Speaker()
+        let app = await controller(engine, speaker: speaker)
+        app.start(.black, settings: .init(speech: true, score: .onRequest))
+        try await until { await engine.waiting == 1 }
+        app.evaluate()
+        try await until { await engine.scoring == 1 }
+        let revision = app.sheet?.revision
+
+        app.memoryWarning()
+        try await until { await engine.unloads == 2 }
+        XCTAssertFalse(app.thinking)
+        XCTAssertFalse(app.evaluating)
+        XCTAssertNotNil(app.opponentError)
+        XCTAssertNotNil(app.scoreError)
+        XCTAssertEqual(app.sheet?.revision, revision)
+
+        app.requestReply()
+        app.evaluate()
+        try await until { await engine.waiting == 2 }
+        try await until { await engine.scoring == 2 }
+        // The old position is still current; only the new request IDs may publish.
+        try await engine.deliver("c2c4")
+        await engine.deliverScore(-221)
+        await engine.deliverScore(42)
+        try await until { app.score != nil }
+        XCTAssertEqual(app.score, "+0.42 · White")
+        XCTAssertEqual(app.sheet?.ply, 0)
+        XCTAssertTrue(speaker.phrases.isEmpty)
+        try await engine.deliver("e2e4")
+        try await until { app.acceptsInput }
+        XCTAssertEqual(app.sheet?.latestReply?.san, "e4")
+        XCTAssertEqual(speaker.phrases, ["Pawn to E4"])
+        XCTAssertNil(app.score)
+    }
+
     func testRecorderWithoutServicesAndConfirmationBeforeLoss() async throws {
         let writer = TestWriter()
         let engine = DelayedEngine()
@@ -167,6 +205,10 @@ final class ControllerTests: XCTestCase {
         await app.load()
         app.start(.record, settings: .init())
         try await until { app.acceptsInput }
+        app.memoryWarning()
+        XCTAssertTrue(app.acceptsInput)
+        XCTAssertNil(app.opponentError)
+        XCTAssertNil(app.scoreError)
         await writer.fail(at: 1)
         app.input.replaceAnswer(with: "e4")
         app.submit(.san(app.input.answer))
