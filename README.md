@@ -11,7 +11,7 @@ both chess engines work offline. No account or purchase is required.
 | :---: | :---: | :---: |
 | <img src="Docs/Images/practice.png" width="280" alt="Enter the highlighted move using the SAN keypad"> | <img src="Docs/Images/play.png" width="280" alt="Follow the opening, Otter’s reply and an optional Arasan evaluation"> | <img src="Docs/Images/record.png" width="280" alt="Record both sides using the board below the move list"> |
 
-This branch contains the 2.0 engine replacement. `branch/cnf-1.x` preserves the engine-free
+The `main` branch contains 2.0. `branch/cnf-1.x` preserves the engine-free
 line. See the [changelog](CHANGELOG.md) for source changes; the store
 version may differ.
 
@@ -68,7 +68,7 @@ opening Xcode. Both models, the opening index and the endgames are included
 in the installed app, with no player downloads.
 
 ```sh
-git clone --branch branch/otter-arasan --single-branch https://github.com/Trickfest/ChessNotationFluency.git
+git clone --branch main --single-branch https://github.com/Trickfest/ChessNotationFluency.git
 git clone --branch v1.5.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
 cd ChessNotationFluency
 bash Scripts/prepare-syzygy.sh

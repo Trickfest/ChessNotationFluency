@@ -1,6 +1,6 @@
 # Contributing
 
-For the engine replacement, start from `branch/otter-arasan` and follow the [simulator quick start](README.md#quick-start).
+Start from `main` and follow the [simulator quick start](README.md#quick-start).
 Use the workspace, not an individual project. The unsigned simulator build
 does not need the maintainer's signing team or iCloud account. Use synthetic
 PGNs and temporary profiles in tests. Prepare [Syzygy resources](BundledContent/README.md) before the first
