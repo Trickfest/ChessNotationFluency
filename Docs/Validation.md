@@ -331,8 +331,9 @@ or personal games to a public issue.
    and a short ordinary practice session. Scoresheet play must not change
    Progress. Only a confirmed Library copy can sync; continue with the
    [two-device check](#two-device-icloud-check) before release.
-   For a published source link, check that it matches the installed version
-   and build. An unpublished build should not link to another build's source.
+   Before distribution, open **Source for this build** while signed out of
+   GitHub. Verify that the tag (`v2.0.0-b10` for 2.0.0 build 10) is public
+   and points to the archived commit. Other builds must not link to that tag.
 
 ## Exhaustive Catalog Audit Policy
 

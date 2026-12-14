@@ -2603,8 +2603,18 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         activateControl(notices, in: app)
         let mit = app.buttons["license-MIT"].firstMatch
         XCTAssertTrue(mit.waitForExistence(timeout: 5))
-        XCTAssertTrue(element(in: app, identifier: "license-source-status").exists)
-        XCTAssertFalse(element(in: app, identifier: "license-build-source").exists)
+        let source = element(in: app, identifier: "license-build-source")
+        let status = element(in: app, identifier: "license-source-status")
+        let info = Bundle(for: Self.self).infoDictionary
+        if info?["CFBundleShortVersionString"] as? String == "2.0.0",
+           info?["CFBundleVersion"] as? String == "10" {
+            XCTAssertTrue(source.isHittable)
+            XCTAssertEqual(source.label, "Source for this build")
+            XCTAssertFalse(status.exists)
+        } else {
+            XCTAssertTrue(status.exists)
+            XCTAssertFalse(source.exists)
+        }
         scrollToSettingsRow(mit, in: app, form: "license-notices")
         activateControl(mit, in: app)
         // A read-only SwiftUI Text exposes its content via AXValue on Mac.

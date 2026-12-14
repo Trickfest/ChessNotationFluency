@@ -28,6 +28,8 @@ The minimum OS remains 26 on iPhone, iPad and Mac.
   its four promotion continuations. Uncovered positions use normal search.
 - Both models are bundled for offline play from first launch. Added offline
   acknowledgements and license texts.
+- Settings → Acknowledgements → Licenses & Source links to the matching
+  GitHub source for version 2.0.0 (build 10).
 
 ### Changed
 
