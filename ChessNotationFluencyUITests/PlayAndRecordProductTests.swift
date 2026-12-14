@@ -344,12 +344,23 @@ final class PlayAndRecordProductTests: XCTestCase {
         }
         tap(app.buttons["game-score-mode"].firstMatch)
         tap(app.buttons["Live"].firstMatch)
-        tap(app.buttons["game-start"])
+        // On a 13-inch iPad at accessibility sizes the top of Start Game
+        // can be hittable while its center lies under the home indicator.
+        // Scroll the setup page first; don't retry or mask a missed tap.
+        let window = app.windows.firstMatch
+        let start = app.buttons["game-start"]
+        if !window.frame.contains(start.frame) {
+            let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.65))
+            let to = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.25))
+            from.press(forDuration: 0.12, thenDragTo: to)
+        }
+        XCTAssertTrue(window.frame.contains(start.frame), "Start Game is not fully visible")
+        tap(start)
+        XCTAssertTrue(app.buttons["game-pause"].waitForExistence(timeout: 8), "Game did not start")
         XCTAssertTrue(app.staticTexts["game-score"].waitForExistence(timeout: 30))
         let moves = app.descendants(matching: .any)["game-moves"].firstMatch
         // On very short screens keyboard focus can scroll to the entry field.
         // Check both ends using real drags, without letting XCTest tap to scroll.
-        let window = app.windows.firstMatch
         let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
         if moves.frame.minY < app.navigationBars.firstMatch.frame.maxY {
             let bottom = window.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.87))
