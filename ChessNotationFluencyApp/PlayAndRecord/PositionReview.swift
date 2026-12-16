@@ -73,6 +73,11 @@ struct PositionReview: View {
             }
         }
         .onChange(of: correction.answer) { _, _ in model.clearEntryError() }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                FlipBoardButton(model: model, game: game)
+            }
+        }
     }
 
     private func boardWidth(_ layout: ScoresheetLayout) -> CGFloat {
@@ -169,6 +174,21 @@ struct PositionReview: View {
     }
 }
 
+struct FlipBoardButton: View {
+    let model: PlayController
+    let game: GameSheet
+
+    var body: some View {
+        Button("Flip Board", systemImage: "arrow.triangle.2.circlepath") {
+            model.submit(.flipBoard)
+        }
+        .disabled(model.busy)
+        .help("Flip Board")
+        .accessibilityValue("\(game.perspective.displayName) at bottom")
+        .accessibilityIdentifier("game-flip-board")
+    }
+}
+
 /// The recorder accepts legal attempts, including ChessUI's promotion picker.
 /// Verification never lets board gestures mutate the underlying game.
 struct ScoresheetBoard: View {
@@ -185,6 +205,7 @@ struct ScoresheetBoard: View {
         ChessBoardView(model: board)
             .onMove { attempt in submit?(attempt.move) }
             .aspectRatio(1, contentMode: .fit)
+            .onChange(of: game.perspective, initial: true) { _, side in board.perspective = side }
             .onChange(of: ply, initial: true) { _, _ in display() }
             .onChange(of: coordinates) { _, _ in display() }
     }
@@ -194,7 +215,6 @@ struct ScoresheetBoard: View {
         board.showsCoordinateLabels = coordinates.showsLabels
         board.coordinateLabelPlacement = coordinates.placement
         board.interactionMode = submit == nil ? .readOnly : .legalMovesOnly
-        board.perspective = game.mode.human ?? .white
         let move = ply == 0 ? nil : game.line.moves[ply - 1]
         board.setFEN(FENSerializer().fen(from: position), animatedMove: move)
     }

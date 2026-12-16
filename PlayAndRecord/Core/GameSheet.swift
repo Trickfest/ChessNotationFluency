@@ -132,7 +132,7 @@ nonisolated struct GameSheet: Sendable {
         case takeBack, undo, redo
         case replace(after: Int, san: String)
         case result(DeclaredResult), reopen
-        case settings(GameSettings), pause, resume
+        case settings(GameSettings), flipBoard, pause, resume
     }
 
     private(set) var revision: GameRevision
@@ -146,6 +146,7 @@ nonisolated struct GameSheet: Sendable {
     private(set) var forward: [Move] = []
     private(set) var declared: DeclaredResult?
     private(set) var paused = false
+    private(set) var flipped = false
     private(set) var position: Position = .standard
     private(set) var status: GameStatus = .ongoing(drawClaims: [])
 
@@ -158,6 +159,10 @@ nonisolated struct GameSheet: Sendable {
     }
 
     var turn: PieceColor { position.state.turn }
+    var perspective: PieceColor {
+        let initial = mode.human ?? .white
+        return flipped ? initial.opposite : initial
+    }
     var ply: Int { line.moveCount }
     var opening: ChessOpening? { opening(at: ply) }
 
@@ -245,6 +250,8 @@ nonisolated struct GameSheet: Sendable {
         }
 
         switch command {
+        case .flipBoard:
+            flipped.toggle()
         case .settings(let new):
             guard !finished, playerTurn || new.otter == settings.otter else { throw unavailable }
             settings = try new.checked(for: mode)
@@ -370,6 +377,7 @@ nonisolated struct GameSheet: Sendable {
         let declared: DeclaredResult?
         let result: String
         let paused: Bool
+        let flipped: Bool? // Not present in 2.0.
     }
 
     private var models: String? {
@@ -380,7 +388,7 @@ nonisolated struct GameSheet: Sendable {
         Snapshot(revision: revision, created: created, mode: mode, settings: settings,
                  models: models, moves: line.moves.map { $0.description.lowercased() },
                  redo: forward.map { $0.description.lowercased() }, declared: declared,
-                 result: result.rawValue, paused: paused)
+                 result: result.rawValue, paused: paused, flipped: flipped)
     }
 
     init(restoring saved: Snapshot) throws {
@@ -415,5 +423,6 @@ nonisolated struct GameSheet: Sendable {
         }
         forward = redo
         paused = saved.paused
+        flipped = saved.flipped ?? false
     }
 }

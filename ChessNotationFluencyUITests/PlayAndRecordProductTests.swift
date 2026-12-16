@@ -212,6 +212,23 @@ final class PlayAndRecordProductTests: XCTestCase {
         checkOpening("English Opening: Anglo-Dutch Defense · A10", in: app, review: true)
     }
 
+    private func checkBoard(_ app: XCUIApplication, whiteAtBottom: Bool, line: UInt = #line) {
+        let squares = app.descendants(matching: .any)
+        let a1 = squares["ChessUI.square.a1"].firstMatch
+        let h8 = squares["ChessUI.square.h8"].firstMatch
+        XCTAssertTrue(a1.waitForExistence(timeout: 5), line: line)
+        XCTAssertTrue(h8.waitForExistence(timeout: 5), line: line)
+        let oriented = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                let a = a1.frame
+                let h = h8.frame
+                return whiteAtBottom ? a.midX < h.midX && a.midY > h.midY : a.midX > h.midX && a.midY < h.midY
+            }
+        }, object: a1)
+        XCTAssertEqual(XCTWaiter.wait(for: [oriented], timeout: 5), .completed,
+                       "Unexpected board orientation: \(a1.frame), \(h8.frame)", line: line)
+    }
+
     func testRecorderPersistsAndAllowsUndoAfterRelaunch() {
         let app = launch()
         defer { app.terminate() }
@@ -224,6 +241,9 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertFalse(app.buttons["game-take-back"].exists)
         #if os(iOS)
         tap(app.segmentedControls.buttons["Board"].firstMatch)
+        checkBoard(app, whiteAtBottom: true)
+        tap(app.buttons["game-flip-board"])
+        checkBoard(app, whiteAtBottom: false)
         let squares = app.descendants(matching: .any)
         tap(squares["ChessUI.square.e7"].firstMatch)
         tap(squares["ChessUI.square.e5"].firstMatch)
@@ -237,11 +257,21 @@ final class PlayAndRecordProductTests: XCTestCase {
         enter(app)
         tap(app.buttons["game-resume"])
         checkOpening("King's Pawn Game · C20", in: app)
+        #if os(iOS)
+        checkBoard(app, whiteAtBottom: false)
+        tap(app.segmentedControls.buttons["Notation"].firstMatch)
+        XCTAssertTrue(app.buttons["game-submit"].waitForExistence(timeout: 5))
+        tap(app.segmentedControls.buttons["Board"].firstMatch)
+        checkBoard(app, whiteAtBottom: false)
+        #endif
         tap(app.buttons["game-undo"])
         checkOpening("King's Pawn Game · B00", in: app)
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "Black to move", timeout: 5))
         tap(app.buttons["game-redo"])
         checkOpening("King's Pawn Game · C20", in: app)
+        #if os(iOS)
+        checkBoard(app, whiteAtBottom: false)
+        #endif
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "White to move", timeout: 5))
         tap(app.buttons["game-pause"])
         tap(app.buttons["game-home"])
@@ -472,6 +502,17 @@ final class PlayAndRecordProductTests: XCTestCase {
         tap(app.buttons["game-verify"])
         tap(app.buttons["game-review-previous"])
         capture("Verify position", app)
+        let whiteAtBottom = turn == "White to move"
+        checkBoard(app, whiteAtBottom: whiteAtBottom)
+        tap(app.buttons["game-flip-board"])
+        checkBoard(app, whiteAtBottom: !whiteAtBottom)
+        tap(app.buttons["game-review-next"])
+        checkBoard(app, whiteAtBottom: !whiteAtBottom)
+        tap(app.buttons["game-review-back"])
+        XCTAssertEqual(app.staticTexts["game-turn"].label, turn)
+        XCTAssertFalse(app.buttons["game-flip-board"].exists)
+        tap(app.buttons["game-verify"])
+        checkBoard(app, whiteAtBottom: !whiteAtBottom)
         tap(app.buttons["game-review-back"])
         tap(undo)
         XCTAssertTrue(undo.wait(for: \.isEnabled, toEqual: false, timeout: 5))

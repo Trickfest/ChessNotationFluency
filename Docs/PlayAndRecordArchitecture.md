@@ -46,8 +46,12 @@ are shared input tools. **Play Move** and **Record Move** do not call
 First use defaults to Random (resolved once on start), Relaxed SAN, Otter 1600–1699,
 matching player rating, Balanced variety, speech and score off. The latest
 reply stays visible without an acknowledgement tap. Verify Position opens a
-read-only board from the human's side, with the last move highlighted.
-Recording also accepts board attempts, including a promotion choice.
+read-only board initially from the human's side, with the last move highlighted.
+Recording also accepts board attempts, including a promotion choice. Its board
+starts with White at the bottom. Flip Board changes the view for this game,
+including Verify Position. Its optional snapshot flag defaults to unflipped
+for 2.0 saves. A flip keeps the cursor, entry draft, legal line, redo moves
+and actual player colors intact; it neither requests a move nor alters PGN.
 
 ## One game, one line
 

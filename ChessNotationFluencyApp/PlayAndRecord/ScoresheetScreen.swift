@@ -166,6 +166,10 @@ struct ScoresheetScreen: View {
                         if !Task.isCancelled && model.live { turnFocused = true }
                     }
                 Spacer(minLength: 0)
+                if recording && game.settings.boardEntry == true {
+                    FlipBoardButton(model: model, game: game)
+                        .buttonStyle(.bordered)
+                }
             }
             if recording {
                 Picker("Move entry", selection: boardEntry) {

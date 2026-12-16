@@ -17,9 +17,11 @@ final class PlayController {
         let show: Bool
         var command: GameSheet.Command?
         var side: PlaySide?
-        var settingsOnly: Bool {
-            if case .settings = command { return true }
-            return false
+        var keepsPosition: Bool {
+            switch command {
+            case .settings, .flipBoard: true
+            default: false
+            }
         }
     }
 
@@ -185,6 +187,8 @@ final class PlayController {
         case .opponent: return // Only the checked engine request can supply this move.
         case .resume: guard !playing else { return }
         case .pause: guard playing else { return }
+        case .flipBoard:
+            guard active, playing, reviewPly != nil || sheet.mode == .record else { return }
         case .replace(let ply, _): guard reviewPly == ply, active else { return }
         default: guard live else { return }
         }
@@ -262,7 +266,7 @@ final class PlayController {
 
     private func save(_ change: Change) {
         guard !saving else { return }
-        if !change.settingsOnly {
+        if !change.keepsPosition {
             invalidate(release: change.sheet?.revision.id != sheet?.revision.id
                        || !change.show || change.sheet?.finished == true)
         }
@@ -297,7 +301,7 @@ final class PlayController {
         sheet = change.sheet
         playing = change.show
         error = nil
-        if change.settingsOnly, let next = sheet {
+        if change.keepsPosition, let next = sheet {
             // Same position. Retain any in-flight Otter request; do not sample
             // again just because speech or evaluation was toggled.
             request?.revision = next.revision

@@ -176,6 +176,33 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(try GameSheet(restoring: black.snapshot).result, .draw)
     }
 
+    func testFlipIsPerGameAndNeverChangesNotationOrContinuation() throws {
+        let game = try record("e4 e5 Nf3").applying(.undo)
+        let flipped = try game.applying(.flipBoard)
+        XCTAssertEqual(game.perspective, .white)
+        XCTAssertEqual(flipped.perspective, .black)
+        XCTAssertEqual(flipped.turn, game.turn)
+        XCTAssertEqual(flipped.forward, game.forward)
+        XCTAssertEqual(try flipped.pgn(), try game.pgn())
+        let saved = try flipped.applying(.pause)
+        XCTAssertThrowsError(try saved.applying(.flipBoard))
+        let restored = try GameSheet(restoring: saved.snapshot).applying(.resume)
+        let corrected = try restored.applying(.redo).applying(.replace(after: 2, san: "Bc4"))
+        XCTAssertEqual(corrected.perspective, .black)
+        let finished = try corrected.applying(.result(.agreement))
+        let otherSide = try finished.applying(.flipBoard)
+        XCTAssertEqual(otherSide.perspective, .white)
+        XCTAssertEqual(try otherSide.pgn(), try finished.pgn())
+        XCTAssertEqual(try GameSheet(mode: .record).perspective, .white)
+        let black = try GameSheet(mode: .black)
+        XCTAssertEqual(black.perspective, .black)
+        let review = try black.applying(.flipBoard)
+        XCTAssertEqual(review.perspective, .white)
+        XCTAssertTrue(review.needsReply)
+        XCTAssertEqual(review.mode, .black)
+        XCTAssertEqual(review.settings, black.settings)
+    }
+
     func testRecorderUndoRedoAndPGNRoundTrip() throws {
         let line = try record("e4 e5 Nf3 Nc6")
         let shortened = try line.applying(.undo).applying(.undo)

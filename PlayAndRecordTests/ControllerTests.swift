@@ -155,6 +155,32 @@ final class ControllerTests: XCTestCase {
         XCTAssertFalse(app.thinking)
     }
 
+    func testReviewFlipPreservesCursorAndDraftWithoutCallingOtter() async throws {
+        let engine = DelayedEngine()
+        let app = await controller(engine)
+        app.start(.white, settings: .init())
+        try await until { app.acceptsInput }
+        app.submit(.flipBoard)
+        XCTAssertFalse(app.saving, "Otter play only allows flipping in review")
+        app.submit(.san("e4"))
+        try await until { await engine.waiting == 1 }
+        try await engine.deliver("e7e5")
+        try await until { app.acceptsInput }
+        app.input.appendPhysicalKeyboardText("Nf")
+        app.review(1)
+        app.submit(.flipBoard)
+        try await until { !app.saving }
+        XCTAssertEqual(app.reviewPly, 1)
+        XCTAssertEqual(app.sheet?.perspective, .black)
+        XCTAssertEqual(app.sheet?.ply, 2)
+        XCTAssertEqual(app.input.answer, "Nf")
+        XCTAssertFalse(app.live)
+        app.review(nil)
+        XCTAssertTrue(app.acceptsInput)
+        let requests = await engine.requests
+        XCTAssertEqual(requests.count, 1)
+    }
+
     func testBackgroundReviewAndLateEvaluation() async throws {
         let engine = DelayedEngine()
         let app = await controller(engine)
