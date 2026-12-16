@@ -1,4 +1,4 @@
-# Play & Record: CNF 2.0 architecture
+# Play & Record: CNF 2.1 architecture
 
 Home keeps **Start Practice** first. **Play & Record** opens a separate,
 untimed scoresheet. A player can enter SAN against Otter without seeing a
@@ -10,7 +10,7 @@ practice never start an engine. See the [user journey](InformationArchitecture.m
 
 Use the [workspace](../ChessNotationFluency.xcworkspace) and [quick start](../README.md#quick-start)
 for both schemes. The workspace provides a single local SwiftChessTools
-(v1.5.0) to CNF, its training framework, the test host and Otter. Use the
+(v1.7.0) to CNF, its training framework, the test host and Otter. Use the
 pinned SwiftPM packages below; the local SwiftChessTools dependency is not
 pinned by the lockfiles.
 
@@ -264,7 +264,7 @@ recording nor abandoning a game clears those choices.
 
 ### From game to PGN
 
-Use [PGNSerializer](https://github.com/Trickfest/SwiftChessTools/blob/v1.5.0/Sources/ChessCore/PGNSerializer.swift)
+Use [PGNSerializer](https://github.com/Trickfest/SwiftChessTools/blob/v1.7.0/Sources/ChessCore/PGNSerializer.swift)
 with the accepted line, consistent result and stable standard tags. Human
 players are labeled White or Black; no names are inferred from an account.
 Preserve the original date across retries. No engine lines, private identifiers

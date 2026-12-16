@@ -88,7 +88,7 @@ compare Off with Live before changing the model or gameplay.
 
 ## Local validation
 
-Use Xcode 27.2 and a local checkout with the tablebases provisioned. From the
+Use Xcode 27.3 and a local checkout with the tablebases provisioned. From the
 CNF repository, for example:
 
 ```sh

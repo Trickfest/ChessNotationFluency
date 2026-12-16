@@ -11,7 +11,7 @@ both chess engines work offline. No account or purchase is required.
 | :---: | :---: | :---: |
 | <img src="Docs/Images/practice.png" width="280" alt="Enter the highlighted move using the SAN keypad"> | <img src="Docs/Images/play.png" width="280" alt="Follow the opening, Otter’s reply and an optional Arasan evaluation"> | <img src="Docs/Images/record.png" width="280" alt="Record both sides using the board below the move list"> |
 
-The `main` branch contains the source for version 2.0. The App Store version
+This source tree targets version 2.1. The App Store version
 may differ. See the [changelog](CHANGELOG.md) for details.
 
 ## Practice and Library
@@ -60,7 +60,7 @@ its own bundle ID and no access to your training profile.
 
 ## Quick Start
 
-Target iOS/iPadOS 26+ or macOS 26+ on Apple silicon. Use Xcode 27.2.
+Target iOS/iPadOS 26+ or macOS 26+ on Apple silicon. Use Xcode 27.3.
 Clone into a new directory with the following repositories side by side.
 The engines bring their own models. Prepare the endgame files once before
 opening Xcode. Both models, the opening index and the endgames are included
@@ -68,7 +68,7 @@ in the installed app, with no player downloads.
 
 ```sh
 git clone --branch main --single-branch https://github.com/Trickfest/ChessNotationFluency.git
-git clone --branch v1.5.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
+git clone --branch v1.7.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
 cd ChessNotationFluency
 bash Scripts/prepare-syzygy.sh
 ```
@@ -163,8 +163,8 @@ the developer binary is not the distribution configuration. Check the
 - [Privacy and data handling](Docs/Privacy.md)
 - [Catalog curation tool](Tools/CatalogCurator/README.md)
 - [Future enhancements](Docs/Post1EnhancementBacklog.md)
-- [2.0 Play & Record architecture](Docs/PlayAndRecordArchitecture.md)
-- [2.0 engine licensing decision and distribution checks](Docs/EngineLicensing.md)
+- [Play & Record architecture](Docs/PlayAndRecordArchitecture.md)
+- [Engine licensing decision and distribution checks](Docs/EngineLicensing.md)
 - [Building and inspecting the Apple runtime](Docs/AppleRuntime.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md) and [private security reporting](SECURITY.md)

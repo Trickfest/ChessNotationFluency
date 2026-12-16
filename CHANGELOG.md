@@ -5,7 +5,16 @@ App Store availability.
 
 ## Unreleased
 
-Target: **2.0.0**. The engine-enabled app requires Apple silicon on Mac.
+Target: **2.1.0**.
+
+### Changed
+
+- Use SwiftChessTools 1.7.0 for development and distribution, including
+  stricter validation of custom starting positions in imported PGNs.
+
+## 2.0.0
+
+The engine-enabled app requires Apple silicon on Mac.
 The minimum OS remains 26 on iPhone, iPad and Mac.
 
 ### Added

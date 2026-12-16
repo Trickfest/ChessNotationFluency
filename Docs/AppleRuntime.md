@@ -8,7 +8,7 @@ Do not submit the quick-start product.
 
 ## Build locally
 
-From a fresh checkout with sibling SwiftChessTools v1.5.0, use Xcode 27.2
+From a fresh checkout with sibling SwiftChessTools v1.7.0, use Xcode 27.3
 on Apple silicon, Python 3.13 and the command-line tools. Use paths without
 spaces or semicolons. Build and staging directories below must be new.
 Keep generated files out of Git. Downloading the pinned dependencies and
