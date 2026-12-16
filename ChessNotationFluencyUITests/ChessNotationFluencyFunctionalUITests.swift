@@ -30,7 +30,11 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         app.buttons["quick-practice"].tap()
         assertLivePhase("awaitingSAN", in: app)
-        try performProductAccessibilityAudit(in: app)
+        // With the combined audit XCTest can lose the element behind a
+        // contrast finding. Check contrast first so the existing coordinate
+        // filter can inspect the label and frame. Keep all other checks.
+        try performProductAccessibilityAudit(in: app, types: .contrast)
+        try performProductAccessibilityAudit(in: app, types: .all.subtracting(.contrast))
     }
 
     @MainActor
@@ -1868,8 +1872,10 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
-    private func performProductAccessibilityAudit(in app: XCUIApplication) throws {
-        try app.performAccessibilityAudit(for: .all) { issue in
+    private func performProductAccessibilityAudit(
+        in app: XCUIApplication, types: XCUIAccessibilityAuditType = .all
+    ) throws {
+        try app.performAccessibilityAudit(for: types) { issue in
             if let element = issue.element {
                 let label = element.label
                 let frame = element.frame

@@ -161,6 +161,9 @@ not disable checks to obtain a pass.
 
 For intermittent live-training contrast reports that name only
 `SwiftUI.AccessibilityNode`, save the original result and screenshot.
+The live test checks contrast first, then all other audit types, because
+the combined audit can lose the element identifying a decorative coordinate.
+Treat unlocalized findings as failures; do not ignore them on that assumption.
 Compare the same position, appearance and simulator runtime with the previous
 build. Inspect the board, coordinate gutters, answer controls and toolbar.
 A pass on a different simulator does not identify the element or resolve
