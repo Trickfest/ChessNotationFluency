@@ -47,14 +47,22 @@ Choose **Record a Game** for two human players. Alternate between SAN and
 on-screen board entry, undo or redo a move, or correct an earlier position.
 The recorder does not run either engine. Both modes are untimed. Relaxed
 notation lets you omit a final `+` or `#`; Strict requires exact SAN.
-Neither changes practice grading or contributes to Progress.
+Neither changes practice grading or contributes to Progress. **Flip Board**
+in the recorder or **Verify Position** keeps your chosen view for that game.
 
 Both modes identify openings offline by position. Verify Position shows the
 full variation for the move you’re reviewing. PGN exports include the last
 recognized name and ECO code.
 
-One game is kept locally. Before replacing it, export a finished game as
-PGN or explicitly save a copy to Library. Only the Library copy can sync.
+One game is kept locally. **Pause** offers Resume Game, Save & Exit,
+New Game and Abandon Game. A new setup doesn’t replace your saved game
+until you confirm. Export a finished game as PGN or explicitly save a copy
+to Library to keep it. Only the Library copy can sync.
+
+New games remember the last mode and accepted settings on this device,
+including spoken replies. Recording and Otter keep separate notation choices.
+Random draws a fresh side at each start. Resuming uses the saved game's
+own settings.
 The [separate test host](Docs/PlayAndRecord.md) exercises shared logic with
 its own bundle ID and no access to your training profile.
 

@@ -14,6 +14,8 @@ Target: **2.1.0**.
   Resuming still uses the settings saved with that game.
 - Flip the recording board or Verify Position and keep the orientation
   throughout that game, including corrections and relaunches.
+- Choose Resume Game, Save & Exit, New Game or Abandon Game directly
+  after pausing. Preview a new setup without losing the saved game.
 
 ### Changed
 

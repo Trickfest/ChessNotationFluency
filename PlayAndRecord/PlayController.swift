@@ -205,11 +205,30 @@ final class PlayController {
         } catch { self.error = error.localizedDescription }
     }
 
+    var confirmationTitle: String {
+        guard let replacement else { return "Confirm Change" }
+        if replacement.sheet == nil {
+            return sheet?.finished == true ? "Remove Saved Game?" : "Abandon Game?"
+        }
+        if replacement.command == nil { return "Replace Saved Game?" }
+        return "Confirm Change"
+    }
+
+    var confirmationAction: String {
+        guard let replacement else { return "Confirm" }
+        if replacement.sheet == nil {
+            return sheet?.finished == true ? "Remove Game" : "Abandon Game"
+        }
+        return replacement.command == nil ? "Replace Game" : "Confirm"
+    }
+
     var confirmation: String? {
         guard let replacement else { return nil }
-        guard let candidate = replacement.sheet else { return "Abandon this game and its saved moves?" }
+        guard let candidate = replacement.sheet else {
+            return "This removes the game and its moves from this device. Library copies are kept."
+        }
         switch replacement.command {
-        case nil: return "Replace the saved game? Its moves will no longer be available."
+        case nil: return "Starting a new game discards the saved game and its moves. Library copies are kept."
         case .replace(let target, _):
             guard let sheet, let move = candidate.line.moveRecords.last?.san else { return nil }
             let count = sheet.ply - target

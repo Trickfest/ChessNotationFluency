@@ -8,26 +8,8 @@ For current Play & Record behavior, see the [user journey](InformationArchitectu
 and [architecture](PlayAndRecordArchitecture.md). Its [device checks](Validation.md#play--record-product-review)
 are separate from this backlog.
 
-## After CNF 2.0
+## After CNF 2.1
 
-These follow-ups do not block 2.0.
-
-- [ ] **Make it easier to start over in Play & Record.** Make abandoning a
-  saved game and starting a new one easier to find and use. Make it clear
-  when the current game will be kept or discarded, and keep confirmation
-  before discarding it. Decide the wording and layout during design review.
-- [ ] **Flip the board in Record a Game.** Let either White or Black face
-  the recorder. Keep that orientation for the rest of the game, including
-  after moves, corrections, switching entry methods, and resuming the game.
-  Consider the same control in **Verify Position** when playing against
-  Otter. Flipping changes only the view, not the player's color, the side
-  to move, or the recorded notation.
-- [ ] **Remember settings between games and app launches.** Start with
-  **Speak Otter’s moves**: it is saved with the current game but is not
-  restored as a new-game default. Audit the other settings, including
-  notation, side, Arasan score, ratings and move variety. Test resuming a
-  game separately from starting a new one after relaunch on iPhone, iPad
-  and Mac. Keep recording free of engine and speech options.
 - [ ] **Submit an upstream Arasan pull request.** Recheck
   [Arasan’s memory option parser](https://github.com/jdart1/arasan-chess/blob/0b3ed483ce5ec56bb2690837a802089f99cf92af/src/options.cpp#L90)
   against the latest upstream source. If still needed, validate the hash

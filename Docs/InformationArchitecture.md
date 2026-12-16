@@ -325,8 +325,12 @@ only.
 ## Play & Record Journey
 
 Enter from Home or the Mac Practice menu. Start or resume one device-local,
-untimed game. Pause or Done returns to setup; Home exits setup.
-Replacing a game requires confirmation. Neither mode creates exercises or
+untimed game. Pause saves it and shows Resume Game, Save & Exit (Home),
+New Game and Abandon Game. Done on a result shows View Result, New Game
+and Remove Saved Game. A saved game is shown before setup on reentry.
+New Game opens a draft; Cancel returns to the saved game. Replacing or
+removing the saved game requires explicit confirmation; neither affects
+an exported PGN or a Library copy. Neither mode creates exercises or
 feeds Progress. For a suspended game, resume from the last committed move,
 not an unsubmitted edit. Review never changes the live move list. Explicit
 correction can replace a continuation.
@@ -342,6 +346,12 @@ correction can replace a continuation.
   You can resign, claim a draw when eligible or start a rematch after a result.
 - **Record a Game:** both players' moves are entered manually via SAN or
   board. No engine assistance. Undo/redo and position correction are available.
+- **Flip Board:** change the perspective for this game from the recording
+  board or Verify Position, including Otter review. A new game starts
+  from White's side for recording or the player's side against Otter.
+- **Defaults:** remember the last started mode on this device, separate
+  notation choices, recorder input method and the last accepted Otter settings
+  (including speech, side and score). Random chooses again at each start.
 - **Opening:** both modes show the last recognized opening and ECO code.
   Reviewing an earlier position shows the full name through that move only.
   Export includes the opening tags when known.

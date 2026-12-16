@@ -353,6 +353,11 @@ composition instead.
 Keep Home practice-first. Use a secondary entry for the scoresheet. In play,
 prioritize the last reply, side to move and editable SAN. Position review is
 deliberate and visually separate. In Record, users can switch to board entry.
+Place Flip Board next to the turn in recording and in the toolbar in review.
+Show a saved game's status and last move before presenting setup. Give
+Resume Game or View Result the primary emphasis, keep New Game visible,
+and separate destructive actions from both. Only a confirmed replacement
+or removal can discard a saved game.
 The scoresheet header pairs a quiet, single-line opening name with a fixed
 ECO code. Keep the complete variation available in Verify Position and to
 VoiceOver. Never announce the opening over a spoken reply.

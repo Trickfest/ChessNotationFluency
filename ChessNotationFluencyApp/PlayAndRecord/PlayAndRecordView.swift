@@ -7,6 +7,7 @@ struct PlayAndRecordView: View {
     let onExit: () -> Void
     let onSaveToLibrary: (String) async throws -> String
     @State private var confirmSetAside = false
+    @State private var startingNew = false
     @Environment(\.colorScheme) private var colorScheme
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -23,10 +24,16 @@ struct PlayAndRecordView: View {
                     setup
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
-                                Button("Home", systemImage: "chevron.backward", action: onExit)
-                                    .labelStyle(.titleAndIcon)
-                                    .disabled(model.saving || model.failedSave || model.replacing)
-                                    .accessibilityIdentifier("game-home")
+                                if startingNew {
+                                    Button("Cancel", role: .cancel) { startingNew = false }
+                                        .disabled(model.busy)
+                                        .accessibilityIdentifier("game-cancel-new")
+                                } else if model.sheet?.paused != true {
+                                    Button("Home", systemImage: "chevron.backward", action: onExit)
+                                        .labelStyle(.titleAndIcon)
+                                        .disabled(model.saving || model.failedSave || model.replacing)
+                                        .accessibilityIdentifier("game-home")
+                                }
                             }
                         }
                 }
@@ -37,11 +44,12 @@ struct PlayAndRecordView: View {
             #endif
         }
         .tint(colorScheme == .dark ? FluencyDesign.accent : FluencyDesign.prominentActionTint)
-        .alert("Confirm change", isPresented: Binding(
+        .onChange(of: model.sheet?.revision.id) { _, _ in startingNew = false }
+        .alert(model.confirmationTitle, isPresented: Binding(
             get: { model.replacing }, set: { _ in }
         )) {
             Button("Cancel", role: .cancel) { model.confirmChange(false) }
-            Button("Confirm", role: .destructive) { model.confirmChange(true) }
+            Button(model.confirmationAction, role: .destructive) { model.confirmChange(true) }
                 .accessibilityIdentifier("game-confirm")
         } message: {
             Text(model.confirmation ?? "")
@@ -57,7 +65,11 @@ struct PlayAndRecordView: View {
     }
 
     private var title: String {
-        guard model.playing, let game = model.sheet else { return "Play & Record" }
+        guard model.playing, let game = model.sheet else {
+            if startingNew { return "New Game" }
+            if model.sheet?.paused == true { return "Game Paused" }
+            return "Play & Record"
+        }
         if model.reviewPly != nil { return "Verify Position" }
         if game.finished { return "Game Result" }
         if game.mode == .record { return "Record a Game" }
@@ -70,7 +82,12 @@ struct PlayAndRecordView: View {
     @ViewBuilder private var setup: some View {
         switch model.loadState {
         case .ready:
-            ScoresheetSetup(model: model).disabled(model.busy)
+            if let game = model.sheet, !startingNew {
+                SavedGameScreen(model: model, game: game, onNew: { startingNew = true }, onExit: onExit)
+                    .disabled(model.busy)
+            } else {
+                ScoresheetSetup(model: model).disabled(model.busy)
+            }
         case .loading:
             ProgressView("Opening local game…")
         case .newer:

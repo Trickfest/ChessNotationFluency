@@ -34,7 +34,8 @@ final class PlayAndRecordProductTests: XCTestCase {
         }
         #endif
         tap(open)
-        XCTAssertTrue(app.buttons["game-start"].waitForExistence(timeout: 8))
+        let ready = app.buttons.matching(NSPredicate(format: "identifier IN %@", ["game-start", "game-resume"]))
+        XCTAssertTrue(ready.firstMatch.waitForExistence(timeout: 8))
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
@@ -80,11 +81,13 @@ final class PlayAndRecordProductTests: XCTestCase {
         #if os(macOS)
         let disclosure = app.disclosureTriangles["Advanced Options"].firstMatch
         let match = app.checkBoxes["game-match-rating"].firstMatch
+        let speech = app.checkBoxes["game-speech"].firstMatch
         let variety = app.popUpButtons["game-move-variety"].firstMatch
         let choices = app.menuItems
         #else
         let disclosure = app.buttons["Advanced Options"].firstMatch
         let match = app.switches["game-match-rating"].firstMatch
+        let speech = app.switches["game-speech"].firstMatch
         let variety = app.buttons["game-move-variety"].firstMatch
         let choices = app.buttons
         tap(app.segmentedControls.buttons["White"].firstMatch)
@@ -94,7 +97,7 @@ final class PlayAndRecordProductTests: XCTestCase {
             #if os(macOS)
             // AppKit only toggles the disclosure triangle, not its text.
             XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
-            // A saved game can push the triangle below a short Mac window.
+            // The disclosure triangle can be below a short Mac window.
             // Coordinate clicks don't scroll the target into view.
             let viewport = app.scrollViews.containing(.disclosureTriangle, identifier: "Advanced Options").firstMatch
             if viewport.exists, !viewport.frame.contains(disclosure.frame) {
@@ -150,6 +153,12 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["game-reply"].waitForExistence(timeout: 30))
         XCTAssertTrue(key.wait(for: \.isEnabled, toEqual: true, timeout: 30))
         tap(app.buttons["game-options"])
+        // Enable after the reply so checking persistence doesn't play audio.
+        XCTAssertTrue(speech.waitForExistence(timeout: 5))
+        let disabledSpeech = String(describing: speech.value)
+        tap(speech)
+        let enabledSpeech = String(describing: speech.value)
+        XCTAssertNotEqual(enabledSpeech, disabledSpeech)
         expandOrCollapse()
         checkVariety("Consistent")
         XCTAssertTrue(player.isEnabled)
@@ -160,14 +169,25 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertTrue(app.buttons["game-resume"].waitForExistence(timeout: 8))
         app.terminate()
         enter(app)
+        tap(app.buttons["game-new"])
+        XCTAssertTrue(speech.waitForExistence(timeout: 5))
+        XCTAssertEqual(String(describing: speech.value), enabledSpeech)
+        #if os(iOS)
+        XCTAssertTrue(app.segmentedControls.buttons["White"].firstMatch.isSelected)
+        #endif
         expandOrCollapse()
         checkVariety("Adventurous")
         tap(app.buttons["game-mode-record"])
         XCTAssertFalse(match.exists)
         XCTAssertFalse(variety.exists)
         XCTAssertFalse(disclosure.exists)
+        XCTAssertFalse(speech.exists)
+        tap(app.buttons["game-cancel-new"])
         tap(app.buttons["game-resume"])
         tap(app.buttons["game-options"])
+        XCTAssertTrue(speech.waitForExistence(timeout: 5))
+        XCTAssertEqual(String(describing: speech.value), enabledSpeech)
+        tap(speech)
         expandOrCollapse()
         checkVariety("Adventurous")
         XCTAssertTrue(player.isEnabled)
@@ -175,6 +195,8 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertTrue(player.wait(for: \.isEnabled, toEqual: false, timeout: 5))
         tap(app.buttons["Cancel"].firstMatch)
         tap(app.buttons["game-options"])
+        XCTAssertTrue(speech.waitForExistence(timeout: 5))
+        XCTAssertEqual(String(describing: speech.value), enabledSpeech)
         expandOrCollapse()
         checkVariety("Adventurous")
         XCTAssertTrue(player.isEnabled)
@@ -229,6 +251,58 @@ final class PlayAndRecordProductTests: XCTestCase {
                        "Unexpected board orientation: \(a1.frame), \(h8.frame)", line: line)
     }
 
+    func testStartOverOnlyRemovesTheGameAfterConfirmation() {
+        let app = launch()
+        defer { app.terminate() }
+        tap(app.buttons["game-mode-record"])
+        tap(app.buttons["game-start"])
+        submit("e4", in: app)
+        tap(app.buttons["game-pause"])
+        XCTAssertTrue(app.buttons["game-resume"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["game-save-exit"].exists)
+        XCTAssertTrue(app.buttons["game-abandon"].exists)
+        XCTAssertFalse(app.buttons["game-start"].exists)
+        capture("Paused recording", app)
+
+        tap(app.buttons["game-new"])
+        XCTAssertTrue(app.buttons["game-start"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["game-rating"].firstMatch.exists)
+        tap(app.buttons["game-mode-otter"])
+        tap(app.buttons["game-start"])
+        #if os(macOS)
+        let dialog = app.sheets.buttons
+        #else
+        let dialog = app.alerts.buttons
+        #endif
+        let confirm = dialog["game-confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        capture("Replace saved game", app)
+        tap(dialog["Cancel"].firstMatch)
+        tap(app.buttons["game-cancel-new"])
+        tap(app.buttons["game-abandon"])
+        tap(dialog["Cancel"].firstMatch)
+        tap(app.buttons["game-resume"])
+        checkOpening("King's Pawn Game · B00", in: app)
+
+        tap(app.buttons["game-pause"])
+        tap(app.buttons["game-new"])
+        tap(app.buttons["game-start"])
+        tap(confirm)
+        let undo = app.buttons["game-undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertFalse(undo.isEnabled)
+        XCTAssertFalse(app.descendants(matching: .any)["game-opening"].firstMatch.exists)
+        tap(app.buttons["game-pause"])
+        tap(app.buttons["game-abandon"])
+        tap(confirm)
+        XCTAssertTrue(app.buttons["game-start"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["game-resume"].exists)
+        app.terminate()
+        enter(app)
+        XCTAssertTrue(app.buttons["game-start"].exists)
+        XCTAssertFalse(app.buttons["game-resume"].exists)
+    }
+
     func testRecorderPersistsAndAllowsUndoAfterRelaunch() {
         let app = launch()
         defer { app.terminate() }
@@ -274,7 +348,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         #endif
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "White to move", timeout: 5))
         tap(app.buttons["game-pause"])
-        tap(app.buttons["game-home"])
+        tap(app.buttons["game-save-exit"])
         XCTAssertTrue(app.buttons["quick-practice"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.descendants(matching: .any)["home-profile-trends"].firstMatch.exists)
     }

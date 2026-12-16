@@ -313,8 +313,10 @@ or personal games to a public issue.
    should follow Otter’s and Move variety should be Balanced. Turn matching off,
    change your rating and choose Consistent. Start a game and wait for your
    turn. In Game Options, change to Adventurous, then Cancel and check the original
-   choice. Repeat with Done. Pause and relaunch; check both new-game defaults
-   and Resume. Record a Game should have no Otter controls.
+   choice. Repeat with Done. Enable Speak Otter’s moves, choose Strict and
+   On Demand. Pause and relaunch; check both New Game and Resume. Record a
+   Game should have no Otter controls and its own notation and entry defaults.
+   Random should stay selected for future games even after a rematch.
 5. **Openings:** Record `e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6`. Check
    Sicilian Defense · B20 at move one and Najdorf · B90 at move five. Check
    the full name in Verify Position. Step backward, undo/redo and replace
@@ -325,7 +327,17 @@ or personal games to a public issue.
    Hickmann Gambit” in full.
    Run `OpeningTests` for transpositions and `TablebaseTests` for real root
    outcomes, all four promotions, the halfmove clock and safe fallback.
-6. **Cross-check:** On each platform, review the result, resume and
+6. **Saved games and orientation:** Record a move, switch to Board, flip
+   to Black and enter a move. Undo/Redo, change entry, correct a move,
+   pause, Save & Exit and relaunch. Check the same moves and orientation.
+   Cancel New Game, cancel replacement and cancel Abandon Game. Resume
+   must still show the original. Confirm a replacement and verify a new,
+   unflipped game; abandon it and relaunch to check the slot stays empty.
+   In Otter's Verify Position, flip, step back and return to live play;
+   check the same side, turn and draft. No extra reply should be made.
+   For an upgrade, save a 2.0 game and custom ratings in an isolated
+   profile, install 2.1 in place, then verify Resume, settings and moves.
+7. **Cross-check:** On each platform, review the result, resume and
    replacement flows, layout and keyboard access. Check VoiceOver for one
    spoken reply, offline Settings → Acknowledgements → Licenses & Source,
    and a short ordinary practice session. Scoresheet play must not change

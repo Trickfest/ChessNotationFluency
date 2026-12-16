@@ -15,11 +15,11 @@ struct ScoresheetSetup: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FluencyDesign.sectionSpacing) {
-                if let saved = model.sheet {
-                    savedGame(saved)
-                    Text("New game")
-                        .font(.title2.bold())
-                        .accessibilityAddTraits(.isHeader)
+                if model.sheet != nil {
+                    Label("Your saved game stays on this device until you confirm its replacement.",
+                          systemImage: "internaldrive")
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
@@ -49,8 +49,7 @@ struct ScoresheetSetup: View {
                         PrimaryActionLabel(recording ? "Start Recording" : "Start Game",
                                            symbol: recording ? "pencil.line" : "play.fill")
                     }
-                    .fluencyProminentButtonStyle(tint: model.sheet == nil
-                                                  ? FluencyDesign.prominentActionTint : FluencyDesign.secondaryActionTint)
+                    .fluencyProminentButtonStyle()
                     .accessibilityIdentifier("game-start")
 
                     Label("One game autosaves on this device. Practice statistics stay separate.",
@@ -133,34 +132,6 @@ struct ScoresheetSetup: View {
         .labelsHidden()
         .accessibilityLabel("Play as")
         .accessibilityIdentifier("game-side")
-    }
-
-    private func savedGame(_ game: GameSheet) -> some View {
-        FluencySection("Saved on this device") {
-            HStack {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(game.mode == .record ? "Recorded game" : "Otter · \(game.mode.title)")
-                        .font(.title3.bold())
-                    Text(game.resultLabel).font(.subheadline)
-                }
-                Spacer()
-                Menu {
-                    Button("Abandon Game…", role: .destructive, action: model.abandon)
-                        .accessibilityIdentifier("game-abandon")
-                } label: {
-                    Label("Saved game actions", systemImage: "ellipsis.circle")
-                        .labelStyle(.iconOnly)
-                        .frame(minWidth: 36, minHeight: 36)
-                }
-                .accessibilityIdentifier("game-saved-menu")
-            }
-            Button(action: model.resume) {
-                PrimaryActionLabel(game.finished ? "View Result" : "Resume Game",
-                                   symbol: game.finished ? "flag.checkered" : "play.fill")
-            }
-            .fluencyProminentButtonStyle()
-            .accessibilityIdentifier("game-resume")
-        }
     }
 }
 

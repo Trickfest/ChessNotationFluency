@@ -55,7 +55,8 @@ struct ScoresheetScreen: View {
                     } else {
                         Button("Pause", systemImage: "pause.fill", action: model.leave)
                             .disabled(locked)
-                            .accessibilityHint("Returns to Play & Record with the game saved")
+                            .help("Pause and show game actions")
+                            .accessibilityHint("Saves the game and shows options to resume, exit, start over or abandon it.")
                             .accessibilityIdentifier("game-pause")
                     }
                 }
