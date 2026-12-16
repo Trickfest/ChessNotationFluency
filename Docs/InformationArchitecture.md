@@ -59,8 +59,8 @@ The application has three structural layers:
 2. **The browsing shell** contains the four peer destinations Home, Practice,
    Progress, and Library, plus platform-appropriate access to Settings.
 3. **Focused journeys** replace browsing with either Training followed by
-   Session Summary, or Play & Record followed by its own setup, game,
-   position review and result. They never share scoring or progress.
+   Session Summary, or Play & Record with its saved game, setup,
+   scoresheet, position review and result. They never share scoring or progress.
 
 Game Info, Pause, PGN Import, and compact-platform Settings are
 contextual presentations over one of those layers. They do not become
@@ -76,9 +76,15 @@ flowchart TD
     Unavailable -->|"Retry succeeds"| Home
 
     Home -->|"One-action Start Practice"| Training["Training"]
-    Home -->|"Play & Record"| Setup["Local scoresheet setup"]
-    Setup -->|"Start or resume"| Score["Otter or two-player recording"]
-    Score -->|"Pause or done"| Setup
+    Home -->|"Play & Record"| Slot{"Game on this device?"}
+    Slot -->|"No"| Setup["New game setup"]
+    Slot -->|"Yes"| Saved["Saved game actions"]
+    Saved -->|"New Game or confirmed removal"| Setup
+    Setup -->|"Cancel with a saved game"| Saved
+    Setup -->|"Start; confirm any replacement"| Score["Otter or two-player recording"]
+    Saved -->|"Resume Game or View Result"| Score
+    Score -->|"Pause or Done"| Saved
+    Saved -->|"Save & Exit or Home"| Home
     Setup -->|"Home"| Home
     Home -->|"Customize"| Practice["Practice Configuration"]
     Practice -->|"Start Practice"| Training
@@ -587,7 +593,7 @@ app removes obsolete alternatives without record-level merging.
 | File | Import PGN… | Shift-Command-I | Opens validated paste/file import when a profile is available outside Play & Record |
 | Practice | Start Practice | Shift-Command-P | Reopens the single main window and starts a fresh session from the remembered configuration when the active profile is usable |
 | Practice | Configure Practice… | None | Reopens the single main window and selects Practice |
-| Practice | Play & Record… | None | Opens scoresheet setup from browsing when storage is ready and no import is in progress |
+| Practice | Play & Record… | None | Opens the saved game actions or first setup when storage is ready and no import is in progress |
 | Practice | Pause Practice / Resume Practice | Escape | Toggles the contextual pause state during Training |
 | Practice | End Practice… | None | Opens the safe early-exit choice; enabled only during Training |
 | Practice | Game Info | Command-I | Opens metadata for the active source game |
@@ -619,7 +625,7 @@ does not create additional product windows or documents.
 | Progress | Browsing root | Tab | Sidebar detail | Sidebar detail | Remains root |
 | Library | Browsing root | Tab/stack | Sidebar list/detail | Sidebar list/detail | Standard back within games |
 | Training | Focused journey | Full screen | Replaces split view | Replaces split view | Pause only |
-| Play & Record | Separate focused journey | Full screen | Replaces split view | Replaces split view | Return from review; Pause or Done to setup; Home to browsing |
+| Play & Record | Separate focused journey | Full screen | Replaces split view | Replaces split view | Return from review; Pause or Done to saved game actions; Save & Exit or Home to browsing |
 | Pause | Contextual | Sheet | Adaptive modal | Modal | Resume or End Practice |
 | Session Summary | Focused journey | Full screen successor | Focused successor | Focused successor | Done, repeat, or Progress |
 | Game Info | Contextual/detail | Push from Library; otherwise sheet | Detail from Library; otherwise sheet | Detail from Library; otherwise sheet | Standard back/dismiss |

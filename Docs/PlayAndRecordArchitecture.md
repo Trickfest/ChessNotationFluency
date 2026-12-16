@@ -229,8 +229,8 @@ second iCloud profile.
 
 | Durable snapshot in private Application Support | Reconstructed or transient |
 | --- | --- |
-| Schema version, payload digest, game ID, increasing revision, mode, creation date | PGN tags, display rows, selected historical ply, board orientation |
-| Coordinate moves with promotion, redo line, declared ending, result and pause flag | Starting position (always standard), current position, repetition counts, legal moves, SAN and side to move |
+| Schema version, payload digest, game ID, increasing revision, mode, creation date | PGN tags, display rows, selected historical ply, board perspective derived from mode and flip flag |
+| Coordinate moves with promotion, redo line, declared ending, result, pause and flip flags | Starting position (always standard), current position, repetition counts, legal moves, SAN and side to move |
 | Resolved color, both ratings, matching preference, move variety, entry style, score and speech choices, model identity for Otter games | Loaded engines, resource paths, task IDs, draft text, audio and score output |
 
 The slot leaves practice profiles alone. Local `game-defaults.json` stores the
@@ -256,7 +256,7 @@ regardless of that choice. Practice keeps its own input behavior.
   not serialized Swift package objects. Mark a game with a stable ID even
   if the same people play the same opening twice.
   Guard by game ID and expected revision; serialize changes across scenes.
-  Save at creation, on every move, correction, result, setting or pause.
+  Save at creation and on every move, correction, result, setting, flip or pause.
   Stage a complete, validated snapshot and replace atomically. Retain a last
   known good generation for recovery. Confirmed abandonment must retire both
   generations; a previous game must never reappear after replacement.

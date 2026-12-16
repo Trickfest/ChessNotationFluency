@@ -354,6 +354,8 @@ Keep Home practice-first. Use a secondary entry for the scoresheet. In play,
 prioritize the last reply, side to move and editable SAN. Position review is
 deliberate and visually separate. In Record, users can switch to board entry.
 Place Flip Board next to the turn in recording and in the toolbar in review.
+At accessibility text sizes, move the recorder’s Flip Board button below the
+turn and give Resume Game or View Result the full width without decorative icons.
 Show a saved game's status and last move before presenting setup. Give
 Resume Game or View Result the primary emphasis, keep New Game visible,
 and separate destructive actions from both. Only a confirmed replacement

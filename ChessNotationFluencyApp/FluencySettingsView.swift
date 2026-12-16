@@ -78,7 +78,7 @@ struct FluencySettingsView: View {
                     }
                 }
                 .disabled(!model.canResetStatistics)
-                .foregroundStyle(destructiveActionColor)
+                .foregroundStyle(FluencyDesign.destructiveActionColor(in: colorScheme))
                 .accessibilityIdentifier("reset-statistics-action")
                 .modifier(
                     ResetStatisticsConfirmationModifier(
@@ -155,15 +155,6 @@ struct FluencySettingsView: View {
             .font(.headline)
             .foregroundColor(.primary)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    private var destructiveActionColor: Color {
-        // The system destructive red is slightly below the text-contrast
-        // threshold on the light grouped Form. Keep the destructive meaning,
-        // but use a shade that remains legible in either appearance.
-        colorScheme == .dark
-            ? Color(red: 1, green: 0.42, blue: 0.38)
-            : Color(red: 0.68, green: 0, blue: 0)
     }
 }
 

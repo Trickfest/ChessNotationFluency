@@ -146,6 +146,7 @@ struct ScoresheetScreen: View {
             OtterMovePanel(model: model, game: game, spacing: spacing)
         }
         if !game.finished {
+            let showFlip = recording && game.settings.boardEntry == true
             HStack(spacing: 8) {
                 Circle()
                     .fill(game.turn == .white ? Color.white : Color.black)
@@ -167,11 +168,9 @@ struct ScoresheetScreen: View {
                         if !Task.isCancelled && model.live { turnFocused = true }
                     }
                 Spacer(minLength: 0)
-                if recording && game.settings.boardEntry == true {
-                    FlipBoardButton(model: model, game: game)
-                        .buttonStyle(.bordered)
-                }
+                if showFlip && !typeSize.isAccessibilitySize { flipButton }
             }
+            if showFlip && typeSize.isAccessibilitySize { flipButton }
             if recording {
                 Picker("Move entry", selection: boardEntry) {
                     Text("Notation").tag(false).accessibilityIdentifier("game-notation")
@@ -180,6 +179,11 @@ struct ScoresheetScreen: View {
                 .pickerStyle(.segmented)
             }
         }
+    }
+
+    private var flipButton: some View {
+        FlipBoardButton(model: model, game: game)
+            .buttonStyle(.bordered)
     }
 
     @ViewBuilder private func response(_ layout: ScoresheetLayout) -> some View {

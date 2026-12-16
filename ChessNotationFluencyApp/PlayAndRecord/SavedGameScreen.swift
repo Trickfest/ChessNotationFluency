@@ -3,6 +3,8 @@ import SwiftUI
 /// Pause has already committed the game. Opening setup is reversible
 /// until the user confirms the replacement and that save succeeds.
 struct SavedGameScreen: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var colorScheme
     let model: PlayController
     let game: GameSheet
     let onNew: () -> Void
@@ -14,7 +16,6 @@ struct SavedGameScreen: View {
                 FluencySection {
                     Label("Saved on this device", systemImage: "internaldrive")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(game.mode == .record ? "Recorded game" : "Otter · \(game.mode.title)")
                             .font(.title2.bold())
@@ -32,8 +33,14 @@ struct SavedGameScreen: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Button(action: model.resume) {
-                        PrimaryActionLabel(game.finished ? "View Result" : "Resume Game",
-                                           symbol: game.finished ? "flag.checkered" : "play.fill")
+                        let title = game.finished ? "View Result" : "Resume Game"
+                        if typeSize.isAccessibilitySize {
+                            Text(title)
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            PrimaryActionLabel(title, symbol: game.finished ? "flag.checkered" : "play.fill")
+                        }
                     }
                     .fluencyProminentButtonStyle()
                     .accessibilityIdentifier("game-resume")
@@ -63,7 +70,7 @@ struct SavedGameScreen: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderless)
-                .tint(.red)
+                .foregroundStyle(FluencyDesign.destructiveActionColor(in: colorScheme))
                 .accessibilityIdentifier("game-abandon")
             }
             .frame(maxWidth: 530)

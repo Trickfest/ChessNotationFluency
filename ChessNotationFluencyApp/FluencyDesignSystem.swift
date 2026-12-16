@@ -14,6 +14,14 @@ enum FluencyDesign {
     /// dark backgrounds.
     static let prominentActionTint = Color(red: 0, green: 0.32, blue: 0.35)
     static let secondaryActionTint = Color(red: 0.16, green: 0.24, blue: 0.26)
+
+    /// System destructive red falls just short of the text contrast threshold
+    /// on light surfaces. Keep the destructive role and use a legible shade.
+    static func destructiveActionColor(in scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color(red: 1, green: 0.42, blue: 0.38)
+            : Color(red: 0.68, green: 0, blue: 0)
+    }
 }
 
 struct FluencyPageHeader: View {

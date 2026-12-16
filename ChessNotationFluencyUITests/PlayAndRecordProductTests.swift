@@ -379,6 +379,29 @@ final class PlayAndRecordProductTests: XCTestCase {
     }
 
     #if os(iOS)
+    func testRecordingAndSavedGameAdaptToAccessibilityText() {
+        let app = launch(additionalArguments: ["-designDynamicType", "accessibility3"])
+        defer { app.terminate() }
+        tap(app.buttons["game-mode-record"])
+        tap(app.buttons["game-start"])
+        tap(app.segmentedControls.buttons["Board"].firstMatch)
+        let flip = app.buttons["game-flip-board"]
+        XCTAssertTrue(flip.waitForExistence(timeout: 5))
+        // The two labels can't share one row without splitting words on a phone.
+        XCTAssertGreaterThanOrEqual(flip.frame.minY, app.staticTexts["game-turn"].frame.maxY)
+        tap(flip)
+        checkBoard(app, whiteAtBottom: false)
+        capture("Large type board", app)
+        tap(app.buttons["game-pause"])
+        let resume = app.buttons["game-resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 5))
+        capture("Large type pause", app)
+        tap(app.buttons["game-new"])
+        tap(app.buttons["game-cancel-new"])
+        tap(resume)
+        checkBoard(app, whiteAtBottom: false)
+    }
+
     private func checkMoveControls(_ app: XCUIApplication, _ state: String) {
         let window = app.windows.firstMatch
         let bounds = window.frame
