@@ -3,9 +3,7 @@
 User-facing changes by source version. These entries do not indicate current
 App Store availability.
 
-## Unreleased
-
-Target: **2.1.0**.
+## 2.1.0
 
 ### Added
 
@@ -17,6 +15,8 @@ Target: **2.1.0**.
   throughout that game, including corrections and relaunches.
 - Choose Resume Game, Save & Exit, New Game or Abandon Game directly
   after pausing. Preview a new setup without losing the saved game.
+- Open the [source for build 11](https://github.com/Trickfest/ChessNotationFluency/tree/v2.1.0-b11)
+  from Settings → Acknowledgements → Licenses & Source.
 
 ### Changed
 

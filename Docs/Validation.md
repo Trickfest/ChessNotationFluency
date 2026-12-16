@@ -349,7 +349,7 @@ or personal games to a public issue.
    Progress. Only a confirmed Library copy can sync; continue with the
    [two-device check](#two-device-icloud-check) before release.
    Before distribution, open **Source for this build** while signed out of
-   GitHub. Verify that the tag (`v2.0.0-b10` for 2.0.0 build 10) is public
+   GitHub. Verify that the tag (`v2.1.0-b11` for 2.1.0 build 11) is public
    and points to the archived commit. Other builds must not link to that tag.
 
 ## Exhaustive Catalog Audit Policy
@@ -451,7 +451,7 @@ in the system's Default, Dark, Clear, and Tinted appearances.
 
 These checks belong to a separately authorized release, not ordinary docs work.
 
-For an **engine-linked 2.0 build**, complete the
+For an **engine-linked build**, complete the
 [source, notices and channel checks](EngineLicensing.md#before-distributing-an-engine-linked-build)
 before uploading to TestFlight or the App Store. These checks do not apply to
 engine-free 1.x builds.
@@ -463,7 +463,12 @@ engine-free 1.x builds.
    and Debug/StoreKit-fixture exclusion.
 3. Confirm iOS/iPadOS private iCloud entitlements and Mac App Sandbox plus
    read/write user-selected PGN access. Inspect archive signing, not just project
-   settings or unsigned simulator artifacts.
+   settings or unsigned simulator artifacts. Verify the app's
+   [export compliance declaration](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption)
+   in each exported Info.plist. The current build sets
+   `ITSAppUsesNonExemptEncryption` to false. It uses system SHA-256 for
+   integrity checks and identifiers and relies on Apple for iCloud transport.
+   Reassess the declaration when changing the app or its linked dependencies.
 4. Install the intended candidate and review practice, persistence, imported
    games, and privacy/support links. Use isolated data to check upgrades from
    both previously locked and previously purchased installations. Confirm

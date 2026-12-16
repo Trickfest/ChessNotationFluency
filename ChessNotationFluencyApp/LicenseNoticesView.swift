@@ -4,7 +4,7 @@ struct LicenseNoticesView: View {
     private let build = ApplicationBuildIdentity.current
 
     // Opt in per release, never point an unpublished build at a different revision.
-    private let publishedSourceTag = "v2.0.0-b10"
+    private let publishedSourceTag = "v2.1.0-b11"
 
     var body: some View {
         List {
