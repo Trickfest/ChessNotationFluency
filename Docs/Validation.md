@@ -301,7 +301,9 @@ or personal games to a public issue.
    different legal move; no stale reply, speech or score should appear.
    Check for heat, memory pressure and load time.
 2. **iPad / keyboard:** Play Black. Check the opening reply, type and submit
-   a move, toggle the keypad, rotate and resize. Change strength, try On Demand
+   a move, hide the keypad and relaunch. Resume with the keyboard attached:
+   the keypad should stay hidden. Detach the keyboard for touch entry, then
+   reconnect and show the keypad again. Rotate and resize. Change strength, try On Demand
    and Live, then Off. A positive score favors White; no suggested move.
    Correct an earlier move. End the game and try the opposite color.
 3. **Mac / export:** Record both sides. Alternate notation and board entry.

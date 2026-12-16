@@ -11,11 +11,13 @@ struct ScoresheetEntry: View {
     let submit: () -> Void
 
     @State private var keyboard = PhysicalKeyboardMonitor()
-    @State private var keypadHidden = false
+    @AppStorage(AppDisplayPreferenceKeys.scoresheetKeypadHidden) private var keypadHidden = false
     @FocusState private var focused: Bool
 
     private var canSubmit: Bool { enabled && !input.answer.isEmpty }
     private var hasKeyboard: Bool { keyboard.isPhysicalKeyboardAvailable }
+    // Disconnecting a keyboard must restore touch entry without forgetting
+    // the user's preference for the next time they attach one.
     private var showKeypad: Bool { !hasKeyboard || !keypadHidden }
 
     var body: some View {
@@ -65,9 +67,6 @@ struct ScoresheetEntry: View {
                 .disabled(!canSubmit)
                 .accessibilityIdentifier("game-submit")
             }
-        }
-        .onChange(of: hasKeyboard) { _, connected in
-            if !connected { keypadHidden = false }
         }
     }
 

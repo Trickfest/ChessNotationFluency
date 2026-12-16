@@ -4,6 +4,7 @@ import SwiftUI
 enum AppDisplayPreferenceKeys {
     static let appearance = "appAppearance"
     static let boardCoordinates = "boardCoordinateDisplay"
+    static let scoresheetKeypadHidden = "scoresheetKeypadHidden"
 }
 
 /// Device-local presentation choices; these are deliberately not part of the

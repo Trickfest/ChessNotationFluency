@@ -245,6 +245,10 @@ new defaults are saved. Older recordings without an entry choice open in
 notation. Invalid preferences fall back to factory settings without affecting
 scoresheet recovery.
 
+The Play & Record keypad toggle uses device-local display storage, not a
+game revision. Without a hardware keyboard the touch keypad is always shown,
+regardless of that choice. Practice keeps its own input behavior.
+
 - `GameStore` serializes writes under `Application Support/PlayAndRecord/Games`,
   outside profile and imported-game storage. The current file is `game.json`;
   `previous.json` is only for recovery within the same game.

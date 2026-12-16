@@ -11,7 +11,8 @@ Target: **2.1.0**.
 
 - Remember Play & Record choices on this device, including spoken replies,
   score, side, and separate notation preferences for Otter and recording.
-  Resuming still uses the settings saved with that game.
+  Resuming still uses the settings saved with that game. Remember keypad
+  visibility when a physical keyboard is available.
 - Flip the recording board or Verify Position and keep the orientation
   throughout that game, including corrections and relaunches.
 - Choose Resume Game, Save & Exit, New Game or Abandon Game directly

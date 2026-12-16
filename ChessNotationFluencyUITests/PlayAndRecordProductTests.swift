@@ -303,6 +303,31 @@ final class PlayAndRecordProductTests: XCTestCase {
         XCTAssertFalse(app.buttons["game-resume"].exists)
     }
 
+    #if os(macOS)
+    func testHardwareKeypadChoiceSurvivesRelaunch() {
+        let app = launch()
+        defer { app.terminate() }
+        tap(app.buttons["game-mode-record"])
+        tap(app.buttons["game-start"])
+        let key = app.buttons["san-key-token-e"]
+        let toggle = app.buttons["game-keypad-toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        if !key.exists { tap(toggle) }
+        XCTAssertTrue(key.waitForExistence(timeout: 5))
+        tap(toggle)
+        XCTAssertTrue(key.waitForNonExistence(timeout: 5))
+        tap(app.buttons["game-pause"])
+        XCTAssertTrue(app.buttons["game-resume"].waitForExistence(timeout: 5))
+        app.terminate()
+        enter(app)
+        tap(app.buttons["game-resume"])
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertFalse(key.exists)
+        tap(toggle)
+        XCTAssertTrue(key.waitForExistence(timeout: 5))
+    }
+    #endif
+
     func testRecorderPersistsAndAllowsUndoAfterRelaunch() {
         let app = launch()
         defer { app.terminate() }
