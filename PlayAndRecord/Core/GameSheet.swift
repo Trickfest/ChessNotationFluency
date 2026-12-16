@@ -24,6 +24,19 @@ nonisolated enum ScoreMode: String, CaseIterable, Codable, Sendable {
     case live = "Live"
 }
 
+/// Resolve a random choice once per start, not each time the setup view redraws.
+nonisolated enum PlaySide: String, CaseIterable, Codable, Sendable {
+    case white = "White", black = "Black", random = "Random"
+
+    var resolved: GameMode {
+        switch self {
+        case .white: .white
+        case .black: .black
+        case .random: Bool.random() ? .white : .black
+        }
+    }
+}
+
 nonisolated struct OtterSettings: Codable, Equatable, Sendable {
     enum Variety: String, CaseIterable, Codable, Sendable {
         // Raw values are stored in saved games and on-device preferences.
@@ -81,9 +94,12 @@ nonisolated struct GameSettings: Codable, Equatable, Sendable {
     var otter = OtterSettings()
     var speech = false
     var score: ScoreMode = .off
+    // Absent in 2.0 saves. Otter play always uses notation.
+    var boardEntry: Bool?
 
     func checked(for mode: GameMode) throws -> Self {
         guard otter.isValid,
+              mode == .record || boardEntry != true,
               mode != .record || (!speech && score == .off && otter == OtterSettings()) else {
             throw PlayError("Invalid game settings.")
         }

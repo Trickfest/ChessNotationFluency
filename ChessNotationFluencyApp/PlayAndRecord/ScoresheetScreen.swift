@@ -12,12 +12,19 @@ struct ScoresheetScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @AccessibilityFocusState private var turnFocused: Bool
-    @State private var showBoard = false
     @State private var showOptions = false
     @State private var options = GameSettings()
     @State private var copying = false
 
     private var recording: Bool { game.mode == .record }
+    private var boardEntry: Binding<Bool> {
+        Binding(get: { game.settings.boardEntry == true }, set: { enabled in
+            guard enabled != (game.settings.boardEntry == true) else { return }
+            var settings = game.settings
+            settings.boardEntry = enabled
+            model.submit(.settings(settings))
+        })
+    }
     private var locked: Bool { model.busy || copying }
 
     var body: some View {
@@ -161,12 +168,11 @@ struct ScoresheetScreen: View {
                 Spacer(minLength: 0)
             }
             if recording {
-                Picker("Move entry", selection: $showBoard) {
+                Picker("Move entry", selection: boardEntry) {
                     Text("Notation").tag(false).accessibilityIdentifier("game-notation")
                     Text("Board").tag(true).accessibilityIdentifier("game-board")
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: showBoard) { _, _ in model.clearEntryError() }
             }
         }
     }
@@ -178,7 +184,7 @@ struct ScoresheetScreen: View {
         }
         if game.finished {
             GameResultActions(model: model, game: game, copying: $copying, onSaveToLibrary: onSaveToLibrary)
-        } else if recording && showBoard {
+        } else if recording && game.settings.boardEntry == true {
             ScoresheetBoard(game: game, ply: game.ply) { move in
                 guard model.acceptsInput else { return }
                 model.submit(.board(move))

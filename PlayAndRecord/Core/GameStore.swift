@@ -1,8 +1,25 @@
 import CryptoKit
 import Foundation
 
+/// A setup draft is not a save. Each mode remembers only the options the
+/// user committed in that mode. The side choice is distinct from the draw.
+nonisolated struct GameDefaults: Codable, Equatable, Sendable {
+    var recording = false
+    var side: PlaySide = .random
+    var play = GameSettings()
+    var record = GameSettings()
+
+    var settings: GameSettings {
+        get { recording ? record : play }
+        set {
+            if recording { record = newValue }
+            else { play = newValue }
+        }
+    }
+}
+
 nonisolated protocol GameWriting: Sendable {
-    func write(_ candidate: GameSheet?, replacing revision: GameRevision?) async throws
+    func write(_ candidate: GameSheet?, replacing revision: GameRevision?, side: PlaySide?) async throws -> GameDefaults?
 }
 
 /// A single writer shared by the scene. Never locates or opens a CNF profile.
@@ -39,7 +56,7 @@ actor GameStore: GameWriting {
     private let directory: URL
     private var live: URL { directory.appending(path: "game.json") }
     private var backup: URL { directory.appending(path: "previous.json") }
-    private var preferences: URL { directory.appending(path: "otter-settings.json") }
+    private var preferences: URL { directory.appending(path: "game-defaults.json") }
     private let files = FileManager.default
 
     init(directory: URL = URL.applicationSupportDirectory.appending(path: "PlayAndRecord/Games")) {
@@ -63,11 +80,21 @@ actor GameStore: GameWriting {
     }
 
     /// New-game defaults are independent of the scoresheet and its recovery file.
-    func otterDefaults() -> OtterSettings {
-        guard let data = try? Data(contentsOf: preferences),
-              let saved = try? JSONDecoder().decode(OtterSettings.self, from: data),
-              saved.isValid else { return OtterSettings() }
-        return saved
+    func defaults() -> GameDefaults {
+        let decoder = JSONDecoder()
+        if let data = try? contents(of: preferences) {
+            guard let saved = try? decoder.decode(GameDefaults.self, from: data),
+                  (try? saved.play.checked(for: .white)) != nil,
+                  (try? saved.record.checked(for: .record)) != nil else { return GameDefaults() }
+            return saved
+        }
+        // 2.0 stored just the Otter controls. Never infer a side selection
+        // from a saved game: it may have been drawn at random or a rematch.
+        let legacy = directory.appending(path: "otter-settings.json")
+        guard let data = try? contents(of: legacy),
+              let otter = try? decoder.decode(OtterSettings.self, from: data),
+              otter.isValid else { return GameDefaults() }
+        return GameDefaults(play: GameSettings(otter: otter))
     }
 
     func read() throws -> Read {
@@ -108,13 +135,14 @@ actor GameStore: GameWriting {
         return nil
     }
 
-    func write(_ candidate: GameSheet?, replacing revision: GameRevision?) throws {
+    @discardableResult
+    func write(_ candidate: GameSheet?, replacing revision: GameRevision?, side: PlaySide? = nil) throws -> GameDefaults? {
         try files.createDirectory(at: directory, withIntermediateDirectories: true)
         let old = try contents(of: live)
-        var priorOtter: OtterSettings?
+        var priorSettings: GameSettings?
         if let old {
             guard let saved = try? unpack(old), saved.revision == revision else { throw Conflict() }
-            priorOtter = saved.settings.otter
+            priorSettings = saved.settings
         } else {
             guard revision == nil, try contents(of: backup) == nil else { throw Conflict() }
         }
@@ -129,13 +157,18 @@ actor GameStore: GameWriting {
                 try retireBackup()
             }
             try bytes.write(to: live, options: .atomic)
-            if candidate.mode != .record, !sameGame || priorOtter != candidate.settings.otter {
-                // A failed preference write must never turn a committed move into a retry.
-                try? JSONEncoder().encode(candidate.settings.otter).write(to: preferences, options: .atomic)
-            }
+            guard !sameGame || priorSettings != candidate.settings else { return nil }
+            var updated = defaults()
+            updated.recording = candidate.mode == .record
+            updated.settings = candidate.settings
+            if !sameGame, !updated.recording, let side { updated.side = side }
+            // A failed preference write must never turn a committed move into a retry.
+            try? JSONEncoder().encode(updated).write(to: preferences, options: .atomic)
+            return updated
         } else {
             try retireBackup()
             if old != nil { try files.removeItem(at: live) }
+            return nil
         }
     }
 

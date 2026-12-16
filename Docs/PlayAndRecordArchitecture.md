@@ -43,7 +43,7 @@ and the [keypad](../ChessNotationFluencyApp/FixedSANResponseKeypad.swift)
 are shared input tools. **Play Move** and **Record Move** do not call
 **Check Answer**. Review uses a separate buffer for corrections.
 
-Setup defaults to Random (resolved once on start), Relaxed SAN, Otter 1600–1699,
+First use defaults to Random (resolved once on start), Relaxed SAN, Otter 1600–1699,
 matching player rating, Balanced variety, speech and score off. The latest
 reply stays visible without an acknowledgement tap. Verify Position opens a
 read-only board from the human's side, with the last move highlighted.
@@ -229,12 +229,17 @@ second iCloud profile.
 | Coordinate moves with promotion, redo line, declared ending, result and pause flag | Starting position (always standard), current position, repetition counts, legal moves, SAN and side to move |
 | Resolved color, both ratings, matching preference, move variety, entry style, score and speech choices, model identity for Otter games | Loaded engines, resource paths, task IDs, draft text, audio and score output |
 
-The new slot does not read private prototype saves or migrate engine
-preferences. It leaves released practice profiles alone. A local
-`otter-settings.json` stores only the last committed
-Otter choices for new games. It does not override a resumed game. A missing
-or invalid preferences file uses defaults, not scoresheet recovery. Neither
-recording nor abandoning a game clears those choices.
+The slot leaves practice profiles alone. Local `game-defaults.json` stores the
+last started mode, side selection (including Random), Otter settings, speech
+and score, and separate notation styles and recorder entry choice. A rematch
+switches the actual color, not the side preference. Only the started mode's
+options or an accepted in-game change update these defaults, after a successful
+game save. Canceled drafts and abandoned games do not reset them. Resuming
+always uses the saved game, never a preferences file. A 2.0 install can supply
+its existing ratings and variety from `otter-settings.json` until the first
+new defaults are saved. Older recordings without an entry choice open in
+notation. Invalid preferences fall back to factory settings without affecting
+scoresheet recovery.
 
 - `GameStore` serializes writes under `Application Support/PlayAndRecord/Games`,
   outside profile and imported-game storage. The current file is `game.json`;

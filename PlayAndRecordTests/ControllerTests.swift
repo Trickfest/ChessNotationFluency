@@ -45,7 +45,7 @@ private actor TestWriter: GameWriting {
         held = nil
     }
 
-    func write(_ candidate: GameSheet?, replacing revision: GameRevision?) async throws {
+    func write(_ candidate: GameSheet?, replacing revision: GameRevision?, side: PlaySide?) async throws -> GameDefaults? {
         if let holdPly, candidate?.ply == holdPly {
             self.holdPly = nil
             await withCheckedContinuation { held = $0 }
@@ -54,6 +54,7 @@ private actor TestWriter: GameWriting {
             self.failPly = nil
             throw PlayError("Injected write failure")
         }
+        return nil
     }
 }
 
@@ -75,6 +76,43 @@ final class ControllerTests: XCTestCase {
                                    makeEvaluator: { engine }, makeSpeaker: { speaker })
         await model.load()
         return model
+    }
+
+    func testOnlyCommittedSetupAndOptionsBecomeDefaults() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GameStore(directory: dir)
+        let app = PlayController(store: store)
+        await app.load()
+        var draft = app.defaults
+        draft.side = .white
+        draft.play.style = .strict
+        draft.record.boardEntry = true // An uncommitted edit in the other mode.
+        app.start(draft)
+        try await until { app.acceptsInput }
+        XCTAssertEqual(app.defaults.record, GameSettings())
+        var edited = draft.play
+        edited.speech = true
+        edited.score = .onRequest
+        app.submit(.settings(edited))
+        try await until { app.acceptsInput }
+        app.leave()
+        try await until { !app.playing }
+        draft.recording = true
+        app.start(draft)
+        XCTAssertTrue(app.replacing)
+        app.confirmChange(false)
+        let expected = GameDefaults(side: .white, play: edited)
+        XCTAssertEqual(app.defaults, expected)
+        let restored = PlayController(store: store)
+        await restored.load()
+        XCTAssertEqual(restored.defaults, expected)
+        XCTAssertEqual(restored.sheet?.settings, edited)
+        restored.abandon()
+        restored.confirmChange(true)
+        try await until { restored.sheet == nil }
+        let afterAbandon = await store.defaults()
+        XCTAssertEqual(afterAbandon, expected)
     }
 
     func testDoubleSubmitLateReplyAndFailedSaveRetainSameSample() async throws {

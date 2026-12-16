@@ -7,6 +7,12 @@ App Store availability.
 
 Target: **2.1.0**.
 
+### Added
+
+- Remember Play & Record choices on this device, including spoken replies,
+  score, side, and separate notation preferences for Otter and recording.
+  Resuming still uses the settings saved with that game.
+
 ### Changed
 
 - Use SwiftChessTools 1.7.0 for development and distribution, including

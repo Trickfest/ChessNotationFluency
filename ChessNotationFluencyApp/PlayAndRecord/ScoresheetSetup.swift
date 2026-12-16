@@ -2,28 +2,14 @@ import SwiftUI
 
 struct ScoresheetSetup: View {
     let model: PlayController
-    @State private var recording = false
-    @State private var color: Side = .random
-    @State private var settings: GameSettings
+    @State private var draft: GameDefaults
+    private var recording: Bool { draft.recording }
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
 
     init(model: PlayController) {
         self.model = model
-        _settings = State(initialValue: GameSettings(otter: model.otterDefaults))
-    }
-
-    private enum Side: String, CaseIterable {
-        case white = "White", black = "Black", random = "Random"
-
-        // Resolve Random only on Start. The chosen side becomes part of the save.
-        var resolved: GameMode {
-            switch self {
-            case .white: .white
-            case .black: .black
-            case .random: Bool.random() ? .white : .black
-            }
-        }
+        _draft = State(initialValue: model.defaults)
     }
 
     var body: some View {
@@ -48,7 +34,7 @@ struct ScoresheetSetup: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                ScoresheetOptions(settings: $settings, recording: recording) {
+                ScoresheetOptions(settings: $draft.settings, recording: recording) {
                     if !recording { chooseSide }
                 }
 
@@ -58,11 +44,7 @@ struct ScoresheetSetup: View {
 
                 VStack(spacing: 10) {
                     Button {
-                        if recording {
-                            model.start(.record, settings: GameSettings(style: settings.style))
-                        } else {
-                            model.start(color.resolved, settings: settings)
-                        }
+                        model.start(draft)
                     } label: {
                         PrimaryActionLabel(recording ? "Start Recording" : "Start Game",
                                            symbol: recording ? "pencil.line" : "play.fill")
@@ -98,7 +80,7 @@ struct ScoresheetSetup: View {
         let shape = RoundedRectangle(cornerRadius: FluencyDesign.compactRadius)
 
         return Button {
-            recording = recorder
+            draft.recording = recorder
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -141,8 +123,8 @@ struct ScoresheetSetup: View {
     }
 
     private var sidePicker: some View {
-        Picker("Play as", selection: $color) {
-            ForEach(Side.allCases, id: \.self) { side in
+        Picker("Play as", selection: $draft.side) {
+            ForEach(PlaySide.allCases, id: \.self) { side in
                 Text(side.rawValue)
                     .tag(side)
                     .accessibilityIdentifier("game-side-\(side.rawValue.lowercased())")

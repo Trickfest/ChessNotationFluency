@@ -16,6 +16,7 @@ final class PlayController {
         let sheet: GameSheet?
         let show: Bool
         var command: GameSheet.Command?
+        var side: PlaySide?
         var settingsOnly: Bool {
             if case .settings = command { return true }
             return false
@@ -50,7 +51,7 @@ final class PlayController {
     private var isPreview = false
 
     private(set) var sheet: GameSheet?
-    private(set) var otterDefaults = OtterSettings()
+    private(set) var defaults = GameDefaults()
     private(set) var loadState = LoadState.loading
     private(set) var playing = false
     private(set) var reviewPly: Int?
@@ -104,7 +105,7 @@ final class PlayController {
         loadState = .loading
         sheet = nil
         error = nil
-        otterDefaults = await store.otterDefaults()
+        defaults = await store.defaults()
         do {
             switch try await store.read() {
             case .empty: sheet = nil
@@ -133,11 +134,16 @@ final class PlayController {
         }
     }
 
-    func start(_ mode: GameMode, settings: GameSettings) {
+    func start(_ draft: GameDefaults) {
+        start(draft.recording ? .record : draft.side.resolved, settings: draft.settings,
+              side: draft.recording ? nil : draft.side)
+    }
+
+    func start(_ mode: GameMode, settings: GameSettings, side: PlaySide? = nil) {
         guard !busy else { return }
         do {
             let new = try GameSheet(mode: mode, settings: settings)
-            propose(Change(sheet: new, show: true), confirm: sheet != nil)
+            propose(Change(sheet: new, show: true, side: side), confirm: sheet != nil)
         } catch { self.error = error.localizedDescription }
     }
 
@@ -269,7 +275,9 @@ final class PlayController {
             let start = ContinuousClock.now
             #endif
             do {
-                try await writer.write(change.sheet, replacing: expected)
+                if let updated = try await writer.write(change.sheet, replacing: expected, side: change.side) {
+                    defaults = updated
+                }
                 #if !CNF_PRODUCT
                 metrics.saved(since: start)
                 #endif
@@ -289,10 +297,6 @@ final class PlayController {
         sheet = change.sheet
         playing = change.show
         error = nil
-        if let next = sheet, next.mode != .record,
-           previous?.revision.id != next.revision.id || previous?.settings.otter != next.settings.otter {
-            otterDefaults = next.settings.otter
-        }
         if change.settingsOnly, let next = sheet {
             // Same position. Retain any in-flight Otter request; do not sample
             // again just because speech or evaluation was toggled.
