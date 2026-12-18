@@ -4,7 +4,7 @@ struct LicenseNoticesView: View {
     private let build = ApplicationBuildIdentity.current
 
     // Opt in per release, never point an unpublished build at a different revision.
-    private let publishedSourceTag = "v2.1.0-b11"
+    private let publishedSourceTag: String? = nil
 
     var body: some View {
         List {
@@ -27,7 +27,7 @@ struct LicenseNoticesView: View {
             }
 
             Section("Arasan") {
-                Text("ArasanEmbedded 1.8.0 provides optional position scores with Jon Dart’s Arasan engine and its bundled network.")
+                Text("ArasanEmbedded 1.8.1 provides optional position scores with Jon Dart’s Arasan engine and its bundled network.")
                 document("Arasan engine and network · MIT", "Arasan")
                 document("Fathom tablebase probing · MIT", "Fathom")
                 Text("Selected Syzygy endgame tables by Ronald de Man, provided by the Lichess tablebase mirror.")

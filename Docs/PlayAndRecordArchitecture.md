@@ -17,7 +17,13 @@ pinned by the lockfiles.
 | Dependency | Version | Git revision |
 | --- | --- | --- |
 | [OtterEmbedded](https://github.com/Trickfest/OtterEmbedded) | 1.0.0 | `fe922c6404aff1ee8f505866527f2899e0273e56` |
-| [ArasanEmbedded](https://github.com/Trickfest/ArasanEmbedded) | 1.8.0 | `7d19d3384575fd6c5d28fa633caa4543bba05a41` |
+| [ArasanEmbedded](https://github.com/Trickfest/ArasanEmbedded) | 1.8.1 | `e6c8b3d915a3ab51834091adb195449fe6439b74` |
+
+ArasanEmbedded 1.8.1 uses the complete bundled network path even when
+the app or an enclosing folder contains spaces. The version-11 network
+and its checksum are unchanged. Keep all three package locks, both Xcode
+projects and the [runtime staging pins](../Scripts/AppleRuntime/workspace.py)
+in sync when upgrading.
 
 Otter uses checksum-pinned ONNX Runtime 1.24.2 for development. The
 [distribution workspace](AppleRuntime.md) builds the same runtime version

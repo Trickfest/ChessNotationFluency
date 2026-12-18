@@ -28,7 +28,7 @@ and component sources](Docs/EngineLicensing.md) before sharing binaries.
   [third-party notices](ChessNotationFluencyApp/Notices/CNF-ONNXRuntime-Notices.txt),
   [supplementary component licenses](ChessNotationFluencyApp/Notices/CNF-Runtime-Supplement.txt)
   and [Eigen source information](ChessNotationFluencyApp/Notices/CNF-Eigen-SOURCE.txt).
-- [ArasanEmbedded 1.8.0](https://github.com/Trickfest/ArasanEmbedded/tree/7d19d3384575fd6c5d28fa633caa4543bba05a41)
+- [ArasanEmbedded 1.8.1](https://github.com/Trickfest/ArasanEmbedded/tree/e6c8b3d915a3ab51834091adb195449fe6439b74)
   supplies the optional [Arasan engine and network](ChessNotationFluencyApp/Notices/CNF-Arasan.txt)
   and [Fathom reader](ChessNotationFluencyApp/Notices/CNF-Fathom.txt).
 - The [endgame selection](BundledContent/README.md#play--record-endgames)

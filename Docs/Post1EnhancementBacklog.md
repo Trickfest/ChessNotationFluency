@@ -11,7 +11,7 @@ are separate from this backlog.
 ## After CNF 2.1
 
 - [ ] **Submit an upstream Arasan pull request.** Recheck
-  [Arasan’s memory option parser](https://github.com/jdart1/arasan-chess/blob/0b3ed483ce5ec56bb2690837a802089f99cf92af/src/options.cpp#L90)
+  [Arasan’s memory option parser](https://github.com/jdart1/arasan-chess/blob/fd331c42be02a5b62d6c75c40a85a89abbe4e00d/src/options.cpp#L90)
   against the latest upstream source. If still needed, validate the hash
   size before narrowing from `size_t` to `int`, cover valid and oversized
   inputs, and submit the fix to Arasan. Pick it up in ArasanEmbedded on

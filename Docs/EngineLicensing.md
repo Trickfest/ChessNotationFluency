@@ -12,7 +12,7 @@ Do not reintroduce the old engines, weights or bindings into distribution builds
 ## Exact inputs for the local 2.1 build
 
 - [Workspace pins](../ChessNotationFluency.xcworkspace/xcshareddata/swiftpm/Package.resolved):
-  OtterEmbedded 1.0.0 and ArasanEmbedded 1.8.0. Use the same revisions in
+  OtterEmbedded 1.0.0 and ArasanEmbedded 1.8.1. Use the same revisions in
   both project locks. The local SwiftChessTools override is **v1.7.0**,
   commit `926c6366db85e0486e7cf8f4a5f89b840240ec58`. All three wrappers
   or libraries share the app's MIT notice; their assets and upstream software

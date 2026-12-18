@@ -86,7 +86,7 @@ and select the **ChessNotationFluency** scheme. Use the workspace, not
 one of the standalone projects. The workspace
 includes `../SwiftChessTools` so the app, the isolated **PlayAndRecord**
 test host and Otter use one local copy of the chess rules. SwiftPM pulls
-OtterEmbedded 1.0.0, ArasanEmbedded 1.8.0 and the checksum-pinned ONNX
+OtterEmbedded 1.0.0, ArasanEmbedded 1.8.1 and the checksum-pinned ONNX
 Runtime dependency. See [model delivery](Docs/PlayAndRecordArchitecture.md#model-delivery)
 and [offline data](BundledContent/README.md). Use a separate SwiftChessTools
 checkout if needed rather than switching an existing working copy.

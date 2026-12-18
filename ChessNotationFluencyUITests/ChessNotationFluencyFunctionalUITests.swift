@@ -2611,16 +2611,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(mit.waitForExistence(timeout: 5))
         let source = element(in: app, identifier: "license-build-source")
         let status = element(in: app, identifier: "license-source-status")
-        let info = Bundle(for: Self.self).infoDictionary
-        if info?["CFBundleShortVersionString"] as? String == "2.1.0",
-           info?["CFBundleVersion"] as? String == "11" {
-            XCTAssertTrue(source.isHittable)
-            XCTAssertEqual(source.label, "Source for this build")
-            XCTAssertFalse(status.exists)
-        } else {
-            XCTAssertTrue(status.exists)
-            XCTAssertFalse(source.exists)
-        }
+        // The current local build has no matching published source tag.
+        XCTAssertTrue(status.exists)
+        XCTAssertFalse(source.exists)
         scrollToSettingsRow(mit, in: app, form: "license-notices")
         activateControl(mit, in: app)
         // A read-only SwiftUI Text exposes its content via AXValue on Mac.

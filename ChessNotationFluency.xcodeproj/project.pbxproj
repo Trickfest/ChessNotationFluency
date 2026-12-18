@@ -834,7 +834,7 @@
 		CA3500000000000000000002 /* ArasanEmbedded */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Trickfest/ArasanEmbedded.git";
-			requirement = {kind = exactVersion; version = 1.8.0; };
+			requirement = {kind = exactVersion; version = 1.8.1; };
 		};
 /* End XCRemoteSwiftPackageReference section */
 

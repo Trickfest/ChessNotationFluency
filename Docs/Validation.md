@@ -296,6 +296,15 @@ Use disposable games; one local slot is shared by both modes. No separate
 download or engine service should be necessary. Do not send hardware logs
 or personal games to a public issue.
 
+For a focused engine check on iPhone, iPad or Mac, run
+`PlayAndRecordProductTests/testBlackReceivesOpeningAndCanRequestArasanScore`.
+It starts a disposable game through Home, waits for Otter to open and
+checks that **Evaluate** produces an Arasan score without advancing the
+turn. When checking paths, repeat with a copy of the built app whose
+filename contains consecutive spaces. Confirm the installed bundle name
+and the network digest. Changing the display name alone does not exercise
+the file loader.
+
 1. **iPhone / first offline launch:** Play White on a real board. Enter
    `e4`, play Otter's reply, try Speak, Repeat, Verify Position and Take Back.
    Check that SAN stays editable after illegal input. Background the app
@@ -348,9 +357,11 @@ or personal games to a public issue.
    and a short ordinary practice session. Scoresheet play must not change
    Progress. Only a confirmed Library copy can sync; continue with the
    [two-device check](#two-device-icloud-check) before release.
-   Before distribution, open **Source for this build** while signed out of
-   GitHub. Verify that the tag (`v2.1.0-b11` for 2.1.0 build 11) is public
-   and points to the archived commit. Other builds must not link to that tag.
+   The current development build must show the private-build notice in
+   **Licenses & Source**. Keep the optional tagged link disabled until
+   there is a matching publication. For a published build, update the
+   license UI test, open **Source for this build** while signed out of
+   GitHub and verify that the tag points to the archived commit.
 
 ## Exhaustive Catalog Audit Policy
 

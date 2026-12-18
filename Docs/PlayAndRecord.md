@@ -30,7 +30,7 @@ as the product app. Do not add weights, downloaded frameworks, build
 products, device records, profiles or personal games to Git.
 
 The shared workspace uses the local SwiftChessTools package, pinned
-OtterEmbedded 1.0.0 (including ONNX Runtime 1.24.2) and ArasanEmbedded 1.8.0.
+OtterEmbedded 1.0.0 (including ONNX Runtime 1.24.2) and ArasanEmbedded 1.8.1.
 Each engine package includes its own network. Both schemes bundle the same
 [tablebases and opening index](../BundledContent/README.md). Run
 `bash Scripts/prepare-syzygy.sh` from CNF before the first build.

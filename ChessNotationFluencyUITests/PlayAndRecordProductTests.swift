@@ -534,25 +534,40 @@ final class PlayAndRecordProductTests: XCTestCase {
         }
         checkMoveControls(app, "Accessibility size")
     }
+    #endif
 
     func testBlackReceivesOpeningAndCanRequestArasanScore() {
         let app = launch()
         defer { app.terminate() }
+        #if os(macOS)
+        tap(app.radioButtons["game-side-black"].firstMatch)
+        tap(app.popUpButtons["game-score-mode"].firstMatch)
+        tap(app.menuItems["On Demand"].firstMatch)
+        #else
         tap(app.segmentedControls.buttons["Black"].firstMatch)
         tap(app.buttons["game-score-mode"].firstMatch)
         tap(app.buttons["On Demand"].firstMatch)
+        #endif
         tap(app.buttons["game-start"])
-        let turn = app.staticTexts["game-turn"]
+        // The turn can appear as a heading on macOS.
+        let turn = app.descendants(matching: .any)["game-turn"].firstMatch
         XCTAssertTrue(turn.wait(for: \.label, toEqual: "Black to move", timeout: 30))
+        XCTAssertTrue(app.staticTexts["game-reply"].exists)
         let score = app.staticTexts["game-score"]
         XCTAssertFalse(score.exists)
         tap(app.buttons["game-evaluate"])
         XCTAssertTrue(score.waitForExistence(timeout: 30))
+        #if os(macOS)
+        // AppKit exposes this plain Text as AXValue.
+        XCTAssertFalse(try XCTUnwrap(score.value as? String).isEmpty)
+        #else
         XCTAssertFalse(score.label.isEmpty)
+        #endif
         XCTAssertEqual(turn.label, "Black to move")
         capture("Arasan on request", app)
     }
 
+    #if os(iOS)
     func testCorrectionAndExplicitLibraryCopy() {
         let app = launch()
         defer { app.terminate() }
