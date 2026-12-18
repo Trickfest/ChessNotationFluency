@@ -3,7 +3,7 @@ import SwiftUI
 struct LicenseNoticesView: View {
     private let build = ApplicationBuildIdentity.current
 
-    // Opt in per release, never point an unpublished build at a different revision.
+    // Only link a release tag that matches this build's exact source.
     private let publishedSourceTag: String? = nil
 
     var body: some View {
@@ -51,7 +51,7 @@ struct LicenseNoticesView: View {
             Link("Source for this build", destination: url)
                 .accessibilityIdentifier("license-build-source")
         } else {
-            Text("Private build. The source for this build hasn’t been published.")
+            Text("Development build — no corresponding release tag")
                 .accessibilityIdentifier("license-source-status")
                 .foregroundStyle(.secondary)
         }

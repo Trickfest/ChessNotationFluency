@@ -2611,8 +2611,13 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(mit.waitForExistence(timeout: 5))
         let source = element(in: app, identifier: "license-build-source")
         let status = element(in: app, identifier: "license-source-status")
-        // The current local build has no matching published source tag.
-        XCTAssertTrue(status.exists)
+        let expected = "Development build — no corresponding release tag"
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        #if os(macOS)
+        XCTAssertEqual(status.value as? String, expected)
+        #else
+        XCTAssertEqual(status.label, expected)
+        #endif
         XCTAssertFalse(source.exists)
         scrollToSettingsRow(mit, in: app, form: "license-notices")
         activateControl(mit, in: app)

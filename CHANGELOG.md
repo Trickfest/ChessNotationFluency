@@ -11,8 +11,8 @@ App Store availability.
   enclosing folder has spaces in its name. The app and the isolated test
   host now use [ArasanEmbedded 1.8.1](https://github.com/Trickfest/ArasanEmbedded/releases/tag/v1.8.1)
   with the same bundled network.
-- Show the private-build notice in Licenses & Source for local changes made
-  since build 11. Its published source link belongs to that earlier build.
+- Clarified when a development build has no matching release tag.
+  Licenses & Source now reserves the source link for the exact tagged build.
 
 ## 2.1.0
 

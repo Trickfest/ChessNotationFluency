@@ -357,11 +357,11 @@ the file loader.
    and a short ordinary practice session. Scoresheet play must not change
    Progress. Only a confirmed Library copy can sync; continue with the
    [two-device check](#two-device-icloud-check) before release.
-   The current development build must show the private-build notice in
-   **Licenses & Source**. Keep the optional tagged link disabled until
-   there is a matching publication. For a published build, update the
-   license UI test, open **Source for this build** while signed out of
-   GitHub and verify that the tag points to the archived commit.
+   In **Licenses & Source**, verify that the development build shows
+   “Development build — no corresponding release tag” and omits the
+   source link. For a tagged release, update the license UI test, open
+   **Source for this build** while signed out of GitHub and verify that
+   the tag points to the archived commit.
 
 ## Exhaustive Catalog Audit Policy
 
