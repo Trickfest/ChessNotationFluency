@@ -15,7 +15,7 @@ from runtime_privacy import verify_framework
 
 APP = HERE.parents[1]
 TOOLS = APP.parent / "SwiftChessTools"
-SCT_REVISION = "926c6366db85e0486e7cf8f4a5f89b840240ec58"
+SCT_REVISION = "c5c6e40c4926635ca41897a0e373485dda4bd0bc"
 ENGINES = {
     "OtterEmbedded": ("1.0.0", "fe922c6404aff1ee8f505866527f2899e0273e56"),
     "ArasanEmbedded": ("1.8.1", "e6c8b3d915a3ab51834091adb195449fe6439b74"),

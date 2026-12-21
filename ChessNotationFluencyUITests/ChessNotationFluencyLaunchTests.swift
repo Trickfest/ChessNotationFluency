@@ -118,9 +118,7 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             return
         }
 
-        let settingsButton = app.buttons["Settings"]
-        XCTAssertTrue(settingsButton.waitForExistence(timeout: 3))
-        settingsButton.tap()
+        tapSidebarDestination("Settings", in: app)
         XCTAssertTrue(element(in: app, identifier: "settings-root").waitForExistence(timeout: 3))
 
         let version = element(in: app, identifier: "about-version")

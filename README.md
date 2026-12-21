@@ -11,7 +11,7 @@ both chess engines work offline. No account or purchase is required.
 | :---: | :---: | :---: |
 | <img src="Docs/Images/practice.png" width="280" alt="Enter the highlighted move using the SAN keypad"> | <img src="Docs/Images/play.png" width="280" alt="Follow the opening, Otter’s reply and an optional Arasan evaluation"> | <img src="Docs/Images/record.png" width="280" alt="Record both sides using the board below the move list"> |
 
-This source tree targets version 2.1. The App Store version
+This source tree targets version 2.2. The App Store version
 may differ. See the [changelog](CHANGELOG.md) for details.
 
 ## Practice and Library
@@ -100,7 +100,7 @@ in the installed app, with no player downloads.
 
 ```sh
 git clone --branch main --single-branch https://github.com/Trickfest/ChessNotationFluency.git
-git clone --branch v1.7.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
+git clone --branch v1.8.0 --single-branch https://github.com/Trickfest/SwiftChessTools.git
 cd ChessNotationFluency
 bash Scripts/prepare-syzygy.sh
 ```

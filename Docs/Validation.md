@@ -93,7 +93,8 @@ The script performs:
   and rotation with an unfinished move in the keyboard field
 - representative iPad fixed-stage, portrait and landscape actual-pane layout,
   adaptive Practice, move-strip, keypad, recovery-control, and regular-width
-  Library navigation/column UI tests
+  Library navigation/column UI tests. Check that Home and About show the
+  same development build when opening Settings from the iPad sidebar
 - live correct-answer automatic advancement plus touch-only app-keypad,
   injected external-keyboard visibility/shared-buffer policy, and simultaneous
   physical typing with keypad-visible character filtering and Return submission.
@@ -351,8 +352,11 @@ the file loader.
    unflipped game; abandon it and relaunch to check the slot stays empty.
    In Otter's Verify Position, flip, step back and return to live play;
    check the same side, turn and draft. No extra reply should be made.
-   For an upgrade, save a 2.0 game and custom ratings in an isolated
-   profile, install 2.1 in place, then verify Resume, settings and moves.
+   For an upgrade, save a flipped recording and custom ratings in an
+   isolated 2.1 profile. Install 2.2 in place and verify Resume, ratings,
+   orientation and moves. Correct a move, add a mark, save and relaunch.
+   Check the corrected moves and mark. Also check a 2.0 save for players
+   who skipped 2.1.
 7. **Cross-check:** On each platform, review the result, resume and
    replacement flows, layout and keyboard access. Check VoiceOver for one
    spoken reply, offline Settings → Acknowledgements → Licenses & Source,

@@ -1,4 +1,4 @@
-# CNF 2.1: licensing and distribution
+# Licensing and distribution for CNF 2.2
 
 CNF’s own code, documentation and icon use the [MIT License](../LICENSE).
 This does not change previous grants or any vendor’s terms. See the
@@ -9,12 +9,12 @@ adapters with the previously linked packages did not identify another
 licensor for CNF-owned work. Preserve the license files in historical revisions.
 Do not reintroduce the old engines, weights or bindings into distribution builds.
 
-## Exact inputs for the local 2.1 build
+## Exact inputs for the local 2.2 build
 
 - [Workspace pins](../ChessNotationFluency.xcworkspace/xcshareddata/swiftpm/Package.resolved):
   OtterEmbedded 1.0.0 and ArasanEmbedded 1.8.1. Use the same revisions in
-  both project locks. The local SwiftChessTools override is **v1.7.0**,
-  commit `926c6366db85e0486e7cf8f4a5f89b840240ec58`. All three wrappers
+  both project locks. The local SwiftChessTools override is **v1.8.0**,
+  commit `c5c6e40c4926635ca41897a0e373485dda4bd0bc`. All three wrappers
   or libraries share the app's MIT notice; their assets and upstream software
   do not. Compare the [package inventory](PlayAndRecordArchitecture.md#build-and-platform-boundaries)
   and the actual checkout, not just the tag names.

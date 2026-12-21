@@ -1,6 +1,6 @@
 # Licenses, credits and content
 
-**Chess Notation Fluency 2.1 · Copyright © 2026 Mark Harris.**
+**Chess Notation Fluency 2.2 · Copyright © 2026 Mark Harris.**
 The project's own code, documentation and icon are under the [MIT License](LICENSE).
 Prior grants remain in effect for the revisions to which they apply. Third-party
 materials are not relicensed. The [offline MIT text](ChessNotationFluencyApp/Notices/CNF-MIT.txt)
@@ -12,7 +12,7 @@ and component sources](Docs/EngineLicensing.md) before sharing binaries.
 
 ## Chess software and artwork
 
-- [SwiftChessTools 1.7.0](https://github.com/Trickfest/SwiftChessTools/tree/v1.7.0)
+- [SwiftChessTools 1.8.0](https://github.com/Trickfest/SwiftChessTools/tree/v1.8.0)
   supplies ChessCore, ChessUI and ChessUCI under MIT. Preserve the [upstream
   notices](ChessNotationFluencyApp/Notices/CNF-SwiftChessTools.txt), including
   ChessKit (© 2020 Alexander Perechnev), ChessboardKit (© 2025 Oğuzhan Eroğlu),

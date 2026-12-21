@@ -1989,45 +1989,6 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
     }
 
     @MainActor
-    private func tapSidebarDestination(
-        _ title: String,
-        in app: XCUIApplication,
-        file: StaticString = #filePath,
-        line: UInt = #line
-    ) {
-        let tab = app.tabBars.buttons[title].firstMatch
-        if tab.exists {
-            tab.tap()
-            return
-        }
-        let showSidebar = app.buttons["Show Sidebar"].firstMatch
-        if showSidebar.exists, showSidebar.isHittable {
-            showSidebar.tap()
-        }
-        #if os(macOS)
-        // The Mac sidebar is an outline. Click the selectable cell, not
-        // its static text or an identically named control in the detail pane.
-        let cell = app.outlines["regular-sidebar"].cells
-            .containing(.staticText, identifier: title).firstMatch
-        XCTAssertTrue(cell.waitForExistence(timeout: 3), file: file, line: line)
-        XCTAssertTrue(cell.isHittable, file: file, line: line)
-        cell.click()
-        #else
-        let destinationButton = app.buttons[title].firstMatch
-        if destinationButton.waitForExistence(timeout: 1) {
-            XCTAssertTrue(destinationButton.isHittable, file: file, line: line)
-            destinationButton.tap()
-            return
-        }
-
-        let destinationText = app.staticTexts[title].firstMatch
-        XCTAssertTrue(destinationText.waitForExistence(timeout: 3), file: file, line: line)
-        XCTAssertTrue(destinationText.isHittable, file: file, line: line)
-        destinationText.tap()
-        #endif
-    }
-
-    @MainActor
     private func searchCatalog(
         for query: String,
         in app: XCUIApplication,
@@ -2656,14 +2617,23 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         XCTAssertTrue(mit.waitForExistence(timeout: 5))
         let source = element(in: app, identifier: "license-build-source")
         let status = element(in: app, identifier: "license-source-status")
-        let expected = "Development build — no corresponding release tag"
-        XCTAssertTrue(status.waitForExistence(timeout: 5))
-        #if os(macOS)
-        XCTAssertEqual(status.value as? String, expected)
-        #else
-        XCTAssertEqual(status.label, expected)
-        #endif
-        XCTAssertFalse(source.exists)
+        let info = Bundle(for: Self.self).infoDictionary
+        if info?["CFBundleShortVersionString"] as? String == "2.2.0",
+           info?["CFBundleVersion"] as? String == "12" {
+            XCTAssertTrue(source.waitForExistence(timeout: 5))
+            XCTAssertTrue(source.isHittable)
+            XCTAssertEqual(source.label, "Source for this build")
+            XCTAssertFalse(status.exists)
+        } else {
+            let expected = "Development build — no corresponding release tag"
+            XCTAssertTrue(status.waitForExistence(timeout: 5))
+            #if os(macOS)
+            XCTAssertEqual(status.value as? String, expected)
+            #else
+            XCTAssertEqual(status.label, expected)
+            #endif
+            XCTAssertFalse(source.exists)
+        }
         scrollToSettingsRow(mit, in: app, form: "license-notices")
         activateControl(mit, in: app)
         // A read-only SwiftUI Text exposes its content via AXValue on Mac.

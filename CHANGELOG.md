@@ -3,7 +3,7 @@
 User-facing changes by source version. These entries do not indicate current
 App Store availability.
 
-## Unreleased
+## 2.2.0
 
 ### Added
 
@@ -12,6 +12,11 @@ App Store availability.
   an extra move. Review the effect on the result before saving.
 - Jump to a move in longer recordings. Add or undo one of six annotations
   on a move and copy a finished recording as PGN, including those marks.
+
+### Changed
+
+- Use [SwiftChessTools 1.8.0](https://github.com/Trickfest/SwiftChessTools/releases/tag/v1.8.0)
+  for development and distribution.
 
 ### Fixed
 

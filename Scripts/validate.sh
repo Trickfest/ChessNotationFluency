@@ -158,6 +158,7 @@ run_xcodebuild \
     -derivedDataPath "$VALIDATION_ROOT/ipad" \
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/ipad/SourcePackages" \
     -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests \
+    -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testDevelopmentBuildIdentityMatchesBetweenHomeAndAbout \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPrimaryTrainingPresentations \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \

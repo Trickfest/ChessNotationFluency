@@ -4,7 +4,7 @@ struct LicenseNoticesView: View {
     private let build = ApplicationBuildIdentity.current
 
     // Only link a release tag that matches this build's exact source.
-    private let publishedSourceTag: String? = nil
+    private let publishedSourceTag: String? = "v2.2.0-b12"
 
     var body: some View {
         List {
@@ -34,7 +34,7 @@ struct LicenseNoticesView: View {
             }
 
             Section("Board and games") {
-                document("SwiftChessTools 1.7.0, ChessKit, ChessboardKit and artwork", "SwiftChessTools")
+                document("SwiftChessTools 1.8.0, ChessKit, ChessboardKit and artwork", "SwiftChessTools")
                 Text("The Lichess game scores and opening names, and Sashite Merida piece images, are available under CC0.")
                 document("CC0 1.0 Universal", "CC0")
             }
