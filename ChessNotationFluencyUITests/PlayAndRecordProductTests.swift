@@ -1,9 +1,544 @@
 import XCTest
+#if os(iOS)
+import UIKit
+#endif
 
 /// Use the real Home route and the shipping adapters, with private throwaway
 /// profile and local scoresheet directories unique to each test.
 @MainActor
 final class PlayAndRecordProductTests: XCTestCase {
+    // XCTest derives heights from fractional endpoints. Use the same
+    // rounding allowance as the scoresheet geometry checks below.
+    private let minimumTapHeight: CGFloat = 44 - 0.001
+
+    private let longRecording = """
+        e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O d4 Bg4 Be3 exd4
+        cxd4 Na5 Bc2 c5 Nbd2 Nc6 dxc5 dxc5 e5 Nd5 Be4 Nxe3 Rxe3 Rc8 Qc2 g6 Rd1 Qc7
+        Bxc6 Qxc6 Ne4 Bf5 Qe2 Rfd8 Rxd8+ Rxd8 Nc3 Be6 h3 c4 Ne4 Bd5 Nc3 Be6 a3 Bc5
+        Re4 Bf5 Rf4 Bd3 Qd2 Be7 Rd4 Rxd4 Nxd4 Qc5 Qe3 Bf8 Ne4 Qxe5 f3 Bd6 Nxd6 Qxd6
+        Kf2 b4 axb4 Qxb4 Qc1 a5 Qc3 Qxc3 bxc3 a4 Nb5 f5 Ke3 g5 g3 h5 f4 g4 Na3 Kf7
+        Kd4 Ke6 Kc5 Be2 Nxc4 Bxc4
+        """
+
+    private func recording(_ moves: String, extra: [String] = []) -> XCUIApplication {
+        // XCTest launch arguments must carry the entire SAN line as one value.
+        let line = moves.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let app = launch(additionalArguments: ["-functionalRecordedMoves", line] + extra)
+        tap(app.buttons["game-resume"])
+        return app
+    }
+
+    private func jump(_ number: Int, in app: XCUIApplication) {
+        #if os(iOS)
+        XCTAssertTrue(app.buttons["game-go-to"].waitForExistence(timeout: 6))
+        XCTAssertGreaterThanOrEqual(app.buttons["game-go-to"].frame.height, minimumTapHeight)
+        #endif
+        tap(app.buttons["game-go-to"])
+        tap(app.buttons["game-go-\(number)"])
+        XCTAssertFalse(app.buttons["game-correct"].exists)
+    }
+
+    private func checkText(_ identifier: String, contains value: String, in app: XCUIApplication,
+                           line: UInt = #line) {
+        let element = app.descendants(matching: .any)[identifier].firstMatch
+        let match = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", value, value), object: element
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: 6), .completed,
+                       "\(identifier) should contain \(value): \(element)", line: line)
+    }
+
+    func testFiftyMoveCorrectionAndImmediateAnnotations() {
+        let app = recording(longRecording, extra: ["-functionalAgreedDraw"])
+        defer { app.terminate() }
+        XCTAssertTrue(app.buttons["game-move-100"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["game-move-100"].isHittable)
+        XCTAssertTrue(app.staticTexts["game-review-hint"].exists)
+        checkText("game-move-range", contains: "of 50", in: app)
+        capture("50 moves before editing", app)
+        jump(25, in: app)
+        XCTAssertTrue(app.buttons["game-move-50"].isHittable)
+        capture("Go to Move 25", app)
+        tap(app.buttons["game-move-49"])
+        tap(app.buttons["game-correct"])
+        checkText("game-preview-caption", contains: "After 24…Be6", in: app)
+        tap(app.buttons["san-key-token-h"])
+        tap(app.buttons["san-key-token-4"])
+        checkText("game-preview-caption", contains: "Preview · 25.h4", in: app)
+        capture("25 h4 notation preview", app)
+        #if os(iOS)
+        tap(app.segmentedControls.buttons["Board"].firstMatch)
+        checkText("game-preview-caption", contains: "Preview · 25.h4", in: app)
+        capture("25 h4 board preview", app)
+        tap(app.buttons["game-reenter"])
+        checkText("game-preview-caption", contains: "White to move", in: app)
+        tap(app.buttons["game-flip-board"])
+        checkBoard(app, whiteAtBottom: false)
+        let squares = app.descendants(matching: .any)
+        squares["ChessUI.square.h2"].firstMatch.press(forDuration: 0.3,
+                                                      thenDragTo: squares["ChessUI.square.h4"].firstMatch)
+        checkText("game-preview-caption", contains: "Preview · 25.h4", in: app)
+        tap(app.buttons["game-edit-review"])
+        #else
+        tap(app.buttons["game-submit"])
+        #endif
+        checkText("game-edit-summary", contains: "51 later half-moves", in: app)
+        XCTAssertFalse(app.buttons["game-edit-save"].isEnabled)
+        tap(app.buttons["game-keep-result"])
+        capture("Review 51 preserved half-moves", app)
+        tap(app.buttons["game-edit-save"])
+        XCTAssertTrue(app.buttons["game-move-100"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["game-move-100"].isHittable)
+        #if os(iOS)
+        XCTAssertGreaterThanOrEqual(app.buttons["game-view-saved"].frame.height, minimumTapHeight)
+        #endif
+        tap(app.buttons["game-view-saved"])
+        tap(app.buttons["game-move-49"])
+        checkBoard(app, whiteAtBottom: true)
+        for value in [5, 3] {
+            tap(app.buttons["game-annotate"])
+            tap(app.buttons["game-mark-\(value)"])
+            XCTAssertTrue(app.buttons["game-annotation-undo"].waitForExistence(timeout: 6))
+            XCTAssertFalse(app.buttons["game-edit-save"].exists)
+        }
+        capture("Saved annotation", app)
+        #if os(iOS)
+        XCTAssertGreaterThanOrEqual(app.buttons["game-annotation-undo"].frame.height, minimumTapHeight)
+        #endif
+        tap(app.buttons["game-annotation-undo"])
+        checkText("game-review-turn", contains: "Interesting move", in: app)
+        tap(app.buttons["game-review-back"])
+        XCTAssertFalse(app.staticTexts["game-review-hint"].exists)
+        #if os(iOS)
+        tap(app.buttons["game-copy-pgn"])
+        checkText("game-copy-report", contains: "PGN copied", in: app)
+        #endif
+        app.terminate()
+        enter(app)
+        tap(app.buttons["game-resume"])
+        XCTAssertFalse(app.staticTexts["game-review-hint"].exists)
+        jump(25, in: app)
+        checkText("game-move-49", contains: "Interesting move", in: app)
+        checkText("game-move-49", contains: "h4", in: app)
+    }
+
+    private func distantConflict(extra: [String] = []) -> XCUIApplication {
+        let app = recording(longRecording, extra: ["-functionalRecordingBoard", "-appAppearance", "dark"] + extra)
+        checkBoard(app, whiteAtBottom: true)
+        XCTAssertTrue(app.buttons["game-move-100"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["game-move-100"].isHittable)
+        capture("50 moves live", app)
+        jump(25, in: app)
+        checkText("game-turn", contains: "White to move", in: app)
+        tap(app.buttons["game-move-49"])
+        tap(app.buttons["game-correct"])
+        let squares = app.descendants(matching: .any)
+        tap(squares["ChessUI.square.g2"].firstMatch)
+        tap(squares["ChessUI.square.g3"].firstMatch)
+        tap(app.buttons["game-edit-review"])
+        checkText("game-edit-summary", contains: "Cannot replay 45.g3", in: app)
+        checkText("game-edit-summary", contains: "11 later half-moves", in: app)
+        XCTAssertFalse(app.buttons["game-edit-save"].exists)
+        XCTAssertTrue(app.buttons["game-edit-fix"].isHittable)
+        return app
+    }
+
+    func testDistantConflictOffersFixRevisitAndUndoOnLiveBoard() {
+        let app = distantConflict()
+        defer { app.terminate() }
+        let squares = app.descendants(matching: .any)
+        #if os(iOS)
+        if app.scrollViews["game-edit-scroll"].firstMatch.exists {
+            revealConflictRow(app)
+        }
+        #endif
+        XCTAssertTrue(app.buttons["game-move-89"].isHittable)
+        capture("First conflict at 45 g3", app)
+        jump(50, in: app)
+        checkText("game-move-100", contains: "Waiting", in: app)
+        tap(app.buttons["game-edit-revisit"])
+        checkText("game-preview-caption", contains: "After 24…Be6", in: app)
+        tap(app.buttons["game-entry-cancel"])
+        tap(app.buttons["game-edit-fix"])
+        checkText("game-preview-caption", contains: "After 44…g5", in: app)
+        tap(squares["ChessUI.square.h2"].firstMatch)
+        tap(squares["ChessUI.square.h4"].firstMatch)
+        tap(app.buttons["game-edit-review"])
+        XCTAssertTrue(app.buttons["game-edit-save"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["game-keep-result"].exists)
+        tap(app.buttons["game-edit-undo"])
+        checkText("game-edit-summary", contains: "Cannot replay 45.g3", in: app)
+        tap(app.buttons["game-edit-cancel"])
+        #if os(macOS)
+        let discardDialog = app.sheets.buttons
+        #else
+        let discardDialog = app.alerts.buttons
+        #endif
+        tap(discardDialog["Keep Editing"].firstMatch)
+        tap(app.buttons["game-edit-cancel"])
+        tap(discardDialog["game-edit-discard"].firstMatch)
+        checkText("game-review-turn", contains: "h3", in: app)
+        tap(app.buttons["game-review-back"])
+        checkText("game-move-49", contains: "h3", in: app)
+    }
+
+    #if os(iOS)
+    private func revealConflictRow(_ app: XCUIApplication) {
+        let scroll = app.scrollViews["game-edit-scroll"].firstMatch
+        let row = app.buttons["game-move-89"]
+        for _ in 0..<3 where !row.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(row.isHittable)
+        XCTAssertTrue(app.buttons["game-edit-fix"].isHittable)
+    }
+
+    func testLargeTypeLongGameKeepsFixReachableWhileScrolling() {
+        let app = distantConflict(extra: ["-designDynamicType", "accessibility3"])
+        defer { app.terminate() }
+        let scroll = app.scrollViews["game-edit-scroll"].firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        let fix = app.buttons["game-edit-fix"]
+        let frame = fix.frame
+        XCTAssertGreaterThanOrEqual(frame.height, minimumTapHeight)
+        XCTAssertLessThanOrEqual(scroll.frame.maxY, frame.minY)
+        capture("Large text conflict explanation", app)
+        revealConflictRow(app)
+        XCTAssertEqual(fix.frame, frame)
+        capture("Large text blocked move", app)
+        tap(fix)
+        checkText("game-preview-caption", contains: "After 44…g5", in: app)
+    }
+
+    func testLargeTypeResultKeepsSelectedRowThroughRotation() {
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = recording(longRecording, extra: ["-functionalAgreedDraw", "-designDynamicType", "accessibility3"])
+        defer { app.terminate() }
+        let range = app.staticTexts["game-move-range"]
+        let goTo = app.buttons["game-go-to"]
+        XCTAssertTrue(app.buttons["game-move-100"].wait(for: \.isHittable, toEqual: true, timeout: 6))
+        XCTAssertTrue(range.isHittable)
+        XCTAssertFalse(range.frame.intersects(goTo.frame))
+        XCTAssertGreaterThanOrEqual(goTo.frame.height, minimumTapHeight)
+        // Tap above the label's center. Padding must be actionable too.
+        goTo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        tap(app.buttons["game-go-25"])
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            let white = app.buttons["game-move-49"]
+            let black = app.buttons["game-move-50"]
+            XCTAssertTrue(white.wait(for: \.isHittable, toEqual: true, timeout: 6))
+            XCTAssertTrue(black.isHittable)
+            XCTAssertFalse(white.frame.intersects(black.frame))
+            XCTAssertFalse(range.frame.intersects(goTo.frame))
+            XCTAssertFalse(app.buttons["game-correct"].exists)
+        }
+        tap(app.buttons["game-move-50"])
+        checkText("game-review-turn", contains: "c4", in: app)
+    }
+
+    func testGapReinsertionAndDeliberateTruncation() {
+        let app = recording("e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6")
+        defer { app.terminate() }
+        tap(app.buttons["game-move-6"])
+        tap(app.buttons["game-edit-more"])
+        tap(app.buttons["game-edit-delete"].firstMatch)
+        checkText("game-edit-summary", contains: "Missing Black move", in: app)
+        XCTAssertFalse(app.buttons["game-edit-save"].exists)
+        checkText("game-move-6", contains: "White", in: app)
+        capture("Missing Black move", app)
+        tap(app.buttons["game-gap-6"])
+        submit("a6", in: app)
+        checkText("game-edit-summary", contains: "No changes", in: app)
+        tap(app.buttons["game-edit-done"])
+        tap(app.buttons["game-annotate"])
+        tap(app.buttons["game-mark-1"])
+        XCTAssertTrue(app.buttons["game-annotation-undo"].waitForExistence(timeout: 5))
+        tap(app.buttons["game-edit-more"])
+        tap(app.buttons["game-edit-replace"].firstMatch)
+        checkText("game-replace-warning", contains: "2 later half-moves", in: app)
+        submit("d6", in: app)
+        checkText("game-edit-summary", contains: "1 annotation", in: app)
+        tap(app.buttons["game-move-5"])
+        tap(app.buttons["game-annotate"])
+        XCTAssertTrue(app.staticTexts["In draft"].firstMatch.waitForExistence(timeout: 5))
+        tap(app.buttons["game-mark-5"])
+        checkText("game-review-turn", contains: "Interesting move", in: app)
+        XCTAssertFalse(app.buttons["game-annotation-undo"].exists)
+        tap(app.buttons["game-review-back"])
+        tap(app.buttons["game-edit-save"])
+        checkText("game-move-6", contains: "d6", in: app)
+        checkText("game-move-5", contains: "Interesting move", in: app)
+        XCTAssertFalse(app.buttons["game-move-7"].exists)
+        app.terminate()
+        enter(app)
+        tap(app.buttons["game-resume"])
+        checkText("game-move-5", contains: "Interesting move", in: app)
+        XCTAssertFalse(app.buttons["game-move-7"].exists)
+    }
+
+    func testTwentiethRowJumpAndRotationKeepLiveInput() {
+        let original = XCUIDevice.shared.orientation
+        XCUIDevice.shared.orientation = .portrait
+        let first = longRecording.split(whereSeparator: \.isWhitespace).prefix(38).joined(separator: " ")
+        // A focused hardware field must relinquish focus on entry to
+        // review without re-entering SwiftUI or losing the live input.
+        let app = recording(first, extra: ["-functionalKeyboardConnected"])
+        defer {
+            app.terminate()
+            if original.isLandscape || original.isPortrait { XCUIDevice.shared.orientation = original }
+        }
+        XCTAssertTrue(app.buttons["game-move-38"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["game-go-to"].exists)
+        submit("Bxc6", in: app)
+        XCTAssertTrue(app.buttons["game-go-to"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["game-move-40"].exists)
+        tap(app.buttons["san-key-token-Q"])
+        jump(1, in: app)
+        tap(app.buttons["game-move-1"])
+        tap(app.buttons["game-correct"])
+        submit("e5", in: app)
+        XCTAssertTrue(app.staticTexts["game-edit-error"].waitForExistence(timeout: 5))
+        tap(app.buttons["san-key-clear"])
+        tap(app.buttons["san-key-token-d"])
+        tap(app.buttons["san-key-token-4"])
+        XCUIDevice.shared.orientation = .landscapeLeft
+        checkText("game-preview-caption", contains: "Preview · 1.d4", in: app)
+        capture("Landscape correction", app)
+        XCUIDevice.shared.orientation = .portrait
+        tap(app.buttons["game-entry-cancel"])
+        tap(app.buttons["game-review-back"])
+        checkText("game-san", contains: "Q", in: app)
+        XCTAssertTrue(app.buttons["game-move-1"].isHittable)
+        jump(20, in: app)
+        XCTAssertTrue(app.buttons["game-move-39"].isHittable)
+    }
+
+    func testMovePickerScrollsPastOneHundredMoves() {
+        let cycle = String(repeating: "Nf3 Nf6 Ng1 Ng8 ", count: 3)
+        let steps = ["a3 a6", "a4 a5", "b3 b6", "b4 b5", "c3 c6", "c4 c5", "d3 d6",
+                     "d4 d5", "e3 e6", "e4 e5", "h3 h6", "h4 h5", "g3 g6", "g4 g5"]
+        let moves = steps.map { cycle + $0 }.joined(separator: " ") + " " + cycle
+        let app = recording(moves)
+        defer { app.terminate() }
+        XCTAssertTrue(app.buttons["game-move-208"].waitForExistence(timeout: 6))
+        tap(app.buttons["game-go-to"])
+        XCTAssertTrue(app.buttons["game-go-104"].waitForExistence(timeout: 6))
+        let picker = app.scrollViews.containing(.button, identifier: "game-go-104").firstMatch
+        picker.swipeDown()
+        tap(app.buttons["Cancel"].firstMatch)
+        jump(101, in: app)
+        XCTAssertTrue(app.buttons["game-move-201"].isHittable)
+        XCTAssertTrue(app.buttons["game-move-202"].isHittable)
+    }
+
+    func testTwoInsertionsSurviveBackgroundAndShiftTheMark() {
+        let app = recording("e4 e5 Nf3 Nc6")
+        defer { app.terminate() }
+        tap(app.buttons["game-move-1"])
+        tap(app.buttons["game-annotate"])
+        tap(app.buttons["game-mark-5"])
+        XCTAssertTrue(app.buttons["game-annotation-undo"].waitForExistence(timeout: 5))
+        tap(app.buttons["game-edit-more"])
+        tap(app.buttons["game-edit-insert"].firstMatch)
+        submit("h3", in: app)
+        checkText("game-edit-summary", contains: "Missing Black move", in: app)
+        tap(app.buttons["game-edit-fix"])
+        tap(app.buttons["san-key-token-h"])
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        checkText("game-san", contains: "h", in: app)
+        submit("6", in: app)
+        tap(app.buttons["game-edit-save"])
+        checkText("game-move-3", contains: "Interesting move", in: app)
+        tap(app.buttons["game-undo"])
+        checkText("game-move-5", contains: "Nf3", in: app)
+        tap(app.buttons["game-redo"])
+        checkText("game-move-6", contains: "Nc6", in: app)
+    }
+
+    func testForcedEndRequiresExplicitRemovalAndUnconfirmedDraftNeverReplacesTheSave() {
+        let moves = String(repeating: "Nf3 Nf6 Ng1 Ng8 ", count: 3) + "Nf3 Nf6 Ng1 Nh5 e4 e5"
+        let app = recording(moves)
+        defer { app.terminate() }
+        tap(app.buttons["game-move-17"])
+        tap(app.buttons["game-annotate"])
+        tap(app.buttons["game-mark-2"])
+        XCTAssertTrue(app.buttons["game-annotation-undo"].waitForExistence(timeout: 5))
+        tap(app.buttons["game-review-previous"])
+        tap(app.buttons["game-correct"])
+        submit("Ng8", in: app)
+        checkText("game-edit-summary", contains: "Fivefold repetition", in: app)
+        XCTAssertFalse(app.buttons["game-edit-fix"].exists)
+        XCTAssertFalse(app.buttons["game-edit-save"].exists)
+        XCTAssertTrue(app.buttons["game-edit-revisit"].exists)
+        tap(app.buttons["game-edit-more"])
+        tap(app.buttons["game-edit-cut"])
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS '1 annotation'")).firstMatch.exists)
+        tap(alert.buttons["game-edit-cut-confirm"].firstMatch)
+        checkText("game-edit-summary", contains: "Fivefold repetition", in: app)
+        XCTAssertTrue(app.buttons["game-edit-save"].isEnabled)
+        app.terminate()
+        enter(app)
+        tap(app.buttons["game-resume"])
+        checkText("game-move-17", contains: "Mistake", in: app)
+        checkText("game-move-18", contains: "e5", in: app)
+    }
+
+    func testLargeTypeCorrectionAndAnnotationRemainReachable() {
+        let app = recording("e4 e5 Nc3 Nc6", extra: [
+            "-designDynamicType", "accessibility3", "-functionalKeyboardDisconnected"
+        ])
+        defer { app.terminate() }
+        capture("Large text live", app)
+        let white = app.buttons["game-move-3"]
+        let black = app.buttons["game-move-4"]
+        XCTAssertTrue(white.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(white.frame.height, minimumTapHeight)
+        XCTAssertLessThanOrEqual(white.frame.maxX, black.frame.minX)
+        let verify = app.buttons["game-verify"]
+        XCTAssertFalse(white.frame.intersects(verify.frame))
+        XCTAssertFalse(black.frame.intersects(verify.frame))
+        tap(app.buttons["game-move-3"])
+        capture("Large text selected move", app)
+        checkText("game-review-turn", contains: "Nc3", in: app)
+        tap(app.buttons["game-correct"])
+        for token in ["N", "f", "3"] { tap(app.buttons["san-key-token-\(token)"]) }
+        capture("Large text correction", app)
+        checkText("game-preview-caption", contains: "Preview · 2.Nf3", in: app)
+        let submit = app.buttons["game-submit"]
+        XCTAssertTrue(submit.isHittable)
+        XCTAssertGreaterThanOrEqual(submit.frame.height, minimumTapHeight)
+        XCTAssertLessThanOrEqual(submit.frame.maxY, app.windows.firstMatch.frame.maxY)
+        tap(app.buttons["san-key-delete"])
+        checkText("game-preview-caption", contains: "White to move", in: app)
+        tap(app.buttons["san-key-token-3"])
+        tap(submit)
+        let save = app.buttons["game-edit-save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertTrue(save.isHittable)
+        capture("Large text review", app)
+        tap(save)
+        tap(app.buttons["game-view-saved"])
+        tap(app.buttons["game-move-3"])
+        tap(app.buttons["game-annotate"])
+        tap(app.buttons["game-mark-1"])
+        checkText("game-review-turn", contains: "Good move", in: app)
+        tap(app.buttons["game-annotate"])
+        tap(app.buttons["game-mark-remove"])
+        tap(app.buttons["game-annotation-undo"])
+        checkText("game-review-turn", contains: "Good move", in: app)
+    }
+
+    func testBoardUnderpromotionUsesCanonicalNotation() {
+        let app = recording("a4 h5 a5 h4 a6 h3 axb7 hxg2 bxa8=Q", extra: ["-functionalRecordingBoard"])
+        defer { app.terminate() }
+        tap(app.buttons["game-move-9"])
+        tap(app.buttons["game-correct"])
+        let squares = app.descendants(matching: .any)
+        tap(squares["ChessUI.square.b7"].firstMatch)
+        tap(squares["ChessUI.square.a8"].firstMatch)
+        tap(app.buttons["ChessUI.promotion.knight"])
+        checkText("game-preview-caption", contains: "Preview · 5.bxa8=N", in: app)
+        tap(app.buttons["game-edit-review"])
+        tap(app.buttons["game-edit-save"])
+        checkText("game-move-9", contains: "bxa8=N", in: app)
+    }
+
+    func testRejectedCastleRequiresResubmissionAfterCorrection() {
+        let app = recording("e4 e5 Nc3 Nc6 Bb5 a6 Ba4 Nf6", extra: ["-functionalKeyboardDisconnected"])
+        defer { app.terminate() }
+        func castle() {
+            if app.buttons["san-special-moves"].exists {
+                tap(app.buttons["san-special-moves"])
+                tap(app.buttons["san-special-O-O"])
+            } else {
+                tap(app.buttons["san-key-castle-kingside"])
+            }
+            tap(app.buttons["game-submit"])
+        }
+        castle()
+        XCTAssertTrue(app.descendants(matching: .any)["game-input-error"].firstMatch.waitForExistence(timeout: 5))
+        tap(app.buttons["game-verify"])
+        for _ in 0..<5 { tap(app.buttons["game-review-previous"]) }
+        checkText("game-review-turn", contains: "Nc3", in: app)
+        tap(app.buttons["game-correct"])
+        submit("Nf3", in: app)
+        checkText("game-edit-summary", contains: "5 later half-moves", in: app)
+        tap(app.buttons["game-edit-save"])
+        XCTAssertTrue(app.buttons["game-view-saved"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["game-submit"].isEnabled)
+        XCTAssertFalse(app.buttons["game-move-9"].exists)
+        castle()
+        checkText("game-move-9", contains: "O-O", in: app)
+        checkText("game-turn", contains: "Black to move", in: app)
+    }
+    #else
+    func testMarkedRecordingSurvivesLibraryWindowChanges() {
+        let app = recording("e4 e5 Nf3 Nc6 Bb5 a6", extra: ["-functionalAgreedDraw"])
+        defer { app.terminate() }
+        tap(app.buttons["game-move-5"])
+        tap(app.buttons["game-annotate"])
+        tap(app.buttons["game-mark-5"])
+        checkText("game-review-turn", contains: "Interesting move", in: app)
+        tap(app.buttons["game-review-back"])
+        tap(app.buttons["game-library"])
+        tap(app.sheets.buttons["game-library-confirm"].firstMatch)
+        checkText("game-copy-report", contains: "Saved to Library", in: app)
+        tap(app.buttons["game-done"])
+        tap(app.buttons["game-home"])
+
+        let window = app.windows.firstMatch
+        let originalSize = narrow(window)
+        defer { window.resizeTestWindow(to: originalSize) }
+        tap(app.outlines["regular-sidebar"].cells.containing(.staticText, identifier: "Library").firstMatch)
+        tap(app.radioButtons["Imported"].firstMatch)
+        let copy = app.descendants(matching: .any)["library-game-number-5001"].firstMatch
+        let list = app.outlines["library-game-list"]
+        XCTAssertTrue(copy.waitForExistence(timeout: 5))
+        XCTAssertFalse(list.exists)
+        window.resizeTestWindow(to: CGSize(width: 1180, height: originalSize.height))
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        XCTAssertTrue(copy.waitForExistence(timeout: 5))
+        _ = narrow(window)
+        XCTAssertTrue(list.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(copy.waitForExistence(timeout: 5))
+        tap(copy)
+        XCTAssertTrue(app.descendants(matching: .any)["game-info-root"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testHardwareKeyboardCorrectionInNarrowWindow() {
+        let app = recording("e4 e5 Nc3 Nc6")
+        defer { app.terminate() }
+        let window = app.windows.firstMatch
+        let originalSize = narrow(window)
+        defer { window.resizeTestWindow(to: originalSize) }
+        tap(app.buttons["game-move-3"])
+        tap(app.buttons["game-correct"])
+        let field = app.textFields["game-san"].firstMatch
+        tap(field)
+        field.typeText("Nf3")
+        checkText("game-preview-caption", contains: "Preview · 2.Nf3", in: app)
+        XCTAssertTrue(window.frame.contains(app.buttons["game-submit"].frame))
+        capture("Narrow window preview", window)
+        field.typeKey(.return, modifierFlags: [])
+        tap(app.buttons["game-edit-save"])
+        checkText("game-move-3", contains: "Nf3", in: app)
+        checkText("game-move-4", contains: "Nc6", in: app)
+    }
+
+    private func narrow(_ window: XCUIElement) -> CGSize {
+        // The minimum content width on macOS is 760 points.
+        let original = window.frame.size
+        if original.width > 800 {
+            window.resizeTestWindow(to: CGSize(width: 760, height: 572))
+        }
+        XCTAssertLessThanOrEqual(window.frame.width, 800)
+        return original
+    }
+    #endif
+
     private func launch(additionalArguments: [String] = []) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -212,15 +747,8 @@ final class PlayAndRecordProductTests: XCTestCase {
         checkOpening(variation, in: app)
         let window = app.windows.firstMatch
         #if os(macOS)
-        // Exercise the narrow two-column layout, including both the
-        // scoresheet and the adjacent keypad. The content minimum is 760.
-        if window.frame.width > 800 {
-            window.coordinate(withNormalizedOffset: CGVector(dx: 0.995, dy: 0.995))
-                .click(forDuration: 0.2, thenDragTo: window.coordinate(
-                    withNormalizedOffset: CGVector(dx: 755 / window.frame.width, dy: 510 / window.frame.height)
-                ))
-        }
-        XCTAssertLessThanOrEqual(window.frame.width, 800)
+        let originalSize = narrow(window)
+        defer { window.resizeTestWindow(to: originalSize) }
         checkOpening(variation, in: app)
         #endif
         let submitButton = app.buttons["game-submit"]
@@ -415,7 +943,7 @@ final class PlayAndRecordProductTests: XCTestCase {
         let submit = app.buttons["game-submit"]
         let button = submit.frame
         // Transformed frames can report 43.99999999999989 for a 44-point button.
-        XCTAssertGreaterThanOrEqual(button.height, 44 - 0.001, "\(state): \(button) in \(bounds)")
+        XCTAssertGreaterThanOrEqual(button.height, minimumTapHeight, "\(state): \(button) in \(bounds)")
         XCTAssertTrue(bounds.contains(button), "\(state): \(button) outside \(bounds)")
         XCTAssertTrue(submit.isHittable)
         let narrowPortrait = bounds.width < 600 && bounds.width < bounds.height
@@ -582,15 +1110,17 @@ final class PlayAndRecordProductTests: XCTestCase {
         checkOpening("King's Pawn Game · C20", in: app, review: true)
         tap(app.buttons["game-review-previous"])
         checkOpening("King's Pawn Game · B00", in: app, review: true)
+        tap(app.buttons["game-review-next"])
         tap(app.buttons["game-correct"])
         submit("c5", in: app)
-        tap(app.alerts.buttons["game-confirm"].firstMatch)
+        tap(app.buttons["game-edit-save"])
         XCTAssertTrue(app.staticTexts["game-turn"].wait(for: \.label, toEqual: "White to move", timeout: 5))
         checkOpening("Sicilian Defense · B20", in: app)
         tap(app.buttons["game-finish"])
         tap(app.buttons["Draw by agreement"].firstMatch)
         tap(app.alerts.buttons["game-confirm"].firstMatch)
         XCTAssertTrue(app.buttons["game-export"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["game-copy-pgn"].exists)
         capture("Game result", app)
         for message in ["Saved to Library.", "This game is already in your Library."] {
             tap(app.buttons["game-library"])

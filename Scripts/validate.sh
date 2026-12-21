@@ -126,6 +126,10 @@ if [[ "${SKIP_COMPACT_IOS:-0}" != "1" ]]; then
     -clonedSourcePackagesDirPath "$VALIDATION_ROOT/compact-iphone/SourcePackages" \
     -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testBundledOtterReplyReviewAndTakeBack \
     -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testLongVariationKeepsKeypadUsableAndShowsFullNameInReview \
+    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testFiftyMoveCorrectionAndImmediateAnnotations \
+    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testDistantConflictOffersFixRevisitAndUndoOnLiveBoard \
+    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testLargeTypeCorrectionAndAnnotationRemainReachable \
+    -only-testing:ChessNotationFluencyUITests/PlayAndRecordProductTests/testTwentiethRowJumpAndRotationKeepLiveInput \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPortraitTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testLandscapeTrainingGeometryKeepsBoardAndEssentialControlsVisible \
     -only-testing:ChessNotationFluencyUITests/ChessNotationFluencyLaunchTests/testPracticeConfigurationAdaptsDirectionChoicesToAvailableWidth \

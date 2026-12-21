@@ -66,12 +66,20 @@ struct ExternalKeyboardSANField: UIViewRepresentable {
         }
         field.accessibilityAttributedValue = SANAccessibility.attributedUIKitValue(text)
 
-        field.isEnabled = isEnabled
         field.shouldAcquireHardwareFocus = isEnabled
         if isEnabled {
+            field.isEnabled = true
             field.requestHardwareFocusIfNeeded()
         } else if field.isFirstResponder {
-            field.resignFirstResponder()
+            // UIKit resigns first responder even when setting isEnabled.
+            // During a transition to review that can synchronously re-enter
+            // SwiftUI's responder graph. The delegate already rejects input.
+            DispatchQueue.main.async { [weak field] in
+                guard let field, !field.shouldAcquireHardwareFocus, field.window != nil else { return }
+                field.isEnabled = false
+            }
+        } else {
+            field.isEnabled = false
         }
     }
 

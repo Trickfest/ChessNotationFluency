@@ -1,5 +1,20 @@
 import XCTest
 
+#if os(macOS)
+extension XCUIElement {
+    /// AppKit can remember a window's last size across test launches.
+    @MainActor
+    func resizeTestWindow(to size: CGSize) {
+        let current = frame.size
+        let delta = CGVector(dx: size.width - current.width, dy: size.height - current.height)
+        guard abs(delta.dx) > 1 || abs(delta.dy) > 1 else { return }
+        let corner = coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1))
+            .withOffset(CGVector(dx: -3, dy: -3))
+        corner.click(forDuration: 0.2, thenDragTo: corner.withOffset(delta))
+    }
+}
+#endif
+
 /// Focused coverage for the ordinary, catalog-backed application path.
 ///
 /// The larger launch-test suite intentionally remains fixture-driven so the
@@ -1455,6 +1470,19 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         let app = launchFunctionalApp()
         defer { app.terminate() }
 
+        #if os(macOS)
+        // A previous narrow scoresheet window can leave fewer than the 720
+        // points needed for list and detail. Start wide enough for both to
+        // remain visible through the intentional resize below.
+        let window = app.windows.firstMatch
+        let originalSize = window.frame.size
+        defer { window.resizeTestWindow(to: originalSize) }
+        if originalSize.width < 1120 {
+            window.resizeTestWindow(to: CGSize(width: 1180, height: originalSize.height))
+        }
+        XCTAssertGreaterThanOrEqual(window.frame.width, 1120)
+        #endif
+
         let sidebar = element(in: app, identifier: "regular-sidebar")
         guard sidebar.waitForExistence(timeout: 2) else {
             throw XCTSkip("Compact iPhone navigation intentionally has no regular split columns")
@@ -1503,7 +1531,6 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             message: "Selecting the first different game must not renegotiate the Library divider"
         )
 
-        let window = app.windows.firstMatch
         let initialWindowFrame = window.frame
         window.coordinate(withNormalizedOffset: CGVector(dx: 0.995, dy: 0.995))
             .click(
@@ -1542,6 +1569,13 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
             approximatelyEquals: initialGameListFrame,
             message: "Returning to Library must restore the complete game-list column"
         )
+        #if os(macOS)
+        // Also exercise the transition with the complete unfiltered catalog.
+        window.resizeTestWindow(to: CGSize(width: 760, height: window.frame.height))
+        XCTAssertTrue(gameList.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(gameInfo.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Game 0002"].waitForExistence(timeout: 5))
+        #endif
     }
 
     #if os(macOS)
@@ -1720,17 +1754,27 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
 
         app.buttons["quick-practice"].tap()
         assertLivePhase("awaitingSAN", in: app)
-        XCTAssertTrue(element(in: app, identifier: "training-paged-stage").waitForExistence(timeout: 3))
-
         let boardFrame = element(in: app, identifier: "training-board").frame
-        let openAnswer = app.buttons["open-training-answer"]
-        XCTAssertTrue(openAnswer.isHittable)
-        openAnswer.tap()
-        XCTAssertTrue(element(in: app, identifier: "training-answer-stage").waitForExistence(timeout: 3))
+        let fixedFrames: FixedStageFrames?
+        if element(in: app, identifier: "training-paged-stage").waitForExistence(timeout: 1) {
+            fixedFrames = nil
+            let openAnswer = app.buttons["open-training-answer"]
+            XCTAssertTrue(openAnswer.isHittable)
+            openAnswer.tap()
+            XCTAssertTrue(element(in: app, identifier: "training-answer-stage").waitForExistence(timeout: 3))
+        } else {
+            // Some landscape phones can fit the full keypad beside the board.
+            // Check that layout throughout the same correction and recovery.
+            let frames = fixedStageFrames(in: app)
+            XCTAssertGreaterThanOrEqual(frames.responseDeck.minX, frames.board.maxX)
+            XCTAssertTrue(element(in: app, identifier: "san-keypad").exists)
+            fixedFrames = frames
+        }
         let deckFrame = element(in: app, identifier: "training-response-deck").frame
         tapSAN("e3", in: app)
         submitSAN(in: app)
         assertLivePhase("showingCorrection", in: app)
+        if let fixedFrames { assertFixedStageFrames(fixedFrames, in: app) }
 
         let answer = element(in: app, identifier: "san-answer")
         XCTAssertTrue(answer.exists)
@@ -1769,8 +1813,9 @@ final class ChessNotationFluencyFunctionalUITests: XCTestCase {
         assertFrame(
             element(in: app, identifier: "training-board").frame,
             approximatelyEquals: boardFrame,
-            message: "Returning from the answer page must preserve the short-wide board"
+            message: "Correcting the answer must preserve the short-wide board"
         )
+        if let fixedFrames { assertFixedStageFrames(fixedFrames, in: app) }
     }
     #endif
 

@@ -8,12 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		CA3100000000000000000000 /* GameSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000000 /* GameSheet.swift */; };
+		CA3100000000000000000012 /* RecordingDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000012 /* RecordingDraft.swift */; };
 		CA3100000000000000000001 /* GameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000001 /* GameStore.swift */; };
 		CA3100000000000000000002 /* Notation.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000002 /* Notation.swift */; };
 		CA3100000000000000000003 /* Opponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000003 /* Opponent.swift */; };
 		CA3100000000000000000004 /* PositionEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000004 /* PositionEvaluator.swift */; };
 		CA3100000000000000000005 /* ReplySpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000005 /* ReplySpeaker.swift */; };
 		CA3100000000000000000006 /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000006 /* PlayController.swift */; };
+		CA3100000000000000000013 /* RecordingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000013 /* RecordingEditor.swift */; };
+		CA3100000000000000000014 /* ScoresheetPGN.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA3200000000000000000014 /* ScoresheetPGN.swift */; };
 		CA3300000000000000000000 /* ChessUCI in Frameworks */ = {isa = PBXBuildFile; productRef = CA3400000000000000000000 /* ChessUCI */; };
 		CA3300000000000000000001 /* OtterEmbedded in Frameworks */ = {isa = PBXBuildFile; productRef = CA3400000000000000000001 /* OtterEmbedded */; };
 		CA3300000000000000000002 /* ArasanEmbedded in Frameworks */ = {isa = PBXBuildFile; productRef = CA3400000000000000000002 /* ArasanEmbedded */; };
@@ -71,12 +74,15 @@
 
 /* Begin PBXFileReference section */
 		CA3200000000000000000000 /* GameSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Core/GameSheet.swift"; sourceTree = SOURCE_ROOT; };
+		CA3200000000000000000012 /* RecordingDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Core/RecordingDraft.swift"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000001 /* GameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Core/GameStore.swift"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000002 /* Notation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Core/Notation.swift"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000003 /* Opponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Engines/Opponent.swift"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000004 /* PositionEvaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Engines/PositionEvaluator.swift"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000005 /* ReplySpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/Engines/ReplySpeaker.swift"; sourceTree = SOURCE_ROOT; };
 		CA3200000000000000000006 /* PlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/PlayController.swift"; sourceTree = SOURCE_ROOT; };
+		CA3200000000000000000013 /* RecordingEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/RecordingEditor.swift"; sourceTree = SOURCE_ROOT; };
+		CA3200000000000000000014 /* ScoresheetPGN.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlayAndRecord/ScoresheetPGN.swift"; sourceTree = SOURCE_ROOT; };
 		300000000000000000000001 /* ChessNotationFluency.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ChessNotationFluency.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		300000000000000000000002 /* ChessNotationFluencyCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ChessNotationFluencyCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		300000000000000000000003 /* ChessNotationFluencyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChessNotationFluencyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -140,12 +146,15 @@
 			isa = PBXGroup;
 			children = (
 				CA3200000000000000000000 /* GameSheet.swift */,
+				CA3200000000000000000012 /* RecordingDraft.swift */,
 				CA3200000000000000000001 /* GameStore.swift */,
 				CA3200000000000000000002 /* Notation.swift */,
 				CA3200000000000000000003 /* Opponent.swift */,
 				CA3200000000000000000004 /* PositionEvaluator.swift */,
 				CA3200000000000000000005 /* ReplySpeaker.swift */,
 				CA3200000000000000000006 /* PlayController.swift */,
+				CA3200000000000000000013 /* RecordingEditor.swift */,
+				CA3200000000000000000014 /* ScoresheetPGN.swift */,
 				CA3200000000000000000011 /* Openings.tsv */,
 				CA3200000000000000000010 /* OpeningIndex.swift */,
 				CA3200000000000000000009 /* Syzygy.swift */,
@@ -405,12 +414,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				CA3100000000000000000000 /* GameSheet.swift in Sources */,
+				CA3100000000000000000012 /* RecordingDraft.swift in Sources */,
 				CA3100000000000000000001 /* GameStore.swift in Sources */,
 				CA3100000000000000000002 /* Notation.swift in Sources */,
 				CA3100000000000000000003 /* Opponent.swift in Sources */,
 				CA3100000000000000000004 /* PositionEvaluator.swift in Sources */,
 				CA3100000000000000000005 /* ReplySpeaker.swift in Sources */,
 				CA3100000000000000000006 /* PlayController.swift in Sources */,
+				CA3100000000000000000013 /* RecordingEditor.swift in Sources */,
+				CA3100000000000000000014 /* ScoresheetPGN.swift in Sources */,
 				CA3100000000000000000010 /* OpeningIndex.swift in Sources */,
 				CA3100000000000000000009 /* Syzygy.swift in Sources */,
 			);

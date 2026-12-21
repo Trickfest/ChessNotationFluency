@@ -62,7 +62,7 @@ nonisolated extension ChessMoveRecord {
         return phrase + suffix
     }
 
-    private static func name(_ kind: PieceKind) -> String {
+    static func name(_ kind: PieceKind) -> String {
         switch kind {
         case .king: "King"
         case .queen: "Queen"

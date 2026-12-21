@@ -88,8 +88,9 @@ The script performs:
   separate fresh, serial XCTest invocation, avoiding stale auditor state after
   the long primary UI suite
 - compact-iPhone portrait and landscape fixed-stage, adaptive Practice,
-  immediately available multiple-choice answers, touch-only keypad, move-strip,
-  and recovery-control UI tests
+  immediately available multiple-choice answers, touch-only keypad, move-strip
+  and recovery controls, plus both 50-move recording repairs, large text,
+  and rotation with an unfinished move in the keyboard field
 - representative iPad fixed-stage, portrait and landscape actual-pane layout,
   adaptive Practice, move-strip, keypad, recovery-control, and regular-width
   Library navigation/column UI tests
@@ -99,8 +100,8 @@ The script performs:
   On iPad, also exercise rapid typing across exercise changes and keypad clears
 - Mac unit tests while building the Mac application
 - when `RUN_MAC_UI_TESTS=1`, representative Mac training-stage, simultaneous
-  physical-keyboard/keypad input, stable Library column, and single-window
-  sidebar-to-Settings UI tests
+  physical-keyboard/keypad input, Library column changes with a marked
+  recording and the full catalog, and single-window sidebar-to-Settings UI tests
 - integrated Play & Record UI tests (real Otter, Arasan scoring, opening
   identification, position review, takeback, recording, recovery, correction
   and duplicate-safe Library copy) on iPhone and iPad, compact Otter and
@@ -319,7 +320,7 @@ the file loader.
    and Live, then Off. A positive score favors White; no suggested move.
    Correct an earlier move. End the game and try the opposite color.
 3. **Mac / export:** Record both sides. Alternate notation and board entry.
-   Check Undo/Redo and replacement confirmation. Try `f3 e5 g4 Qh4` in
+   Check Undo/Redo and the recording editor below. Try `f3 e5 g4 Qh4` in
    Relaxed (Strict needs `Qh4#`). Export, inspect the PGN for `0-1`, and
    reopen it. Cancel the Save panel once. Check Save to Library twice and
    verify exactly one copy. Avoid copying private games into a test account.
@@ -334,7 +335,8 @@ the file loader.
 5. **Openings:** Record `e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6`. Check
    Sicilian Defense · B20 at move one and Najdorf · B90 at move five. Check
    the full name in Verify Position. Step backward, undo/redo and replace
-   Black’s first move with `e5`. Expect C20, including in the exported PGN.
+   Black’s first move with `e5` using More → Replace From Here.
+   Expect C20, including in the exported PGN.
    On a narrow screen, record `c4 f5 e4` in a new game. The scoresheet
    should keep A10 and the keypad visible, even if it shortens the name.
    Verify Position should show “English Opening: Anglo-Dutch Defense,
@@ -362,6 +364,61 @@ the file loader.
    source link. For a tagged release, update the license UI test, open
    **Source for this build** while signed out of GitHub and verify that
    the tag points to the archived commit.
+
+### Recording editor
+
+Run `RecordingDraftTests`, `ControllerTests`, `SheetTests`, `OpeningTests`
+and `StoreTests` serially in the isolated host. Run `ImportedGameLibraryTests`
+in CNF. In `PlayAndRecordProductTests`, the long synthetic recording uses
+a disposable functional-test directory. Its initial line is validated and
+saved only when that slot is empty. Relaunch must use the saved file. Debug
+design previews cannot substitute for these checks.
+
+The recording tests exercise the same keyboard availability as Practice.
+Use the functional keyboard overrides to cover both the touch keypad and
+the focused hardware field. At accessibility text sizes, verify that
+neither move cell overlaps Verify Position. Scroll from the conflict
+explanation to the blocked move while Fix remains reachable. Keep a separate
+simulator check at 375 × 667 points when changing how the scoresheet fits.
+With a 50-move result open, increase the system text size from default to
+the largest accessibility size and back. Repeat after jumping to 25.
+Verify the list stays responsive, both cells of the selected row stay
+reachable, and the range never overlaps the 44-point Go to Move target.
+Test rotation with large text too.
+
+1. Enter `e4 e5 Nc3 Nc6 Bb5 a6 Ba4 Nf6`. The recorder rejects `O-O`.
+   Tap 2.Nc3, select Correct and change it to Nf3. Both modes must preview
+   the same position after 2.Nf3. All five later half-moves survive. Save,
+   enter `O-O Be7 Re1 b5 Bb3 d6`, agree a draw and check C88. Reverse
+   the correction. Expect a blocked castle, five waiting moves and no Save.
+   Check Fix, Revisit, Undo Edit and discard separately.
+2. Delete 3…a6. Check the empty Black cell before 4.Ba4. Reinsert a6 and
+   expect Done. Try Replace From Here separately. Check the range and
+   number of lost moves, marks, result and redo before confirming.
+3. On a compact phone check the 19-to-20 row boundary and the 50-move
+   tests in both appearances. Jump to 25. Changing h3 to h4 keeps
+   51 later half-moves. Changing it to g3 blocks 45.g3 with 11 waiting.
+   Confirm the original or repaired game after relaunch. Repeat with
+   larger text, a flipped board, tap and drag, the hardware keyboard,
+   rotation, iPad columns and a narrow Mac window. Try the number grid
+   beyond 100 rows. Check the hint on distinct games 1 through 4.
+4. Add, change, remove and undo a mark. Verify annotation undo leaves
+   moves, live text, result and redo intact. Repeat inside a draft and
+   cancel. Check interrupted saves, retry, stale writes and explicit
+   reload. Termination during an unconfirmed edit restores the saved game.
+5. Mark 3.Bb5 with `!?`. On a disposable game compare Copy PGN, Export
+   PGN and a Library copy. Expect `3. Bb5 $5 a6`, C88 and the draw.
+   Repeating the copy deduplicates it. Changing a mark produces a separate
+   copy. Practice still grades `Bb5`. Verify no system clipboard read,
+   engine work or Progress entry during recording. On Mac, open Imported
+   games in a narrow window, widen it and narrow it again. Verify the
+   marked game's copy still opens. With the full Library visible, the
+   selected game must remain open when the list becomes a single pane.
+
+The isolated PGN test captures the text passed to the clipboard writer
+and compares it byte for byte with the exported file and Library input.
+It uses a disposable directory with Unicode and repeated spaces. The iOS
+test also exercises the system write and checks its completion message.
 
 ## Exhaustive Catalog Audit Policy
 

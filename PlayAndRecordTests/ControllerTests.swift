@@ -60,6 +60,217 @@ private actor TestWriter: GameWriting {
 
 @MainActor
 final class ControllerTests: XCTestCase {
+    func testEachMarkCanBeAddedRemovedAndUndoneWithoutLosingRedoOrResult() async throws {
+        let app = await controller(DelayedEngine(), writer: TestWriter())
+        try await setupRecording(app)
+        let original = try XCTUnwrap(app.sheet)
+        for mark in MoveAnnotation.allCases {
+            app.annotate(mark)
+            try await until { !app.busy }
+            XCTAssertEqual(app.sheet?.marks, [3: mark])
+            app.annotate(nil)
+            try await until { !app.busy }
+            XCTAssertEqual(app.sheet?.marks, [:])
+            app.undoAnnotation()
+            try await until { !app.busy }
+            XCTAssertEqual(app.sheet?.marks, [3: mark])
+            XCTAssertEqual(app.sheet?.forward, original.forward)
+            XCTAssertEqual(app.sheet?.line.moves, original.line.moves)
+        }
+        app.review(nil)
+        app.submit(.undo)
+        try await until { app.acceptsInput }
+        app.submit(.san("Nf3"))
+        XCTAssertTrue(app.confirmation?.contains("2 redo moves and 1 annotation") == true)
+        app.confirmChange(false)
+        app.submit(.result(.agreement))
+        XCTAssertTrue(app.confirmation?.contains("2 redo moves and 1 annotation") == true)
+        app.confirmChange(true)
+        try await until { !app.busy }
+        XCTAssertEqual(app.sheet?.marks, [:])
+        app.review(2)
+        app.annotate(.brilliant)
+        try await until { !app.busy }
+        XCTAssertEqual(app.sheet?.declared, .agreement)
+        app.undoAnnotation()
+        try await until { !app.busy }
+        XCTAssertEqual(app.sheet?.declared, .agreement)
+        XCTAssertEqual(app.sheet?.marks, [:])
+        XCTAssertEqual(app.sheet?.ply, 2)
+    }
+
+    private func setupRecording(_ app: PlayController) async throws {
+        app.start(.record, settings: .init())
+        try await until { app.acceptsInput }
+        for san in ["e4", "e5", "Nc3", "Nc6"] {
+            app.submit(.san(san))
+            try await until { app.acceptsInput }
+        }
+        app.submit(.undo)
+        try await until { app.acceptsInput }
+        app.input.replaceAnswer(with: "O-O")
+        app.review(3, tappedMove: true)
+    }
+
+    func testEditorKeepsInputAndRedoUntilOneSuccessfulWrite() async throws {
+        let writer = TestWriter()
+        let app = await controller(DelayedEngine(), writer: writer)
+        try await setupRecording(app)
+        let original = try XCTUnwrap(app.sheet)
+        app.beginEdit(.correct)
+        let first = try XCTUnwrap(app.editor?.entry)
+        first.input.replaceAnswer(with: "Nf3")
+        let preview = try XCTUnwrap(first.preview)
+        app.editor?.boardEntry = true
+        app.sceneActive(false)
+        app.sceneActive(true)
+        XCTAssertEqual(app.editor?.entry?.preview, preview)
+        first.input.backspace()
+        XCTAssertNil(first.preview)
+        app.editor?.reviewChanges()
+        XCTAssertNotNil(first.error)
+        first.choose(try Move(string: "g1f3"))
+        XCTAssertEqual(first.preview, preview)
+        app.editor?.reviewChanges()
+        app.submit(.flipBoard)
+        app.review(nil)
+        app.leave()
+        XCTAssertEqual(app.reviewPly, 3)
+        XCTAssertFalse(app.saving)
+        app.cancelEdits()
+        XCTAssertEqual(app.sheet?.revision, original.revision)
+        XCTAssertEqual(app.sheet?.forward, original.forward)
+        XCTAssertEqual(app.input.answer, "O-O")
+        app.beginEdit(.correct)
+        let editor = try XCTUnwrap(app.editor)
+        editor.entry?.input.replaceAnswer(with: "Nf3")
+        editor.reviewChanges()
+        editor.inspect(1)
+        app.annotate(.interesting)
+        XCTAssertFalse(app.saving)
+        XCTAssertEqual(editor.draft.prefix.marks[1], .interesting)
+        XCTAssertTrue(try XCTUnwrap(app.sheet).marks.isEmpty)
+        XCTAssertFalse(try XCTUnwrap(app.sheet).pgn().contains("$5"))
+        editor.undo()
+        XCTAssertTrue(editor.draft.prefix.marks.isEmpty)
+        await writer.fail(at: 3)
+        app.saveEdits()
+        try await until { app.failedSave }
+        XCTAssertEqual(app.sheet?.revision, original.revision)
+        XCTAssertEqual(app.input.answer, "O-O")
+        XCTAssertEqual(app.sheet?.forward, original.forward)
+        XCTAssertNotNil(app.editor)
+        await writer.hold(at: 3)
+        app.retrySave()
+        try await until { await writer.isHeld }
+        app.saveEdits()
+        app.cancelEdits()
+        XCTAssertTrue(app.saving)
+        XCTAssertEqual(app.sheet?.revision, original.revision)
+        await writer.release()
+        try await until { app.acceptsInput }
+        XCTAssertNil(app.editor)
+        XCTAssertNil(app.reviewPly)
+        XCTAssertEqual(app.sheet?.revision.number, original.revision.number + 1)
+        XCTAssertEqual(app.savedCorrection?.moveLabel, "2.Nf3")
+        XCTAssertTrue(app.input.answer.isEmpty)
+        XCTAssertTrue(try XCTUnwrap(app.sheet).forward.isEmpty)
+    }
+
+    func testImmediateAnnotationFailureAndUndoOnlyTouchOneMark() async throws {
+        let writer = TestWriter()
+        let app = await controller(DelayedEngine(), writer: writer)
+        try await setupRecording(app)
+        let original = try XCTUnwrap(app.sheet)
+        await writer.fail(at: 3)
+        app.annotate(.interesting)
+        try await until { app.failedSave }
+        XCTAssertNil(app.annotationUndo)
+        XCTAssertEqual(app.sheet?.marks, [:])
+        app.retrySave()
+        try await until { !app.busy }
+        XCTAssertEqual(app.reviewPly, 3)
+        XCTAssertEqual(app.sheet?.marks, [3: .interesting])
+        app.annotate(.interesting)
+        XCTAssertFalse(app.saving)
+        app.annotate(.brilliant)
+        try await until { !app.busy }
+        XCTAssertEqual(app.annotationUndo?.previous, .interesting)
+        await writer.fail(at: 3)
+        app.undoAnnotation()
+        try await until { app.failedSave }
+        XCTAssertEqual(app.sheet?.marks, [3: .brilliant])
+        app.retrySave()
+        try await until { !app.busy }
+        XCTAssertEqual(app.sheet?.marks, [3: .interesting])
+        XCTAssertNil(app.annotationUndo)
+        app.undoAnnotation()
+        XCTAssertFalse(app.saving)
+        XCTAssertEqual(app.sheet?.revision.number, original.revision.number + 3)
+        XCTAssertEqual(app.sheet?.forward, original.forward)
+        XCTAssertEqual(app.sheet?.line.moves, original.line.moves)
+        XCTAssertEqual(app.input.answer, "O-O")
+        app.annotate(nil)
+        try await until { !app.busy }
+        app.review(2)
+        XCTAssertNil(app.annotationUndo)
+        app.undoAnnotation()
+        XCTAssertEqual(app.sheet?.marks, [:])
+    }
+
+    func testOtherWindowAndRelaunchSeeOnlyCommittedGame() async throws {
+        let dir = URL.temporaryDirectory.appending(path: "Recorder  test ♟ \(UUID())")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let app = PlayController(store: GameStore(directory: dir))
+        await app.load()
+        try await setupRecording(app)
+        app.beginEdit(.correct)
+        app.editor?.entry?.input.replaceAnswer(with: "Nf3")
+        app.editor?.reviewChanges()
+        let other = PlayController(store: GameStore(directory: dir))
+        await other.load()
+        other.resume()
+        XCTAssertEqual(other.sheet?.line.moveRecords.last?.san, "Nc3")
+        XCTAssertEqual(other.sheet?.forward.count, 1)
+        other.review(2)
+        other.annotate(.good)
+        try await until { !other.busy }
+        app.saveEdits()
+        try await until { app.staleSave }
+        app.retrySave()
+        XCTAssertTrue(app.failedSave)
+        XCTAssertNotNil(app.editor)
+        XCTAssertEqual(app.input.answer, "O-O")
+        app.discard()
+        try await until { !app.busy }
+        XCTAssertNil(app.editor)
+        XCTAssertFalse(app.playing)
+        XCTAssertEqual(app.sheet?.marks, [2: .good])
+        XCTAssertEqual(app.sheet?.revision, other.sheet?.revision)
+        XCTAssertEqual(app.sheet?.forward.count, 1)
+        other.review(nil)
+        other.undoAnnotation()
+        try await until { !other.busy }
+        let reopened = PlayController(store: GameStore(directory: dir))
+        await reopened.load()
+        XCTAssertEqual(reopened.sheet?.marks, [:])
+        XCTAssertEqual(reopened.sheet?.ply, 3)
+    }
+
+    func testDiscoveryIsOncePerGameAndStopsAfterThreeGames() {
+        let key = "recording.test.\(UUID())"
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let hints = RecordingHints(key: key)
+        for _ in 1...3 {
+            let game = UUID()
+            XCTAssertTrue(hints.show(for: game))
+            XCTAssertTrue(RecordingHints(key: key).show(for: game))
+            hints.dismiss(for: game)
+            XCTAssertFalse(RecordingHints(key: key).show(for: game))
+        }
+        XCTAssertFalse(hints.show(for: UUID()))
+    }
+
     private func until(_ condition: () async -> Bool) async throws {
         let limit = ContinuousClock.now + .seconds(5)
         while !(await condition()) {

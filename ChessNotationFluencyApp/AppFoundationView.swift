@@ -126,6 +126,7 @@ struct AppFoundationView: View {
             onExit: model.exitPlayAndRecord,
             onSaveToLibrary: model.saveCompletedGame
         )
+        .environment(\.scoresheetKeyboardAvailable, model.hasPhysicalKeyboard)
         if model.isUsingDesignFixtures {
             #if DEBUG
             VStack(spacing: 0) {

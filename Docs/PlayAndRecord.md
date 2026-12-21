@@ -62,9 +62,10 @@ Each engine package includes its own network. Both schemes bundle the same
   forced ending use a fresh game: `f3 e5 g4 Qh4` in Relaxed; Strict
   requires `Qh4#`. The scoresheet must record the mate marker either way.
 
-The production Home entry, native PGN export, Save to Library and final
-styling are in the main application only. This host intentionally does not
-exercise the real iCloud or Library paths.
+Use the production app to review the [recording editor](../README.md#editing-a-recording),
+annotations, Copy PGN, native export and Save to Library. The isolated host
+tests the underlying replay, save and PGN behavior. Its own controls do not
+exercise the production editor, iCloud or Library paths.
 
 ## Measure on the phone
 

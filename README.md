@@ -44,7 +44,7 @@ evaluation reports a score, never a suggested move. Choose Off (default),
 Live or On Demand. Covered endings can show a tablebase win or draw.
 
 Choose **Record a Game** for two human players. Alternate between SAN and
-on-screen board entry, undo or redo a move, or correct an earlier position.
+on-screen board entry, undo or redo a move, or [edit the scoresheet](#editing-a-recording).
 The recorder does not run either engine. Both modes are untimed. Relaxed
 notation lets you omit a final `+` or `#`; Strict requires exact SAN.
 Neither changes practice grading or contributes to Progress. **Flip Board**
@@ -65,6 +65,30 @@ Random draws a fresh side at each start. Resuming uses the saved game's
 own settings.
 The [separate test host](Docs/PlayAndRecord.md) exercises shared logic with
 its own bundle ID and no access to your training profile.
+
+### Editing a recording
+
+Tap a move to see the board **after** it. From 20 numbered rows onward,
+**Go to Move** scrolls to a row so you can choose White or Black. To fix
+a mistake, choose **Correct**. The board steps back one half-move. Enter
+the replacement on the board or in notation. Both show the same preview.
+
+**Review Changes** replays the following moves. If a move can’t be played,
+choose **Fix** to replace it, **Revisit** to change an earlier edit, or
+**Undo Edit** to reverse the last draft change. Later moves wait in order.
+Use **More** to insert a move, delete one, or deliberately **Replace From
+Here** and drop the continuation. A missing turn stays in its own column.
+
+Check the result and any lost marks or redo moves before **Save Changes**.
+You can keep an agreed draw or reopen the game. A forced ending determines
+the result. Cancel and discard to leave the saved line alone. Closing the
+app before saving can also discard a draft.
+
+Choose **Annotate** to add, change or remove a mark. Outside a draft this
+saves immediately. **Undo annotation** restores the previous mark without
+taking back a move. A finished recording offers **Copy PGN**, **Export PGN**
+and **Save to Library**. The PGN includes the marks. Earlier copies stay
+as they were.
 
 ## Quick Start
 

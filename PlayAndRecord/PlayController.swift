@@ -12,13 +12,27 @@ final class PlayController {
         case loading, ready, damaged(canRecover: Bool), newer, failed(String)
     }
 
+    struct AnnotationUndo {
+        let revision: GameRevision
+        let ply: Int
+        let previous: MoveAnnotation?
+    }
+
+    private enum RecordingChange {
+        case annotation(AnnotationUndo?)
+        case draft(correction: ChessMoveRecord?, sameLine: Bool)
+    }
+
     private struct Change {
         let sheet: GameSheet?
         let show: Bool
         var command: GameSheet.Command?
         var side: PlaySide?
+        var recording: RecordingChange?
         var keepsPosition: Bool {
-            switch command {
+            if case .annotation = recording { return true }
+            if case .draft(_, let sameLine) = recording { return sameLine }
+            return switch command {
             case .settings, .flipBoard: true
             default: false
             }
@@ -57,6 +71,11 @@ final class PlayController {
     private(set) var loadState = LoadState.loading
     private(set) var playing = false
     private(set) var reviewPly: Int?
+    private(set) var editor: RecordingEditor?
+    private(set) var annotationUndo: AnnotationUndo?
+    private(set) var savedCorrection: ChessMoveRecord?
+    private(set) var showReviewHint = false
+    private let hints: RecordingHints?
     private(set) var score: String?
     private(set) var scoreError: String?
     private(set) var opponentError: String?
@@ -68,6 +87,7 @@ final class PlayController {
 
     var saving: Bool { saveTask != nil }
     var failedSave: Bool { failed != nil }
+    var staleSave: Bool { failed?.conflict == true }
     var replacing: Bool { replacement != nil }
     var busy: Bool { saving || failedSave || replacing || loadState != .ready }
     var thinking: Bool { request != nil }
@@ -75,11 +95,12 @@ final class PlayController {
     var live: Bool { active && playing && reviewPly == nil && !busy }
     var acceptsInput: Bool { live && sheet?.playerTurn == true && sheet?.finished == false }
 
-    init(store: GameStore = GameStore(), writer: (any GameWriting)? = nil,
+    init(store: GameStore = GameStore(), writer: (any GameWriting)? = nil, hints: RecordingHints? = nil,
          makeOpponent: @escaping () -> any Opponent = { OtterOpponent() },
          makeEvaluator: @escaping () -> any PositionEvaluator = { ArasanEvaluator.shared },
          makeSpeaker: @escaping () -> any ReplySpeaking = { ReplySpeaker() }) {
         self.store = store
+        self.hints = hints
         self.writer = writer ?? store
         self.makeOpponent = makeOpponent
         self.makeEvaluator = makeEvaluator
@@ -87,6 +108,10 @@ final class PlayController {
     }
 
     #if DEBUG && CNF_PRODUCT
+    /// Functional UI tests can populate their own empty, disposable slot.
+    /// Relaunch always exercises normal recovery of the last written revision.
+    var prepareTestRecording: (() async throws -> Void)?
+
     /// Visual fixtures use the same presentation state as real games, but
     /// cannot open a slot, change it or start engine and audio services.
     convenience init(preview: GameSheet?, store: GameStore) {
@@ -106,9 +131,17 @@ final class PlayController {
         defer { opening = false }
         loadState = .loading
         sheet = nil
+        annotationUndo = nil
+        savedCorrection = nil
         error = nil
         defaults = await store.defaults()
         do {
+            #if DEBUG && CNF_PRODUCT
+            if let prepareTestRecording {
+                self.prepareTestRecording = nil
+                try await prepareTestRecording()
+            }
+            #endif
             switch try await store.read() {
             case .empty: sheet = nil
             case .saved(let saved): sheet = saved
@@ -142,7 +175,7 @@ final class PlayController {
     }
 
     func start(_ mode: GameMode, settings: GameSettings, side: PlaySide? = nil) {
-        guard !busy else { return }
+        guard !busy, editor == nil else { return }
         do {
             let new = try GameSheet(mode: mode, settings: settings)
             propose(Change(sheet: new, show: true, side: side), confirm: sheet != nil)
@@ -150,7 +183,7 @@ final class PlayController {
     }
 
     func abandon() {
-        guard !busy, sheet != nil else { return }
+        guard !busy, editor == nil, sheet != nil else { return }
         propose(Change(sheet: nil, show: false), confirm: true)
     }
 
@@ -160,15 +193,18 @@ final class PlayController {
             submit(.resume)
         } else {
             playing = true
+            refreshHint()
             resumeWork()
         }
     }
 
     func leave() {
-        guard !isPreview, !busy, let sheet else { return }
+        guard !isPreview, !busy, editor == nil, let sheet else { return }
         if sheet.finished {
             invalidate(release: true)
             reviewPly = nil
+            annotationUndo = nil
+            savedCorrection = nil
             playing = false
             input.clear()
             error = nil
@@ -182,7 +218,7 @@ final class PlayController {
     }
 
     func submit(_ command: GameSheet.Command) {
-        guard !isPreview, !busy, let sheet else { return }
+        guard !isPreview, !busy, editor == nil, let sheet else { return }
         switch command {
         case .opponent: return // Only the checked engine request can supply this move.
         case .resume: guard !playing else { return }
@@ -235,10 +271,16 @@ final class PlayController {
             let span = count == 1 ? "move" : "\(count) moves"
             let result = sheet.finished ? " and the result" : ""
             return "Replace the next \(span)\(result) with \(move)?"
-        case .result: return "Finish this game? \(candidate.resultLabel)"
+        case .result:
+            let message = "Finish this game? \(candidate.resultLabel)"
+            guard let sheet, !sheet.forward.isEmpty else { return message }
+            return message + "\n" + sheet.recordingLoss()
         case .undo, .takeBack: return "Take back the move and remove the result?"
         case .reopen: return "Remove the recorded result and continue?"
-        default: return "This move replaces the remaining redo line. Continue?"
+        case .san, .board:
+            guard let sheet, !sheet.forward.isEmpty else { return nil }
+            return sheet.recordingLoss() + " Continue?"
+        default: return nil
         }
     }
 
@@ -260,7 +302,7 @@ final class PlayController {
     }
 
     func retrySave() {
-        guard let failed, !saving else { return }
+        guard let failed, !failed.conflict, !saving else { return }
         self.failed = nil
         save(failed.change)
     }
@@ -274,6 +316,7 @@ final class PlayController {
             // moves. Return to setup and reopen it without running engines.
             invalidate(release: true)
             reviewPly = nil
+            editor = nil
             input.clear()
             playing = false
             loadState = .loading
@@ -320,6 +363,17 @@ final class PlayController {
         sheet = change.sheet
         playing = change.show
         error = nil
+        annotationUndo = nil
+        savedCorrection = nil
+        switch change.recording {
+        case .annotation(let undo): annotationUndo = undo
+        case .draft(let correction, _):
+            editor = nil
+            reviewPly = nil
+            savedCorrection = correction
+        case nil: break
+        }
+        refreshHint()
         if change.keepsPosition, let next = sheet {
             // Same position. Retain any in-flight Otter request; do not sample
             // again just because speech or evaluation was toggled.
@@ -340,13 +394,83 @@ final class PlayController {
         resumeWork()
     }
 
-    func review(_ ply: Int?) {
-        guard !isPreview, !busy, playing, let sheet else { return }
+    private func refreshHint() {
+        guard playing, let sheet, sheet.mode == .record, sheet.ply > 0 else {
+            showReviewHint = false
+            return
+        }
+        showReviewHint = hints?.show(for: sheet.revision.id) == true
+    }
+
+    func review(_ ply: Int?, tappedMove: Bool = false) {
+        guard !isPreview, !busy, playing, editor == nil, let sheet else { return }
         if let ply, !(0...sheet.ply).contains(ply) { return }
+        if let ply {
+            if ply != annotationUndo?.ply { annotationUndo = nil }
+            savedCorrection = nil
+            if tappedMove, ply > 0, showReviewHint {
+                hints?.dismiss(for: sheet.revision.id)
+                showReviewHint = false
+            }
+        }
         invalidate(release: false)
         reviewPly = ply
         error = nil
         if ply == nil { resumeWork() }
+    }
+
+    func beginEdit(_ action: RecordingEditor.Action) {
+        guard !isPreview, active, !busy, playing, editor == nil,
+              let sheet, sheet.mode == .record, let ply = reviewPly, ply > 0 else { return }
+        do {
+            editor = try RecordingEditor(sheet, ply: ply, action: action)
+            annotationUndo = nil
+            error = nil
+        } catch { self.error = error.localizedDescription }
+    }
+
+    func cancelEdits() {
+        guard !busy else { return }
+        editor = nil
+        error = nil
+    }
+
+    func saveEdits() {
+        guard !isPreview, active, !busy, playing, let sheet, let editor,
+              editor.entry == nil, editor.inspecting == nil else { return }
+        do {
+            let next = try editor.draft.candidate(replacing: sheet, result: editor.result)
+            let detail = RecordingChange.draft(correction: editor.draft.singleCorrection,
+                                                sameLine: !editor.draft.changedLine)
+            propose(Change(sheet: next, show: true, recording: detail), confirm: false)
+        } catch { editor.error = error.localizedDescription }
+    }
+
+    func annotate(_ mark: MoveAnnotation?) {
+        guard !isPreview, active, !busy, playing, let sheet, sheet.mode == .record,
+              let ply = reviewPly, ply > 0 else { return }
+        if let editor {
+            editor.annotate(mark)
+        } else {
+            saveAnnotation(mark, at: ply, in: sheet, undoing: false)
+        }
+    }
+
+    func undoAnnotation() {
+        guard !isPreview, active, !busy, playing, editor == nil,
+              let sheet, let undo = annotationUndo, undo.revision == sheet.revision,
+              reviewPly == nil || reviewPly == undo.ply else { return }
+        saveAnnotation(undo.previous, at: undo.ply, in: sheet, undoing: true)
+    }
+
+    private func saveAnnotation(_ mark: MoveAnnotation?, at ply: Int, in sheet: GameSheet, undoing: Bool) {
+        guard sheet.marks[ply] != mark else { return }
+        do {
+            let next = try sheet.annotating(ply, with: mark)
+            let undo = AnnotationUndo(revision: next.revision, ply: ply, previous: sheet.marks[ply])
+            let detail = RecordingChange.annotation(undoing ? nil : undo)
+            propose(Change(sheet: next, show: true, recording: detail), confirm: false)
+        } catch { self.error = error.localizedDescription }
     }
 
     func sceneActive(_ value: Bool) {

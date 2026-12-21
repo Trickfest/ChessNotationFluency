@@ -3,6 +3,45 @@ import XCTest
 @testable import PlayAndRecord
 
 final class StoreTests: XCTestCase {
+    func testTwoWindowsCannotBothReplaceTheSameRevision() async throws {
+        let parent = URL.temporaryDirectory.appending(path: "Recorded  Games ♞ \(UUID())")
+        let directory = parent.appending(path: "Test  slot – ♟")
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let first = GameStore(directory: directory)
+        let second = GameStore(directory: directory)
+        let original = try GameSheet(mode: .record)
+        try await first.write(original, replacing: nil)
+        let a = try original.applying(.san("e4"))
+        let b = try original.applying(.san("d4"))
+        let winners = try await withThrowingTaskGroup(of: String?.self) { group in
+            for (writer, candidate) in [(first, a), (second, b)] {
+                group.addTask {
+                    do {
+                        try await writer.write(candidate, replacing: original.revision)
+                        return candidate.line.moveRecords.first?.san
+                    } catch is GameStore.Conflict { return nil }
+                }
+            }
+            var winners: [String] = []
+            for try await winner in group {
+                if let winner { winners.append(winner) }
+            }
+            return winners
+        }
+        XCTAssertEqual(winners.count, 1)
+        guard case .saved(let saved) = try await second.read() else { return XCTFail() }
+        XCTAssertEqual(saved.line.moveRecords.first?.san, winners.first)
+        XCTAssertEqual(saved.revision.number, 2)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appending(path: "game.json").path))
+        let wrongType = GameStore(directory: directory.appending(path: "game.json"))
+        do {
+            try await wrongType.write(original, replacing: nil)
+            XCTFail("A file is not a game directory.")
+        } catch { XCTAssertFalse(error.localizedDescription.isEmpty) }
+        guard case .saved(let intact) = try await first.read() else { return XCTFail() }
+        XCTAssertEqual(intact.line.moves, saved.line.moves)
+    }
+
     func testIncompleteOpponentSettingsAreNotGuessed() throws {
         let incomplete = Data(#"{"style":"Strict","speech":true,"score":"On Demand"}"#.utf8)
         XCTAssertThrowsError(try JSONDecoder().decode(GameSettings.self, from: incomplete))

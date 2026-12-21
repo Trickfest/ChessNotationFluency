@@ -57,8 +57,12 @@ struct PlayAndRecordView: View {
         .alert("Couldn’t save this change", isPresented: Binding(
             get: { model.failedSave }, set: { _ in }
         )) {
-            Button("Retry Save", action: model.retrySave)
-            Button("Discard Change", role: .destructive, action: model.discard)
+            if model.staleSave {
+                Button("Discard and Reload Saved Game", role: .destructive, action: model.discard)
+            } else {
+                Button("Retry Save", action: model.retrySave)
+                Button(model.editor == nil ? "Discard Change" : "Keep Editing", role: .cancel, action: model.discard)
+            }
         } message: {
             Text(model.error ?? "The last saved position is unchanged.")
         }
@@ -70,7 +74,8 @@ struct PlayAndRecordView: View {
             if model.sheet?.paused == true { return "Game Paused" }
             return "Play & Record"
         }
-        if model.reviewPly != nil { return "Verify Position" }
+        if let editor = model.editor { return editor.title }
+        if model.reviewPly != nil { return game.mode == .record ? "Review Move" : "Verify Position" }
         if game.finished { return "Game Result" }
         if game.mode == .record { return "Record a Game" }
         #if os(iOS)

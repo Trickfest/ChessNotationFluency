@@ -2,14 +2,25 @@ import Accessibility
 import ChessCore
 import SwiftUI
 import UniformTypeIdentifiers
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
 
 struct GameResultActions: View {
     let model: PlayController
     let game: GameSheet
     @Binding var copying: Bool
     let onSaveToLibrary: (String) async throws -> String
+    var resultActionsInToolbar = false
 
-    @State private var document: ScoresheetPGN?
+    @State private var verified: ScoresheetPGN?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var document: ScoresheetPGN? {
+        verified?.revision == game.revision ? verified : nil
+    }
     @State private var exporting = false
     @State private var confirmingCopy = false
     @State private var report: String?
@@ -25,9 +36,9 @@ struct GameResultActions: View {
     }
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: game.mode == .record ? 8 : 14) {
             VStack(spacing: 5) {
-                Text(outcome).font(.largeTitle.bold())
+                Text(outcome).font(game.mode == .record ? .title2.bold() : .largeTitle.bold())
                 Text(game.resultLabel).font(.headline).foregroundStyle(Color.primary.opacity(0.72))
             }
             .accessibilityElement(children: .combine)
@@ -58,23 +69,32 @@ struct GameResultActions: View {
                 .accessibilityIdentifier("game-library")
             }
 
-            Button {
-                exporting = true
-            } label: {
-                Label("Export PGN", systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
+            let arrangement = typeSize >= .xLarge
+                ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            arrangement {
+                Button {
+                    exporting = true
+                } label: {
+                    Label("Export PGN", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier("game-export")
+                if game.mode == .record {
+                    Button(action: copyPGN) {
+                        Label("Copy PGN", systemImage: "doc.on.doc").frame(maxWidth: .infinity)
+                    }
+                    .accessibilityIdentifier("game-copy-pgn")
+                }
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
             .disabled(document == nil)
-            .accessibilityIdentifier("game-export")
 
             if game.mode != .record {
                 Button("Rematch as \(game.mode == .white ? "Black" : "White")…") {
                     model.start(game.mode == .white ? .black : .white, settings: game.settings)
                 }
                 .accessibilityIdentifier("game-rematch")
-            } else if game.declared != nil {
+            } else if game.declared != nil && !resultActionsInToolbar {
                 Button("Correct Result…") { model.submit(.reopen) }
                     .accessibilityIdentifier("game-reopen")
             }
@@ -83,10 +103,12 @@ struct GameResultActions: View {
             if let message { AccessibilityNotification.Announcement(message).post() }
         }
         .task(id: game.revision) {
-            document = nil
+            verified = nil
+            report = nil
+            failure = nil
             do {
-                let text = try await Task.detached { try game.pgn() }.value
-                if !Task.isCancelled { document = ScoresheetPGN(text: text) }
+                let document = try await Task.detached { try ScoresheetPGN(game) }.value
+                if !Task.isCancelled { verified = document }
             } catch {
                 if !Task.isCancelled { failure = error.localizedDescription }
             }
@@ -110,6 +132,26 @@ struct GameResultActions: View {
         }
     }
 
+    private func copyPGN() {
+        guard let document, !copying else { return }
+        let success = document.copy(using: writeToClipboard)
+        failure = success ? nil : "The clipboard wasn’t updated. Try Copy PGN again or use Export PGN."
+        report = success ? "PGN copied." : nil
+    }
+
+    private func writeToClipboard(_ text: String) -> Bool {
+        #if os(iOS)
+        let board = UIPasteboard.general
+        let before = board.changeCount
+        board.string = text
+        return board.changeCount != before
+        #else
+        let board = NSPasteboard.general
+        board.clearContents()
+        return board.setString(text, forType: .string)
+        #endif
+    }
+
     private func saveToLibrary() {
         guard let document, !copying else { return }
         copying = true
@@ -123,26 +165,5 @@ struct GameResultActions: View {
                 failure = error.localizedDescription
             }
         }
-    }
-}
-
-/// Resolve the PGN extension without claiming ownership of a third-party format.
-private nonisolated struct ScoresheetPGN: FileDocument {
-    // A dynamic type works when no reader is registered. Generic data has
-    // no default extension, so even the fallback won't append ".txt".
-    static let type = UTType(filenameExtension: "pgn", conformingTo: .plainText) ?? .data
-    static var readableContentTypes: [UTType] { [type] }
-    let text: String
-
-    init(text: String) { self.text = text }
-
-    init(configuration: ReadConfiguration) throws {
-        guard let bytes = configuration.file.regularFileContents, let text = String(data: bytes, encoding: .utf8)
-        else { throw CocoaError(.fileReadCorruptFile) }
-        self.text = text
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data(text.utf8))
     }
 }

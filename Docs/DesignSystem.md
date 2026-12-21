@@ -368,6 +368,29 @@ space permits. Keep the input controls reachable with large type. Never use
 the practice grading colors to imply the quality of a move. The four Debug
 fixtures below are static previews, not storage or engine tests.
 
+In Record a Game, show “Tap a move to review or edit” in the first three
+recordings with moves. A move tap dismisses it for that game. Keep the
+opening, White and Black headers and principal actions stationary while
+rows scroll. From 20 numbered rows show the visible range and Go to Move.
+Use a five-column number picker with fewer columns for large type. Jumping
+highlights the row and leaves the choice of player to the user.
+Reserve space for the widest range label so scrolling cannot resize the
+list. Keep the chosen row visible across rotation and text-size changes,
+including when room for only one row remains.
+
+Review starts after the selected move. Correct shows its pre-move position
+and player until a legal entry replaces that label with Preview and the
+resulting board. Use one candidate across notation and board. Keep full-size
+keys on compact phones, reducing the optional notation board first. At
+accessibility sizes, let the explanation, secondary choices and scoresheet
+scroll while Fix or Save stays in reach. Use columns when the pane has room.
+
+Use a pencil for changed moves, a warning symbol and text for the first
+problem, and a clock for waiting moves. Show an insertion target in the
+missing player’s column. Keep Delete under More. After a single saved
+correction, show the last row and offer View to return to the edit. Give
+each move a spoken number, side, SAN and annotation or waiting state.
+
 ## Exact Design Scenario Catalog
 
 `DesignScenario` is the single ordered catalog used by the debug browser,

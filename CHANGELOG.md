@@ -5,8 +5,21 @@ App Store availability.
 
 ## Unreleased
 
+### Added
+
+- Correct a recorded move with the board or notation and keep the later
+  legal moves. Repair the first conflict, insert a missing turn or delete
+  an extra move. Review the effect on the result before saving.
+- Jump to a move in longer recordings. Add or undo one of six annotations
+  on a move and copy a finished recording as PGN, including those marks.
+
 ### Fixed
 
+- On Mac, keep the selected game open when resizing Library from two
+  columns to one. Removing the game list during a drag could crash the app.
+- Keep an unfinished move when opening review with a hardware keyboard
+  connected. A quick switch away from the input field could freeze the
+  scoresheet on iPhone or iPad.
 - Restored optional Arasan scores in Play Against Otter when the app or an
   enclosing folder has spaces in its name. The app and the isolated test
   host now use [ArasanEmbedded 1.8.1](https://github.com/Trickfest/ArasanEmbedded/releases/tag/v1.8.1)

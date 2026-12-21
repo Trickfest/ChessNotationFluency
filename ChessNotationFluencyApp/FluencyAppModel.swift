@@ -245,8 +245,11 @@ final class FluencyAppModel {
     private(set) var importedGameRecords = [ImportedGameRecord]()
     private(set) var pgnImportStatus: PGNImportStatus = .idle
     let physicalKeyboardMonitor = PhysicalKeyboardMonitor()
+    var hasPhysicalKeyboard: Bool {
+        forcedPhysicalKeyboardAvailability ?? physicalKeyboardMonitor.isPhysicalKeyboardAvailable
+    }
     // One owner across window reconstruction, not one writer per view.
-    private(set) var scoresheet = PlayController()
+    private(set) var scoresheet = PlayController(hints: RecordingHints())
 
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
     @ObservationIgnored private var liveMoveAccessibilityAnnouncementSequence: UInt64 = 0
@@ -1245,7 +1248,15 @@ final class FluencyAppModel {
         if isFunctionalTest {
             let directory = FluencyProfileRuntimeEnvironment.testDirectory(arguments)
                 .appending(path: "PlayAndRecord")
-            scoresheet = PlayController(store: GameStore(directory: directory))
+            let hintKey = "test.recording.reviewHint." + directory.deletingLastPathComponent().lastPathComponent
+            let store = GameStore(directory: directory)
+            scoresheet = PlayController(store: store, hints: RecordingHints(key: hintKey))
+            if let moves = Self.argumentValue(after: "-functionalRecordedMoves", in: arguments) {
+                scoresheet.prepareTestRecording = {
+                    try await store.prepareTestRecording(moves, draw: arguments.contains("-functionalAgreedDraw"),
+                                                         board: arguments.contains("-functionalRecordingBoard"))
+                }
+            }
         }
         practiceStore = isFunctionalTest ? .ephemeral : RememberedPracticeStore()
         functionalGameID = Self.argumentValue(after: "-functionalGameID", in: arguments)
@@ -1323,10 +1334,8 @@ final class FluencyAppModel {
             liveSessionError = "The included game catalog could not be loaded. \(error)"
         }
 
-        let physicalKeyboard = forcedPhysicalKeyboardAvailability
-            ?? physicalKeyboardMonitor.isPhysicalKeyboardAvailable
         liveInputState = SANInputState(
-            isPhysicalKeyboardConnected: physicalKeyboard,
+            isPhysicalKeyboardConnected: hasPhysicalKeyboard,
             visibilityOverride: forcedKeypadShown ? .forcedShown : .automatic
         )
         isKeypadVisible = liveInputState.isAppKeypadVisible
@@ -1678,10 +1687,8 @@ final class FluencyAppModel {
             practiceStore.save(rememberedPracticeState)
             applyDraftConfiguration(requestedConfiguration)
 
-            let physicalKeyboard = forcedPhysicalKeyboardAvailability
-                ?? physicalKeyboardMonitor.isPhysicalKeyboardAvailable
             liveInputState = SANInputState(
-                isPhysicalKeyboardConnected: physicalKeyboard,
+                isPhysicalKeyboardConnected: hasPhysicalKeyboard,
                 visibilityOverride: forcedKeypadShown ? .forcedShown : .automatic
             )
             isKeypadVisible = liveInputState.isAppKeypadVisible

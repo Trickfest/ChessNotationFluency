@@ -2,6 +2,8 @@ import ChessNotationFluencyCore
 import SwiftUI
 #if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
 #endif
 
 struct GameLibraryView: View {
@@ -10,6 +12,9 @@ struct GameLibraryView: View {
     @State private var regularColumnVisibility: NavigationSplitViewVisibility = .all
     @State private var practiceCustomizationGame: TrainingCatalogGame?
     @State private var pendingImportedGameDeletion: TrainingCatalogGame?
+    #if os(macOS)
+    @State private var singleColumnDuringResize: Bool?
+    #endif
 
     private let minimumListDetailWidth: CGFloat = 720
 
@@ -94,8 +99,12 @@ struct GameLibraryView: View {
 
     private var libraryLayout: some View {
         GeometryReader { geometry in
+            #if os(macOS)
+            let usesSingleColumnLibrary = singleColumnDuringResize ?? (geometry.size.width < minimumListDetailWidth)
+            #else
             let usesSingleColumnLibrary = usesCompactNavigation
                 || geometry.size.width < minimumListDetailWidth
+            #endif
 
             searchableLibrary(singleColumn: usesSingleColumnLibrary)
                 .navigationDestination(isPresented: gameInfoPresentation(inSingleColumn: usesSingleColumnLibrary)) {
@@ -115,6 +124,18 @@ struct GameLibraryView: View {
                         regularColumnVisibility = .all
                     }
                 }
+                #if os(macOS)
+                // Dismantling the outline while AppKit is resizing it can
+                // trigger a stale row lookup in viewDidEndLiveResize. Keep
+                // its layout until the drag ends, then use the final width.
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.willStartLiveResizeNotification)) { note in
+                    guard (note.object as? NSWindow)?.isMainWindow == true else { return }
+                    singleColumnDuringResize = usesSingleColumnLibrary
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEndLiveResizeNotification)) { _ in
+                    singleColumnDuringResize = nil
+                }
+                #endif
         }
     }
 

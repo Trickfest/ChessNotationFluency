@@ -26,6 +26,9 @@ nonisolated protocol GameWriting: Sendable {
 /// The live file is authoritative. A backup is valid only within that same
 /// game: retire it *before* committing a replacement or abandonment.
 actor GameStore: GameWriting {
+    // Two scene controllers can have different actor instances for the same
+    // directory. Serialize the revision check and replacement across them.
+    private static let slotLock = NSLock()
     private struct Header: Decodable { let version: Int }
     private struct Envelope: Codable {
         let version: Int
@@ -98,6 +101,10 @@ actor GameStore: GameWriting {
     }
 
     func read() throws -> Read {
+        try Self.slotLock.withLock { try readLocked() }
+    }
+
+    private func readLocked() throws -> Read {
         let data = try contents(of: live)
         if let data {
             do { return .saved(try GameSheet(restoring: unpack(data))) }
@@ -117,7 +124,9 @@ actor GameStore: GameWriting {
     /// Recovery is explicit, never an automatic fallback. Preserve damaged
     /// bytes for inspection and refuse to replace an unknown schema.
     func recover(useBackup: Bool) throws -> GameSheet? {
-        guard case .damaged(let prior) = try read(), !useBackup || prior != nil else {
+        Self.slotLock.lock()
+        defer { Self.slotLock.unlock() }
+        guard case .damaged(let prior) = try readLocked(), !useBackup || prior != nil else {
             throw PlayError("No compatible recovery file is available.")
         }
         let hasLiveFile = try contents(of: live) != nil
@@ -137,6 +146,8 @@ actor GameStore: GameWriting {
 
     @discardableResult
     func write(_ candidate: GameSheet?, replacing revision: GameRevision?, side: PlaySide? = nil) throws -> GameDefaults? {
+        Self.slotLock.lock()
+        defer { Self.slotLock.unlock() }
         try files.createDirectory(at: directory, withIntermediateDirectories: true)
         let old = try contents(of: live)
         var priorSettings: GameSettings?

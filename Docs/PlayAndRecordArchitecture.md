@@ -97,7 +97,9 @@ a winner or draw by agreement. Abandoning the slot is not resignation.
 | Inspect a move / Verify Position | A separate cursor selects the position to display without changing the live line. Suppress new requests while reviewing. Return to Live restores the same input and turn. |
 | Take Back vs. Otter | Cancel pending work. Remove the last human move and any subsequent Otter reply together. If playing Black, keep Otter's opening move. Disable before the first human move. |
 | Undo / Redo in Record | Remove or restore one ply, including its resulting status. Preserve redo across relaunch. Confirm before a different move discards the forward line. |
-| Correct from an earlier ply | Preview the affected continuation. Confirm replacement before truncating. In Otter play choose a position on the human's turn. Validate the replacement before saving; clear superseded results. |
+| Correct in Record | Start one half-move before the selected move. Review the replayed line and explicitly save it. Insert Before, Delete and Replace From Here are separate draft operations. |
+| Annotate in Record | Save a single mark immediately with its own revision-bound undo. Inside a draft, keep marks and undo operations in memory. |
+| Correct in Otter | Choose a position on the human's turn. Validate the replacement and confirm before discarding the continuation and superseded result. |
 | Finish / rematch | Stop engine work. Keep the final line available for inspection, export and explicit Library save. A rematch starts a distinct game, not another branch in the old one. |
 
 Entering history while Otter is pending invalidates the pending request. On
@@ -111,6 +113,46 @@ physical board but types the legal `Nc3`. Take Back returns to `1…e5` whether
 Otter is thinking or has already replied. Entering `Nf3` creates a new
 revision. Even though the move count matches, the old response cannot
 appear, be spoken or supply the new score.
+
+### Editing a recording
+
+The controller owns a temporary [RecordingEditor](../PlayAndRecord/RecordingEditor.swift)
+for one game ID and revision. Its notation buffer, input mode and perspective
+are independent of the live sheet. The board and notation field share one
+preview from the preceding position. A preview uses the current Strict or
+Relaxed entry policy. Clearing the selection returns to that position.
+Normal submissions, persistent flips and setup changes are unavailable
+while editing. Rotation or a scene transition can keep the draft in memory.
+After termination, only a complete committed revision can be recovered.
+
+[RecordingDraft](../PlayAndRecord/Core/RecordingDraft.swift) keeps each
+entry's identity, original ply if any, side, piece kind, coordinate move,
+promotion, display SAN and optional mark. It checks the original move in
+each new position. A missing turn, a different piece on the source square,
+an illegal move or a forced ending stops replay. Only the valid prefix goes
+into a timeline. The scoresheet shows the first problem and every waiting
+move in order. The empty turn is a display cell. It never becomes a move.
+Revisit opens the most recent earlier changed move still present. Undo Edit
+restores one prior draft state. A repair replays the line again.
+Returning to an earlier version of the same move restores its last mark.
+Reinsertion only restores a deleted move’s identity when the move, player,
+piece and neighboring entries match. A promotion change can require
+explicit repair of a later move even when both squares are unchanged.
+
+Replay derives canonical SAN, opening matches, position history, draw
+claims and status. A forced result overrides a manual ending. For an
+eligible declaration ask whether to retain it or reopen. Show when a
+claim has expired. An unchanged line with unchanged marks needs no save.
+An empty or blocked draft cannot be committed. A changed line clears
+redo only on successful Save Changes, after showing the losses. A mark-only
+change preserves the position, result, redo, live input and board orientation.
+
+The final candidate is validated again against the starting revision and
+written once. A recoverable failure keeps the draft and exact candidate.
+A conflicting revision requires discarding the stale change and explicitly
+reloading. Multiple stores in the same process serialize the comparison
+and atomic replacement, including recovery. Standalone mark undo checks
+the game ID, revision and selected move before restoring just the old mark.
 
 ## Engine and speech lifecycle
 
@@ -236,7 +278,7 @@ second iCloud profile.
 | Durable snapshot in private Application Support | Reconstructed or transient |
 | --- | --- |
 | Schema version, payload digest, game ID, increasing revision, mode, creation date | PGN tags, display rows, selected historical ply, board perspective derived from mode and flip flag |
-| Coordinate moves with promotion, redo line, declared ending, result, pause and flip flags | Starting position (always standard), current position, repetition counts, legal moves, SAN and side to move |
+| Coordinate moves with promotion, redo line, optional marks, declared ending, result, pause and flip flags | Starting position (always standard), current position, repetition counts, legal moves, SAN and side to move |
 | Resolved color, both ratings, matching preference, move variety, entry style, score and speech choices, model identity for Otter games | Loaded engines, resource paths, task IDs, draft text, audio and score output |
 
 The slot leaves practice profiles alone. Local `game-defaults.json` stores the
@@ -254,6 +296,14 @@ scoresheet recovery.
 The Play & Record keypad toggle uses device-local display storage, not a
 game revision. Without a hardware keyboard the touch keypad is always shown,
 regardless of that choice. Practice keeps its own input behavior.
+
+Version 1 keeps its coordinate arrays. The optional annotations array
+contains one-based ply and numeric glyph pairs in the concatenation of
+played moves and redo. Older snapshots omit it. Reject unknown glyphs,
+out-of-range or duplicate plies and annotations in Otter games. Undo and
+redo shift the boundary without detaching marks. A new continuation retires
+marks on the discarded suffix. The review hint remembers at most three
+recording IDs and their dismissal state in local preferences.
 
 - `GameStore` serializes writes under `Application Support/PlayAndRecord/Games`,
   outside profile and imported-game storage. The current file is `game.json`;
@@ -291,9 +341,13 @@ or redo moves. Verify export by parsing and replaying it. A literal PGN
 result can preserve a resignation or agreement; the local record also keeps
 the reason.
 
-Offer **Export PGN** and **Save to Library** independently for completed
-games. Export never imports. Explain that saving a copy to Library can sync
-via the existing private iCloud storage. Use the same validated
+Encode recorded marks as numeric annotation glyphs 1 through 6 in the order
+`!`, `?`, `!!`, `??`, `!?` and `?!`. Verify the moves, glyphs and result after parsing.
+Export PGN, Copy PGN for recordings and Save to Library all use the same
+[verified document](../PlayAndRecord/ScoresheetPGN.swift) tied to the
+current revision. Only Copy PGN writes text
+to the system clipboard. Export never imports. A Library copy can sync via
+the existing private iCloud storage. Use the same validated
 [importer](../ChessNotationFluencyCore/ImportedGameLibrary.swift) and
 [document store](../ChessNotationFluencyCore/ImportedGameDocumentStore.swift)
 as Import PGN, including normalized-PGN duplicate detection, deletion

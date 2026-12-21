@@ -289,10 +289,12 @@ external links.
 Its presentation depends on context:
 
 - pushed from Library on iPhone
-- pushed from Library when the actual iPad Library pane cannot comfortably fit
-  both the game list and Game Info, including iPad mini portrait with the main
-  sidebar visible
-- shown in Library's detail column on sufficiently wide iPad panes and Mac
+- pushed from Library when the actual iPad or Mac pane cannot comfortably
+  fit both the game list and Game Info, including iPad mini portrait with
+  the main sidebar visible
+- shown in Library's detail column on sufficiently wide iPad and Mac panes.
+  Mac keeps the current column layout during a resize and switches when
+  the drag ends, retaining the selected game
 - shown as a sheet from Training or Session Summary so the current practice
   journey remains intact
 
@@ -338,8 +340,8 @@ New Game opens a draft; Cancel returns to the saved game. Replacing or
 removing the saved game requires explicit confirmation; neither affects
 an exported PGN or a Library copy. Neither mode creates exercises or
 feeds Progress. For a suspended game, resume from the last committed move,
-not an unsubmitted edit. Review never changes the live move list. Explicit
-correction can replace a continuation.
+not an unsubmitted edit. Review uses its own cursor. Otter corrections
+replace the continuation after the reviewed position.
 
 - **Play Against Otter:** choose White, Black or Random. Otter opens if you
   play Black. Enter SAN only. Verify Position shows the board
@@ -350,8 +352,20 @@ correction can replace a continuation.
   result for a covered ending; otherwise the score is an estimate.
   Change opponent settings on your turn. Take Back removes your last move and any reply.
   You can resign, claim a draw when eligible or start a rematch after a result.
-- **Record a Game:** both players' moves are entered manually via SAN or
-  board. No engine assistance. Undo/redo and position correction are available.
+- **Record a Game** accepts both players’ moves via SAN or board without
+  engine assistance. Tap a move to review its resulting position. Correct
+  that move from the preceding position. More contains insertion, deletion
+  and explicit replacement of the continuation. The starting position has
+  no move actions. Go to Move selects a row without moving the live board.
+- **Review Changes** keeps the original game intact until a legal edit
+  is saved. Repair the first blocked move, revisit an earlier correction,
+  or undo one draft action. Cancel offers Keep Editing or Discard Edits.
+  Choose whether to keep a manual result or reopen when valid. Forced
+  outcomes take precedence. Undo and Redo on the live sheet still act
+  on one half-move.
+- **Annotate** attaches one mark to a recorded move. It saves immediately
+  on the committed line with a separate Undo action, or stays in an open
+  draft until Save Changes.
 - **Flip Board:** change the perspective for this game from the recording
   board or Verify Position, including Otter review. A new game starts
   from White's side for recording or the player's side against Otter.
@@ -364,7 +378,8 @@ correction can replace a continuation.
 - **Notation:** Relaxed permits omitting a final check or mate suffix; Strict
   requires exact SAN. An invalid entry stays editable and does not advance.
   Neither choice affects practice grading.
-- **Result:** export a PGN via the native save panel or confirm Save to Library
+- **Result:** copy a finished recording as PGN. Both modes can export a
+  PGN via the native save panel or confirm Save to Library
   for a finished game with moves. A Library copy follows normal imported-game
   validation, duplicate checks and private sync. The local game is not moved.
   If the active storage account changed, return Home before retrying a copy.

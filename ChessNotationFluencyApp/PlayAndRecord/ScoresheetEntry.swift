@@ -1,6 +1,10 @@
 import ChessNotationFluencyCore
 import SwiftUI
 
+extension EnvironmentValues {
+    @Entry var scoresheetKeyboardAvailable = false
+}
+
 /// Both the app keypad and a physical keyboard edit the same SAN buffer.
 /// Corrections use a separate buffer so reviewing never edits the live draft.
 struct ScoresheetEntry: View {
@@ -10,12 +14,11 @@ struct ScoresheetEntry: View {
     let layout: TrainingSANKeypadLayout
     let submit: () -> Void
 
-    @State private var keyboard = PhysicalKeyboardMonitor()
+    @Environment(\.scoresheetKeyboardAvailable) private var hasKeyboard
     @AppStorage(AppDisplayPreferenceKeys.scoresheetKeypadHidden) private var keypadHidden = false
     @FocusState private var focused: Bool
 
     private var canSubmit: Bool { enabled && !input.answer.isEmpty }
-    private var hasKeyboard: Bool { keyboard.isPhysicalKeyboardAvailable }
     // Disconnecting a keyboard must restore touch entry without forgetting
     // the user's preference for the next time they attach one.
     private var showKeypad: Bool { !hasKeyboard || !keypadHidden }

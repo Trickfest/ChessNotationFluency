@@ -124,6 +124,33 @@ nonisolated struct GameRevision: Equatable, Codable, Sendable {
     var number: Int
 }
 
+/// PGN numeric annotation glyphs. These never participate in SAN resolution.
+nonisolated enum MoveAnnotation: Int, CaseIterable, Codable, Sendable {
+    case good = 1, mistake, brilliant, blunder, interesting, dubious
+
+    var symbol: String {
+        switch self {
+        case .good: "!"
+        case .mistake: "?"
+        case .brilliant: "!!"
+        case .blunder: "??"
+        case .interesting: "!?"
+        case .dubious: "?!"
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .good: "Good move"
+        case .mistake: "Mistake"
+        case .brilliant: "Brilliant move"
+        case .blunder: "Blunder"
+        case .interesting: "Interesting move"
+        case .dubious: "Dubious move"
+        }
+    }
+}
+
 /// A value-type candidate. A caller can discard a failed write without
 /// rolling back a mutable chess game or synthesizing an inverse operation.
 nonisolated struct GameSheet: Sendable {
@@ -144,6 +171,9 @@ nonisolated struct GameSheet: Sendable {
     // rescanning the game. Review at an earlier ply never sees a later name.
     private var openings: [Int: ChessOpening] = [:]
     private(set) var forward: [Move] = []
+    // One-based ply in the full played + redo line. Undo moves the boundary
+    // without moving the marks. A new continuation drops the retired suffix.
+    private(set) var marks: [Int: MoveAnnotation] = [:]
     private(set) var declared: DeclaredResult?
     private(set) var paused = false
     private(set) var flipped = false
@@ -270,8 +300,10 @@ nonisolated struct GameSheet: Sendable {
         case .undo:
             guard mode == .record, let last = line.moves.last else { throw unavailable }
             let redo = [last] + forward
+            let allMarks = marks
             try truncate(after: ply - 1)
             forward = redo
+            marks = allMarks
         case .redo:
             guard mode == .record, !finished, let move = forward.first else { throw unavailable }
             try append(move)
@@ -283,7 +315,7 @@ nonisolated struct GameSheet: Sendable {
         case .result(let ending):
             guard !finished else { throw unavailable }
             try declare(ending, in: line.game(atPly: ply))
-            forward = []
+            discardForward()
         case .reopen:
             guard mode == .record, declared != nil else { throw unavailable }
             declared = nil
@@ -303,7 +335,12 @@ nonisolated struct GameSheet: Sendable {
         try game.applyLegal(move: move)
         try line.append(move)
         openings[ply] = OpeningIndex.shared.match(game.position)
-        if forward.first == move { forward.removeFirst() } else { forward = [] }
+        if forward.first == move {
+            forward.removeFirst()
+        } else if !forward.isEmpty {
+            marks = marks.filter { $0.key < ply }
+            forward = []
+        }
         position = game.position
         status = game.status
         if needsReply, let claim = automaticClaim {
@@ -324,7 +361,44 @@ nonisolated struct GameSheet: Sendable {
         position = game.position
         status = game.status
         declared = nil
+        discardForward()
+    }
+
+    private mutating func discardForward() {
+        marks = marks.filter { $0.key <= ply }
         forward = []
+    }
+
+    func annotating(_ target: Int, with mark: MoveAnnotation?) throws -> Self {
+        guard mode == .record, !paused, target > 0, target <= ply else {
+            throw PlayError("Select a recorded move to annotate.")
+        }
+        guard marks[target] != mark else { return self }
+        var next = self
+        next.marks[target] = mark
+        next.revision.number += 1
+        return next
+    }
+
+    /// Only pass a contiguous legal prefix here. The draft owns any waiting moves.
+    /// Reconstruct the same derived state as recovery, with no intermediate writes.
+    func edited(moves: [Move], marks played: [Int: MoveAnnotation],
+                keepingResult: Bool = false) throws -> Self {
+        guard mode == .record, !paused, played.keys.allSatisfy({ $0 > 0 && $0 <= moves.count }) else {
+            throw PlayError("Invalid recorded line.")
+        }
+        var next = self
+        next.revision.number += 1
+        next.marks = played
+        if moves == line.moves {
+            for (key, mark) in marks where key > ply { next.marks[key] = mark }
+            return next
+        }
+        next.forward = []
+        next.declared = nil
+        let game = try next.rebuild(moves)
+        if keepingResult, let declared { try next.declare(declared, in: game) }
+        return next
     }
 
     private mutating func declare(_ ending: DeclaredResult, in game: Game) throws {
@@ -356,9 +430,24 @@ nonisolated struct GameSheet: Sendable {
             tags.append(.init(name: "Opening", value: opening.name))
         }
         let serializer = PGNSerializer()
-        let pgn = try serializer.pgn(moves: line.moves, tags: tags, result: result)
+        let records = try line.moveRecords.map { entry -> PGNMoveRecord in
+            var nags: [PGNNumericAnnotationGlyph] = []
+            if let mark = marks[entry.ply] {
+                guard let nag = PGNNumericAnnotationGlyph(rawValue: mark.rawValue) else {
+                    throw PlayError("Invalid PGN annotation.")
+                }
+                nags.append(nag)
+            }
+            return PGNMoveRecord(ply: entry.ply, moveNumber: entry.fullMoveNumber,
+                                 color: entry.side, san: entry.san, sourceSAN: entry.san,
+                                 move: entry.move, nags: nags)
+        }
+        let document = PGNGame(tagPairs: tags, initialPosition: line.initialPosition,
+                               moveRecords: records, result: result, finalPosition: position, finalStatus: status)
+        let pgn = try serializer.pgn(from: document)
         let parsed = try serializer.game(from: pgn)
-        guard parsed.moveRecords.map(\.move) == line.moves, parsed.result == result else {
+        guard parsed.mainlineMoves == line.moves, parsed.result == result,
+              parsed.moveRecords.map(\.nags) == records.map(\.nags) else {
             throw PlayError("PGN could not be verified.")
         }
         return pgn
@@ -367,6 +456,10 @@ nonisolated struct GameSheet: Sendable {
     /// Store no package implementation types. Version 1 always starts at the
     /// standard root. A result inferred by ChessCore is checked on recovery.
     struct Snapshot: Codable, Sendable {
+        struct Mark: Codable, Sendable {
+            let ply: Int
+            let value: MoveAnnotation
+        }
         let revision: GameRevision
         let created: Date
         let mode: GameMode
@@ -378,6 +471,7 @@ nonisolated struct GameSheet: Sendable {
         let result: String
         let paused: Bool
         let flipped: Bool? // Not present in 2.0.
+        var annotations: [Mark]? = nil // Missing on older or unmarked scoresheets.
     }
 
     private var models: String? {
@@ -388,7 +482,10 @@ nonisolated struct GameSheet: Sendable {
         Snapshot(revision: revision, created: created, mode: mode, settings: settings,
                  models: models, moves: line.moves.map { $0.description.lowercased() },
                  redo: forward.map { $0.description.lowercased() }, declared: declared,
-                 result: result.rawValue, paused: paused, flipped: flipped)
+                 result: result.rawValue, paused: paused, flipped: flipped,
+                 annotations: marks.isEmpty ? nil : marks.sorted { $0.key < $1.key }.map {
+                     Snapshot.Mark(ply: $0.key, value: $0.value)
+                 })
     }
 
     init(restoring saved: Snapshot) throws {
@@ -396,22 +493,15 @@ nonisolated struct GameSheet: Sendable {
         let invalid = PlayError("The recorded continuation or result is invalid.")
         guard saved.revision.number > 0, saved.revision.number < Int.max - 1,
               saved.models == models, saved.mode == .record || saved.redo.isEmpty else { throw invalid }
-        let game = Game()
         let moves = try saved.moves.map(Move.init(string:))
         let redo = try saved.redo.map(Move.init(string:))
-        // GameTimeline validates legality, but a legal move after an automatic
-        // draw (or an automatic Otter claim) is still not a legal continuation.
-        for (index, move) in moves.enumerated() {
-            guard game.outcome == nil,
-                  game.position.state.turn == mode.human || mode == .record || game.drawClaims.isEmpty
-            else { throw invalid }
-            try game.applyLegal(move: move)
-            openings[index + 1] = OpeningIndex.shared.match(game.position)
+        for mark in saved.annotations ?? [] {
+            guard mode == .record, mark.ply > 0, mark.ply <= moves.count + redo.count,
+                  marks[mark.ply] == nil else { throw invalid }
+            marks[mark.ply] = mark.value
         }
         revision = saved.revision
-        line = try GameTimeline(moves: moves)
-        position = game.position
-        status = game.status
+        let game = try rebuild(moves)
         if needsReply, let claim = automaticClaim, saved.declared != claim { throw invalid }
         if let ending = saved.declared { try declare(ending, in: game) }
         guard result.rawValue == saved.result, !finished || (!saved.paused && redo.isEmpty) else {
@@ -424,5 +514,22 @@ nonisolated struct GameSheet: Sendable {
         forward = redo
         paused = saved.paused
         flipped = saved.flipped ?? false
+    }
+
+    private mutating func rebuild(_ moves: [Move]) throws -> Game {
+        let game = Game()
+        openings = [:]
+        // GameTimeline permits moves after automatic draws. Recordings do not.
+        for (index, move) in moves.enumerated() {
+            guard game.outcome == nil,
+                  game.position.state.turn == mode.human || mode == .record || game.drawClaims.isEmpty
+            else { throw PlayError("The recorded continuation or result is invalid.") }
+            try game.applyLegal(move: move)
+            openings[index + 1] = OpeningIndex.shared.match(game.position)
+        }
+        line = try GameTimeline(moves: moves)
+        position = game.position
+        status = game.status
+        return game
     }
 }

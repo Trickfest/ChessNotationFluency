@@ -4,6 +4,35 @@ import XCTest
 @testable import ChessNotationFluencyCore
 
 final class ImportedGameLibraryTests: XCTestCase {
+    func testRecorderAnnotationsStayInTheCopyAndOutOfPracticeSAN() throws {
+        let pgn = """
+        [Event "Casual game"]
+        [Site "Local"]
+        [Result "1/2-1/2"]
+        [ECO "C88"]
+
+        1. e4 e5 2. Nf3 Nc6 3. Bb5 $5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 1/2-1/2
+        """
+        let importer = ImportedGameImporter()
+        let first = try XCTUnwrap(importer.prepare(pgnText: pgn).games.first)
+        let identical = try XCTUnwrap(importer.prepare(pgnText: first.normalizedPGN).games.first)
+        let changed = try XCTUnwrap(importer.prepare(pgnText: pgn.replacingOccurrences(of: "$5", with: "$3")).games.first)
+        XCTAssertEqual(first.id, identical.id)
+        XCTAssertNotEqual(first.id, changed.id)
+        let directories = try makeDirectories()
+        let store = try ImportedGameDocumentStore.open(localDirectory: directories.local, cloudAvailability: .disabled)
+        XCTAssertEqual(try store.save([first]).added.count, 1)
+        XCTAssertEqual(try store.save([identical]).duplicateCount, 1)
+        XCTAssertEqual(try store.save([changed]).added.count, 1)
+        let original = try XCTUnwrap(store.reload().first { $0.id == first.id })
+        let parsed = try PGNSerializer().game(from: original.normalizedPGN)
+        XCTAssertEqual(parsed.tagValue(for: "ECO"), "C88")
+        XCTAssertEqual(parsed.moveRecords[4].nags.map(\.rawValue), [5])
+        XCTAssertEqual(parsed.result, .draw)
+        let training = try original.catalogGame(gameNumber: 5_001).loadTrainingGame()
+        XCTAssertEqual(training.plies[4].record.canonicalSAN, "Bb5")
+    }
+
     func testImporterValidatesNormalizesAndKeepsPrivateDisplayMetadata() throws {
         let pgn = """
         [Event "Saturday Club"]

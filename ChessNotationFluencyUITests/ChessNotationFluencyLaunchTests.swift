@@ -555,7 +555,8 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
             assertTrainingGeometry(in: trainingApp)
         }
         XCTAssertTrue(element(in: trainingApp, identifier: "san-keypad").exists)
-        try performProductAccessibilityAudit(in: trainingApp)
+        let board = element(in: trainingApp, identifier: "training-board")
+        try performProductAccessibilityAudit(in: trainingApp, trainingBoard: board.exists ? board.frame : .null)
     }
 
     @MainActor
@@ -775,7 +776,8 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
     @MainActor
     private func performProductAccessibilityAudit(
         in app: XCUIApplication,
-        ignoresModalBackgroundDetection: Bool = false
+        ignoresModalBackgroundDetection: Bool = false,
+        trainingBoard: CGRect = .null
     ) throws {
         try app.performAccessibilityAudit(for: .all) { issue in
             if let element = issue.element {
@@ -808,6 +810,17 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
                 // treatment and cannot be activated in their current state.
                 if !isEnabled,
                    issue.auditType == .contrast {
+                    return true
+                }
+
+                // On Pro Max the scanner flags a 5 pt antialiased file label
+                // despite >13:1 contrast in the attached image. Only the
+                // decorative, VoiceOver-hidden labels in the bottom gutter
+                // of this training board qualify. Keep keys and SAN audited.
+                if issue.auditType == .contrast, elementType == .staticText,
+                   identifier.isEmpty, label.count == 1, "abcdefgh".contains(label),
+                   frame.height < 12, frame.width < 12,
+                   trainingBoard.contains(frame), trainingBoard.maxY - frame.midY < 12 {
                     return true
                 }
 
@@ -1071,20 +1084,29 @@ final class ChessNotationFluencyLaunchTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
+        let window = app.windows.firstMatch
+        let originalWindow = window.frame
         let board = element(in: app, identifier: "training-board")
         let deck = element(in: app, identifier: "training-response-deck")
         let originalBoard = board.frame
         let originalDeck = deck.frame
 
-        app.swipeUp()
-        Thread.sleep(forTimeInterval: 0.15)
-        assertFrame(board.frame, approximatelyEquals: originalBoard, message: "Vertical swipe moved or resized the board", file: file, line: line)
-        assertFrame(deck.frame, approximatelyEquals: originalDeck, message: "Vertical swipe moved or resized the response deck", file: file, line: line)
+        func checkStage(after gesture: String) {
+            // A downward swipe can briefly scale the entire iOS window.
+            // Wait only for the window, then check both controls immediately
+            // against their original frames with the usual tolerance.
+            XCTAssertTrue(window.wait(for: \.frame, toEqual: originalWindow, timeout: 3),
+                          "Window did not settle after \(gesture)", file: file, line: line)
+            assertFrame(board.frame, approximatelyEquals: originalBoard,
+                        message: "\(gesture) moved or resized the board", file: file, line: line)
+            assertFrame(deck.frame, approximatelyEquals: originalDeck,
+                        message: "\(gesture) moved or resized the response deck", file: file, line: line)
+        }
 
+        app.swipeUp()
+        checkStage(after: "Vertical swipe")
         app.swipeDown()
-        Thread.sleep(forTimeInterval: 0.15)
-        assertFrame(board.frame, approximatelyEquals: originalBoard, message: "Reverse swipe moved or resized the board", file: file, line: line)
-        assertFrame(deck.frame, approximatelyEquals: originalDeck, message: "Reverse swipe moved or resized the response deck", file: file, line: line)
+        checkStage(after: "Reverse swipe")
     }
 
     private func assertFrame(

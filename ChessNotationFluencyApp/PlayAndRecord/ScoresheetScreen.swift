@@ -10,13 +10,25 @@ struct ScoresheetScreen: View {
     let onSaveToLibrary: (String) async throws -> String
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @AccessibilityFocusState private var turnFocused: Bool
     @State private var showOptions = false
     @State private var options = GameSettings()
     @State private var copying = false
+    @State private var chosenRow: Int?
+    @State private var savedMoveJump = 0
 
     private var recording: Bool { game.mode == .record }
+    private var compactResult: Bool {
+        #if os(iOS)
+        recording && game.finished && horizontalSizeClass == .compact
+        #else
+        false
+        #endif
+    }
     private var boardEntry: Binding<Bool> {
         Binding(get: { game.settings.boardEntry == true }, set: { enabled in
             guard enabled != (game.settings.boardEntry == true) else { return }
@@ -29,7 +41,9 @@ struct ScoresheetScreen: View {
 
     var body: some View {
         Group {
-            if let ply = model.reviewPly {
+            if let editor = model.editor {
+                RecordingEditorView(model: model, editor: editor)
+            } else if let ply = model.reviewPly {
                 PositionReview(model: model, game: game, ply: ply)
             } else {
                 GeometryReader { pane in
@@ -60,7 +74,24 @@ struct ScoresheetScreen: View {
                             .accessibilityIdentifier("game-pause")
                     }
                 }
-                if !game.finished {
+                if compactResult {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        Button("Verify Position", systemImage: "square.grid.3x3") { model.review(game.ply) }
+                            .accessibilityIdentifier("game-verify")
+                            .disabled(locked)
+                        Menu("More", systemImage: "ellipsis.circle") {
+                            if game.declared != nil {
+                                Button("Correct Result…") { model.submit(.reopen) }
+                                    .accessibilityIdentifier("game-reopen")
+                            }
+                            Button("Undo Last Move…", systemImage: "arrow.uturn.backward") { model.submit(.undo) }
+                                .disabled(game.ply == 0)
+                                .accessibilityIdentifier("game-undo")
+                        }
+                        .disabled(locked)
+                        .accessibilityIdentifier("game-result-more")
+                    }
+                } else if !game.finished {
                     ToolbarItemGroup(placement: .primaryAction) {
                         Button("Game Options", systemImage: "slider.horizontal.3") {
                             options = game.settings
@@ -78,10 +109,20 @@ struct ScoresheetScreen: View {
             if finished { showOptions = false }
         }
         .onChange(of: model.input.answer) { _, _ in model.clearEntryError() }
+        .onChange(of: model.savedCorrection) { _, value in
+            if value != nil { chosenRow = nil }
+        }
+        .onChange(of: model.editor == nil) { _, closed in
+            if closed && model.reviewPly == nil { chosenRow = nil }
+        }
+        .onChange(of: model.annotationUndo?.revision) { _, revision in
+            if voiceOver, revision != nil { AccessibilityNotification.Announcement("Annotation saved").post() }
+        }
         .onChange(of: model.error) { _, message in
             if voiceOver, let message, !model.failedSave { AccessibilityNotification.Announcement(message).post() }
         }
         .onChange(of: game.ply) { oldPly, newPly in
+            chosenRow = nil
             // Spoken replies already go through VoiceOver when it is enabled.
             guard voiceOver, model.reviewPly == nil, newPly > oldPly,
                   let move = game.line.moveRecords.last else { return }
@@ -101,7 +142,7 @@ struct ScoresheetScreen: View {
             HStack(spacing: layout.gap) {
                 VStack(spacing: 10) {
                     moves(height: columnListHeight(layout))
-                    actions
+                    if !compactResult { actions }
                     if layout.short { context() }
                 }
                 .frame(width: layout.movesWidth)
@@ -116,16 +157,41 @@ struct ScoresheetScreen: View {
             // In short panes, tighten the gaps around the compact keypad and
             // Live score rather than shrinking the controls or the move row.
             let spacing: CGFloat = layout.keypad == .compact ? 4 : 12
-            ScoresheetStack(viewportHeight: layout.height, spacing: spacing) {
+            let compact = recording && !game.finished && layout.height < 660 && typeSize <= .large
+            ScoresheetStack(viewportHeight: layout.height, spacing: spacing,
+                            measuresRecording: recording && game.ply > 0) {
                 moves()
                 VStack(spacing: spacing) {
-                    actions
-                    context(spacing: spacing)
+                    if compact {
+                        HStack(spacing: 4) {
+                            turnLabel
+                            Spacer(minLength: 0)
+                            compactActions
+                        }
+                        entryPicker
+                    } else {
+                        if !compactResult { actions }
+                        context(spacing: spacing)
+                    }
                     response(layout)
                 }
             }
             .frame(width: layout.entryWidth)
         }
+    }
+
+    private var compactActions: some View {
+        HStack(spacing: 0) {
+            Button("Verify Position", systemImage: "square.grid.3x3") { model.review(game.ply) }
+                .accessibilityIdentifier("game-verify")
+            Button("Undo", systemImage: "arrow.uturn.backward") { model.submit(.undo) }
+                .disabled(game.ply == 0).accessibilityIdentifier("game-undo")
+            Button("Redo", systemImage: "arrow.uturn.forward") { model.submit(.redo) }
+                .disabled(game.forward.isEmpty).accessibilityIdentifier("game-redo")
+            if game.settings.boardEntry == true { FlipBoardButton(model: model, game: game) }
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(RecorderIconStyle())
     }
 
     /// In short two-column panes the move list shares its column with
@@ -148,37 +214,45 @@ struct ScoresheetScreen: View {
         if !game.finished {
             let showFlip = recording && game.settings.boardEntry == true
             HStack(spacing: 8) {
-                Circle()
-                    .fill(game.turn == .white ? Color.white : Color.black)
-                    .overlay { Circle().stroke(Color.secondary, lineWidth: 1) }
-                    .frame(width: 14, height: 14)
-                    .accessibilityHidden(true)
-                Text(game.resultLabel)
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityLabel(game.resultLabel)
-                    .accessibilityHint(game.mode.human.map { "You play \($0.displayName)" } ?? "")
-                    .accessibilityIdentifier("game-turn")
-                    .accessibilityFocused($turnFocused)
-                    .task {
-                        // Only on entry/return from review. Don't steal focus
-                        // from the keypad or talk over a new spoken reply.
-                        guard voiceOver else { return }
-                        await Task.yield()
-                        if !Task.isCancelled && model.live { turnFocused = true }
-                    }
+                turnLabel
                 Spacer(minLength: 0)
                 if showFlip && !typeSize.isAccessibilitySize { flipButton }
             }
             if showFlip && typeSize.isAccessibilitySize { flipButton }
-            if recording {
-                Picker("Move entry", selection: boardEntry) {
-                    Text("Notation").tag(false).accessibilityIdentifier("game-notation")
-                    Text("Board").tag(true).accessibilityIdentifier("game-board")
-                }
-                .pickerStyle(.segmented)
-            }
+            if recording { entryPicker }
         }
+    }
+
+    private var turnLabel: some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(game.turn == .white ? Color.white : Color.black)
+                .overlay { Circle().stroke(Color.secondary, lineWidth: 1) }
+                .frame(width: 14, height: 14)
+                .accessibilityHidden(true)
+            Text(game.resultLabel)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityLabel(game.resultLabel)
+                .accessibilityHint(game.mode.human.map { "You play \($0.displayName)" } ?? "")
+                .accessibilityIdentifier("game-turn")
+                .accessibilityFocused($turnFocused)
+                .task {
+                    // Only on entry/return from review. Don't steal focus
+                    // from the keypad or talk over a new spoken reply.
+                    guard voiceOver else { return }
+                    await Task.yield()
+                    if !Task.isCancelled && model.live { turnFocused = true }
+                }
+        }
+    }
+
+    private var entryPicker: some View {
+        Picker("Move entry", selection: boardEntry) {
+            Text("Notation").tag(false).accessibilityIdentifier("game-notation")
+            Text("Board").tag(true).accessibilityIdentifier("game-board")
+        }
+        .pickerStyle(.segmented)
     }
 
     private var flipButton: some View {
@@ -192,13 +266,15 @@ struct ScoresheetScreen: View {
                 .accessibilityIdentifier("game-input-error")
         }
         if game.finished {
-            GameResultActions(model: model, game: game, copying: $copying, onSaveToLibrary: onSaveToLibrary)
+            GameResultActions(model: model, game: game, copying: $copying, onSaveToLibrary: onSaveToLibrary,
+                              resultActionsInToolbar: compactResult)
         } else if recording && game.settings.boardEntry == true {
             ScoresheetBoard(game: game, ply: game.ply) { move in
                 guard model.acceptsInput else { return }
                 model.submit(.board(move))
             }
-            .frame(width: layout.boardSide)
+            .frame(width: !layout.columns && game.ply >= 39
+                   ? min(layout.boardSide, max(232, layout.height - 350)) : layout.boardSide)
         } else {
             ScoresheetEntry(
                 input: Binding(get: { model.input }, set: { model.input = $0 }),
@@ -223,7 +299,7 @@ struct ScoresheetScreen: View {
                     Spacer(minLength: 0)
                     Text(opening.eco)
                         .font(.caption.monospaced().weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.primary.opacity(0.72))
                         .fixedSize()
                 }
                 .accessibilityElement(children: .ignore)
@@ -231,6 +307,48 @@ struct ScoresheetScreen: View {
                 .accessibilityIdentifier("game-opening")
                 .help(opening.label)
             }
+            if recording && game.ply > 0 {
+                if let correction = model.savedCorrection {
+                    HStack {
+                        Text("Saved · \(correction.moveLabel)").font(.subheadline.weight(.medium))
+                        Spacer()
+                        Button {
+                            chosenRow = correction.fullMoveNumber
+                            savedMoveJump += 1
+                        } label: {
+                            Text("View").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .accessibilityHint("Show the saved move in the scoresheet")
+                        .accessibilityIdentifier("game-view-saved")
+                    }
+                } else if model.annotationUndo != nil {
+                    AnnotationFeedback(model: model)
+                } else if model.showReviewHint {
+                    Text("Tap a move to review or edit")
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(Color.primary.opacity(0.72))
+                        .accessibilityIdentifier("game-review-hint")
+                }
+                RecordingMoveList(scores: RecordingRows(game), focusPly: game.ply,
+                                  chosenRow: $chosenRow, externalJump: savedMoveJump) { cell in
+                    model.review(cell.ply, tappedMove: true)
+                }
+            } else {
+                standardMoves
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, recording ? 4 : 8)
+        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height ?? .infinity)
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: FluencyDesign.compactRadius))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("game-moves")
+    }
+
+    private var standardMoves: some View {
+        VStack(spacing: 4) {
             HStack(spacing: 8) {
                 Color.clear.frame(width: 32, height: 1)
                 Text("White").padding(.leading, 7).frame(maxWidth: .infinity, alignment: .leading)
@@ -258,12 +376,6 @@ struct ScoresheetScreen: View {
         // The shared SAN cells are single-line. Bound their glyphs just like
         // the keypad; the selected move in Review uses the full type size.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height ?? .infinity)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: FluencyDesign.compactRadius))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("game-moves")
     }
 
     private var actions: some View {
@@ -362,16 +474,33 @@ struct ScoresheetScreen: View {
     }
 }
 
+private struct RecorderIconStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+            .foregroundStyle(.tint)
+            .opacity(!enabled ? 0.4 : configuration.isPressed ? 0.6 : 1)
+    }
+}
+
 /// Give the controls their natural height first. The list fills the remaining
 /// space, but keeps room for its headings and a move. Report any overflow to
 /// the outer scroll view so even the largest text sizes remain reachable.
 private struct ScoresheetStack: Layout {
     let viewportHeight: CGFloat
     let spacing: CGFloat
-    private let minimumListHeight: CGFloat = 115
+    let measuresRecording: Bool
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let controls = subviews[1].sizeThatFits(.init(width: proposal.width, height: nil))
+        // The hint, opening, range and column labels all scale with Dynamic
+        // Type. Include their full height and at least one usable move row
+        // before handing the rest of the viewport to the controls.
+        let natural = ProposedViewSize(width: proposal.width, height: nil)
+        let controls = subviews[1].sizeThatFits(natural)
+        let minimumListHeight = measuresRecording ? subviews[0].sizeThatFits(natural).height : 115
         return CGSize(width: proposal.width ?? controls.width,
                       height: max(viewportHeight, minimumListHeight + spacing + controls.height))
     }
@@ -381,7 +510,7 @@ private struct ScoresheetStack: Layout {
         let controlsProposal = ProposedViewSize(width: bounds.width, height: nil)
         let listHeight = bounds.height - spacing - controls.sizeThatFits(controlsProposal).height
         subviews[0].place(at: bounds.origin,
-                          proposal: .init(width: bounds.width, height: max(minimumListHeight, listHeight)))
+                          proposal: .init(width: bounds.width, height: max(0, listHeight)))
         controls.place(at: CGPoint(x: bounds.midX, y: bounds.maxY), anchor: .bottom, proposal: controlsProposal)
     }
 }
